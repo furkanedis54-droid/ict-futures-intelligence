@@ -1,0 +1,276 @@
+"""Closed-bar PO3 sweep, MSS, and POI confluence engine."""
+
+from datetime import datetime, timedelta
+from math import isfinite
+from typing import List, Optional, Union
+
+from core.domain import (
+    Candlestick,
+    FVGStatus,
+    FVGType,
+    FairValueGap,
+    LiquiditySweep,
+    MarketTrend,
+    OBStatus,
+    OBType,
+    OrderBlock,
+    SignalSide,
+    StructureBreak,
+    StructureBreakType,
+    SweepType,
+    TradeSignal,
+)
+from data.validation import DataValidator
+
+
+PointOfInterest = Union[FairValueGap, OrderBlock]
+
+
+class PO3StrategyEngine:
+    """Generate pending PO3 proposals only from fully available confluence."""
+
+    def generate_signals(
+        self,
+        candles: List[Candlestick],
+        sweeps: List[LiquiditySweep],
+        breaks: List[StructureBreak],
+        fvgs: List[FairValueGap],
+        obs: List[OrderBlock],
+        min_rr: float = 2.0,
+        as_of: Optional[datetime] = None,
+    ) -> List[TradeSignal]:
+        if not isfinite(min_rr) or min_rr <= 0:
+            raise ValueError("min_rr must be finite and positive")
+        if as_of is not None:
+            self._require_utc(as_of, "as_of")
+
+        eligible_candles = [
+            candle for candle in candles
+            if as_of is None or candle.available_at <= as_of
+        ]
+        if not eligible_candles:
+            return []
+        validation = DataValidator().validate_candlesticks(eligible_candles)
+        if not validation.is_valid:
+            raise ValueError(f"invalid candle stream: {validation.error_type}")
+        if any(
+            current.available_at < previous.available_at
+            for previous, current in zip(eligible_candles, eligible_candles[1:])
+        ):
+            raise ValueError("candle availability times must be chronological")
+
+        eligible_sweeps = [
+            sweep for sweep in sweeps
+            if as_of is None or sweep.confirmed_at <= as_of
+        ]
+        eligible_breaks = [
+            item for item in breaks
+            if item.break_type is StructureBreakType.MSS
+            and (as_of is None or item.confirmed_at <= as_of)
+        ]
+        eligible_fvgs = [
+            gap for gap in fvgs
+            if (as_of is None or gap.created_at <= as_of)
+            and self._fvg_is_active_at(gap, as_of)
+        ]
+        eligible_obs = [
+            block for block in obs
+            if (as_of is None or block.created_at <= as_of)
+            and self._ob_is_active_at(block, as_of)
+        ]
+        self._validate_stream_identity(
+            eligible_candles,
+            eligible_sweeps,
+            eligible_breaks,
+            eligible_fvgs,
+            eligible_obs,
+        )
+
+        candles_by_availability: dict[datetime, Candlestick] = {}
+        for candle in eligible_candles:
+            candles_by_availability[candle.available_at] = candle
+
+        signals: List[TradeSignal] = []
+        for sweep in sorted(
+            eligible_sweeps,
+            key=lambda event: (event.confirmed_at, event.event_time),
+        ):
+            side = (
+                SignalSide.BUY
+                if sweep.sweep_type is SweepType.SSL_SWEEP
+                else SignalSide.SELL
+            )
+            direction = (
+                MarketTrend.BULLISH
+                if side is SignalSide.BUY
+                else MarketTrend.BEARISH
+            )
+            matching_breaks = [
+                item for item in eligible_breaks
+                if item.direction is direction
+                and item.event_time > sweep.event_time
+                and item.confirmed_at > sweep.confirmed_at
+            ]
+            produced = False
+            for structure_break in sorted(
+                matching_breaks,
+                key=lambda event: (event.confirmed_at, event.event_time),
+            ):
+                candidates = self._compatible_pois(
+                    side,
+                    sweep,
+                    structure_break,
+                    eligible_fvgs,
+                    eligible_obs,
+                )
+                proposals = []
+                for poi in candidates:
+                    proposal = self._build_proposal(
+                        side,
+                        sweep,
+                        structure_break,
+                        poi,
+                        candles_by_availability,
+                    )
+                    if proposal is not None and proposal.risk_reward_ratio >= min_rr:
+                        proposals.append(proposal)
+                if proposals:
+                    signals.append(
+                        max(
+                            proposals,
+                            key=lambda signal: (
+                                signal.risk_reward_ratio,
+                                -signal.created_at.timestamp(),
+                            ),
+                        )
+                    )
+                    produced = True
+                    break
+            if produced:
+                continue
+        return signals
+
+    @staticmethod
+    def _compatible_pois(
+        side: SignalSide,
+        sweep: LiquiditySweep,
+        structure_break: StructureBreak,
+        fvgs: List[FairValueGap],
+        obs: List[OrderBlock],
+    ) -> List[PointOfInterest]:
+        expected_fvg = (
+            FVGType.BULLISH if side is SignalSide.BUY else FVGType.BEARISH
+        )
+        expected_ob = OBType.BULLISH if side is SignalSide.BUY else OBType.BEARISH
+        candidates: List[PointOfInterest] = [
+            gap for gap in fvgs
+            if gap.fvg_type is expected_fvg
+            and sweep.confirmed_at <= gap.created_at
+        ]
+        candidates.extend(
+            block for block in obs
+            if block.ob_type is expected_ob
+            and sweep.confirmed_at <= block.created_at
+            and block.triggering_break == structure_break
+        )
+        return sorted(
+            candidates,
+            key=lambda poi: (
+                poi.created_at,
+                0 if isinstance(poi, FairValueGap) else 1,
+            ),
+        )
+
+    @staticmethod
+    def _build_proposal(
+        side: SignalSide,
+        sweep: LiquiditySweep,
+        structure_break: StructureBreak,
+        poi: PointOfInterest,
+        candles_by_availability: dict[datetime, Candlestick],
+    ) -> TradeSignal | None:
+        created_at = max(structure_break.confirmed_at, poi.created_at)
+        trigger_candle = candles_by_availability.get(created_at)
+        if trigger_candle is None:
+            raise ValueError("latest confluence candle must exist in candle stream")
+
+        if isinstance(poi, FairValueGap):
+            entry = poi.top_price if side is SignalSide.BUY else poi.bottom_price
+        else:
+            entry = poi.high_price if side is SignalSide.BUY else poi.low_price
+        stop = (
+            sweep.sweeping_candle.low
+            if side is SignalSide.BUY
+            else sweep.sweeping_candle.high
+        )
+        target = trigger_candle.close
+        if side is SignalSide.BUY:
+            if not stop < entry < target:
+                return None
+        elif not target < entry < stop:
+            return None
+        rr = (target - entry) / (entry - stop)
+        return TradeSignal(
+            symbol=sweep.symbol,
+            timeframe=sweep.timeframe,
+            side=side,
+            entry_price=entry,
+            stop_loss=stop,
+            take_profit=target,
+            risk_reward_ratio=rr,
+            trigger_candle=trigger_candle,
+            created_at=created_at,
+        )
+
+    @staticmethod
+    def _fvg_is_active_at(
+        gap: FairValueGap, as_of: Optional[datetime]
+    ) -> bool:
+        if gap.status is not FVGStatus.FULLY_MITIGATED:
+            return True
+        return as_of is not None and gap.mitigated_at is not None and gap.mitigated_at > as_of
+
+    @staticmethod
+    def _ob_is_active_at(
+        block: OrderBlock, as_of: Optional[datetime]
+    ) -> bool:
+        if block.status is OBStatus.ACTIVE:
+            return True
+        return as_of is not None and block.resolved_at is not None and block.resolved_at > as_of
+
+    @staticmethod
+    def _validate_stream_identity(
+        candles: List[Candlestick],
+        sweeps: List[LiquiditySweep],
+        breaks: List[StructureBreak],
+        fvgs: List[FairValueGap],
+        obs: List[OrderBlock],
+    ) -> None:
+        symbol = candles[0].symbol
+        timeframe = candles[0].timeframe
+        if any(
+            item.symbol != symbol or item.timeframe != timeframe
+            for item in [*sweeps, *breaks, *fvgs, *obs]
+        ):
+            raise ValueError("all confluence inputs must match the candle stream")
+        candle_set = set(candles)
+        if any(sweep.sweeping_candle not in candle_set for sweep in sweeps):
+            raise ValueError("sweeping candle must exist in candle stream")
+        if any(item.breaking_candle not in candle_set for item in breaks):
+            raise ValueError("breaking candle must exist in candle stream")
+        availability = {candle.available_at for candle in candles}
+        if any(gap.created_at not in availability for gap in fvgs):
+            raise ValueError("FVG confirmation candle must exist in candle stream")
+        if any(
+            block.candle not in candle_set
+            or block.triggering_break.breaking_candle not in candle_set
+            for block in obs
+        ):
+            raise ValueError("order block source events must exist in candle stream")
+
+    @staticmethod
+    def _require_utc(value: datetime, field_name: str) -> None:
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError(f"{field_name} must be timezone-aware")
+        if value.utcoffset() != timedelta(0):
+            raise ValueError(f"{field_name} must use UTC")

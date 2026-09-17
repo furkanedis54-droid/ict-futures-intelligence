@@ -1,0 +1,86 @@
+"""Immutable strategy signal contracts."""
+
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from enum import Enum
+from math import isclose, isfinite
+
+from .contracts import Candlestick
+
+
+class SignalSide(str, Enum):
+    BUY = "BUY"
+    SELL = "SELL"
+
+
+class SignalStatus(str, Enum):
+    PENDING = "PENDING"
+    TRIGGERED = "TRIGGERED"
+    CANCELLED = "CANCELLED"
+    EXPIRED = "EXPIRED"
+
+
+def _require_utc(value: datetime, field_name: str) -> None:
+    if not isinstance(value, datetime):
+        raise TypeError(f"{field_name} must be a datetime")
+    if value.tzinfo is None or value.utcoffset() is None:
+        raise ValueError(f"{field_name} must be timezone-aware")
+    if value.utcoffset() != timedelta(0):
+        raise ValueError(f"{field_name} must use UTC")
+
+
+@dataclass(frozen=True, slots=True)
+class TradeSignal:
+    """A closed-bar strategy proposal; it is not risk or execution approval."""
+
+    symbol: str
+    timeframe: str
+    side: SignalSide
+    entry_price: float
+    stop_loss: float
+    take_profit: float
+    risk_reward_ratio: float
+    trigger_candle: Candlestick
+    created_at: datetime
+    setup_type: str = "ICT_PO3_SWEEP_MSS"
+    status: SignalStatus = SignalStatus.PENDING
+
+    def __post_init__(self) -> None:
+        if not self.symbol:
+            raise ValueError("symbol must not be empty")
+        if not self.timeframe:
+            raise ValueError("timeframe must not be empty")
+        if not isinstance(self.side, SignalSide):
+            raise TypeError("side must be a SignalSide")
+        if not isinstance(self.status, SignalStatus):
+            raise TypeError("status must be a SignalStatus")
+        if not self.setup_type:
+            raise ValueError("setup_type must not be empty")
+        prices = (self.entry_price, self.stop_loss, self.take_profit)
+        if any(not isfinite(price) or price <= 0 for price in prices):
+            raise ValueError("signal prices must be finite and positive")
+        if not isfinite(self.risk_reward_ratio) or self.risk_reward_ratio <= 0:
+            raise ValueError("risk_reward_ratio must be finite and positive")
+        if self.side is SignalSide.BUY:
+            if not self.stop_loss < self.entry_price < self.take_profit:
+                raise ValueError("BUY requires stop < entry < target")
+        elif not self.take_profit < self.entry_price < self.stop_loss:
+            raise ValueError("SELL requires target < entry < stop")
+
+        expected_rr = (self.take_profit - self.entry_price) / (
+            self.entry_price - self.stop_loss
+        )
+        if not isclose(
+            self.risk_reward_ratio,
+            expected_rr,
+            rel_tol=1e-12,
+            abs_tol=1e-12,
+        ):
+            raise ValueError("risk_reward_ratio must match signal prices")
+        if self.symbol != self.trigger_candle.symbol:
+            raise ValueError("symbol must match trigger_candle")
+        if self.timeframe != self.trigger_candle.timeframe:
+            raise ValueError("timeframe must match trigger_candle")
+        _require_utc(self.created_at, "created_at")
+        if self.created_at != self.trigger_candle.available_at:
+            raise ValueError("created_at must equal trigger candle availability")
