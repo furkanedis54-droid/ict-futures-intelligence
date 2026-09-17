@@ -20,6 +20,12 @@ from .liquidity import (
     PoolStatus,
     SweepType,
 )
+from .portfolio import (
+    Position,
+    PositionSide,
+    PositionStatus,
+    PortfolioState,
+)
 from .signal import SignalSide, SignalStatus, TradeSignal
 from .structure import (
     DealingRange,
@@ -45,6 +51,10 @@ __all__ = [
     "LiquiditySweep",
     "LiquidityType",
     "PoolStatus",
+    "Position",
+    "PositionSide",
+    "PositionStatus",
+    "PortfolioState",
     "SignalSide",
     "SignalStatus",
     "MarketTrend",
