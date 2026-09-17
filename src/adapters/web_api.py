@@ -25,21 +25,36 @@ def create_app(runner: Any = None):
     static = Path(__file__).resolve().parents[1] / "web" / "static" / "index.html"
     app.mount("/static", StaticFiles(directory=str(static.parent)), name="static")
 
+    @app.on_event("startup")
+    async def start_live_runner() -> None:
+        item = current_runner()
+        if item is not None and (state["task"] is None or state["task"].done()):
+            state["task"] = asyncio.create_task(item.run())
+
+    @app.on_event("shutdown")
+    async def stop_live_runner() -> None:
+        task = state.get("task")
+        if task and not task.done():
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+
     def current_runner():
         return state["runner"]
 
     @app.get("/")
     async def index():
         from fastapi.responses import HTMLResponse
-        html = static.read_text(encoding="utf-8")
-        html = html.replace("</head>", '<script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script><script src="/static/dom_fix.js"></script></head>')
-        html = html.replace("</body>", '<script src="/static/terminal_ui.js"></script></body>')
-        return HTMLResponse(html)
+        return HTMLResponse(
+            static.read_text(encoding="utf-8"),
+            headers={"Cache-Control": "no-store, no-cache, must-revalidate"},
+        )
 
     @app.get("/api/status")
     async def status():
         item = current_runner()
-        return {"running": bool(getattr(item, "running", False)), "symbols": list(getattr(getattr(item, "streamer", None), "symbols", ())), "last_scan_at": getattr(item, "last_scan_at", None), "active_positions": getattr(item, "active_positions_by_symbol", {})}
+        streamer = getattr(item, "streamer", None)
+        last_message = getattr(streamer, "last_message_at", None)
+        return {"running": bool(getattr(item, "running", False)), "stream_connected": bool(getattr(streamer, "connected", False)), "stream_error": getattr(streamer, "last_error", None), "reconnect_count": getattr(streamer, "reconnect_count", 0), "raw_message_count": getattr(streamer, "raw_message_count", 0), "last_message_at": last_message.isoformat() if last_message else None, "symbols": list(getattr(streamer, "symbols", ())), "last_scan_at": getattr(item, "last_scan_at", None), "active_positions": getattr(item, "active_positions_by_symbol", {}), "diagnostics": getattr(item, "diagnostics", {})}
 
     @app.get("/api/signals")
     async def signals():
@@ -108,7 +123,8 @@ def create_app(runner: Any = None):
                     next_close += timedelta(hours=1)
                 symbols = list(getattr(item, "symbols", getattr(getattr(item, "streamer", None), "symbols", ())))
                 tickers = [{"symbol": symbol, "price": (getattr(item, "candles_by_symbol", {}).get(symbol, [])[-1].close if getattr(item, "candles_by_symbol", {}).get(symbol) else None), "change_24h": None, "status": "Scanning"} for symbol in symbols]
-                await websocket.send_json({"type": "status", "status": {"running": bool(getattr(item, "running", False)), "symbols": symbols, "last_scan_at": last_scan.isoformat() if last_scan else None, "active_positions": getattr(item, "active_positions_by_symbol", {})}, "metrics": getattr(item, "metrics", {}) or _baseline_metrics(), "countdown_seconds": max(0, int((next_close - now).total_seconds())), "tickers": tickers, "recent_sweeps": [], "logs": list(getattr(item, "scan_logs", ())[-50:]), "signals": [_signal_json(s) for s in getattr(item, "signal_history", ())[-10:]]})
+                streamer = getattr(item, "streamer", None)
+                await websocket.send_json({"type": "status", "status": {"running": bool(getattr(item, "running", False)), "stream_connected": bool(getattr(streamer, "connected", False)), "stream_error": getattr(streamer, "last_error", None), "reconnect_count": getattr(streamer, "reconnect_count", 0), "symbols": symbols, "last_scan_at": last_scan.isoformat() if last_scan else None, "active_positions": getattr(item, "active_positions_by_symbol", {}), "diagnostics": getattr(item, "diagnostics", {})}, "metrics": getattr(item, "metrics", {}) or _baseline_metrics(), "countdown_seconds": max(0, int((next_close - now).total_seconds())), "tickers": tickers, "recent_sweeps": getattr(item, "recent_sweeps", [])[-5:], "logs": list(getattr(item, "scan_logs", ())[-100:]), "signals": [_signal_json(s) for s in getattr(item, "signal_history", ())[-20:]]})
                 await asyncio.sleep(1)
         except (WebSocketDisconnect, asyncio.CancelledError):
             return

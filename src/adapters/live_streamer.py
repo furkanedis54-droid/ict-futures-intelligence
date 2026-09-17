@@ -49,6 +49,11 @@ class BinanceKlineStreamer:
         streams = "/".join(f"{item.lower()}@kline_{interval}" for item in self.symbols)
         self.endpoint = base + (f"stream?streams={streams}" if len(self.symbols) > 1 else f"ws/{streams}")
         self.max_backoff = max_backoff
+        self.connected = False
+        self.last_error: Optional[str] = None
+        self.reconnect_count = 0
+        self.raw_message_count = 0
+        self.last_message_at: Optional[datetime] = None
 
     @staticmethod
     def top_volume_symbols(limit: int = 50, *, timeout: float = 10.0) -> list[str]:
@@ -100,18 +105,27 @@ class BinanceKlineStreamer:
                     self.endpoint, ping_interval=20, ping_timeout=20
                 ) as connection:
                     backoff = 1.0
+                    self.connected = True
                     logger.info(
                         "WebSocket connected; listening to %d symbol(s)",
                         len(self.symbols),
                     )
-                    async for message in connection:
+                    while True:
+                        message = await asyncio.wait_for(connection.recv(), timeout=30.0)
+                        self.raw_message_count += 1
+                        self.last_message_at = datetime.now(timezone.utc)
+                        self.last_error = None
                         candle = self.parse_message(message)
                         if candle is not None:
                             yield candle
             except asyncio.CancelledError:
+                self.connected = False
                 logger.info("WebSocket stream cancelled")
                 raise
-            except Exception:
+            except Exception as exc:
+                self.connected = False
+                self.last_error = f"{type(exc).__name__}: {exc}"
+                self.reconnect_count += 1
                 logger.warning("WebSocket disconnected; reconnecting in %.1fs", backoff)
                 await asyncio.sleep(backoff)
                 backoff = min(backoff * 2.0, self.max_backoff)

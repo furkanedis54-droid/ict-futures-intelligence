@@ -69,6 +69,16 @@ class LiveRunner:
         self.scan_logs: list[dict] = []
         self.active_positions_by_symbol: dict[str, int] = {}
         self.metrics: dict = {}
+        self.diagnostics: dict = {
+            "closed_candles": 0,
+            "symbols_with_data": 0,
+            "swings": 0,
+            "sweeps": 0,
+            "mss": 0,
+            "fvgs": 0,
+            "signals": 0,
+        }
+        self.recent_sweeps: list[dict] = []
         self.last_scan_at = None
         self.running = False
 
@@ -96,6 +106,24 @@ class LiveRunner:
             sweeps = self.sweep_detector.detect_sweeps(candles, [], swings)
             fvgs = self.fvg_detector.detect_fvgs(candles, as_of=candle.available_at)
             obs = self.ob_detector.detect_order_blocks(candles, breaks, as_of=candle.available_at)
+            mss_count = sum(event.break_type.value == "MSS" for event in breaks)
+            self.diagnostics = {
+                "closed_candles": sum(len(items) for items in self.candles_by_symbol.values()),
+                "symbols_with_data": len(self.candles_by_symbol),
+                "swings": len(swings),
+                "sweeps": len(sweeps),
+                "mss": mss_count,
+                "fvgs": len(fvgs),
+                "signals": len(self.signal_history),
+            }
+            if sweeps:
+                latest_sweep = sweeps[-1]
+                self.recent_sweeps.append({
+                    "symbol": candle.symbol,
+                    "type": latest_sweep.sweep_type.value,
+                    "level": latest_sweep.swept_level_price,
+                    "confirmed_at": latest_sweep.confirmed_at.isoformat(),
+                })
             strategy = self.strategy_by_symbol.setdefault(
                 candle.symbol, PO3StrategyEngine(min_rr=self.min_rr)
             )
@@ -106,7 +134,7 @@ class LiveRunner:
                 max(0, len(self.streamer.symbols) - len(self.candles_by_symbol)),
                 len(signals),
             )
-            self.scan_logs.append({"symbol": candle.symbol, "available_at": candle.available_at.isoformat(), "message": f"Scan complete; {len(signals)} signal(s)"})
+            self.scan_logs.append({"symbol": candle.symbol, "available_at": candle.available_at.isoformat(), "message": f"Scan complete; swings={len(swings)} sweeps={len(sweeps)} mss={mss_count} fvgs={len(fvgs)} signals={len(signals)}"})
             for signal in signals:
                 key = (signal.symbol, signal.timeframe, signal.side, signal.entry_price, signal.created_at)
                 if key in self._notified:
