@@ -5,6 +5,8 @@ from __future__ import annotations
 import html
 import json
 import os
+import sys
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 

@@ -8,8 +8,16 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
+import sys
+from urllib.parse import urlencode
+from urllib.request import urlopen
 from datetime import datetime, timezone
 from typing import AsyncIterator, Optional
+
+_SRC_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if _SRC_ROOT not in sys.path:
+    sys.path.insert(0, _SRC_ROOT)
 
 from core.domain import Candlestick
 
@@ -20,22 +28,50 @@ class BinanceKlineStreamer:
         symbol: str = "BTCUSDT",
         interval: str = "1h",
         *,
+        symbols: Optional[list[str]] = None,
         futures: bool = True,
         max_backoff: float = 60.0,
     ) -> None:
         if interval not in {"15m", "1h", "4h", "1d"}:
             raise ValueError("unsupported interval")
-        self.symbol = symbol.lower()
+        selected = symbols or [symbol]
+        selected = [str(item).strip().upper() for item in selected if str(item).strip()]
+        if not selected:
+            raise ValueError("at least one symbol is required")
+        self.symbols = tuple(dict.fromkeys(selected))
+        self.symbol = self.symbols[0].lower()
         self.interval = interval
-        self.endpoint = (
-            "wss://fstream.binance.com/ws/"
-            if futures else "wss://stream.binance.com:9443/ws/"
-        ) + f"{self.symbol}@kline_{interval}"
+        base = "wss://fstream.binance.com/" if futures else "wss://stream.binance.com:9443/"
+        streams = "/".join(f"{item.lower()}@kline_{interval}" for item in self.symbols)
+        self.endpoint = base + (f"stream?streams={streams}" if len(self.symbols) > 1 else f"ws/{streams}")
         self.max_backoff = max_backoff
+
+    @staticmethod
+    def top_volume_symbols(limit: int = 50, *, timeout: float = 10.0) -> list[str]:
+        """Return liquid, currently trading USDT perpetual symbols by 24h quote volume."""
+        if not isinstance(limit, int) or limit <= 0:
+            raise ValueError("limit must be a positive integer")
+        with urlopen("https://fapi.binance.com/fapi/v1/exchangeInfo", timeout=timeout) as response:
+            info = json.loads(response.read().decode("utf-8"))
+        allowed = {
+            item["symbol"] for item in info.get("symbols", [])
+            if item.get("status") == "TRADING"
+            and item.get("contractType") == "PERPETUAL"
+            and item.get("quoteAsset") == "USDT"
+        }
+        with urlopen("https://fapi.binance.com/fapi/v1/ticker/24hr", timeout=timeout) as response:
+            tickers = json.loads(response.read().decode("utf-8"))
+        ranked = sorted(
+            (item for item in tickers if item.get("symbol") in allowed),
+            key=lambda item: float(item.get("quoteVolume", 0.0)), reverse=True,
+        )
+        return [item["symbol"] for item in ranked[:limit]]
 
     @staticmethod
     def parse_message(payload: str | bytes | dict) -> Optional[Candlestick]:
         data = json.loads(payload) if isinstance(payload, (str, bytes)) else payload
+        if "data" in data and isinstance(data["data"], dict):
+            data = data["data"]
         kline = data.get("k", data)
         if not kline.get("x", False):
             return None
