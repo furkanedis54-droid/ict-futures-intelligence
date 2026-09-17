@@ -32,7 +32,8 @@ def create_app(runner: Any = None):
     async def index():
         from fastapi.responses import HTMLResponse
         html = static.read_text(encoding="utf-8")
-        html = html.replace("</head>", '<script src="/static/dom_fix.js"></script></head>')
+        html = html.replace("</head>", '<script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script><script src="/static/dom_fix.js"></script></head>')
+        html = html.replace("</body>", '<script src="/static/terminal_ui.js"></script></body>')
         return HTMLResponse(html)
 
     @app.get("/api/status")
@@ -106,7 +107,7 @@ def create_app(runner: Any = None):
                 if next_close <= now:
                     next_close += timedelta(hours=1)
                 symbols = list(getattr(item, "symbols", getattr(getattr(item, "streamer", None), "symbols", ())))
-                tickers = [{"symbol": symbol, "price": (getattr(item, "candles_by_symbol", {}).get(symbol, [])[-1].close if getattr(item, "candles_by_symbol", {}).get(symbol) else None), "status": "Scanning"} for symbol in symbols]
+                tickers = [{"symbol": symbol, "price": (getattr(item, "candles_by_symbol", {}).get(symbol, [])[-1].close if getattr(item, "candles_by_symbol", {}).get(symbol) else None), "change_24h": None, "status": "Scanning"} for symbol in symbols]
                 await websocket.send_json({"type": "status", "status": {"running": bool(getattr(item, "running", False)), "symbols": symbols, "last_scan_at": last_scan.isoformat() if last_scan else None, "active_positions": getattr(item, "active_positions_by_symbol", {})}, "metrics": getattr(item, "metrics", {}) or _baseline_metrics(), "countdown_seconds": max(0, int((next_close - now).total_seconds())), "tickers": tickers, "recent_sweeps": [], "logs": list(getattr(item, "scan_logs", ())[-50:]), "signals": [_signal_json(s) for s in getattr(item, "signal_history", ())[-10:]]})
                 await asyncio.sleep(1)
         except (WebSocketDisconnect, asyncio.CancelledError):
@@ -122,4 +123,4 @@ def _baseline_metrics() -> dict[str, float | int]:
 
 
 def _signal_json(signal: Any) -> dict[str, Any]:
-    return {"symbol": signal.symbol, "side": signal.side.value, "timeframe": signal.timeframe, "entry_price": signal.entry_price, "stop_loss": signal.stop_loss, "take_profit": signal.take_profit, "tp2": getattr(signal, "take_profit_2", signal.take_profit), "risk_reward_ratio": signal.risk_reward_ratio, "created_at": signal.created_at.isoformat(), "status": getattr(signal.status, "value", signal.status), "confluence_score": getattr(signal, "confluence_score", 0.0), "htf_trend_aligned": getattr(signal, "htf_trend_aligned", False), "htf_key_zone_aligned": getattr(signal, "htf_key_zone_aligned", False)}
+    return {"symbol": signal.symbol, "side": signal.side.value, "timeframe": signal.timeframe, "entry_price": signal.entry_price, "stop_loss": signal.stop_loss, "take_profit": signal.take_profit, "tp2": getattr(signal, "take_profit_2", signal.take_profit), "risk_reward_ratio": signal.risk_reward_ratio, "created_at": signal.created_at.isoformat(), "status": getattr(signal.status, "value", signal.status), "confluence_score": getattr(signal, "confluence_score", 0.0), "htf_trend_aligned": getattr(signal, "htf_trend_aligned", False), "htf_key_zone_aligned": getattr(signal, "htf_key_zone_aligned", False), "sweep_level": getattr(signal, "swept_level_price", None), "mss_confirmed_at": getattr(signal, "mss_confirmed_at", None), "fvg_range": getattr(signal, "fvg_range", None)}
