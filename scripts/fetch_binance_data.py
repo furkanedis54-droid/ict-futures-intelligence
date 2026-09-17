@@ -1,0 +1,170 @@
+"""Download closed Binance spot klines into the project's causal CSV format.
+
+The Binance public REST endpoint returns candle open times and OHLCV values.
+This script deliberately derives ``available_at`` from the open time plus the
+interval duration and excludes a candle whose close boundary is still in the
+future at download time.
+"""
+
+import argparse
+import csv
+from datetime import datetime, timedelta, timezone
+import json
+from pathlib import Path
+import sys
+import time
+from typing import Any
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+
+
+API_URL = "https://api.binance.com/api/v3/klines"
+INTERVALS = {
+    "15m": timedelta(minutes=15),
+    "1h": timedelta(hours=1),
+    "4h": timedelta(hours=4),
+    "1d": timedelta(days=1),
+}
+CSV_FIELDS = (
+    "timestamp",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume",
+    "available_at",
+)
+
+
+def create_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Fetch closed historical Binance kline data."
+    )
+    parser.add_argument("--symbol", default="BTCUSDT")
+    parser.add_argument("--interval", choices=tuple(INTERVALS), default="1h")
+    parser.add_argument("--days", type=int, default=60)
+    parser.add_argument("--output", default="data/btc_1h.csv")
+    return parser
+
+
+def fetch_klines(
+    symbol: str,
+    interval: str,
+    days: int,
+    *,
+    now: datetime | None = None,
+) -> list[list[Any]]:
+    """Fetch closed klines in chronological order using REST pagination."""
+    if not symbol or symbol.upper() != symbol:
+        raise ValueError("symbol must be a non-empty uppercase Binance symbol")
+    if interval not in INTERVALS:
+        raise ValueError(f"unsupported interval: {interval}")
+    if not isinstance(days, int) or isinstance(days, bool) or days <= 0:
+        raise ValueError("days must be a positive integer")
+    current = now or datetime.now(timezone.utc)
+    if current.tzinfo is None or current.utcoffset() != timedelta(0):
+        raise ValueError("now must be timezone-aware UTC")
+    duration = INTERVALS[interval]
+    start = current - timedelta(days=days)
+    start_ms = int(start.timestamp() * 1000)
+    end_ms = int(current.timestamp() * 1000)
+    cursor = start_ms
+    rows: list[list[Any]] = []
+    seen_open_times: set[int] = set()
+
+    while cursor < end_ms:
+        query = urlencode(
+            {
+                "symbol": symbol,
+                "interval": interval,
+                "startTime": cursor,
+                "endTime": end_ms,
+                "limit": 1000,
+            }
+        )
+        request = Request(
+            f"{API_URL}?{query}",
+            headers={"User-Agent": "ict-futures-intelligence/1.0"},
+        )
+        with urlopen(request, timeout=30) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+        if not isinstance(payload, list):
+            raise ValueError("Binance response must be a kline list")
+        if not payload:
+            break
+
+        last_open_ms: int | None = None
+        for item in payload:
+            if not isinstance(item, list) or len(item) < 6:
+                raise ValueError("Binance returned a malformed kline")
+            open_ms = int(item[0])
+            last_open_ms = open_ms
+            close_boundary_ms = open_ms + int(duration.total_seconds() * 1000)
+            if (
+                start_ms <= open_ms < end_ms
+                and close_boundary_ms <= end_ms
+                and open_ms not in seen_open_times
+            ):
+                rows.append(item)
+                seen_open_times.add(open_ms)
+        if last_open_ms is None:
+            break
+        next_cursor = last_open_ms + int(duration.total_seconds() * 1000)
+        if next_cursor <= cursor:
+            raise RuntimeError("Binance pagination did not advance")
+        cursor = next_cursor
+        if len(payload) < 1000:
+            break
+        time.sleep(0.1)
+
+    rows.sort(key=lambda item: int(item[0]))
+    return rows
+
+
+def write_csv(
+    rows: list[list[Any]],
+    output: Path,
+    interval: str,
+) -> None:
+    duration = INTERVALS[interval]
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with output.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=CSV_FIELDS)
+        writer.writeheader()
+        for item in rows:
+            open_time = datetime.fromtimestamp(
+                int(item[0]) / 1000, tz=timezone.utc
+            )
+            available_at = open_time + duration
+            writer.writerow(
+                {
+                    "timestamp": _iso(open_time),
+                    "open": item[1],
+                    "high": item[2],
+                    "low": item[3],
+                    "close": item[4],
+                    "volume": item[5],
+                    "available_at": _iso(available_at),
+                }
+            )
+
+
+def _iso(value: datetime) -> str:
+    return value.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = create_parser().parse_args(argv)
+    try:
+        rows = fetch_klines(args.symbol, args.interval, args.days)
+        write_csv(rows, Path(args.output), args.interval)
+    except (HTTPError, URLError, TimeoutError, OSError, ValueError, json.JSONDecodeError) as exc:
+        print(f"fetch failed: {exc}", file=sys.stderr)
+        return 1
+    print(f"wrote {len(rows)} closed candles to {args.output}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
