@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from enum import Enum
 from math import isclose, isfinite
+from typing import Optional
 
 from .contracts import Candlestick
 
@@ -47,6 +48,7 @@ class TradeSignal:
     confluence_score: float = 0.0
     htf_trend_aligned: bool = False
     htf_key_zone_aligned: bool = False
+    resolved_at: Optional[datetime] = None
 
     def __post_init__(self) -> None:
         if not self.symbol:
@@ -96,3 +98,12 @@ class TradeSignal:
         _require_utc(self.created_at, "created_at")
         if self.created_at != self.trigger_candle.available_at:
             raise ValueError("created_at must equal trigger candle availability")
+        if self.status is SignalStatus.PENDING:
+            if self.resolved_at is not None:
+                raise ValueError("a PENDING signal cannot have resolved_at")
+        else:
+            if self.resolved_at is None:
+                raise ValueError("a terminal signal requires resolved_at")
+            _require_utc(self.resolved_at, "resolved_at")
+            if self.resolved_at <= self.created_at:
+                raise ValueError("resolved_at must be after created_at")
