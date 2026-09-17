@@ -12,6 +12,7 @@ from typing import Any, Optional
 try:
     from fastapi import FastAPI, WebSocket, WebSocketDisconnect
     from fastapi.responses import FileResponse
+    from fastapi.staticfiles import StaticFiles
 except ImportError:  # pragma: no cover - optional runtime dependency
     FastAPI = None
 
@@ -22,13 +23,17 @@ def create_app(runner: Any = None):
     app = FastAPI(title="ICT Futures Intelligence")
     state = {"runner": runner, "task": None}
     static = Path(__file__).resolve().parents[1] / "web" / "static" / "index.html"
+    app.mount("/static", StaticFiles(directory=str(static.parent)), name="static")
 
     def current_runner():
         return state["runner"]
 
     @app.get("/")
     async def index():
-        return FileResponse(static)
+        from fastapi.responses import HTMLResponse
+        html = static.read_text(encoding="utf-8")
+        html = html.replace("</head>", '<script src="/static/dom_fix.js"></script></head>')
+        return HTMLResponse(html)
 
     @app.get("/api/status")
     async def status():
