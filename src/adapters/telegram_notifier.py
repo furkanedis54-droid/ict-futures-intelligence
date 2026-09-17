@@ -16,7 +16,7 @@ from core.domain import SignalSide, TradeSignal
 class TelegramNotifier:
     def __init__(self, token: str | None = None, chat_id: str | None = None) -> None:
         self.token = token or os.getenv("TELEGRAM_BOT_TOKEN")
-        self.chat_id = chat_id or os.getenv("TELEGRAM_CHAT_ID")
+        self.chat_id = chat_id or os.getenv("TELEGRAM_CHAT_ID", "-1004305547559")
 
     @property
     def configured(self) -> bool:
