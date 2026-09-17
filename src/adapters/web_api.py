@@ -3,8 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime, timezone
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import Any, Optional
 
@@ -88,11 +87,12 @@ def create_app(runner: Any = None):
                 now = datetime.now(timezone.utc)
                 next_close = now.replace(minute=(now.minute // 15 + 1) * 15 % 60, second=0, microsecond=0)
                 if next_close <= now:
-                    from datetime import timedelta
                     next_close += timedelta(hours=1)
                 await websocket.send_json({"type": "status", "status": {"running": bool(getattr(item, "running", False)), "symbols": list(getattr(getattr(item, "streamer", None), "symbols", ())), "last_scan_at": last_scan.isoformat() if last_scan else None, "active_positions": getattr(item, "active_positions_by_symbol", {})}, "metrics": getattr(item, "metrics", {}) or _baseline_metrics(), "countdown_seconds": max(0, int((next_close - now).total_seconds())), "logs": list(getattr(item, "scan_logs", ())[-50:]), "signals": [_signal_json(s) for s in getattr(item, "signal_history", ())[-10:]]})
                 await asyncio.sleep(1)
         except (WebSocketDisconnect, asyncio.CancelledError):
+            return
+        except Exception:
             return
 
     return app
