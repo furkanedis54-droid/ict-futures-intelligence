@@ -1,6 +1,7 @@
 """Immutable domain contracts."""
 
 from .contracts import Candlestick, DataValidationResult
+from .imbalance import FVGStatus, FVGType, FairValueGap
 from .liquidity import (
     LiquidityPool,
     LiquiditySweep,
@@ -22,6 +23,9 @@ __all__ = [
     "Candlestick",
     "DataValidationResult",
     "DealingRange",
+    "FVGStatus",
+    "FVGType",
+    "FairValueGap",
     "LiquidityPool",
     "LiquiditySweep",
     "LiquidityType",
