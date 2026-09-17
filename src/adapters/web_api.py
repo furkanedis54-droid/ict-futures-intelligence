@@ -79,6 +79,9 @@ def create_app(runner: Any = None):
     async def live(websocket: WebSocket):
         await websocket.accept()
         try:
+            item = current_runner()
+            symbols = list(getattr(item, "symbols", getattr(getattr(item, "streamer", None), "symbols", ())))
+            await websocket.send_json({"type": "INIT_STATE", "active_symbols_count": len(symbols), "status": {"symbols": symbols}, "metrics": getattr(item, "metrics", {}) or _baseline_metrics()})
             while True:
                 item = current_runner()
                 last_scan = getattr(item, "last_scan_at", None)

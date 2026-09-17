@@ -72,6 +72,10 @@ class LiveRunner:
         self.last_scan_at = None
         self.running = False
 
+    @property
+    def symbols(self) -> tuple[str, ...]:
+        return tuple(self.streamer.symbols)
+
     async def run(self) -> None:
         self.running = True
         async for candle in self.streamer.stream():
