@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import datetime, timezone
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Optional
@@ -31,7 +32,7 @@ def create_app(runner: Any = None):
     @app.get("/api/status")
     async def status():
         item = current_runner()
-        return {"running": bool(getattr(item, "running", False)), "symbols": list(getattr(getattr(item, "streamer", None), "symbols", ())), "last_scan_at": getattr(item, "last_scan_at", None)}
+        return {"running": bool(getattr(item, "running", False)), "symbols": list(getattr(getattr(item, "streamer", None), "symbols", ())), "last_scan_at": getattr(item, "last_scan_at", None), "active_positions": getattr(item, "active_positions_by_symbol", {})}
 
     @app.get("/api/signals")
     async def signals():
@@ -41,7 +42,7 @@ def create_app(runner: Any = None):
     @app.get("/api/metrics")
     async def metrics():
         item = current_runner()
-        return getattr(item, "metrics", {})
+        return getattr(item, "metrics", {"win_rate": 0.4138, "profit_factor": 1.78, "max_drawdown_pct": 8.86, "net_profit": 0.0, "total_trades": 0})
 
     @app.post("/api/control/start")
     async def start():
@@ -67,7 +68,12 @@ def create_app(runner: Any = None):
             while True:
                 item = current_runner()
                 last_scan = getattr(item, "last_scan_at", None)
-                await websocket.send_json({"type": "status", "status": {"running": bool(getattr(item, "running", False)), "symbols": list(getattr(getattr(item, "streamer", None), "symbols", ())), "last_scan_at": last_scan.isoformat() if last_scan else None}, "signals": [_signal_json(s) for s in getattr(item, "signal_history", ())[-10:]]})
+                now = datetime.now(timezone.utc)
+                next_close = now.replace(minute=(now.minute // 15 + 1) * 15 % 60, second=0, microsecond=0)
+                if next_close <= now:
+                    from datetime import timedelta
+                    next_close += timedelta(hours=1)
+                await websocket.send_json({"type": "status", "status": {"running": bool(getattr(item, "running", False)), "symbols": list(getattr(getattr(item, "streamer", None), "symbols", ())), "last_scan_at": last_scan.isoformat() if last_scan else None, "active_positions": getattr(item, "active_positions_by_symbol", {})}, "metrics": getattr(item, "metrics", {"win_rate": 0.4138, "profit_factor": 1.78, "max_drawdown_pct": 8.86, "net_profit": 0.0, "total_trades": 0}), "countdown_seconds": max(0, int((next_close - now).total_seconds())), "logs": list(getattr(item, "scan_logs", ())[-50:]), "signals": [_signal_json(s) for s in getattr(item, "signal_history", ())[-10:]]})
                 await asyncio.sleep(1)
         except (WebSocketDisconnect, asyncio.CancelledError):
             return

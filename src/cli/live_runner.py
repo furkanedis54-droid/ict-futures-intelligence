@@ -61,6 +61,9 @@ class LiveRunner:
         self.confluence_engine = self.confluence
         self._notified: set[tuple] = set()
         self.signal_history = []
+        self.scan_logs: list[dict] = []
+        self.active_positions_by_symbol: dict[str, int] = {}
+        self.metrics: dict = {}
         self.last_scan_at = None
         self.running = False
 
@@ -76,6 +79,7 @@ class LiveRunner:
                 "Candle closed. Scanning %d symbols...",
                 len(self.streamer.symbols),
             )
+            self.scan_logs.append({"symbol": candle.symbol, "available_at": candle.available_at.isoformat(), "message": "Candle closed"})
             swings = self.swing_detector.detect_swings(candles)
             breaks = self.break_detector.detect_breaks(candles, swings)
             sweeps = self.sweep_detector.detect_sweeps(candles, [], swings)
@@ -91,6 +95,7 @@ class LiveRunner:
                 max(0, len(self.streamer.symbols) - len(self.candles_by_symbol)),
                 len(signals),
             )
+            self.scan_logs.append({"symbol": candle.symbol, "available_at": candle.available_at.isoformat(), "message": f"Scan complete; {len(signals)} signal(s)"})
             for signal in signals:
                 key = (signal.symbol, signal.timeframe, signal.side, signal.entry_price, signal.created_at)
                 if key in self._notified:
