@@ -5,6 +5,7 @@ from .liquidity import (
     LiquidityPool,
     LiquiditySweep,
     LiquidityType,
+    PoolStatus,
     SweepType,
 )
 from .structure import (
@@ -24,6 +25,7 @@ __all__ = [
     "LiquidityPool",
     "LiquiditySweep",
     "LiquidityType",
+    "PoolStatus",
     "MarketTrend",
     "StructureBreak",
     "StructureBreakType",

@@ -7,6 +7,7 @@ from core.domain import (
     LiquidityPool,
     LiquiditySweep,
     LiquidityType,
+    PoolStatus,
     SweepType,
     SwingPoint,
     SwingType,
@@ -82,7 +83,7 @@ class LiquiditySweepDetector:
 
             for pool in formed_pools:
                 if (
-                    pool.is_swept
+                    pool.status is not PoolStatus.ACTIVE
                     or pool in consumed_pools
                     or any(
                         swing in consumed_swings for swing in pool.swing_points

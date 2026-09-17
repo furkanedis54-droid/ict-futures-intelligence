@@ -20,6 +20,12 @@ class SweepType(str, Enum):
     SSL_SWEEP = "SSL_SWEEP"
 
 
+class PoolStatus(str, Enum):
+    ACTIVE = "ACTIVE"
+    SWEPT = "SWEPT"
+    INVALIDATED = "INVALIDATED"
+
+
 def _require_utc(value: datetime, field_name: str) -> None:
     if not isinstance(value, datetime):
         raise TypeError(f"{field_name} must be a datetime")
@@ -39,7 +45,8 @@ class LiquidityPool:
     level_price: float
     swing_points: Tuple[SwingPoint, ...]
     created_at: datetime
-    is_swept: bool = False
+    status: PoolStatus = PoolStatus.ACTIVE
+    resolved_at: Optional[datetime] = None
 
     def __post_init__(self) -> None:
         if not self.symbol:
@@ -78,8 +85,22 @@ class LiquidityPool:
             swing.confirmed_at for swing in self.swing_points
         ):
             raise ValueError("created_at must match the latest confirmation")
-        if not isinstance(self.is_swept, bool):
-            raise TypeError("is_swept must be a bool")
+        if not isinstance(self.status, PoolStatus):
+            raise TypeError("status must be a PoolStatus")
+        if self.status is PoolStatus.ACTIVE:
+            if self.resolved_at is not None:
+                raise ValueError("an ACTIVE pool cannot have resolved_at")
+        else:
+            if self.resolved_at is None:
+                raise ValueError("a resolved pool requires resolved_at")
+            _require_utc(self.resolved_at, "resolved_at")
+            if self.resolved_at < self.created_at:
+                raise ValueError("resolved_at cannot precede created_at")
+
+    @property
+    def is_swept(self) -> bool:
+        """Compatibility view derived from the canonical lifecycle status."""
+        return self.status is PoolStatus.SWEPT
 
 
 @dataclass(frozen=True, slots=True)
