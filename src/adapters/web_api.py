@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+import csv
+import io
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import Any, Optional
@@ -51,6 +53,16 @@ def create_app(runner: Any = None):
         candles = [candle for candle in candles if candle.timeframe == interval]
         return [{"time": int(candle.event_time.timestamp()), "open": candle.open, "high": candle.high, "low": candle.low, "close": candle.close} for candle in candles[-limit:]]
 
+    @app.get("/api/export.csv")
+    async def export_csv():
+        item = current_runner(); journal = getattr(item, "journal", None)
+        output = io.StringIO(); writer = csv.writer(output)
+        writer.writerow(["id","symbol","direction","entry_price","stop_loss","tp1","tp2","rr_ratio","timestamp","status"])
+        if journal and hasattr(journal, "all_signals"):
+            for row in journal.all_signals(): writer.writerow([row[k] for k in ("id","symbol","direction","entry_price","stop_loss","tp1","tp2","rr_ratio","timestamp","status")])
+        from fastapi.responses import Response
+        return Response(output.getvalue(), media_type="text/csv", headers={"Content-Disposition":"attachment; filename=trade_journal.csv"})
+
     @app.get("/api/metrics")
     async def metrics():
         item = current_runner()
@@ -88,7 +100,9 @@ def create_app(runner: Any = None):
                 next_close = now.replace(minute=(now.minute // 15 + 1) * 15 % 60, second=0, microsecond=0)
                 if next_close <= now:
                     next_close += timedelta(hours=1)
-                await websocket.send_json({"type": "status", "status": {"running": bool(getattr(item, "running", False)), "symbols": list(getattr(getattr(item, "streamer", None), "symbols", ())), "last_scan_at": last_scan.isoformat() if last_scan else None, "active_positions": getattr(item, "active_positions_by_symbol", {})}, "metrics": getattr(item, "metrics", {}) or _baseline_metrics(), "countdown_seconds": max(0, int((next_close - now).total_seconds())), "logs": list(getattr(item, "scan_logs", ())[-50:]), "signals": [_signal_json(s) for s in getattr(item, "signal_history", ())[-10:]]})
+                symbols = list(getattr(item, "symbols", getattr(getattr(item, "streamer", None), "symbols", ())))
+                tickers = [{"symbol": symbol, "price": (getattr(item, "candles_by_symbol", {}).get(symbol, [])[-1].close if getattr(item, "candles_by_symbol", {}).get(symbol) else None), "status": "Scanning"} for symbol in symbols]
+                await websocket.send_json({"type": "status", "status": {"running": bool(getattr(item, "running", False)), "symbols": symbols, "last_scan_at": last_scan.isoformat() if last_scan else None, "active_positions": getattr(item, "active_positions_by_symbol", {})}, "metrics": getattr(item, "metrics", {}) or _baseline_metrics(), "countdown_seconds": max(0, int((next_close - now).total_seconds())), "tickers": tickers, "recent_sweeps": [], "logs": list(getattr(item, "scan_logs", ())[-50:]), "signals": [_signal_json(s) for s in getattr(item, "signal_history", ())[-10:]]})
                 await asyncio.sleep(1)
         except (WebSocketDisconnect, asyncio.CancelledError):
             return
@@ -103,4 +117,4 @@ def _baseline_metrics() -> dict[str, float | int]:
 
 
 def _signal_json(signal: Any) -> dict[str, Any]:
-    return {"symbol": signal.symbol, "side": signal.side.value, "entry_price": signal.entry_price, "stop_loss": signal.stop_loss, "take_profit": signal.take_profit, "risk_reward_ratio": signal.risk_reward_ratio, "created_at": signal.created_at.isoformat(), "status": getattr(signal.status, "value", signal.status)}
+    return {"symbol": signal.symbol, "side": signal.side.value, "timeframe": signal.timeframe, "entry_price": signal.entry_price, "stop_loss": signal.stop_loss, "take_profit": signal.take_profit, "tp2": getattr(signal, "take_profit_2", signal.take_profit), "risk_reward_ratio": signal.risk_reward_ratio, "created_at": signal.created_at.isoformat(), "status": getattr(signal.status, "value", signal.status), "confluence_score": getattr(signal, "confluence_score", 0.0), "htf_trend_aligned": getattr(signal, "htf_trend_aligned", False), "htf_key_zone_aligned": getattr(signal, "htf_key_zone_aligned", False)}
