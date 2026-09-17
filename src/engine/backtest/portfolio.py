@@ -37,6 +37,7 @@ class PortfolioTracker:
         self._position_ids: set[str] = set()
         self._history: List[PortfolioState] = []
         self._marks: dict[str, float] = {}
+        self._all_positions: List[Position] = []
 
     def open_position(self, order: Order, candle: Candlestick) -> Position:
         if order.status is not OrderStatus.FILLED:
@@ -72,6 +73,7 @@ class PortfolioTracker:
             opened_at=order.filled_at,
         )
         self._open_positions.append(position)
+        self._all_positions.append(position)
         self._position_ids.add(order.order_id)
         return position
 
@@ -120,6 +122,8 @@ class PortfolioTracker:
                     realized_pnl=pnl,
                 )
                 self._balance += pnl
+                position_index = self._all_positions.index(position)
+                self._all_positions[position_index] = closed
                 continue
             remaining.append(position)
         self._open_positions = remaining
@@ -151,3 +155,8 @@ class PortfolioTracker:
     @property
     def history(self) -> Tuple[PortfolioState, ...]:
         return tuple(self._history)
+
+    @property
+    def positions(self) -> Tuple[Position, ...]:
+        """All positions in deterministic opening order, including closed ones."""
+        return tuple(self._all_positions)

@@ -1,0 +1,171 @@
+from datetime import datetime, timedelta, timezone
+
+import pytest
+
+from core.domain import (
+    Candlestick,
+    PerformanceMetrics,
+    PortfolioState,
+    Position,
+    PositionSide,
+    PositionStatus,
+    SignalSide,
+    TradeSignal,
+)
+from engine.backtest import DeterministicBacktestEngine, compute_metrics
+
+
+START = datetime(2026, 9, 17, 0, 0, tzinfo=timezone.utc)
+
+
+def candle(
+    index: int,
+    *,
+    open_price: float,
+    high: float,
+    low: float,
+    close: float,
+) -> Candlestick:
+    event_time = START + timedelta(hours=index)
+    return Candlestick(
+        symbol="BTCUSDT",
+        timeframe="1h",
+        event_time=event_time,
+        available_at=event_time + timedelta(hours=1),
+        open=open_price,
+        high=high,
+        low=low,
+        close=close,
+        volume=100.0,
+    )
+
+
+def closed_position(
+    position_id: str,
+    pnl: float,
+    *,
+    opened_index: int,
+    closed_index: int,
+) -> Position:
+    return Position(
+        position_id=position_id,
+        symbol="BTCUSDT",
+        side=PositionSide.LONG,
+        entry_price=100.0,
+        size=10.0,
+        stop_loss=90.0,
+        take_profit=120.0,
+        opened_at=START + timedelta(hours=opened_index),
+        closed_at=START + timedelta(hours=closed_index),
+        exit_price=100.0 + pnl / 10.0,
+        status=PositionStatus.CLOSED,
+        realized_pnl=pnl,
+    )
+
+
+def state(timestamp_index: int, equity: float) -> PortfolioState:
+    return PortfolioState(
+        timestamp=START + timedelta(hours=timestamp_index),
+        balance=equity,
+        equity=equity,
+        free_margin=equity,
+        open_positions=(),
+    )
+
+
+def test_metrics_drawdown_profit_factor_and_expectancy_are_deterministic() -> None:
+    positions = [
+        closed_position("win", 200.0, opened_index=1, closed_index=2),
+        closed_position("loss", -100.0, opened_index=3, closed_index=4),
+    ]
+    curve = [
+        state(0, 10_000.0),
+        state(1, 10_200.0),
+        state(2, 9_900.0),
+        state(3, 10_100.0),
+    ]
+
+    metrics = compute_metrics(curve, positions)
+
+    assert metrics.total_trades == 2
+    assert metrics.winning_trades == 1
+    assert metrics.losing_trades == 1
+    assert metrics.win_rate == pytest.approx(0.5)
+    assert metrics.profit_factor == pytest.approx(2.0)
+    assert metrics.net_profit == pytest.approx(100.0)
+    assert metrics.max_drawdown_amount == pytest.approx(300.0)
+    assert metrics.max_drawdown_pct == pytest.approx(300.0 / 10_200.0)
+    assert metrics.expectancy_r == pytest.approx(0.5)
+
+
+class OneShotStrategy:
+    """Test strategy proving the orchestrator supplies only candle prefixes."""
+
+    def __init__(self, signal: TradeSignal) -> None:
+        self.signal = signal
+        self.prefix_lengths: list[int] = []
+        self.as_of_values: list[datetime] = []
+
+    def generate_signals(self, candles, sweeps, breaks, fvgs, obs, as_of=None):
+        self.prefix_lengths.append(len(candles))
+        self.as_of_values.append(as_of)
+        if as_of is not None and as_of >= self.signal.created_at:
+            return [self.signal]
+        return []
+
+
+def test_backtest_runs_one_candle_at_a_time_and_executes_trade() -> None:
+    trigger = candle(
+        0, open_price=101.0, high=103.0, low=99.0, close=102.0
+    )
+    signal = TradeSignal(
+        symbol="BTCUSDT",
+        timeframe="1h",
+        side=SignalSide.BUY,
+        entry_price=100.0,
+        stop_loss=90.0,
+        take_profit=120.0,
+        risk_reward_ratio=2.0,
+        trigger_candle=trigger,
+        created_at=trigger.available_at,
+    )
+    strategy = OneShotStrategy(signal)
+    candles = [
+        trigger,
+        candle(1, open_price=101.0, high=105.0, low=99.0, close=103.0),
+        candle(2, open_price=110.0, high=121.0, low=108.0, close=118.0),
+    ]
+
+    result = DeterministicBacktestEngine(
+        strategy_engine=strategy,
+        initial_balance=10_000.0,
+        risk_per_trade_pct=0.01,
+    ).run_backtest(candles)
+
+    assert strategy.prefix_lengths == [1, 2, 3]
+    assert strategy.as_of_values == [item.available_at for item in candles]
+    assert len(result.generated_signals) == 1
+    assert len(result.executed_trades) == 1
+    assert result.executed_trades[0].status is PositionStatus.CLOSED
+    assert result.metrics.net_profit == pytest.approx(200.0)
+    assert result.equity_curve[-1].balance == pytest.approx(10_200.0)
+
+
+def test_backtest_rejects_non_chronological_candles_without_future_repair() -> None:
+    candles = [
+        candle(1, open_price=100.0, high=102.0, low=98.0, close=101.0),
+        candle(0, open_price=101.0, high=103.0, low=99.0, close=100.0),
+    ]
+
+    with pytest.raises(ValueError, match="OUT_OF_ORDER"):
+        DeterministicBacktestEngine().run_backtest(candles)
+
+
+def test_result_contract_is_immutable() -> None:
+    result = DeterministicBacktestEngine().run_backtest(
+        [candle(0, open_price=100.0, high=102.0, low=98.0, close=101.0)]
+    )
+
+    assert isinstance(result.metrics, PerformanceMetrics)
+    with pytest.raises(AttributeError):
+        result.equity_curve.append(state(1, 10_000.0))  # type: ignore[attr-defined]

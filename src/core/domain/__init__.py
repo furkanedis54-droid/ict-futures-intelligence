@@ -1,6 +1,7 @@
 """Immutable domain contracts."""
 
 from .contracts import Candlestick, DataValidationResult
+from .backtest import BacktestResult, PerformanceMetrics
 from .execution import Order, OrderStatus, OrderType
 from .imbalance import (
     BreakerBlock,
@@ -42,6 +43,7 @@ __all__ = [
     "BreakerBlock",
     "BreakerStatus",
     "BreakerType",
+    "BacktestResult",
     "DataValidationResult",
     "DealingRange",
     "FVGStatus",
@@ -51,6 +53,7 @@ __all__ = [
     "LiquiditySweep",
     "LiquidityType",
     "PoolStatus",
+    "PerformanceMetrics",
     "Position",
     "PositionSide",
     "PositionStatus",
