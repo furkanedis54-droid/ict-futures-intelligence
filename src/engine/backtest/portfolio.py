@@ -160,3 +160,8 @@ class PortfolioTracker:
     def positions(self) -> Tuple[Position, ...]:
         """All positions in deterministic opening order, including closed ones."""
         return tuple(self._all_positions)
+
+    @property
+    def open_positions(self) -> Tuple[Position, ...]:
+        """Currently open positions, exposed as an immutable snapshot."""
+        return tuple(self._open_positions)

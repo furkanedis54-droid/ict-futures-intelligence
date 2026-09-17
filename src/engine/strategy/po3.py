@@ -29,6 +29,34 @@ PointOfInterest = Union[FairValueGap, OrderBlock]
 class PO3StrategyEngine:
     """Generate pending PO3 proposals only from fully available confluence."""
 
+    def __init__(self, *, min_rr: float = 1.5, po3_lookback: int = 20) -> None:
+        if not isfinite(min_rr) or min_rr <= 0:
+            raise ValueError("min_rr must be finite and positive")
+        if not isinstance(po3_lookback, int) or isinstance(po3_lookback, bool) or po3_lookback <= 0:
+            raise ValueError("po3_lookback must be a positive integer")
+        self._min_rr = min_rr
+        self._po3_lookback = po3_lookback
+        self._last_raw_candidates = 0
+        self._last_rr_rejected = 0
+        self._last_raw_candidate_keys: tuple[tuple, ...] = ()
+        self._last_rr_rejected_keys: tuple[tuple, ...] = ()
+
+    @property
+    def last_raw_candidates(self) -> int:
+        return self._last_raw_candidates
+
+    @property
+    def last_rr_rejected(self) -> int:
+        return self._last_rr_rejected
+
+    @property
+    def last_raw_candidate_keys(self) -> tuple[tuple, ...]:
+        return self._last_raw_candidate_keys
+
+    @property
+    def last_rr_rejected_keys(self) -> tuple[tuple, ...]:
+        return self._last_rr_rejected_keys
+
     def generate_signals(
         self,
         candles: List[Candlestick],
@@ -36,10 +64,15 @@ class PO3StrategyEngine:
         breaks: List[StructureBreak],
         fvgs: List[FairValueGap],
         obs: List[OrderBlock],
-        min_rr: float = 2.0,
+        min_rr: Optional[float] = None,
         as_of: Optional[datetime] = None,
     ) -> List[TradeSignal]:
-        if not isfinite(min_rr) or min_rr <= 0:
+        self._last_raw_candidates = 0
+        self._last_rr_rejected = 0
+        raw_keys: set[tuple] = set()
+        rr_keys: set[tuple] = set()
+        effective_min_rr = self._min_rr if min_rr is None else min_rr
+        if not isfinite(effective_min_rr) or effective_min_rr <= 0:
             raise ValueError("min_rr must be finite and positive")
         if as_of is not None:
             self._require_utc(as_of, "as_of")
@@ -110,6 +143,7 @@ class PO3StrategyEngine:
                 if item.direction is direction
                 and item.event_time > sweep.event_time
                 and item.confirmed_at > sweep.confirmed_at
+                and self._within_lookback(sweep, item, candles)
             ]
             produced = False
             for structure_break in sorted(
@@ -122,6 +156,7 @@ class PO3StrategyEngine:
                     structure_break,
                     eligible_fvgs,
                     eligible_obs,
+                    candles,
                 )
                 proposals = []
                 for poi in candidates:
@@ -132,8 +167,15 @@ class PO3StrategyEngine:
                         poi,
                         candles_by_availability,
                     )
-                    if proposal is not None and proposal.risk_reward_ratio >= min_rr:
+                    if proposal is not None:
+                        self._last_raw_candidates += 1
+                        proposal_key = self._proposal_key(proposal)
+                        raw_keys.add(proposal_key)
+                    if proposal is not None and proposal.risk_reward_ratio >= effective_min_rr:
                         proposals.append(proposal)
+                    elif proposal is not None:
+                        self._last_rr_rejected += 1
+                        rr_keys.add(proposal_key)
                 if proposals:
                     signals.append(
                         max(
@@ -148,15 +190,46 @@ class PO3StrategyEngine:
                     break
             if produced:
                 continue
+        self._last_raw_candidate_keys = tuple(sorted(raw_keys, key=repr))
+        self._last_rr_rejected_keys = tuple(sorted(rr_keys, key=repr))
+        self._last_raw_candidates = len(self._last_raw_candidate_keys)
+        self._last_rr_rejected = len(self._last_rr_rejected_keys)
         return signals
 
     @staticmethod
+    def _proposal_key(signal: TradeSignal) -> tuple:
+        return (
+            signal.symbol,
+            signal.timeframe,
+            signal.side.value,
+            signal.entry_price,
+            signal.stop_loss,
+            signal.take_profit,
+            signal.created_at,
+            signal.setup_type,
+        )
+
+    def _within_lookback(
+        self,
+        sweep: LiquiditySweep,
+        structure_break: StructureBreak,
+        candles: List[Candlestick],
+    ) -> bool:
+        try:
+            sweep_index = candles.index(sweep.sweeping_candle)
+            break_index = candles.index(structure_break.breaking_candle)
+        except ValueError:
+            return False
+        return 0 < break_index - sweep_index <= self._po3_lookback
+
     def _compatible_pois(
+        self,
         side: SignalSide,
         sweep: LiquiditySweep,
         structure_break: StructureBreak,
         fvgs: List[FairValueGap],
         obs: List[OrderBlock],
+        candles: List[Candlestick],
     ) -> List[PointOfInterest]:
         expected_fvg = (
             FVGType.BULLISH if side is SignalSide.BUY else FVGType.BEARISH
@@ -173,6 +246,11 @@ class PO3StrategyEngine:
             and sweep.confirmed_at <= block.created_at
             and block.triggering_break == structure_break
         )
+        sweep_index = candles.index(sweep.sweeping_candle)
+        candidates = [
+            poi for poi in candidates
+            if self._poi_within_lookback(poi, sweep_index, candles)
+        ]
         return sorted(
             candidates,
             key=lambda poi: (
@@ -180,6 +258,19 @@ class PO3StrategyEngine:
                 0 if isinstance(poi, FairValueGap) else 1,
             ),
         )
+
+    def _poi_within_lookback(
+        self,
+        poi: PointOfInterest,
+        sweep_index: int,
+        candles: List[Candlestick],
+    ) -> bool:
+        poi_index = next(
+            (index for index, candle in enumerate(candles)
+             if candle.available_at == poi.created_at),
+            None,
+        )
+        return poi_index is not None and 0 <= poi_index - sweep_index <= self._po3_lookback
 
     @staticmethod
     def _build_proposal(

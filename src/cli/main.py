@@ -1,5 +1,14 @@
 """Command-line entry point for deterministic candle backtests."""
 
+import os
+import sys
+
+# Ensure repository root is in sys.path
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")))
+_SRC_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if _SRC_ROOT not in sys.path:
+    sys.path.insert(0, _SRC_ROOT)
+
 import argparse
 import csv
 from datetime import datetime
@@ -10,7 +19,10 @@ from typing import Any, Optional
 from core.domain import Candlestick, BacktestResult
 from engine.backtest import DeterministicBacktestEngine
 
-from .formatter import print_result, result_to_json
+try:
+    from .formatter import print_result, result_to_json
+except ImportError:  # Supports direct ``python src/cli/main.py`` execution.
+    from cli.formatter import print_result, result_to_json
 
 
 def create_parser() -> argparse.ArgumentParser:
@@ -22,8 +34,29 @@ def create_parser() -> argparse.ArgumentParser:
     parser.add_argument("--htf-data-path", help="Optional HTF CSV or JSON path")
     parser.add_argument("--symbol", default="BTCUSDT")
     parser.add_argument("--timeframe", default="1h")
+    parser.add_argument("--htf-timeframe", default="4h")
+    parser.add_argument(
+        "--require-htf",
+        "--htf-require",
+        dest="require_htf",
+        action="store_true",
+        help="Require HTF trend alignment when HTF data is supplied (default).",
+    )
+    parser.add_argument(
+        "--no-require-htf",
+        "--no-htf-require",
+        dest="require_htf",
+        action="store_false",
+        help="Keep LTF signals even when HTF trend alignment is absent.",
+    )
+    parser.set_defaults(require_htf=True)
     parser.add_argument("--initial-balance", type=float, default=10000.0)
     parser.add_argument("--risk-pct", type=float, default=0.01)
+    parser.add_argument("--swing-left", type=int, default=2)
+    parser.add_argument("--swing-right", type=int, default=2)
+    parser.add_argument("--liquidity-lookback", type=int, default=50)
+    parser.add_argument("--po3-lookback", type=int, default=20)
+    parser.add_argument("--min-rr", type=float, default=1.5)
     parser.add_argument("--output-json", help="Optional JSON report output path")
     return parser
 
@@ -43,13 +76,32 @@ def run_from_args(args: argparse.Namespace) -> BacktestResult:
         htf_candles = load_candles(
             Path(args.htf_data_path),
             symbol=args.symbol,
-            timeframe=None,
+            timeframe=args.htf_timeframe,
         )
-    result = DeterministicBacktestEngine(
+    engine = DeterministicBacktestEngine(
         initial_balance=args.initial_balance,
         risk_per_trade_pct=args.risk_pct,
-    ).run_backtest(candles, htf_candles)
+        require_htf_alignment=args.require_htf,
+        swing_left=args.swing_left,
+        swing_right=args.swing_right,
+        liquidity_lookback=args.liquidity_lookback,
+        po3_lookback=args.po3_lookback,
+        min_rr=args.min_rr,
+    )
+    result = engine.run_backtest(candles, htf_candles)
     print_result(result)
+    # The engine counters are stage-level diagnostics, not a trading signal.
+    diagnostics = engine.last_diagnostics
+    print(
+        "Signal Diagnostics\n"
+        f"Raw PO3 Signals : {diagnostics['raw_po3_signals']}\n"
+        f"HTF Filtered    : {diagnostics['htf_filtered']}\n"
+        f"R:R Filtered    : {diagnostics['rr_filtered']}\n"
+        f"Swing Highs     : {diagnostics['swing_highs']}\n"
+        f"Swing Lows      : {diagnostics['swing_lows']}\n"
+        f"Liquidity Sweeps: {diagnostics['liquidity_sweeps']}\n"
+        f"MSS Events      : {diagnostics['mss_events']}"
+    )
     if args.output_json:
         Path(args.output_json).write_text(
             result_to_json(result), encoding="utf-8"
@@ -94,8 +146,8 @@ def _record_to_candle(
 ) -> Candlestick:
     if not isinstance(record, dict):
         raise ValueError("each candle record must be an object")
-    record_symbol = str(record.get("symbol", symbol))
-    record_timeframe = str(record.get("timeframe", timeframe or ""))
+    record_symbol = str(record.get("symbol") or symbol)
+    record_timeframe = str(record.get("timeframe") or timeframe or "")
     if not record_timeframe:
         raise ValueError("timeframe is required in data or CLI arguments")
     if record_symbol != symbol:

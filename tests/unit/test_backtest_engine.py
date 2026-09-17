@@ -136,11 +136,12 @@ def test_backtest_runs_one_candle_at_a_time_and_executes_trade() -> None:
         candle(2, open_price=110.0, high=121.0, low=108.0, close=118.0),
     ]
 
-    result = DeterministicBacktestEngine(
+    engine = DeterministicBacktestEngine(
         strategy_engine=strategy,
         initial_balance=10_000.0,
         risk_per_trade_pct=0.01,
-    ).run_backtest(candles)
+    )
+    result = engine.run_backtest(candles)
 
     assert strategy.prefix_lengths == [1, 2, 3]
     assert strategy.as_of_values == [item.available_at for item in candles]
@@ -149,6 +150,15 @@ def test_backtest_runs_one_candle_at_a_time_and_executes_trade() -> None:
     assert result.executed_trades[0].status is PositionStatus.CLOSED
     assert result.metrics.net_profit == pytest.approx(200.0)
     assert result.equity_curve[-1].balance == pytest.approx(10_200.0)
+    assert engine.last_diagnostics == {
+        "raw_po3_signals": 1,
+        "htf_filtered": 0,
+        "rr_filtered": 0,
+        "swing_highs": 0,
+        "swing_lows": 0,
+        "liquidity_sweeps": 0,
+        "mss_events": 0,
+    }
 
 
 def test_backtest_rejects_non_chronological_candles_without_future_repair() -> None:

@@ -136,17 +136,30 @@ class MultiTimeframeConfluenceEngine:
             (item for item in swings if item.swing_type is SwingType.SWING_LOW),
             key=lambda item: (item.confirmed_at, item.event_time, item.bar_index),
         )
-        if len(highs) < 2 or len(lows) < 2:
-            return MarketTrend.NEUTRAL
-        highs_rising = highs[-1].price > highs[-2].price
-        lows_rising = lows[-1].price > lows[-2].price
-        if highs_rising and lows_rising:
-            return MarketTrend.BULLISH
-        highs_falling = highs[-1].price < highs[-2].price
-        lows_falling = lows[-1].price < lows[-2].price
-        if highs_falling and lows_falling:
-            return MarketTrend.BEARISH
-        return MarketTrend.NEUTRAL
+        trend = MarketTrend.NEUTRAL
+        if len(highs) >= 2 and len(lows) >= 2:
+            highs_rising = highs[-1].price > highs[-2].price
+            lows_rising = lows[-1].price > lows[-2].price
+            if highs_rising and lows_rising:
+                trend = MarketTrend.BULLISH
+            else:
+                highs_falling = highs[-1].price < highs[-2].price
+                lows_falling = lows[-1].price < lows[-2].price
+                if highs_falling and lows_falling:
+                    trend = MarketTrend.BEARISH
+        # With an incomplete HTF history, use the latest *confirmed* swing as
+        # a conservative directional proxy. The caller has already applied
+        # the point-in-time confirmation cutoff.
+        if trend is MarketTrend.NEUTRAL and swings:
+            latest = max(
+                swings,
+                key=lambda item: (item.confirmed_at, item.event_time, item.bar_index),
+            )
+            if latest.swing_type is SwingType.SWING_HIGH:
+                return MarketTrend.BULLISH
+            if latest.swing_type is SwingType.SWING_LOW:
+                return MarketTrend.BEARISH
+        return trend
 
     @staticmethod
     def _trend_matches_signal(trend: MarketTrend, side: SignalSide) -> bool:

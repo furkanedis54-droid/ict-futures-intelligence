@@ -1,5 +1,14 @@
 """Human-readable and JSON-safe backtest result formatting."""
 
+import os
+import sys
+
+# Ensure repository root is in sys.path
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")))
+_SRC_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if _SRC_ROOT not in sys.path:
+    sys.path.insert(0, _SRC_ROOT)
+
 from dataclasses import asdict
 from datetime import datetime
 import json

@@ -16,6 +16,8 @@ def test_cli_argument_defaults_and_overrides() -> None:
     defaults = parse_args(["--data-path", "candles.csv"])
     assert defaults.symbol == "BTCUSDT"
     assert defaults.timeframe == "1h"
+    assert defaults.htf_timeframe == "4h"
+    assert defaults.require_htf is True
     assert defaults.initial_balance == 10000.0
     assert defaults.risk_pct == 0.01
 
@@ -29,6 +31,8 @@ def test_cli_argument_defaults_and_overrides() -> None:
             "ETHUSDT",
             "--timeframe",
             "15m",
+            "--htf-timeframe",
+            "1h",
             "--initial-balance",
             "2500",
             "--risk-pct",
@@ -40,9 +44,14 @@ def test_cli_argument_defaults_and_overrides() -> None:
     assert custom.htf_data_path == "htf.csv"
     assert custom.symbol == "ETHUSDT"
     assert custom.timeframe == "15m"
+    assert custom.htf_timeframe == "1h"
+    assert custom.require_htf is True
     assert custom.initial_balance == 2500.0
     assert custom.risk_pct == 0.02
     assert custom.output_json == "result.json"
+
+    disabled = parse_args(["--data-path", "candles.csv", "--no-htf-require"])
+    assert disabled.require_htf is False
 
 
 def test_cli_csv_runs_end_to_end_and_writes_json(
