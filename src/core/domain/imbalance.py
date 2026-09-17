@@ -6,6 +6,9 @@ from enum import Enum
 from math import isfinite
 from typing import Optional
 
+from .contracts import Candlestick
+from .structure import MarketTrend, StructureBreak
+
 
 class FVGType(str, Enum):
     BULLISH = "BULLISH"
@@ -16,6 +19,17 @@ class FVGStatus(str, Enum):
     UNMITIGATED = "UNMITIGATED"
     PARTIALLY_MITIGATED = "PARTIALLY_MITIGATED"
     FULLY_MITIGATED = "FULLY_MITIGATED"
+
+
+class OBType(str, Enum):
+    BULLISH = "BULLISH"
+    BEARISH = "BEARISH"
+
+
+class OBStatus(str, Enum):
+    ACTIVE = "ACTIVE"
+    MITIGATED = "MITIGATED"
+    INVALIDATED = "INVALIDATED"
 
 
 def _require_utc(value: datetime, field_name: str) -> None:
@@ -66,3 +80,71 @@ class FairValueGap:
             _require_utc(self.mitigated_at, "mitigated_at")
             if self.mitigated_at <= self.created_at:
                 raise ValueError("mitigated_at must be after created_at")
+
+
+@dataclass(frozen=True, slots=True)
+class OrderBlock:
+    """An opposing candle validated by a confirmed structural break."""
+
+    symbol: str
+    timeframe: str
+    ob_type: OBType
+    high_price: float
+    low_price: float
+    candle: Candlestick
+    triggering_break: StructureBreak
+    created_at: datetime
+    status: OBStatus = OBStatus.ACTIVE
+    resolved_at: Optional[datetime] = None
+
+    def __post_init__(self) -> None:
+        if not self.symbol:
+            raise ValueError("symbol must not be empty")
+        if not self.timeframe:
+            raise ValueError("timeframe must not be empty")
+        if not isinstance(self.ob_type, OBType):
+            raise TypeError("ob_type must be an OBType")
+        if not isinstance(self.status, OBStatus):
+            raise TypeError("status must be an OBStatus")
+        if (
+            not isfinite(self.high_price)
+            or not isfinite(self.low_price)
+            or self.low_price <= 0
+            or self.high_price <= self.low_price
+        ):
+            raise ValueError("OB bounds must be finite, positive, and ordered")
+        if self.high_price != self.candle.high or self.low_price != self.candle.low:
+            raise ValueError("OB bounds must match the source candle")
+        if self.symbol != self.candle.symbol:
+            raise ValueError("symbol must match the source candle")
+        if self.symbol != self.triggering_break.symbol:
+            raise ValueError("symbol must match the triggering break")
+        if self.timeframe != self.candle.timeframe:
+            raise ValueError("timeframe must match the source candle")
+        if self.timeframe != self.triggering_break.timeframe:
+            raise ValueError("timeframe must match the triggering break")
+        expected_direction = (
+            MarketTrend.BULLISH
+            if self.ob_type is OBType.BULLISH
+            else MarketTrend.BEARISH
+        )
+        if self.triggering_break.direction is not expected_direction:
+            raise ValueError("OB type must match the triggering break direction")
+        if self.ob_type is OBType.BULLISH and self.candle.close >= self.candle.open:
+            raise ValueError("a bullish OB requires a bearish source candle")
+        if self.ob_type is OBType.BEARISH and self.candle.close <= self.candle.open:
+            raise ValueError("a bearish OB requires a bullish source candle")
+        if self.candle.event_time >= self.triggering_break.event_time:
+            raise ValueError("the OB candle must precede the triggering break")
+        _require_utc(self.created_at, "created_at")
+        if self.created_at != self.triggering_break.confirmed_at:
+            raise ValueError("created_at must equal triggering break confirmation")
+        if self.status is OBStatus.ACTIVE:
+            if self.resolved_at is not None:
+                raise ValueError("an ACTIVE order block cannot have resolved_at")
+        else:
+            if self.resolved_at is None:
+                raise ValueError("a resolved order block requires resolved_at")
+            _require_utc(self.resolved_at, "resolved_at")
+            if self.resolved_at <= self.created_at:
+                raise ValueError("resolved_at must be after created_at")
