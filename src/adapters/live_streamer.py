@@ -13,7 +13,7 @@ import os
 import sys
 from urllib.parse import urlencode
 from urllib.request import urlopen
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import AsyncIterator, Optional
 
 _SRC_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -89,7 +89,10 @@ class BinanceKlineStreamer:
         event_ms = int(kline["t"])
         close_ms = int(kline.get("T", event_ms))
         event_time = datetime.fromtimestamp(event_ms / 1000, tz=timezone.utc)
-        available_at = datetime.fromtimestamp(close_ms / 1000, tz=timezone.utc)
+        available_at = (
+            datetime.fromtimestamp(close_ms / 1000, tz=timezone.utc)
+            + timedelta(milliseconds=1)
+        )
         return Candlestick(
             symbol=symbol,
             timeframe=interval,

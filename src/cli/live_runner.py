@@ -18,6 +18,7 @@ if _SRC_ROOT not in sys.path:
 from adapters.live_streamer import BinanceKlineStreamer
 from adapters.binance_client import fetch_historical_candles
 from adapters.telegram_notifier import TelegramNotifier
+from data.aggregation import TimeframeAggregator
 from engine.imbalance import FVGDetector, OrderBlockDetector
 from engine.liquidity import LiquiditySweepDetector
 from engine.strategy import PO3StrategyEngine
@@ -65,9 +66,13 @@ class LiveRunner:
         self.strategy_by_symbol: dict[str, PO3StrategyEngine] = {}
         self.confluence = MultiTimeframeConfluenceEngine(self.htf_interval)
         self.confluence_engine = self.confluence
+        self.aggregator = TimeframeAggregator()
         self._notified: set[tuple] = set()
         self.signal_history = []
         self.signal_contexts: dict[tuple, dict] = {}
+        self.notification_statuses: dict[tuple, dict] = {}
+        self.startup_notifications: list[tuple[object, str]] = []
+        self._notification_tasks: set[asyncio.Task] = set()
         self.scan_logs: list[dict] = []
         self.active_positions_by_symbol: dict[str, int] = {}
         self.metrics: dict = {}
@@ -81,6 +86,12 @@ class LiveRunner:
             "signals": 0,
             "warmup_candles": 0,
             "warmup_symbols": 0,
+            "raw_candidates": 0,
+            "rr_rejected": 0,
+            "stale_suppressed": 0,
+            "htf_filtered": 0,
+            "telegram_sent": 0,
+            "telegram_failed": 0,
         }
         self._diagnostics_by_symbol: dict[str, dict[str, int]] = {}
         self.recent_sweeps: list[dict] = []
@@ -168,6 +179,7 @@ class LiveRunner:
         }
         warmup_candles = sum(len(items) for items in self.candles_by_symbol.values())
         warmup_symbols = sum(bool(items) for items in self.candles_by_symbol.values())
+        previous = self.diagnostics
         self.diagnostics = {
             "closed_candles": warmup_candles,
             "symbols_with_data": warmup_symbols,
@@ -178,8 +190,49 @@ class LiveRunner:
             "signals": len(self.signal_history),
             "warmup_candles": warmup_candles,
             "warmup_symbols": warmup_symbols,
+            "raw_candidates": previous.get("raw_candidates", 0),
+            "rr_rejected": previous.get("rr_rejected", 0),
+            "stale_suppressed": previous.get("stale_suppressed", 0),
+            "htf_filtered": previous.get("htf_filtered", 0),
+            "telegram_sent": previous.get("telegram_sent", 0),
+            "telegram_failed": previous.get("telegram_failed", 0),
         }
         return swings, breaks, sweeps, fvgs, obs
+
+    def _score_with_htf(
+        self,
+        signals: list,
+        candles: list[Candlestick],
+        as_of: datetime,
+    ) -> list:
+        if not signals:
+            return []
+        try:
+            htf_candles = self.aggregator.aggregate_candles(
+                candles, self.htf_interval
+            )
+        except ValueError:
+            htf_candles = []
+        htf_swings = self.swing_detector.detect_swings(htf_candles)
+        htf_breaks = self.break_detector.detect_breaks(htf_candles, htf_swings)
+        htf_fvgs = self.fvg_detector.detect_fvgs(htf_candles, as_of=as_of)
+        htf_obs = self.ob_detector.detect_order_blocks(
+            htf_candles, htf_breaks, as_of=as_of
+        )
+        return self.confluence.filter_and_score_signals(
+            signals,
+            htf_candles,
+            htf_swings,
+            htf_fvgs,
+            htf_obs,
+            require_htf_alignment=self.require_htf_alignment,
+            as_of=as_of,
+        )
+
+    @staticmethod
+    def _current_bar_signals(signals: list, available_at: datetime) -> list:
+        """Suppress historical candidates rediscovered after a restart/warm-up."""
+        return [signal for signal in signals if signal.created_at == available_at]
 
     @staticmethod
     def _signal_key(signal) -> tuple:
@@ -235,67 +288,145 @@ class LiveRunner:
             "fvg_status": fvg.status.value if fvg else None,
         }
 
+    async def _deliver_notification(self, signal, signal_id: str) -> bool:
+        attempts = 1 if not self.notifier.configured else 3
+        sent = False
+        for attempt in range(attempts):
+            sent = await asyncio.to_thread(self.notifier.send_signal, signal)
+            if sent:
+                break
+            if attempt + 1 < attempts:
+                await asyncio.sleep(0.5 * (2**attempt))
+        error = getattr(self.notifier, "last_error", None)
+        self.notification_statuses[self._signal_key(signal)] = {
+            "notification_status": "SENT" if sent else "FAILED",
+            "notification_error": None if sent else error,
+        }
+        if self.journal:
+            try:
+                await asyncio.to_thread(
+                    self.journal.mark_notification,
+                    signal_id,
+                    sent=sent,
+                    error=error,
+                    notified_at=datetime.now(timezone.utc) if sent else None,
+                )
+            except Exception as exc:
+                logger.exception("Could not persist Telegram delivery state: %s", exc)
+        key = "telegram_sent" if sent else "telegram_failed"
+        self.diagnostics[key] = int(self.diagnostics.get(key, 0)) + 1
+        message = (
+            f"Telegram notification delivered for {signal.symbol}"
+            if sent
+            else f"Telegram notification failed for {signal.symbol}: {error}"
+        )
+        self.scan_logs.append(
+            {
+                "symbol": signal.symbol,
+                "available_at": datetime.now(timezone.utc).isoformat(),
+                "message": message,
+            }
+        )
+        self.scan_logs[:] = self.scan_logs[-1000:]
+        if sent:
+            logger.info("Telegram notification delivered: %s", signal.symbol)
+        else:
+            logger.error("%s", message)
+        return sent
+
+    def _schedule_notification(self, signal, signal_id: str) -> None:
+        task = asyncio.create_task(self._deliver_notification(signal, signal_id))
+        self._notification_tasks.add(task)
+
+        def complete(done: asyncio.Task) -> None:
+            self._notification_tasks.discard(done)
+            if not done.cancelled() and done.exception() is not None:
+                logger.error("Notification task failed: %s", done.exception())
+
+        task.add_done_callback(complete)
+
     async def run(self) -> None:
         self.running = True
-        if not self.candles_by_symbol:
-            await self.warm_up()
-        async for candle in self.streamer.stream():
-            candles = self.candles_by_symbol.setdefault(candle.symbol, [])
-            if candles and candle.event_time <= candles[-1].event_time:
-                continue
-            candles.append(candle)
-            self.last_scan_at = candle.available_at
-            if self.outcome_checker:
-                self.outcome_checker.process_candle(candle)
-            logger.info(
-                "Candle closed. Scanning %d symbols...",
-                len(self.streamer.symbols),
-            )
-            self.scan_logs.append({"symbol": candle.symbol, "available_at": candle.available_at.isoformat(), "message": "Candle closed"})
-            swings, breaks, sweeps, fvgs, obs = self._update_diagnostics_for_symbol(
-                candle.symbol, candles
-            )
-            mss_count = sum(event.break_type.value == "MSS" for event in breaks)
-            if sweeps:
-                latest_sweep = sweeps[-1]
-                self.recent_sweeps.append({
-                    "symbol": candle.symbol,
-                    "type": latest_sweep.sweep_type.value,
-                    "level": latest_sweep.swept_level_price,
-                    "confirmed_at": latest_sweep.confirmed_at.isoformat(),
-                })
-            strategy = self.strategy_by_symbol.setdefault(
-                candle.symbol, PO3StrategyEngine(min_rr=self.min_rr)
-            )
-            signals = strategy.generate_signals(candles, sweeps, breaks, fvgs, obs, as_of=candle.available_at)
-            logger.info(
-                "Scan complete: %d symbol(s) processed, %d eliminated, %d signal(s) found",
-                len(self.candles_by_symbol),
-                max(0, len(self.streamer.symbols) - len(self.candles_by_symbol)),
-                len(signals),
-            )
-            self.scan_logs.append({"symbol": candle.symbol, "available_at": candle.available_at.isoformat(), "message": f"Scan complete; swings={len(swings)} sweeps={len(sweeps)} mss={mss_count} fvgs={len(fvgs)} signals={len(signals)}"})
-            for signal in signals:
-                key = (signal.symbol, signal.timeframe, signal.side, signal.entry_price, signal.created_at)
-                if key in self._notified:
+        try:
+            for signal, signal_id in self.startup_notifications:
+                self._schedule_notification(signal, signal_id)
+            self.startup_notifications.clear()
+            if not self.candles_by_symbol:
+                await self.warm_up()
+            async for candle in self.streamer.stream():
+                candles = self.candles_by_symbol.setdefault(candle.symbol, [])
+                if candles and candle.event_time <= candles[-1].event_time:
                     continue
-                self._notified.add(key)
-                self.signal_history.append(signal)
-                self._remember_signal_context(signal, sweeps, breaks, fvgs)
-                self.diagnostics["signals"] = len(self.signal_history)
-                if self.journal:
-                    self.journal.save_signal(signal)
+                candles.append(candle)
+                candles[:] = candles[-500:]
+                self.last_scan_at = candle.available_at
+                if self.outcome_checker:
+                    self.outcome_checker.process_candle(candle)
                 logger.info(
-                    "[SIGNAL FOUND] %s %s entry=%.8f rr=%.2f",
-                    signal.symbol,
-                    signal.side.value,
-                    signal.entry_price,
-                    signal.risk_reward_ratio,
+                    "Candle closed. Scanning %d symbols...",
+                    len(self.streamer.symbols),
                 )
-                self.notifier.send_signal(signal)
-            if self.journal:
-                self.metrics = self.journal.metrics()
-        self.running = False
+                self.scan_logs.append({"symbol": candle.symbol, "available_at": candle.available_at.isoformat(), "message": "Candle closed"})
+                swings, breaks, sweeps, fvgs, obs = self._update_diagnostics_for_symbol(
+                    candle.symbol, candles
+                )
+                mss_count = sum(event.break_type.value == "MSS" for event in breaks)
+                if sweeps and sweeps[-1].confirmed_at == candle.available_at:
+                    latest_sweep = sweeps[-1]
+                    self.recent_sweeps.append({
+                        "symbol": candle.symbol,
+                        "type": latest_sweep.sweep_type.value,
+                        "level": latest_sweep.swept_level_price,
+                        "confirmed_at": latest_sweep.confirmed_at.isoformat(),
+                    })
+                    self.recent_sweeps[:] = self.recent_sweeps[-200:]
+                strategy = self.strategy_by_symbol.setdefault(
+                    candle.symbol, PO3StrategyEngine(min_rr=self.min_rr)
+                )
+                raw_signals = strategy.generate_signals(
+                    candles, sweeps, breaks, fvgs, obs, as_of=candle.available_at
+                )
+                current_signals = self._current_bar_signals(
+                    raw_signals, candle.available_at
+                )
+                stale_suppressed = len(raw_signals) - len(current_signals)
+                signals = self._score_with_htf(
+                    current_signals, candles, candle.available_at
+                )
+                self.diagnostics["raw_candidates"] = strategy.last_raw_candidates
+                self.diagnostics["rr_rejected"] = strategy.last_rr_rejected
+                self.diagnostics["stale_suppressed"] = stale_suppressed
+                self.diagnostics["htf_filtered"] = len(current_signals) - len(signals)
+                logger.info(
+                    "Scan complete: %d symbol(s) ready, %d current signal(s), %d stale suppressed",
+                    len(self.candles_by_symbol),
+                    len(signals),
+                    stale_suppressed,
+                )
+                self.scan_logs.append({"symbol": candle.symbol, "available_at": candle.available_at.isoformat(), "message": f"Scan complete; swings={len(swings)} sweeps={len(sweeps)} mss={mss_count} fvgs={len(fvgs)} current_signals={len(signals)} stale_suppressed={stale_suppressed}"})
+                self.scan_logs[:] = self.scan_logs[-1000:]
+                for signal in signals:
+                    key = (signal.symbol, signal.timeframe, signal.side, signal.entry_price, signal.created_at)
+                    if key in self._notified:
+                        continue
+                    self._notified.add(key)
+                    self.signal_history.append(signal)
+                    self.signal_history[:] = self.signal_history[-500:]
+                    self._remember_signal_context(signal, sweeps, breaks, fvgs)
+                    self.diagnostics["signals"] = len(self.signal_history)
+                    signal_id = self.journal.save_signal(signal) if self.journal else ""
+                    logger.info(
+                        "[SIGNAL FOUND] %s %s entry=%.8f rr=%.2f",
+                        signal.symbol,
+                        signal.side.value,
+                        signal.entry_price,
+                        signal.risk_reward_ratio,
+                    )
+                    self._schedule_notification(signal, signal_id)
+                if self.journal:
+                    self.metrics = self.journal.metrics()
+        finally:
+            self.running = False
 
 
 def main() -> None:
@@ -311,10 +442,11 @@ def main() -> None:
     parser.add_argument("--min-rr", type=float, default=0.5)
     parser.add_argument("--risk-pct", type=float, default=0.005)
     parser.add_argument("--htf-interval", choices=["1h", "4h", "1d"], default="1h")
+    parser.add_argument("--require-htf-alignment", action="store_true")
     args = parser.parse_args()
     if args.top_volume is not None:
-        if args.top_volume <= 0:
-            parser.error("--top-volume must be positive")
+        if args.top_volume < 0:
+            parser.error("--top-volume must be non-negative")
         symbols = BinanceKlineStreamer.top_volume_symbols(args.top_volume)
     elif args.symbols:
         symbols = [
@@ -332,6 +464,7 @@ def main() -> None:
         min_rr=args.min_rr,
         risk_pct=args.risk_pct,
         htf_interval=args.htf_interval,
+        require_htf_alignment=args.require_htf_alignment,
         journal=journal,
     )
     try:

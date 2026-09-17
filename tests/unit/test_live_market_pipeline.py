@@ -20,7 +20,7 @@ def _candle(symbol: str, index: int) -> Candlestick:
         symbol=symbol,
         timeframe="15m",
         event_time=event_time,
-        available_at=event_time + timedelta(minutes=15) - timedelta(milliseconds=1),
+        available_at=event_time + timedelta(minutes=15),
         open=100.0 + index,
         high=102.0 + index,
         low=99.0 + index,
@@ -44,6 +44,32 @@ def test_futures_kline_uses_current_market_routed_endpoint() -> None:
     )
 
 
+def test_websocket_close_time_is_normalized_to_interval_boundary() -> None:
+    event_time = datetime(2026, 9, 18, tzinfo=timezone.utc)
+    close_time = event_time + timedelta(minutes=15) - timedelta(milliseconds=1)
+    candle = BinanceKlineStreamer.parse_message(
+        {
+            "data": {
+                "k": {
+                    "x": True,
+                    "s": "BTCUSDT",
+                    "i": "15m",
+                    "t": int(event_time.timestamp() * 1000),
+                    "T": int(close_time.timestamp() * 1000),
+                    "o": "100",
+                    "h": "102",
+                    "l": "99",
+                    "c": "101",
+                    "v": "10",
+                }
+            }
+        }
+    )
+
+    assert candle is not None
+    assert candle.available_at == event_time + timedelta(minutes=15)
+
+
 def test_historical_fetch_keeps_only_closed_bars(monkeypatch) -> None:
     now = datetime(2026, 9, 18, 1, 0, tzinfo=timezone.utc)
     closed = _candle("BTCUSDT", 0)
@@ -56,7 +82,7 @@ def test_historical_fetch_keeps_only_closed_bars(monkeypatch) -> None:
             str(candle.low),
             str(candle.close),
             str(candle.volume),
-            int(candle.available_at.timestamp() * 1000),
+            int((candle.available_at - timedelta(milliseconds=1)).timestamp() * 1000),
         ]
         for candle in (closed, open_bar)
     ]

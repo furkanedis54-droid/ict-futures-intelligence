@@ -7,7 +7,7 @@ contract without involving strategy code.
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
@@ -67,7 +67,12 @@ def fetch_historical_candles(
     candles: list[Candlestick] = []
     for row in rows:
         event_time = datetime.fromtimestamp(int(row[0]) / 1000, tz=timezone.utc)
-        available_at = datetime.fromtimestamp(int(row[6]) / 1000, tz=timezone.utc)
+        # Binance reports kline closeTime as the final millisecond inside the
+        # interval.  The candle becomes usable on the following boundary.
+        available_at = (
+            datetime.fromtimestamp(int(row[6]) / 1000, tz=timezone.utc)
+            + timedelta(milliseconds=1)
+        )
         if available_at > cutoff:
             continue
         candles.append(

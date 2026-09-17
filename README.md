@@ -18,9 +18,32 @@ Kişisel kullanım için geliştirilen, ICT merkezli ve nedensel crypto-futures 
 Python 3.12+ ve proje sanal ortamı ile:
 
 ```powershell
-python -m pip install -e .
+python -m pip install -e ".[dev]"
 python -m pytest tests -p no:cacheprovider
 ```
+
+## Canlı terminal
+
+Yerel dashboard ve kapalı-mum tarayıcısı şu komutla başlatılır:
+
+```powershell
+python -m src.cli.web_runner --top-volume 50 --interval 15m --htf-interval 1h
+```
+
+Varsayılan canlı evren 24 saatlik quote volume'a göre ilk 50 aktif USD-M
+sembolüdür. Tüm aktif USDT kontratlarını özellikle taramak için
+`--top-volume 0` kullanılabilir; bu mod belirgin biçimde daha fazla ağ ve CPU
+kaynağı tüketir.
+
+Telegram bildirimi için repository kökündeki Git tarafından yok sayılan
+`.env` dosyasında `TELEGRAM_BOT_TOKEN` ve `TELEGRAM_CHAT_ID` tanımlanmalıdır.
+Kimlik bilgileri kod, `start.bat` veya commit içine yazılmamalıdır.
+
+Canlı başlangıçta her sembol için son 100 tamamen kapanmış mum REST
+üzerinden belleğe alınır. WebSocket sadece kapanmış yeni mumları yayınlar;
+warm-up sırasında bulunan eski adaylar Telegram'a yeniden gönderilmez.
+`/api/status` endpoint'i warm-up, ham mesaj, Telegram teslimatı ve strateji
+funnel sayaçlarını sunar.
 
 Test suite; domain immutability, timestamp safety, prefix invariance, fill simulation, portfolio state, metrics ve CLI entegrasyonunu kapsar.
 

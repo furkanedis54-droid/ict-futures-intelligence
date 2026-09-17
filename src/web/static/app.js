@@ -1,5 +1,5 @@
 const byId = (id) => document.getElementById(id);
-const state = { signals: [], logs: new Set(), chart: null, retry: 1500, socket: null };
+const state = { signals: [], logs: new Set(), chart: null, retry: 1500, socket: null, tickerSignature: "", prices: {} };
 
 const setText = (id, value) => {
   const element = byId(id);
@@ -31,7 +31,11 @@ function renderMetrics(metrics = {}) {
 
 function renderTicker(items = []) {
   const host = byId("ticker-track");
-  if (!host || !items.length) return;
+  if (!host || !Array.isArray(items) || !items.length) return;
+  items.forEach((item) => { if (item.price != null) state.prices[item.symbol] = Number(item.price); });
+  const signature = items.map((item) => `${item.symbol}:${item.price}:${item.change_24h}:${item.status}`).join("|");
+  if (signature === state.tickerSignature) return;
+  state.tickerSignature = signature;
   const cards = items.map((item) => {
     const change = Number(item.change_24h);
     const direction = Number.isFinite(change) ? (change >= 0 ? "up" : "down") : "";
@@ -39,6 +43,7 @@ function renderTicker(items = []) {
     return `<button class="ticker-card ${direction}" data-symbol="${item.symbol}" type="button"><b>${item.symbol}</b><span>${formatPrice(item.price)}</span><small>${changeText || "Warming up"}</small></button>`;
   }).join("");
   host.innerHTML = cards + cards;
+  host.style.animationDuration = `${Math.max(120, items.length * 4)}s`;
 }
 
 function renderSignals(items = []) {
@@ -48,7 +53,11 @@ function renderSignals(items = []) {
   const ordered = items.slice().reverse();
   host.innerHTML = ordered.map((signal, index) => {
     const fvg = signal.fvg_bottom != null && signal.fvg_top != null ? `${formatPrice(signal.fvg_bottom)}–${formatPrice(signal.fvg_top)}` : "Pending";
-    return `<article class="signal-card ${signal.side === "SELL" ? "sell" : ""}" data-index="${index}"><div class="signal-top"><b>${signal.symbol} · ${signal.side}</b><small>${signal.status || "PENDING"} · ${signal.timeframe || "15m"}</small></div><div class="pills"><span class="pill">Entry ${formatPrice(signal.entry_price)}</span><span class="pill danger">SL ${formatPrice(signal.stop_loss)}</span><span class="pill success">TP ${formatPrice(signal.take_profit)}</span><span class="pill">R:R ${Number(signal.risk_reward_ratio || 0).toFixed(2)}</span></div><div class="ict-line"><span>${signal.sweep_type || "Sweep"} @ ${formatPrice(signal.sweep_level)}</span><span>MSS ${signal.mss_direction || "—"}</span><span>FVG ${fvg}</span></div></article>`;
+    const delivery = signal.notification_status || "UNKNOWN";
+    const price = state.prices[signal.symbol];
+    const start = Number(signal.entry_price), target = Number(signal.take_profit);
+    const progress = Number.isFinite(price) && Number.isFinite(start) && Number.isFinite(target) && target !== start ? Math.max(0, Math.min(100, ((price - start) / (target - start)) * 100)) : 0;
+    return `<article class="signal-card ${signal.side === "SELL" ? "sell" : ""}" data-index="${index}"><div class="signal-top"><b>${signal.symbol} · ${signal.side}</b><small>${signal.status || "PENDING"} · ${signal.timeframe || "15m"}</small></div><div class="pills"><span class="pill">Entry ${formatPrice(signal.entry_price)}</span><span class="pill danger">SL ${formatPrice(signal.stop_loss)}</span><span class="pill success">TP ${formatPrice(signal.take_profit)}</span><span class="pill">R:R ${Number(signal.risk_reward_ratio || 0).toFixed(2)}</span><span class="pill delivery ${delivery.toLowerCase()}">Telegram ${delivery}</span></div><div class="signal-progress"><i style="width:${progress}%"></i></div><div class="ict-line"><span>${signal.sweep_type || "Sweep"} @ ${formatPrice(signal.sweep_level)}</span><span>MSS ${signal.mss_direction || "—"}</span><span>FVG ${fvg}</span></div></article>`;
   }).join("");
 }
 
@@ -124,6 +133,26 @@ function addPriceLine(series, price, title, color) {
   if (Number.isFinite(value) && value > 0) series.createPriceLine({ price: value, color, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title });
 }
 
+function renderFallbackChart(host, data, levels = []) {
+  if (!data.length) {
+    host.innerHTML = '<div class="chart-message">No closed candle data available for this market.</div>';
+    return;
+  }
+  const width = Math.max(host.clientWidth, 560), height = Math.max(host.clientHeight, 360);
+  const visible = data.slice(-100);
+  const prices = visible.flatMap((bar) => [Number(bar.high), Number(bar.low)]).filter(Number.isFinite);
+  levels.forEach((level) => { const value = Number(level.price); if (Number.isFinite(value)) prices.push(value); });
+  const min = Math.min(...prices), max = Math.max(...prices), range = max - min || 1;
+  const xStep = width / visible.length, y = (price) => 18 + ((max - price) / range) * (height - 36);
+  const candles = visible.map((bar, index) => {
+    const x = index * xStep + xStep / 2, open = y(Number(bar.open)), close = y(Number(bar.close));
+    const high = y(Number(bar.high)), low = y(Number(bar.low)), color = Number(bar.close) >= Number(bar.open) ? "#2ee6a6" : "#ff627d";
+    return `<line x1="${x}" y1="${high}" x2="${x}" y2="${low}" stroke="${color}"/><rect x="${x - Math.max(1, xStep * .28)}" y="${Math.min(open, close)}" width="${Math.max(2, xStep * .56)}" height="${Math.max(1, Math.abs(close - open))}" fill="${color}"/>`;
+  }).join("");
+  const lines = levels.filter((level) => Number(level.price) > 0).map((level) => `<g><line x1="0" y1="${y(Number(level.price))}" x2="${width}" y2="${y(Number(level.price))}" stroke="${level.color}" stroke-dasharray="6 5" opacity=".8"/><text x="8" y="${y(Number(level.price)) - 4}" fill="${level.color}" font-size="10">${level.title}</text></g>`).join("");
+  host.innerHTML = `<svg class="fallback-chart" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">${candles}${lines}</svg>`;
+}
+
 async function openDrawer(signal) {
   const drawer = byId("signal-drawer");
   const backdrop = byId("drawer-backdrop");
@@ -137,21 +166,35 @@ async function openDrawer(signal) {
   if (details) details.innerHTML = [["Liquidity sweep", `${signal.sweep_type || "—"} · ${formatPrice(signal.sweep_level)}`], ["Sweep confirmed", signal.sweep_confirmed_at || "—"], ["MSS confirmation", `${signal.mss_direction || "—"} · ${signal.mss_confirmed_at || "—"}`], ["FVG range", fvgRange], ["Entry", formatPrice(signal.entry_price)], ["Stop loss", formatPrice(signal.stop_loss)], ["Take profit", formatPrice(signal.take_profit)], ["Risk / reward", signal.risk_reward_ratio ?? "—"]].map(([key, value]) => `<div class="detail-item"><span>${key}</span><b>${value}</b></div>`).join("");
 
   const host = byId("chart");
-  if (!host || !window.LightweightCharts) return;
-  host.innerHTML = "";
+  if (!host) return;
+  host.innerHTML = '<div class="chart-message">Loading closed 15m candles…</div>';
   if (state.chart) { try { state.chart.remove(); } catch (_) {} }
   const data = await fetch(`/api/klines/${encodeURIComponent(signal.symbol)}?interval=${encodeURIComponent(interval)}&limit=150`).then((response) => response.json()).catch(() => []);
-  state.chart = LightweightCharts.createChart(host, { width: host.clientWidth, height: host.clientHeight, layout: { background: { color: "#070c17" }, textColor: "#8997ad" }, grid: { vertLines: { color: "#ffffff08" }, horzLines: { color: "#ffffff08" } }, timeScale: { timeVisible: true, secondsVisible: false } });
-  const options = { upColor: "#2ee6a6", downColor: "#ff627d", borderVisible: false, wickUpColor: "#2ee6a6", wickDownColor: "#ff627d" };
-  const series = state.chart.addCandlestickSeries ? state.chart.addCandlestickSeries(options) : state.chart.addSeries(LightweightCharts.CandlestickSeries, options);
-  series.setData(data);
-  addPriceLine(series, signal.entry_price, "ENTRY", "#42d6ff");
-  addPriceLine(series, signal.stop_loss, "SL", "#ff627d");
-  addPriceLine(series, signal.take_profit, "TP", "#2ee6a6");
-  addPriceLine(series, signal.sweep_level, "SWEEP", "#f6c85f");
-  addPriceLine(series, signal.fvg_bottom, "FVG LOW", "#a78bfa");
-  addPriceLine(series, signal.fvg_top, "FVG HIGH", "#a78bfa");
-  state.chart.timeScale().fitContent();
+  const levels = [
+    { price: signal.entry_price, title: "ENTRY", color: "#42d6ff" },
+    { price: signal.stop_loss, title: "SL", color: "#ff627d" },
+    { price: signal.take_profit, title: "TP", color: "#2ee6a6" },
+    { price: signal.sweep_level, title: "SWEEP", color: "#f6c85f" },
+    { price: signal.fvg_bottom, title: "FVG LOW", color: "#a78bfa" },
+    { price: signal.fvg_top, title: "FVG HIGH", color: "#a78bfa" },
+  ];
+  if (!window.LightweightCharts) {
+    renderFallbackChart(host, data, levels);
+    return;
+  }
+  host.innerHTML = "";
+  try {
+    state.chart = LightweightCharts.createChart(host, { width: host.clientWidth, height: host.clientHeight, layout: { background: { color: "#070c17" }, textColor: "#8997ad" }, grid: { vertLines: { color: "#ffffff08" }, horzLines: { color: "#ffffff08" } }, timeScale: { timeVisible: true, secondsVisible: false } });
+    const options = { upColor: "#2ee6a6", downColor: "#ff627d", borderVisible: false, wickUpColor: "#2ee6a6", wickDownColor: "#ff627d" };
+    const series = state.chart.addCandlestickSeries ? state.chart.addCandlestickSeries(options) : state.chart.addSeries(LightweightCharts.CandlestickSeries, options);
+    series.setData(data);
+    levels.forEach((level) => addPriceLine(series, level.price, level.title, level.color));
+    state.chart.timeScale().fitContent();
+  } catch (error) {
+    console.warn("Lightweight Charts unavailable, using local renderer", error);
+    state.chart = null;
+    renderFallbackChart(host, data, levels);
+  }
 }
 
 function closeDrawer() { byId("signal-drawer")?.classList.remove("open"); byId("drawer-backdrop")?.classList.remove("open"); }

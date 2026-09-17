@@ -1,6 +1,7 @@
 """Start the local FastAPI dashboard."""
 import argparse
 from datetime import datetime, timedelta, timezone
+import logging
 import os
 import sys
 
@@ -16,36 +17,41 @@ from adapters.telegram_notifier import TelegramNotifier
 from core.domain import Candlestick, SignalSide, TradeSignal
 from cli.live_runner import LiveRunner
 
-def build_app(*, top_volume: int = 0, interval: str = "15m", htf_interval: str = "1h", min_rr: float = 0.5, risk_pct: float = 0.005, send_test_signal: bool = False):
+logger = logging.getLogger(__name__)
+
+def build_app(*, top_volume: int = 50, interval: str = "15m", htf_interval: str = "1h", min_rr: float = 0.5, risk_pct: float = 0.005, require_htf_alignment: bool = False, send_test_signal: bool = False):
     journal = SQLiteTradeJournal()
     try:
         symbols = BinanceLiveStreamer.top_volume_symbols(top_volume)
-    except Exception:
+    except Exception as exc:
+        logger.warning("Symbol discovery failed; falling back to BTCUSDT: %s", exc)
         symbols = ["BTCUSDT"]
-    runner = LiveRunner(BinanceLiveStreamer(symbols[0], interval, symbols=symbols), TelegramNotifier(), journal=journal, min_rr=min_rr, risk_pct=risk_pct, htf_interval=htf_interval)
+    runner = LiveRunner(BinanceLiveStreamer(symbols[0], interval, symbols=symbols), TelegramNotifier(), journal=journal, min_rr=min_rr, risk_pct=risk_pct, htf_interval=htf_interval, require_htf_alignment=require_htf_alignment)
     if send_test_signal:
         now = datetime.now(timezone.utc).replace(second=0, microsecond=0)
         candle = Candlestick("BTCUSDT", "15m", now - timedelta(minutes=15), now, 100.0, 101.0, 99.0, 100.5, 10.0)
         signal = TradeSignal("BTCUSDT", "15m", SignalSide.BUY, 100.0, 99.0, 102.0, 2.0, candle, now)
         runner.signal_history.append(signal)
-        journal.save_signal(signal)
+        signal_id = journal.save_signal(signal)
         runner.last_scan_at = now
         runner.scan_logs.append({"symbol": "BTCUSDT", "available_at": now.isoformat(), "message": "Mock test signal injected"})
-        runner.notifier.send_signal(signal)
+        runner.startup_notifications.append((signal, signal_id))
     return create_app(runner)
 
 app = create_app()
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--top-volume", type=int, default=0, help="Top N symbols; 0 scans all active USDT pairs")
+    parser.add_argument("--top-volume", type=int, default=50, help="Top N liquid symbols; 0 explicitly scans every active USDT pair")
     parser.add_argument("--interval", choices=["15m", "1h", "4h", "1d"], default="15m")
     parser.add_argument("--htf-interval", choices=["1h", "4h", "1d"], default="1h")
     parser.add_argument("--min-rr", type=float, default=0.5)
     parser.add_argument("--risk-pct", type=float, default=0.005)
+    parser.add_argument("--require-htf-alignment", action="store_true")
     parser.add_argument("--send-test-signal", action="store_true")
     args = parser.parse_args()
-    app = build_app(top_volume=args.top_volume, interval=args.interval, htf_interval=args.htf_interval, min_rr=args.min_rr, risk_pct=args.risk_pct, send_test_signal=args.send_test_signal)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    app = build_app(top_volume=args.top_volume, interval=args.interval, htf_interval=args.htf_interval, min_rr=args.min_rr, risk_pct=args.risk_pct, require_htf_alignment=args.require_htf_alignment, send_test_signal=args.send_test_signal)
     try:
         import uvicorn
     except ImportError as exc:
