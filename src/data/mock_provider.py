@@ -33,7 +33,13 @@ class MockDataProvider(BaseDataProvider):
         index = 0
         while event_time < end_time:
             candles.append(
-                self._make_candle(symbol, timeframe, event_time, index)
+                self._make_candle(
+                    symbol,
+                    timeframe,
+                    event_time,
+                    event_time + interval,
+                    index,
+                )
             )
             event_time += interval
             index += 1
@@ -47,8 +53,11 @@ class MockDataProvider(BaseDataProvider):
         self._require_utc(now, "clock result")
         interval_seconds = int(interval.total_seconds())
         closed_at_seconds = int(now.timestamp()) // interval_seconds * interval_seconds
-        event_time = datetime.fromtimestamp(closed_at_seconds, tz=timezone.utc)
-        return self._make_candle(symbol, timeframe, event_time, 0)
+        available_at = datetime.fromtimestamp(closed_at_seconds, tz=timezone.utc)
+        event_time = available_at - interval
+        return self._make_candle(
+            symbol, timeframe, event_time, available_at, 0
+        )
 
     @staticmethod
     def _parse_timeframe(timeframe: str) -> timedelta:
@@ -76,7 +85,11 @@ class MockDataProvider(BaseDataProvider):
 
     @staticmethod
     def _make_candle(
-        symbol: str, timeframe: str, event_time: datetime, index: int
+        symbol: str,
+        timeframe: str,
+        event_time: datetime,
+        available_at: datetime,
+        index: int,
     ) -> Candlestick:
         symbol_offset = sum(ord(character) for character in symbol) % 100
         open_price = 100.0 + symbol_offset + index
@@ -85,7 +98,7 @@ class MockDataProvider(BaseDataProvider):
             symbol=symbol,
             timeframe=timeframe,
             event_time=event_time,
-            available_at=event_time,
+            available_at=available_at,
             open=open_price,
             high=close_price + 0.5,
             low=open_price - 0.5,
