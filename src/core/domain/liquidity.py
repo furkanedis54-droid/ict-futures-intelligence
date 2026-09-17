@@ -4,14 +4,20 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from enum import Enum
 from math import isfinite
-from typing import Tuple
+from typing import Optional, Tuple
 
+from .contracts import Candlestick
 from .structure import SwingPoint, SwingType
 
 
 class LiquidityType(str, Enum):
     EQH = "EQH"
     EQL = "EQL"
+
+
+class SweepType(str, Enum):
+    BSL_SWEEP = "BSL_SWEEP"
+    SSL_SWEEP = "SSL_SWEEP"
 
 
 def _require_utc(value: datetime, field_name: str) -> None:
@@ -74,3 +80,93 @@ class LiquidityPool:
             raise ValueError("created_at must match the latest confirmation")
         if not isinstance(self.is_swept, bool):
             raise TypeError("is_swept must be a bool")
+
+
+@dataclass(frozen=True, slots=True)
+class LiquiditySweep:
+    """A wick raid confirmed at the sweeping candle's close."""
+
+    symbol: str
+    timeframe: str
+    sweep_type: SweepType
+    swept_level_price: float
+    sweeping_candle: Candlestick
+    event_time: datetime
+    confirmed_at: datetime
+    associated_pool: Optional[LiquidityPool] = None
+    associated_swing: Optional[SwingPoint] = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.sweep_type, SweepType):
+            raise TypeError("sweep_type must be a SweepType")
+        if not isfinite(self.swept_level_price) or self.swept_level_price <= 0:
+            raise ValueError("swept_level_price must be finite and positive")
+        if (self.associated_pool is None) == (self.associated_swing is None):
+            raise ValueError("a sweep must reference exactly one liquidity target")
+        if self.symbol != self.sweeping_candle.symbol:
+            raise ValueError("symbol must match sweeping_candle")
+        if self.timeframe != self.sweeping_candle.timeframe:
+            raise ValueError("timeframe must match sweeping_candle")
+        _require_utc(self.event_time, "event_time")
+        _require_utc(self.confirmed_at, "confirmed_at")
+        if self.event_time != self.sweeping_candle.event_time:
+            raise ValueError("event_time must match sweeping_candle.event_time")
+        if self.confirmed_at != self.sweeping_candle.available_at:
+            raise ValueError(
+                "confirmed_at must match sweeping_candle.available_at"
+            )
+        if self.confirmed_at <= self.event_time:
+            raise ValueError("confirmed_at must be greater than event_time")
+
+        if self.associated_pool is not None:
+            self._validate_pool_target(self.associated_pool)
+        elif self.associated_swing is not None:
+            self._validate_swing_target(self.associated_swing)
+
+        if self.sweep_type is SweepType.BSL_SWEEP:
+            if not (
+                self.sweeping_candle.high > self.swept_level_price
+                and self.sweeping_candle.close <= self.swept_level_price
+            ):
+                raise ValueError("BSL sweep requires wick above and close at/below level")
+        elif not (
+            self.sweeping_candle.low < self.swept_level_price
+            and self.sweeping_candle.close >= self.swept_level_price
+        ):
+            raise ValueError("SSL sweep requires wick below and close at/above level")
+
+    def _validate_pool_target(self, pool: LiquidityPool) -> None:
+        expected_type = (
+            LiquidityType.EQH
+            if self.sweep_type is SweepType.BSL_SWEEP
+            else LiquidityType.EQL
+        )
+        if pool.pool_type is not expected_type:
+            raise ValueError("pool type does not match sweep direction")
+        if pool.symbol != self.symbol or pool.timeframe != self.timeframe:
+            raise ValueError("associated_pool must match the sweep stream")
+        if self.swept_level_price != pool.level_price:
+            raise ValueError("swept_level_price must match associated_pool")
+        if self.confirmed_at < pool.created_at:
+            raise ValueError("associated_pool must exist before sweep confirmation")
+        if self.event_time <= max(
+            swing.event_time for swing in pool.swing_points
+        ):
+            raise ValueError("sweeping candle must occur after the pool swings")
+
+    def _validate_swing_target(self, swing: SwingPoint) -> None:
+        expected_type = (
+            SwingType.SWING_HIGH
+            if self.sweep_type is SweepType.BSL_SWEEP
+            else SwingType.SWING_LOW
+        )
+        if swing.swing_type is not expected_type:
+            raise ValueError("swing type does not match sweep direction")
+        if swing.symbol != self.symbol or swing.timeframe != self.timeframe:
+            raise ValueError("associated_swing must match the sweep stream")
+        if self.swept_level_price != swing.price:
+            raise ValueError("swept_level_price must match associated_swing")
+        if self.confirmed_at < swing.confirmed_at:
+            raise ValueError("associated_swing must be confirmed before sweep")
+        if self.event_time <= swing.event_time:
+            raise ValueError("sweeping candle must occur after the swing")

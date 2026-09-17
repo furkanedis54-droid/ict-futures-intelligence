@@ -1,7 +1,12 @@
 """Immutable domain contracts."""
 
 from .contracts import Candlestick, DataValidationResult
-from .liquidity import LiquidityPool, LiquidityType
+from .liquidity import (
+    LiquidityPool,
+    LiquiditySweep,
+    LiquidityType,
+    SweepType,
+)
 from .structure import (
     DealingRange,
     MarketTrend,
@@ -17,6 +22,7 @@ __all__ = [
     "DataValidationResult",
     "DealingRange",
     "LiquidityPool",
+    "LiquiditySweep",
     "LiquidityType",
     "MarketTrend",
     "StructureBreak",
@@ -24,4 +30,5 @@ __all__ = [
     "StructureLevel",
     "SwingPoint",
     "SwingType",
+    "SweepType",
 ]
