@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import logging
 import os
 import sys
 from typing import List
@@ -18,15 +19,36 @@ from adapters.telegram_notifier import TelegramNotifier
 from engine.imbalance import FVGDetector, OrderBlockDetector
 from engine.liquidity import LiquiditySweepDetector
 from engine.strategy import PO3StrategyEngine
+from engine.strategy import MultiTimeframeConfluenceEngine
 from engine.structure import StructureBreakDetector, SwingDetector
 from core.domain import Candlestick
 
+logger = logging.getLogger(__name__)
+
 
 class LiveRunner:
-    def __init__(self, streamer: BinanceKlineStreamer, notifier: TelegramNotifier, *, require_htf_alignment: bool = False) -> None:
+    def __init__(
+        self,
+        streamer: BinanceKlineStreamer,
+        notifier: TelegramNotifier,
+        *,
+        require_htf_alignment: bool = False,
+        min_rr: float = 0.5,
+        risk_pct: float = 0.005,
+        htf_interval: str = "1h",
+    ) -> None:
+        if min_rr <= 0:
+            raise ValueError("min_rr must be positive")
+        if not 0.0 < risk_pct <= 1.0:
+            raise ValueError("risk_pct must be in (0, 1]")
+        if htf_interval not in {"1h", "4h", "1d"}:
+            raise ValueError("unsupported htf_interval")
         self.streamer = streamer
         self.notifier = notifier
         self.require_htf_alignment = require_htf_alignment
+        self.min_rr = min_rr
+        self.risk_pct = risk_pct
+        self.htf_interval = htf_interval
         self.candles_by_symbol: dict[str, List[Candlestick]] = {}
         self.swing_detector = SwingDetector()
         self.break_detector = StructureBreakDetector()
@@ -34,6 +56,8 @@ class LiveRunner:
         self.fvg_detector = FVGDetector()
         self.ob_detector = OrderBlockDetector()
         self.strategy_by_symbol: dict[str, PO3StrategyEngine] = {}
+        self.confluence = MultiTimeframeConfluenceEngine(self.htf_interval)
+        self.confluence_engine = self.confluence
         self._notified: set[tuple] = set()
 
     async def run(self) -> None:
@@ -42,27 +66,53 @@ class LiveRunner:
             if candles and candle.event_time <= candles[-1].event_time:
                 continue
             candles.append(candle)
+            logger.info(
+                "Candle closed. Scanning %d symbols...",
+                len(self.streamer.symbols),
+            )
             swings = self.swing_detector.detect_swings(candles)
             breaks = self.break_detector.detect_breaks(candles, swings)
             sweeps = self.sweep_detector.detect_sweeps(candles, [], swings)
             fvgs = self.fvg_detector.detect_fvgs(candles, as_of=candle.available_at)
             obs = self.ob_detector.detect_order_blocks(candles, breaks, as_of=candle.available_at)
-            strategy = self.strategy_by_symbol.setdefault(candle.symbol, PO3StrategyEngine())
+            strategy = self.strategy_by_symbol.setdefault(
+                candle.symbol, PO3StrategyEngine(min_rr=self.min_rr)
+            )
             signals = strategy.generate_signals(candles, sweeps, breaks, fvgs, obs, as_of=candle.available_at)
+            logger.info(
+                "Scan complete: %d symbol(s) processed, %d eliminated, %d signal(s) found",
+                len(self.candles_by_symbol),
+                max(0, len(self.streamer.symbols) - len(self.candles_by_symbol)),
+                len(signals),
+            )
             for signal in signals:
                 key = (signal.symbol, signal.timeframe, signal.side, signal.entry_price, signal.created_at)
                 if key in self._notified:
                     continue
                 self._notified.add(key)
+                logger.info(
+                    "[SIGNAL FOUND] %s %s entry=%.8f rr=%.2f",
+                    signal.symbol,
+                    signal.side.value,
+                    signal.entry_price,
+                    signal.risk_reward_ratio,
+                )
                 self.notifier.send_signal(signal)
 
 
 def main() -> None:
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
     parser = argparse.ArgumentParser(description="Run the closed-bar Binance live runner")
     parser.add_argument("--symbol", default="BTCUSDT")
     parser.add_argument("--symbols", nargs="+", help="Symbols, comma-separated or space-separated (overrides --symbol)")
     parser.add_argument("--top-volume", type=int, metavar="N", help="Discover top N USDT perpetuals by 24h volume")
     parser.add_argument("--interval", default="1h", choices=["15m", "1h", "4h", "1d"])
+    parser.add_argument("--min-rr", type=float, default=0.5)
+    parser.add_argument("--risk-pct", type=float, default=0.005)
+    parser.add_argument("--htf-interval", choices=["1h", "4h", "1d"], default="1h")
     args = parser.parse_args()
     if args.top_volume is not None:
         if args.top_volume <= 0:
@@ -77,8 +127,18 @@ def main() -> None:
         ]
     else:
         symbols = [args.symbol]
-    runner = LiveRunner(BinanceKlineStreamer(symbols[0], args.interval, symbols=symbols), TelegramNotifier())
-    asyncio.run(runner.run())
+    runner = LiveRunner(
+        BinanceKlineStreamer(symbols[0], args.interval, symbols=symbols),
+        TelegramNotifier(),
+        min_rr=args.min_rr,
+        risk_pct=args.risk_pct,
+        htf_interval=args.htf_interval,
+    )
+    try:
+        asyncio.run(runner.run())
+    except KeyboardInterrupt:
+        print("Shutting down live streamer cleanly...")
+        logger.info("Live runner stopped")
 
 
 if __name__ == "__main__":

@@ -24,6 +24,11 @@ from data.validation import DataValidator
 class MultiTimeframeConfluenceEngine:
     """Score each LTF signal using only its closed HTF information prefix."""
 
+    def __init__(self, htf_interval: Optional[str] = None) -> None:
+        if htf_interval is not None and htf_interval not in {"1h", "4h", "1d"}:
+            raise ValueError("unsupported htf_interval")
+        self.htf_interval = htf_interval
+
     TREND_WEIGHT = 0.4
     KEY_ZONE_WEIGHT = 0.3
     RISK_REWARD_WEIGHT = 0.3

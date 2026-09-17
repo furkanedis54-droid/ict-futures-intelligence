@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import os
 import sys
 from urllib.parse import urlencode
@@ -20,6 +21,8 @@ if _SRC_ROOT not in sys.path:
     sys.path.insert(0, _SRC_ROOT)
 
 from core.domain import Candlestick
+
+logger = logging.getLogger(__name__)
 
 
 class BinanceKlineStreamer:
@@ -103,13 +106,19 @@ class BinanceKlineStreamer:
                     self.endpoint, ping_interval=20, ping_timeout=20
                 ) as connection:
                     backoff = 1.0
+                    logger.info(
+                        "WebSocket connected; listening to %d symbol(s)",
+                        len(self.symbols),
+                    )
                     async for message in connection:
                         candle = self.parse_message(message)
                         if candle is not None:
                             yield candle
             except asyncio.CancelledError:
+                logger.info("WebSocket stream cancelled")
                 raise
             except Exception:
+                logger.warning("WebSocket disconnected; reconnecting in %.1fs", backoff)
                 await asyncio.sleep(backoff)
                 backoff = min(backoff * 2.0, self.max_backoff)
 
