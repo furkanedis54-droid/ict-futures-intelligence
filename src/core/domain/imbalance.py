@@ -32,6 +32,16 @@ class OBStatus(str, Enum):
     INVALIDATED = "INVALIDATED"
 
 
+class BreakerType(str, Enum):
+    BULLISH = "BULLISH"
+    BEARISH = "BEARISH"
+
+
+class BreakerStatus(str, Enum):
+    ACTIVE = "ACTIVE"
+    MITIGATED = "MITIGATED"
+
+
 def _require_utc(value: datetime, field_name: str) -> None:
     if not isinstance(value, datetime):
         raise TypeError(f"{field_name} must be a datetime")
@@ -145,6 +155,78 @@ class OrderBlock:
         else:
             if self.resolved_at is None:
                 raise ValueError("a resolved order block requires resolved_at")
+            _require_utc(self.resolved_at, "resolved_at")
+            if self.resolved_at <= self.created_at:
+                raise ValueError("resolved_at must be after created_at")
+
+
+@dataclass(frozen=True, slots=True)
+class BreakerBlock:
+    """An invalidated Order Block converted by an opposing structure break."""
+
+    symbol: str
+    timeframe: str
+    breaker_type: BreakerType
+    high_price: float
+    low_price: float
+    original_ob: OrderBlock
+    invalidating_break: StructureBreak
+    created_at: datetime
+    status: BreakerStatus = BreakerStatus.ACTIVE
+    resolved_at: Optional[datetime] = None
+
+    def __post_init__(self) -> None:
+        if not self.symbol:
+            raise ValueError("symbol must not be empty")
+        if not self.timeframe:
+            raise ValueError("timeframe must not be empty")
+        if not isinstance(self.breaker_type, BreakerType):
+            raise TypeError("breaker_type must be a BreakerType")
+        if not isinstance(self.status, BreakerStatus):
+            raise TypeError("status must be a BreakerStatus")
+        if self.original_ob.status is not OBStatus.INVALIDATED:
+            raise ValueError("a breaker requires an INVALIDATED order block")
+        if self.original_ob.resolved_at != self.invalidating_break.confirmed_at:
+            raise ValueError("the opposing break must cause the OB invalidation")
+        if self.high_price != self.original_ob.high_price:
+            raise ValueError("breaker high must match the original OB")
+        if self.low_price != self.original_ob.low_price:
+            raise ValueError("breaker low must match the original OB")
+        if self.symbol != self.original_ob.symbol:
+            raise ValueError("symbol must match the original OB")
+        if self.symbol != self.invalidating_break.symbol:
+            raise ValueError("symbol must match the invalidating break")
+        if self.timeframe != self.original_ob.timeframe:
+            raise ValueError("timeframe must match the original OB")
+        if self.timeframe != self.invalidating_break.timeframe:
+            raise ValueError("timeframe must match the invalidating break")
+
+        if self.breaker_type is BreakerType.BULLISH:
+            if self.original_ob.ob_type is not OBType.BEARISH:
+                raise ValueError("a bullish breaker requires a bearish OB")
+            if self.invalidating_break.direction is not MarketTrend.BULLISH:
+                raise ValueError("a bullish breaker requires a bullish break")
+            if self.invalidating_break.breaking_candle.close <= self.high_price:
+                raise ValueError("the bullish break must close above the OB")
+        else:
+            if self.original_ob.ob_type is not OBType.BULLISH:
+                raise ValueError("a bearish breaker requires a bullish OB")
+            if self.invalidating_break.direction is not MarketTrend.BEARISH:
+                raise ValueError("a bearish breaker requires a bearish break")
+            if self.invalidating_break.breaking_candle.close >= self.low_price:
+                raise ValueError("the bearish break must close below the OB")
+
+        _require_utc(self.created_at, "created_at")
+        if self.created_at != self.invalidating_break.confirmed_at:
+            raise ValueError("created_at must equal invalidating break confirmation")
+        if self.created_at <= self.original_ob.created_at:
+            raise ValueError("breaker creation must follow OB creation")
+        if self.status is BreakerStatus.ACTIVE:
+            if self.resolved_at is not None:
+                raise ValueError("an ACTIVE breaker cannot have resolved_at")
+        else:
+            if self.resolved_at is None:
+                raise ValueError("a MITIGATED breaker requires resolved_at")
             _require_utc(self.resolved_at, "resolved_at")
             if self.resolved_at <= self.created_at:
                 raise ValueError("resolved_at must be after created_at")

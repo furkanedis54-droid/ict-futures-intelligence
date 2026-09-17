@@ -2,6 +2,9 @@
 
 from .contracts import Candlestick, DataValidationResult
 from .imbalance import (
+    BreakerBlock,
+    BreakerStatus,
+    BreakerType,
     FVGStatus,
     FVGType,
     FairValueGap,
@@ -28,6 +31,9 @@ from .structure import (
 
 __all__ = [
     "Candlestick",
+    "BreakerBlock",
+    "BreakerStatus",
+    "BreakerType",
     "DataValidationResult",
     "DealingRange",
     "FVGStatus",
