@@ -16,10 +16,10 @@ from adapters.telegram_notifier import TelegramNotifier
 from core.domain import Candlestick, SignalSide, TradeSignal
 from cli.live_runner import LiveRunner
 
-def build_app(*, top_volume: int = 50, interval: str = "15m", htf_interval: str = "1h", min_rr: float = 0.5, risk_pct: float = 0.005, send_test_signal: bool = False):
+def build_app(*, top_volume: int = 0, interval: str = "15m", htf_interval: str = "1h", min_rr: float = 0.5, risk_pct: float = 0.005, send_test_signal: bool = False):
     journal = SQLiteTradeJournal()
     try:
-        symbols = BinanceLiveStreamer.top_volume_symbols(top_volume) if top_volume else ["BTCUSDT"]
+        symbols = BinanceLiveStreamer.top_volume_symbols(top_volume)
     except Exception:
         symbols = ["BTCUSDT"]
     runner = LiveRunner(BinanceLiveStreamer(symbols[0], interval, symbols=symbols), TelegramNotifier(), journal=journal, min_rr=min_rr, risk_pct=risk_pct, htf_interval=htf_interval)
@@ -38,7 +38,7 @@ app = create_app()
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--top-volume", type=int, default=50)
+    parser.add_argument("--top-volume", type=int, default=0, help="Top N symbols; 0 scans all active USDT pairs")
     parser.add_argument("--interval", choices=["15m", "1h", "4h", "1d"], default="15m")
     parser.add_argument("--htf-interval", choices=["1h", "4h", "1d"], default="1h")
     parser.add_argument("--min-rr", type=float, default=0.5)

@@ -21,6 +21,7 @@ if _SRC_ROOT not in sys.path:
     sys.path.insert(0, _SRC_ROOT)
 
 from core.domain import Candlestick
+from adapters.binance_client import fetch_active_usdt_symbols
 
 logger = logging.getLogger(__name__)
 
@@ -52,23 +53,16 @@ class BinanceKlineStreamer:
     @staticmethod
     def top_volume_symbols(limit: int = 50, *, timeout: float = 10.0) -> list[str]:
         """Return liquid, currently trading USDT perpetual symbols by 24h quote volume."""
-        if not isinstance(limit, int) or limit <= 0:
-            raise ValueError("limit must be a positive integer")
-        with urlopen("https://fapi.binance.com/fapi/v1/exchangeInfo", timeout=timeout) as response:
-            info = json.loads(response.read().decode("utf-8"))
-        allowed = {
-            item["symbol"] for item in info.get("symbols", [])
-            if item.get("status") == "TRADING"
-            and item.get("contractType") == "PERPETUAL"
-            and item.get("quoteAsset") == "USDT"
-        }
+        if not isinstance(limit, int) or limit < 0:
+            raise ValueError("limit must be a non-negative integer")
+        allowed = set(fetch_active_usdt_symbols(timeout=timeout))
         with urlopen("https://fapi.binance.com/fapi/v1/ticker/24hr", timeout=timeout) as response:
             tickers = json.loads(response.read().decode("utf-8"))
         ranked = sorted(
             (item for item in tickers if item.get("symbol") in allowed),
             key=lambda item: float(item.get("quoteVolume", 0.0)), reverse=True,
         )
-        return [item["symbol"] for item in ranked[:limit]]
+        return [item["symbol"] for item in (ranked if limit == 0 else ranked[:limit])]
 
     @staticmethod
     def parse_message(payload: str | bytes | dict) -> Optional[Candlestick]:
