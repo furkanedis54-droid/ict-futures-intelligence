@@ -1,55 +1,70 @@
-# ICT Futures Trading Intelligence System
+# ICT Futures Trading Intelligence
 
-Kişisel kullanıma yönelik, deterministik ve açıklanabilir bir crypto futures trading intelligence sistemi. Bu proje bir indikatör botu değildir. ICT; setup ve yön adayını üretir. Market structure, liquidity, auction/value, order flow, derivatives, regime, risk, portfolio ve execution katmanları bu adayı farklı sorularla değerlendirir.
+Kişisel kullanım için geliştirilen, ICT merkezli ve nedensel crypto-futures trading intelligence sistemidir. Bu proje bir indikatör botu veya fırsat zorlayan bir sinyal üreticisi değildir. Structure, liquidity, imbalance, strategy, execution, portfolio ve backtest katmanları ölçülebilir sözleşmelerle ayrılmıştır.
 
-## Mevcut durum
+## Mimari ilkeler
 
-**Phase 0 — Project Constitution & Architecture tamamlandı.** Henüz trading logic, exchange bağlantısı, backtest sonucu veya canlı emir yürütme kodu yoktur. Sıradaki çalışma [Phase 1 — Market Data Foundation](docs/ROADMAP.md#phase-1--market-data-foundation) kapsamındadır.
+- Pure Python domain ve engine kodu; exchange, GUI ve web bağımlılığı yoktur.
+- Deterministic replay ve one-candle-at-a-time backtest.
+- `event_time` olayın piyasada gerçekleştiği zaman, `available_at` sistemin olayı öğrenebildiği zamandır.
+- Kapalı mum teyidi olmadan swing, liquidity, FVG, order, signal veya HTF confluence kullanılmaz.
+- Backtest, paper ve live modları aynı domain/strategy mantığını paylaşır.
+- Future leakage, repainting ve wall-clock bağımlılığı kabul edilmez.
+- Risk, portfolio ve execution katmanları stratejiyi veto edebilir.
+- SaaS, multi-user, billing ve public API bu kişisel sistem kapsamının dışındadır.
 
-## Değişmez kapsam
+## Kurulum ve test
 
-- Öncelik: güvenilir kişisel kullanım; SaaS kapsam dışıdır.
-- Ana stratejik dil: ICT; diğer katmanlar bağımsız sinyal üreticisi değildir.
-- `WAIT`, `NO_TRADE` değildir; fırsat yaşam döngüsü izlenir.
-- Backtest, paper ve live aynı strategy/domain logic'i paylaşır.
-- Lookahead, repainting ve future leakage kabul edilmez.
-- Quality score, kazanma olasılığı değildir.
-- Risk, portfolio ve execution katmanlarının bağımsız veto yetkisi vardır.
-- Her ret gerekçeli ve ölçülebilir; reddedilen adaylar shadow book'ta izlenebilir olmalıdır.
-- Yeni feature ancak hypothesis → experiment → ablation → OOS validation → accept/reject sürecinden geçer.
+Python 3.12+ ve proje sanal ortamı ile:
 
-## Dokümantasyon
-
-- [Trading Constitution](docs/TRADING_CONSTITUTION.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Data Contracts](docs/DATA_CONTRACTS.md)
-- [Backtest Rules](docs/BACKTEST_RULES.md)
-- [Risk Constitution](docs/RISK_CONSTITUTION.md)
-- [ICT Specification](docs/ICT_SPECIFICATION.md)
-- [Playbooks](docs/PLAYBOOKS.md)
-- [Experimentation](docs/EXPERIMENTATION.md)
-- [Configuration](docs/CONFIGURATION.md)
-- [Testing Strategy](docs/TESTING.md)
-- [Roadmap and Phase 1 Tasks](docs/ROADMAP.md)
-- [Architecture Decisions](docs/ADR/)
-
-## Repository yapısı
-
-```text
-configs/                 versioned strategy/risk/execution settings
-data/                    local raw/normalized/curated data (git dışı)
-docs/                    constitution, contracts, specs, ADRs
-experiments/             experiment manifests and reports
-src/ict_futures/         future production package boundaries
-tests/                   unit, contract, integration, leakage tests
+```powershell
+python -m pip install -e .
+python -m pytest tests -p no:cacheprovider
 ```
 
-Hedef package sınırları `domain`, `data`, `features`, `strategy`, `risk`, `portfolio`, `execution`, `backtest` ve `journal` olarak [Architecture](docs/ARCHITECTURE.md) içinde tanımlıdır. İlgili faz gelmeden boş boilerplate paketleri üretilmeyecektir.
+Test suite; domain immutability, timestamp safety, prefix invariance, fill simulation, portfolio state, metrics ve CLI entegrasyonunu kapsar.
 
-## Çalışma sırası
+## CLI kullanımı
 
-Her faz kendi kabul kriterleriyle tamamlanır. Phase 1'in ilk teslimi veri doğrulama ve deterministik replay temelidir; structure, liquidity veya playbook mantığı Phase 1'e taşınmaz. Ayrıntılı görev sırası [ROADMAP.md](docs/ROADMAP.md) içindedir.
+CSV veya JSON candle kayıtları `symbol`, `timeframe`, `event_time`, `available_at`, `open`, `high`, `low`, `close`, `volume` alanlarını taşımalıdır. `available_at` zorunludur; eksikse otomatik olarak tahmin edilmez.
 
-## Uyarı
+```powershell
+python -m cli.main `
+  --data-path .\data\candles\BTCUSDT-1h.csv `
+  --symbol BTCUSDT `
+  --timeframe 1h `
+  --initial-balance 10000 `
+  --risk-pct 0.01 `
+  --output-json .\artifacts\backtest.json
+```
 
-Bu yazılım finansal tavsiye değildir. Phase 15'e kadar paper trading, Phase 16 doğrulanana kadar gerçek para ile işlem kapsam dışıdır.
+HTF verisi eklemek için `--htf-data-path` kullanılır:
+
+```powershell
+python -m cli.main --data-path .\data\base.csv --htf-data-path .\data\4h.csv
+```
+
+Feature koleksiyonu CLI tarafından ayrıca yüklenmediğinde backtest, geçerli baseline pipeline olarak çalışır ve zorla sinyal üretmez.
+
+## Repository haritası
+
+```text
+src/core/domain/       Immutable contracts and enums
+src/data/               Validation, providers, replay, aggregation
+src/engine/structure/   Swings, breaks, hierarchy
+src/engine/liquidity/   Pools, sweeps, lifecycle
+src/engine/imbalance/   FVG, Order Block, Breaker Block
+src/engine/strategy/    PO3, MTF confluence, signal repository
+src/engine/backtest/    Execution, portfolio, replay orchestration, metrics
+src/cli/                Standard-library command line and reporting
+tests/unit/              Contract and engine tests
+tests/system/            Future-leak regression tests
+tests/integration/       End-to-end pipeline tests
+docs/                   Constitution, contracts, ADRs, roadmap
+```
+
+Detaylı boundary ve temporal model için [ARCHITECTURE.md](ARCHITECTURE.md) ve [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) dosyalarına bakın. Trading constitution, risk kuralları ve validation ilkeleri `docs/` altında tutulur.
+
+## Kapsam uyarısı
+
+Bu yazılım finansal tavsiye değildir. Production kullanımdan önce out-of-sample, walk-forward, execution assumptions ve paper-trading doğrulaması gerekir.
