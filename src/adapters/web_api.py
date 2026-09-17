@@ -37,12 +37,16 @@ def create_app(runner: Any = None):
     @app.get("/api/signals")
     async def signals():
         item = current_runner()
+        journal = getattr(item, "journal", None)
+        if journal is not None and hasattr(journal, "all_signals"):
+            return [dict(row) for row in journal.all_signals()]
         return [_signal_json(signal) for signal in getattr(item, "signal_history", ())]
 
     @app.get("/api/metrics")
     async def metrics():
         item = current_runner()
-        return getattr(item, "metrics", {"win_rate": 0.4138, "profit_factor": 1.78, "max_drawdown_pct": 8.86, "net_profit": 0.0, "total_trades": 0})
+        metrics = getattr(item, "metrics", {})
+        return metrics or {"win_rate": 0.0, "profit_factor": 0.0, "max_drawdown_pct": 0.0, "net_profit": 0.0, "total_trades": 0}
 
     @app.post("/api/control/start")
     async def start():
@@ -73,7 +77,7 @@ def create_app(runner: Any = None):
                 if next_close <= now:
                     from datetime import timedelta
                     next_close += timedelta(hours=1)
-                await websocket.send_json({"type": "status", "status": {"running": bool(getattr(item, "running", False)), "symbols": list(getattr(getattr(item, "streamer", None), "symbols", ())), "last_scan_at": last_scan.isoformat() if last_scan else None, "active_positions": getattr(item, "active_positions_by_symbol", {})}, "metrics": getattr(item, "metrics", {"win_rate": 0.4138, "profit_factor": 1.78, "max_drawdown_pct": 8.86, "net_profit": 0.0, "total_trades": 0}), "countdown_seconds": max(0, int((next_close - now).total_seconds())), "logs": list(getattr(item, "scan_logs", ())[-50:]), "signals": [_signal_json(s) for s in getattr(item, "signal_history", ())[-10:]]})
+                await websocket.send_json({"type": "status", "status": {"running": bool(getattr(item, "running", False)), "symbols": list(getattr(getattr(item, "streamer", None), "symbols", ())), "last_scan_at": last_scan.isoformat() if last_scan else None, "active_positions": getattr(item, "active_positions_by_symbol", {})}, "metrics": getattr(item, "metrics", {}), "countdown_seconds": max(0, int((next_close - now).total_seconds())), "logs": list(getattr(item, "scan_logs", ())[-50:]), "signals": [_signal_json(s) for s in getattr(item, "signal_history", ())[-10:]]})
                 await asyncio.sleep(1)
         except (WebSocketDisconnect, asyncio.CancelledError):
             return
@@ -82,4 +86,4 @@ def create_app(runner: Any = None):
 
 
 def _signal_json(signal: Any) -> dict[str, Any]:
-    return {"symbol": signal.symbol, "side": signal.side.value, "entry_price": signal.entry_price, "stop_loss": signal.stop_loss, "take_profit": signal.take_profit, "risk_reward_ratio": signal.risk_reward_ratio, "created_at": signal.created_at.isoformat()}
+    return {"symbol": signal.symbol, "side": signal.side.value, "entry_price": signal.entry_price, "stop_loss": signal.stop_loss, "take_profit": signal.take_profit, "risk_reward_ratio": signal.risk_reward_ratio, "created_at": signal.created_at.isoformat(), "status": getattr(signal.status, "value", signal.status)}

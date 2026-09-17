@@ -23,6 +23,8 @@ from engine.strategy import PO3StrategyEngine
 from engine.strategy import MultiTimeframeConfluenceEngine
 from engine.structure import StructureBreakDetector, SwingDetector
 from core.domain import Candlestick
+from adapters.database import SQLiteTradeJournal
+from engine.journal import OutcomeChecker
 
 logger = logging.getLogger(__name__)
 
@@ -37,6 +39,7 @@ class LiveRunner:
         min_rr: float = 0.5,
         risk_pct: float = 0.005,
         htf_interval: str = "1h",
+        journal=None,
     ) -> None:
         if min_rr <= 0:
             raise ValueError("min_rr must be positive")
@@ -50,6 +53,8 @@ class LiveRunner:
         self.min_rr = min_rr
         self.risk_pct = risk_pct
         self.htf_interval = htf_interval
+        self.journal = journal
+        self.outcome_checker = OutcomeChecker(journal) if journal is not None else None
         self.candles_by_symbol: dict[str, List[Candlestick]] = {}
         self.swing_detector = SwingDetector()
         self.break_detector = StructureBreakDetector()
@@ -75,6 +80,8 @@ class LiveRunner:
                 continue
             candles.append(candle)
             self.last_scan_at = candle.available_at
+            if self.outcome_checker:
+                self.outcome_checker.process_candle(candle)
             logger.info(
                 "Candle closed. Scanning %d symbols...",
                 len(self.streamer.symbols),
@@ -102,6 +109,8 @@ class LiveRunner:
                     continue
                 self._notified.add(key)
                 self.signal_history.append(signal)
+                if self.journal:
+                    self.journal.save_signal(signal)
                 logger.info(
                     "[SIGNAL FOUND] %s %s entry=%.8f rr=%.2f",
                     signal.symbol,
@@ -110,6 +119,8 @@ class LiveRunner:
                     signal.risk_reward_ratio,
                 )
                 self.notifier.send_signal(signal)
+            if self.journal:
+                self.metrics = self.journal.metrics()
         self.running = False
 
 
@@ -140,12 +151,14 @@ def main() -> None:
         ]
     else:
         symbols = [args.symbol]
+    journal = SQLiteTradeJournal()
     runner = LiveRunner(
         BinanceKlineStreamer(symbols[0], args.interval, symbols=symbols),
         TelegramNotifier(),
         min_rr=args.min_rr,
         risk_pct=args.risk_pct,
         htf_interval=args.htf_interval,
+        journal=journal,
     )
     try:
         asyncio.run(runner.run())
