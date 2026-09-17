@@ -14,4 +14,5 @@
     const series=chart.addCandlestickSeries?chart.addCandlestickSeries(opts):chart.addSeries(LightweightCharts.CandlestickSeries,opts); series.setData(data);
     [[signal.entry_price,'ENTRY','#22d3ee'],[signal.stop_loss,'SL','#ef4444'],[signal.take_profit,'TP1','#10b981'],[signal.tp2||signal.take_profit,'TP2','#86efac']].forEach(([price,title,color])=>series.createPriceLine({price:Number(price),color,lineWidth:1,lineStyle:2,title})); chart.timeScale().fitContent();
   };
+  document.addEventListener('click',e=>{const tick=e.target.closest('.tick');if(tick){const symbol=tick.querySelector('b')?.textContent; if(symbol) window.openDrawer({symbol,side:'WATCH',timeframe:'15m',entry_price:0,stop_loss:0,take_profit:0,tp2:0,risk_reward_ratio:0,htf_trend_aligned:false,htf_key_zone_aligned:false,confluence_score:0})}});
 })();
