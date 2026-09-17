@@ -39,8 +39,18 @@ def create_app(runner: Any = None):
         item = current_runner()
         journal = getattr(item, "journal", None)
         if journal is not None and hasattr(journal, "all_signals"):
-            return [dict(row) for row in journal.all_signals()]
+            return [{"symbol": row["symbol"], "side": row["direction"], "entry_price": row["entry_price"], "stop_loss": row["stop_loss"], "take_profit": row["tp1"], "tp2": row["tp2"], "risk_reward_ratio": row["rr_ratio"], "created_at": row["timestamp"], "status": row["status"]} for row in journal.all_signals()]
         return [_signal_json(signal) for signal in getattr(item, "signal_history", ())]
+
+    @app.get("/api/klines/{symbol}")
+    async def klines(symbol: str, interval: str = "15m", limit: int = 100):
+        if interval not in {"15m", "1h", "4h", "1d"}:
+            return []
+        limit = max(1, min(int(limit), 1000))
+        item = current_runner()
+        candles = list(getattr(item, "candles_by_symbol", {}).get(symbol.upper(), ()))
+        candles = [candle for candle in candles if candle.timeframe == interval]
+        return [{"time": int(candle.event_time.timestamp()), "open": candle.open, "high": candle.high, "low": candle.low, "close": candle.close} for candle in candles[-limit:]]
 
     @app.get("/api/metrics")
     async def metrics():
