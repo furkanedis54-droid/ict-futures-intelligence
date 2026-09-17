@@ -44,6 +44,9 @@ class TradeSignal:
     created_at: datetime
     setup_type: str = "ICT_PO3_SWEEP_MSS"
     status: SignalStatus = SignalStatus.PENDING
+    confluence_score: float = 0.0
+    htf_trend_aligned: bool = False
+    htf_key_zone_aligned: bool = False
 
     def __post_init__(self) -> None:
         if not self.symbol:
@@ -56,6 +59,15 @@ class TradeSignal:
             raise TypeError("status must be a SignalStatus")
         if not self.setup_type:
             raise ValueError("setup_type must not be empty")
+        if (
+            not isfinite(self.confluence_score)
+            or not 0.0 <= self.confluence_score <= 1.0
+        ):
+            raise ValueError("confluence_score must be between 0.0 and 1.0")
+        if not isinstance(self.htf_trend_aligned, bool):
+            raise TypeError("htf_trend_aligned must be a bool")
+        if not isinstance(self.htf_key_zone_aligned, bool):
+            raise TypeError("htf_key_zone_aligned must be a bool")
         prices = (self.entry_price, self.stop_loss, self.take_profit)
         if any(not isfinite(price) or price <= 0 for price in prices):
             raise ValueError("signal prices must be finite and positive")
