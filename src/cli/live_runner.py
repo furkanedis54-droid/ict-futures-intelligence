@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import logging
+from datetime import datetime, timezone
 import os
 import sys
 from typing import List
@@ -59,13 +60,18 @@ class LiveRunner:
         self.confluence = MultiTimeframeConfluenceEngine(self.htf_interval)
         self.confluence_engine = self.confluence
         self._notified: set[tuple] = set()
+        self.signal_history = []
+        self.last_scan_at = None
+        self.running = False
 
     async def run(self) -> None:
+        self.running = True
         async for candle in self.streamer.stream():
             candles = self.candles_by_symbol.setdefault(candle.symbol, [])
             if candles and candle.event_time <= candles[-1].event_time:
                 continue
             candles.append(candle)
+            self.last_scan_at = candle.available_at
             logger.info(
                 "Candle closed. Scanning %d symbols...",
                 len(self.streamer.symbols),
@@ -90,6 +96,7 @@ class LiveRunner:
                 if key in self._notified:
                     continue
                 self._notified.add(key)
+                self.signal_history.append(signal)
                 logger.info(
                     "[SIGNAL FOUND] %s %s entry=%.8f rr=%.2f",
                     signal.symbol,
@@ -98,6 +105,7 @@ class LiveRunner:
                     signal.risk_reward_ratio,
                 )
                 self.notifier.send_signal(signal)
+        self.running = False
 
 
 def main() -> None:
