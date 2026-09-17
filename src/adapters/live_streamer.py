@@ -45,7 +45,14 @@ class BinanceKlineStreamer:
         self.symbols = tuple(dict.fromkeys(selected))
         self.symbol = self.symbols[0].lower()
         self.interval = interval
-        base = "wss://fstream.binance.com/" if futures else "wss://stream.binance.com:9443/"
+        # Binance migrated USD-M regular market streams (including klines) to
+        # the routed /market endpoint.  The legacy unrouted endpoint still
+        # handshakes but no longer pushes klines after 2026-04-23.
+        base = (
+            "wss://fstream.binance.com/market/"
+            if futures
+            else "wss://stream.binance.com:9443/"
+        )
         streams = "/".join(f"{item.lower()}@kline_{interval}" for item in self.symbols)
         self.endpoint = base + (f"stream?streams={streams}" if len(self.symbols) > 1 else f"ws/{streams}")
         self.max_backoff = max_backoff
@@ -102,12 +109,16 @@ class BinanceKlineStreamer:
         while True:
             try:
                 async with websockets.connect(
-                    self.endpoint, ping_interval=20, ping_timeout=20
+                    self.endpoint,
+                    ping_interval=150,
+                    ping_timeout=600,
+                    open_timeout=20,
+                    close_timeout=10,
                 ) as connection:
                     backoff = 1.0
                     self.connected = True
                     logger.info(
-                        "WebSocket connected; listening to %d symbol(s)",
+                        "WebSocket connected to Binance kline stream; listening to %d symbol(s)",
                         len(self.symbols),
                     )
                     while True:

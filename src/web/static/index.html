@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>ICT Futures Intelligence</title>
   <link rel="stylesheet" href="/static/app.css?v=2">
+  <style>
+    .ticker-card{min-width:175px;border:0;border-right:1px solid var(--line);background:transparent;color:inherit}
+    .ticker-card:hover{background:rgba(66,214,255,.055)}
+    .ticker-card.up small{color:var(--green)}.ticker-card.down small{color:var(--red)}
+    .pill.danger{color:#ff9bad;border-color:rgba(255,98,125,.18)}
+    .pill.success{color:#82efc9;border-color:rgba(46,230,166,.18)}
+    .ict-line{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;color:#708099;font-size:9px;text-transform:uppercase;letter-spacing:.04em}
+    .sweep-card{color:inherit;text-align:left;cursor:pointer}
+  </style>
   <script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
 </head>
 <body>
@@ -15,6 +24,7 @@
       <div class="header-badges">
         <span id="connection" class="status offline"><i></i> Offline</span>
         <span id="active-symbols" class="badge">0 symbols</span>
+        <span class="badge"><span id="raw-messages">0</span>&nbsp; raw events</span>
         <span id="asia" class="session">Asia</span><span id="london" class="session">London KZ</span><span id="new-york" class="session">New York KZ</span>
         <span class="countdown"><small>15m close</small><b id="countdown">--:--</b></span>
       </div>
@@ -36,7 +46,7 @@
 
     <section class="workspace">
       <article class="panel glass signals-panel"><div class="panel-head"><div><p class="eyebrow">OPPORTUNITIES</p><h2>Signal Stream</h2></div><a class="button" href="/api/export.csv">Export CSV</a></div><div id="signal-stream" class="scroll-area"><div class="empty"><span class="radar"></span><b>Waiting for confirmed PO3 setup</b><p>Closed candles are monitored without future leakage.</p></div></div></article>
-      <article class="panel glass"><div class="panel-head"><div><p class="eyebrow">ENGINE TRACE</p><h2>Scanner Feed</h2></div><div class="filters"><button class="selected" data-filter="all">All</button><button data-filter="sweep">Sweeps</button><button data-filter="signal">Signals</button></div></div><div id="scanner-logs" class="terminal scroll-area"><div class="empty"><span class="cursor"></span>Awaiting first closed candle…</div></div></article>
+      <article class="panel glass"><div class="panel-head"><div><p class="eyebrow">ENGINE TRACE</p><h2>Scanner Feed</h2></div><div class="filters"><button class="selected" data-filter="all">All</button><button data-filter="sweep">Sweeps</button><button data-filter="signal">Signals</button></div></div><div id="scanner-logs" class="terminal scroll-area"><div class="empty"><span class="cursor"></span>Loading historical market context…</div></div></article>
     </section>
     <section class="liquidity glass"><div class="panel-head"><div><p class="eyebrow">LIQUIDITY RADAR</p><h2>Recent Sweeps</h2></div></div><div id="sweep-grid" class="sweep-grid"><div class="empty-inline">No confirmed sweep yet</div></div></section>
   </main>
@@ -47,6 +57,6 @@
     <div id="chart" class="chart"></div>
     <div id="drawer-details" class="detail-grid"></div>
   </aside>
-  <script src="/static/app.js?v=2"></script>
+  <script src="/static/app.js?v=3"></script>
 </body>
 </html>

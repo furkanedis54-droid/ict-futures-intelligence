@@ -16,6 +16,7 @@ if _SRC_ROOT not in sys.path:
     sys.path.insert(0, _SRC_ROOT)
 
 from adapters.live_streamer import BinanceKlineStreamer
+from adapters.binance_client import fetch_historical_candles
 from adapters.telegram_notifier import TelegramNotifier
 from engine.imbalance import FVGDetector, OrderBlockDetector
 from engine.liquidity import LiquiditySweepDetector
@@ -66,6 +67,7 @@ class LiveRunner:
         self.confluence_engine = self.confluence
         self._notified: set[tuple] = set()
         self.signal_history = []
+        self.signal_contexts: dict[tuple, dict] = {}
         self.scan_logs: list[dict] = []
         self.active_positions_by_symbol: dict[str, int] = {}
         self.metrics: dict = {}
@@ -77,17 +79,166 @@ class LiveRunner:
             "mss": 0,
             "fvgs": 0,
             "signals": 0,
+            "warmup_candles": 0,
+            "warmup_symbols": 0,
         }
+        self._diagnostics_by_symbol: dict[str, dict[str, int]] = {}
         self.recent_sweeps: list[dict] = []
         self.last_scan_at = None
+        self.warmup_completed_at = None
         self.running = False
 
     @property
     def symbols(self) -> tuple[str, ...]:
         return tuple(self.streamer.symbols)
 
+    async def warm_up(self, limit: int = 100, concurrency: int = 8) -> None:
+        """Hydrate each symbol with closed REST bars without creating signals."""
+        semaphore = asyncio.Semaphore(concurrency)
+
+        async def load(symbol: str) -> tuple[str, list[Candlestick], str | None]:
+            try:
+                async with semaphore:
+                    candles = await asyncio.to_thread(
+                        fetch_historical_candles,
+                        symbol,
+                        self.streamer.interval,
+                        limit=limit,
+                    )
+                return symbol, candles, None
+            except Exception as exc:  # one failed market must not block all others
+                return symbol, [], f"{type(exc).__name__}: {exc}"
+
+        logger.info(
+            "Historical warm-up started: %d symbol(s), %d closed bars requested",
+            len(self.symbols),
+            limit,
+        )
+        results = await asyncio.gather(*(load(symbol) for symbol in self.symbols))
+        failures = 0
+        for symbol, candles, error in results:
+            if error:
+                failures += 1
+                self.scan_logs.append(
+                    {
+                        "symbol": symbol,
+                        "available_at": datetime.now(timezone.utc).isoformat(),
+                        "message": f"Warm-up error: {error}",
+                    }
+                )
+                continue
+            self.candles_by_symbol[symbol] = candles
+            self._update_diagnostics_for_symbol(symbol, candles)
+
+        self.warmup_completed_at = datetime.now(timezone.utc)
+        warmed = sum(bool(items) for items in self.candles_by_symbol.values())
+        total = sum(len(items) for items in self.candles_by_symbol.values())
+        self.scan_logs.append(
+            {
+                "symbol": "SYSTEM",
+                "available_at": self.warmup_completed_at.isoformat(),
+                "message": (
+                    f"Historical warm-up complete; symbols={warmed} "
+                    f"closed_candles={total} failures={failures}"
+                ),
+            }
+        )
+        logger.info(
+            "Historical warm-up complete: %d/%d symbols, %d closed candles, %d failures",
+            warmed,
+            len(self.symbols),
+            total,
+            failures,
+        )
+
+    def _update_diagnostics_for_symbol(
+        self, symbol: str, candles: list[Candlestick]
+    ) -> tuple[list, list, list, list, list]:
+        swings = self.swing_detector.detect_swings(candles)
+        breaks = self.break_detector.detect_breaks(candles, swings)
+        sweeps = self.sweep_detector.detect_sweeps(candles, [], swings)
+        as_of = candles[-1].available_at if candles else None
+        fvgs = self.fvg_detector.detect_fvgs(candles, as_of=as_of)
+        obs = self.ob_detector.detect_order_blocks(candles, breaks, as_of=as_of)
+        self._diagnostics_by_symbol[symbol] = {
+            "swings": len(swings),
+            "sweeps": len(sweeps),
+            "mss": sum(event.break_type.value == "MSS" for event in breaks),
+            "fvgs": len(fvgs),
+        }
+        warmup_candles = sum(len(items) for items in self.candles_by_symbol.values())
+        warmup_symbols = sum(bool(items) for items in self.candles_by_symbol.values())
+        self.diagnostics = {
+            "closed_candles": warmup_candles,
+            "symbols_with_data": warmup_symbols,
+            "swings": sum(item["swings"] for item in self._diagnostics_by_symbol.values()),
+            "sweeps": sum(item["sweeps"] for item in self._diagnostics_by_symbol.values()),
+            "mss": sum(item["mss"] for item in self._diagnostics_by_symbol.values()),
+            "fvgs": sum(item["fvgs"] for item in self._diagnostics_by_symbol.values()),
+            "signals": len(self.signal_history),
+            "warmup_candles": warmup_candles,
+            "warmup_symbols": warmup_symbols,
+        }
+        return swings, breaks, sweeps, fvgs, obs
+
+    @staticmethod
+    def _signal_key(signal) -> tuple:
+        return (
+            signal.symbol,
+            signal.timeframe,
+            signal.side.value,
+            signal.entry_price,
+            signal.created_at,
+        )
+
+    def _remember_signal_context(self, signal, sweeps, breaks, fvgs) -> None:
+        bullish = signal.side.value == "BUY"
+        expected_sweep = "SSL_SWEEP" if bullish else "BSL_SWEEP"
+        expected_direction = "BULLISH" if bullish else "BEARISH"
+        sweep = next(
+            (
+                item
+                for item in reversed(sweeps)
+                if item.sweep_type.value == expected_sweep
+                and item.confirmed_at <= signal.created_at
+            ),
+            None,
+        )
+        mss = next(
+            (
+                item
+                for item in reversed(breaks)
+                if item.break_type.value == "MSS"
+                and item.direction.value == expected_direction
+                and item.confirmed_at <= signal.created_at
+            ),
+            None,
+        )
+        fvg = next(
+            (
+                item
+                for item in reversed(fvgs)
+                if item.fvg_type.value == expected_direction
+                and item.created_at <= signal.created_at
+            ),
+            None,
+        )
+        self.signal_contexts[self._signal_key(signal)] = {
+            "sweep_type": sweep.sweep_type.value if sweep else None,
+            "sweep_level": sweep.swept_level_price if sweep else None,
+            "sweep_confirmed_at": sweep.confirmed_at.isoformat() if sweep else None,
+            "mss_direction": mss.direction.value if mss else None,
+            "mss_confirmed_at": mss.confirmed_at.isoformat() if mss else None,
+            "fvg_type": fvg.fvg_type.value if fvg else None,
+            "fvg_bottom": fvg.bottom_price if fvg else None,
+            "fvg_top": fvg.top_price if fvg else None,
+            "fvg_status": fvg.status.value if fvg else None,
+        }
+
     async def run(self) -> None:
         self.running = True
+        if not self.candles_by_symbol:
+            await self.warm_up()
         async for candle in self.streamer.stream():
             candles = self.candles_by_symbol.setdefault(candle.symbol, [])
             if candles and candle.event_time <= candles[-1].event_time:
@@ -101,21 +252,10 @@ class LiveRunner:
                 len(self.streamer.symbols),
             )
             self.scan_logs.append({"symbol": candle.symbol, "available_at": candle.available_at.isoformat(), "message": "Candle closed"})
-            swings = self.swing_detector.detect_swings(candles)
-            breaks = self.break_detector.detect_breaks(candles, swings)
-            sweeps = self.sweep_detector.detect_sweeps(candles, [], swings)
-            fvgs = self.fvg_detector.detect_fvgs(candles, as_of=candle.available_at)
-            obs = self.ob_detector.detect_order_blocks(candles, breaks, as_of=candle.available_at)
+            swings, breaks, sweeps, fvgs, obs = self._update_diagnostics_for_symbol(
+                candle.symbol, candles
+            )
             mss_count = sum(event.break_type.value == "MSS" for event in breaks)
-            self.diagnostics = {
-                "closed_candles": sum(len(items) for items in self.candles_by_symbol.values()),
-                "symbols_with_data": len(self.candles_by_symbol),
-                "swings": len(swings),
-                "sweeps": len(sweeps),
-                "mss": mss_count,
-                "fvgs": len(fvgs),
-                "signals": len(self.signal_history),
-            }
             if sweeps:
                 latest_sweep = sweeps[-1]
                 self.recent_sweeps.append({
@@ -141,6 +281,8 @@ class LiveRunner:
                     continue
                 self._notified.add(key)
                 self.signal_history.append(signal)
+                self._remember_signal_context(signal, sweeps, breaks, fvgs)
+                self.diagnostics["signals"] = len(self.signal_history)
                 if self.journal:
                     self.journal.save_signal(signal)
                 logger.info(
