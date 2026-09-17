@@ -24,6 +24,11 @@ class MarketTrend(str, Enum):
     NEUTRAL = "NEUTRAL"
 
 
+class StructureLevel(str, Enum):
+    INTERNAL = "INTERNAL"
+    EXTERNAL = "EXTERNAL"
+
+
 def _require_utc(value: datetime, field_name: str) -> None:
     if not isinstance(value, datetime):
         raise TypeError(f"{field_name} must be a datetime")
@@ -114,3 +119,48 @@ class StructureBreak:
             and self.breaking_candle.close >= self.broken_swing.price
         ):
             raise ValueError("bearish break requires close below swing price")
+
+
+@dataclass(frozen=True, slots=True)
+class DealingRange:
+    """The latest causally available external high-low structure range."""
+
+    symbol: str
+    timeframe: str
+    high_swing: SwingPoint
+    low_swing: SwingPoint
+    equilibrium_price: float
+    event_time: datetime
+    confirmed_at: datetime
+
+    def __post_init__(self) -> None:
+        if self.high_swing.swing_type is not SwingType.SWING_HIGH:
+            raise ValueError("high_swing must be a SWING_HIGH")
+        if self.low_swing.swing_type is not SwingType.SWING_LOW:
+            raise ValueError("low_swing must be a SWING_LOW")
+        if self.symbol != self.high_swing.symbol or self.symbol != self.low_swing.symbol:
+            raise ValueError("symbol must match both range swings")
+        if (
+            self.timeframe != self.high_swing.timeframe
+            or self.timeframe != self.low_swing.timeframe
+        ):
+            raise ValueError("timeframe must match both range swings")
+        if self.high_swing.price <= self.low_swing.price:
+            raise ValueError("high_swing price must be above low_swing price")
+        expected_equilibrium = (
+            self.high_swing.price + self.low_swing.price
+        ) / 2
+        if self.equilibrium_price != expected_equilibrium:
+            raise ValueError("equilibrium_price must be the range midpoint")
+        _require_utc(self.event_time, "event_time")
+        _require_utc(self.confirmed_at, "confirmed_at")
+        if self.event_time != max(
+            self.high_swing.event_time, self.low_swing.event_time
+        ):
+            raise ValueError("event_time must match the later range swing")
+        if self.confirmed_at != max(
+            self.high_swing.confirmed_at, self.low_swing.confirmed_at
+        ):
+            raise ValueError("confirmed_at must match the later confirmation")
+        if self.confirmed_at <= self.event_time:
+            raise ValueError("confirmed_at must be greater than event_time")

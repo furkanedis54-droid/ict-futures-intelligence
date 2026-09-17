@@ -2,9 +2,11 @@
 
 from .contracts import Candlestick, DataValidationResult
 from .structure import (
+    DealingRange,
     MarketTrend,
     StructureBreak,
     StructureBreakType,
+    StructureLevel,
     SwingPoint,
     SwingType,
 )
@@ -12,9 +14,11 @@ from .structure import (
 __all__ = [
     "Candlestick",
     "DataValidationResult",
+    "DealingRange",
     "MarketTrend",
     "StructureBreak",
     "StructureBreakType",
+    "StructureLevel",
     "SwingPoint",
     "SwingType",
 ]
