@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 from urllib.error import URLError
 
 from adapters.database import SQLiteTradeJournal
@@ -94,13 +95,45 @@ def test_telegram_network_failure_is_observable_and_does_not_raise(monkeypatch) 
 
 
 def test_telegram_signal_message_is_clear_and_contains_execution_levels() -> None:
-    message = TelegramNotifier(token="token", chat_id="chat").format_signal(signal())
+    message = TelegramNotifier(
+        token="token",
+        chat_id="chat",
+        price_steps={"BTCUSDT": Decimal("0.01")},
+    ).format_signal(signal(), dispatched_at=START + timedelta(milliseconds=125))
 
     assert "ICT KINGS" in message
     assert "BTCUSDT · LONG" in message
-    assert "Yapısal Stop" in message
+    assert "LIMIT · geri çekilme bekle" in message
+    assert "Giriş: <code>100.00</code>" in message
+    assert "TP1: <code>115.00</code>" in message
+    assert "TP2: <code>120.00</code>" in message
     assert "2.00R" in message
-    assert "Kapalı mum teyidi" in message
+    assert "125 ms" in message
+    assert "Market fiyatını kovalama" in message
+
+
+def test_journal_claim_prevents_duplicate_setup_notification() -> None:
+    journal = SQLiteTradeJournal(":memory:")
+    item = signal()
+    alternate = TradeSignal(
+        "BTCUSDT",
+        "15m",
+        SignalSide.BUY,
+        101.0,
+        91.0,
+        121.0,
+        2.0,
+        item.trigger_candle,
+        item.created_at,
+    )
+
+    first_id, first_inserted = journal.save_signal_if_new(item)
+    second_id, second_inserted = journal.save_signal_if_new(alternate)
+
+    assert first_id == second_id
+    assert first_inserted is True
+    assert second_inserted is False
+    assert len(journal.all_signals()) == 1
 
 
 def test_restart_does_not_reemit_historical_signal() -> None:

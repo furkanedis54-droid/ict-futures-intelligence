@@ -61,12 +61,17 @@ class SQLiteTradeJournal:
             self.connection.commit()
 
     def save_signal(self, signal: Any) -> str:
+        signal_id, _inserted = self.save_signal_if_new(signal)
+        return signal_id
+
+    def save_signal_if_new(self, signal: Any) -> tuple[str, bool]:
+        """Atomically persist a setup and report whether this call claimed it."""
         signal_id = (
             f"{signal.symbol}:{signal.timeframe}:"
             f"{signal.created_at.isoformat()}:{signal.side.value}"
         )
         with self._lock:
-            self.connection.execute(
+            cursor = self.connection.execute(
                 """INSERT OR IGNORE INTO signals (
                     id, symbol, timeframe, direction, entry_price, stop_loss, tp1, tp2,
                     rr_ratio, timestamp, status, notification_status
@@ -78,8 +83,8 @@ class SQLiteTradeJournal:
                     signal.side.value,
                     signal.entry_price,
                     signal.stop_loss,
-                    signal.take_profit,
-                    getattr(signal, "take_profit_2", signal.take_profit),
+                    signal.take_profit_1,
+                    signal.take_profit_2,
                     signal.risk_reward_ratio,
                     signal.created_at.isoformat(),
                     "PENDING",
@@ -87,7 +92,7 @@ class SQLiteTradeJournal:
                 ),
             )
             self.connection.commit()
-        return signal_id
+        return signal_id, cursor.rowcount == 1
 
     def pending_signals(self) -> list[sqlite3.Row]:
         with self._lock:

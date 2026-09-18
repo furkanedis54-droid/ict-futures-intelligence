@@ -24,20 +24,27 @@ from data.validation import DataValidator
 
 
 PointOfInterest = Union[FairValueGap, OrderBlock]
+MIN_RISK_REWARD = 1.5
 
 
 class PO3StrategyEngine:
     """Generate pending PO3 proposals only from fully available confluence."""
 
-    def __init__(self, *, min_rr: float = 1.5, po3_lookback: int = 20) -> None:
-        if not isfinite(min_rr) or min_rr <= 0:
-            raise ValueError("min_rr must be finite and positive")
+    def __init__(
+        self,
+        *,
+        min_rr: float = MIN_RISK_REWARD,
+        po3_lookback: int = 20,
+    ) -> None:
+        if not isfinite(min_rr) or min_rr < MIN_RISK_REWARD:
+            raise ValueError(f"min_rr must be at least {MIN_RISK_REWARD}")
         if not isinstance(po3_lookback, int) or isinstance(po3_lookback, bool) or po3_lookback <= 0:
             raise ValueError("po3_lookback must be a positive integer")
         self._min_rr = min_rr
         self._po3_lookback = po3_lookback
         self._last_raw_candidates = 0
         self._last_rr_rejected = 0
+        self._last_duplicate_suppressed = 0
         self._last_raw_candidate_keys: tuple[tuple, ...] = ()
         self._last_rr_rejected_keys: tuple[tuple, ...] = ()
 
@@ -57,6 +64,10 @@ class PO3StrategyEngine:
     def last_rr_rejected_keys(self) -> tuple[tuple, ...]:
         return self._last_rr_rejected_keys
 
+    @property
+    def last_duplicate_suppressed(self) -> int:
+        return self._last_duplicate_suppressed
+
     def generate_signals(
         self,
         candles: List[Candlestick],
@@ -69,11 +80,14 @@ class PO3StrategyEngine:
     ) -> List[TradeSignal]:
         self._last_raw_candidates = 0
         self._last_rr_rejected = 0
+        self._last_duplicate_suppressed = 0
+        self._last_raw_candidate_keys = ()
+        self._last_rr_rejected_keys = ()
         raw_keys: set[tuple] = set()
         rr_keys: set[tuple] = set()
         effective_min_rr = self._min_rr if min_rr is None else min_rr
-        if not isfinite(effective_min_rr) or effective_min_rr <= 0:
-            raise ValueError("min_rr must be finite and positive")
+        if not isfinite(effective_min_rr) or effective_min_rr < MIN_RISK_REWARD:
+            raise ValueError(f"min_rr must be at least {MIN_RISK_REWARD}")
         if as_of is not None:
             self._require_utc(as_of, "as_of")
 
@@ -194,7 +208,24 @@ class PO3StrategyEngine:
         self._last_rr_rejected_keys = tuple(sorted(rr_keys, key=repr))
         self._last_raw_candidates = len(self._last_raw_candidate_keys)
         self._last_rr_rejected = len(self._last_rr_rejected_keys)
-        return signals
+        deduplicated: dict[tuple, TradeSignal] = {}
+        for signal in signals:
+            key = self._setup_key(signal)
+            current = deduplicated.get(key)
+            if current is None or signal.risk_reward_ratio > current.risk_reward_ratio:
+                deduplicated[key] = signal
+        self._last_duplicate_suppressed = len(signals) - len(deduplicated)
+        return sorted(deduplicated.values(), key=lambda item: item.created_at)
+
+    @staticmethod
+    def _setup_key(signal: TradeSignal) -> tuple:
+        return (
+            signal.symbol,
+            signal.timeframe,
+            signal.side.value,
+            signal.created_at,
+            signal.setup_type,
+        )
 
     @staticmethod
     def _proposal_key(signal: TradeSignal) -> tuple:

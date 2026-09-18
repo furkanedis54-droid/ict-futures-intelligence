@@ -39,6 +39,16 @@ Telegram bildirimi için repository kökündeki Git tarafından yok sayılan
 `.env` dosyasında `TELEGRAM_BOT_TOKEN` ve `TELEGRAM_CHAT_ID` tanımlanmalıdır.
 Kimlik bilgileri kod, `start.bat` veya commit içine yazılmamalıdır.
 
+Canlı sinyal güvenlik tabanı `R:R >= 1.5` ve en az `3 Binance tick` yapısal
+stop mesafesidir. Bu değerler `--min-rr` ve `--min-stop-ticks` ile yalnızca
+daha korumacı yönde yükseltilebilir. Stop guard yapısal stopu yeniden üretmez;
+yalnızca venue fiyat adımına göre aşırı dar kalan planı reason code ile veto eder.
+
+Telegram mesajındaki Entry bir `LIMIT` retracement seviyesidir; kapalı mumun
+mevcut fiyatından market emri çağrısı değildir. TP1 1.5R kısmi realize
+seviyesi, TP2 ise stratejinin yapısal hedefidir. Binance `PRICE_FILTER`
+hassasiyeti başlangıçta alınır ve yalnızca bildirim formatlamasında kullanılır.
+
 Canlı başlangıçta her sembol için son 100 tamamen kapanmış mum REST
 üzerinden belleğe alınır. WebSocket sadece kapanmış yeni mumları yayınlar;
 warm-up sırasında bulunan eski adaylar Telegram'a yeniden gönderilmez.

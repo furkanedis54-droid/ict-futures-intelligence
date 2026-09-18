@@ -210,6 +210,11 @@ def test_below_minimum_risk_reward_is_rejected() -> None:
     assert signals == []
 
 
+def test_minimum_risk_reward_cannot_be_configured_below_safety_floor() -> None:
+    with pytest.raises(ValueError, match="at least 1.5"):
+        PO3StrategyEngine(min_rr=1.49)
+
+
 def test_as_of_prevents_future_confluence_from_creating_past_signal() -> None:
     candles, sweep_event, shift, gap = bullish_setup()
     engine = PO3StrategyEngine()

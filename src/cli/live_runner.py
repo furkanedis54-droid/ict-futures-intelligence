@@ -6,8 +6,11 @@ import argparse
 import asyncio
 import logging
 from datetime import datetime, timezone
+from decimal import Decimal
+from math import isfinite
 import os
 import sys
+from time import perf_counter
 from typing import List
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")))
@@ -16,7 +19,7 @@ if _SRC_ROOT not in sys.path:
     sys.path.insert(0, _SRC_ROOT)
 
 from adapters.live_streamer import BinanceKlineStreamer
-from adapters.binance_client import fetch_historical_candles
+from adapters.binance_client import fetch_historical_candles, fetch_price_steps
 from adapters.telegram_notifier import TelegramNotifier
 from data.aggregation import TimeframeAggregator
 from engine.imbalance import FVGDetector, OrderBlockDetector
@@ -27,6 +30,7 @@ from engine.structure import StructureBreakDetector, SwingDetector
 from core.domain import Candlestick
 from adapters.database import SQLiteTradeJournal
 from engine.journal import OutcomeChecker
+from risk import StructuralStopGuard
 
 logger = logging.getLogger(__name__)
 
@@ -38,13 +42,15 @@ class LiveRunner:
         notifier: TelegramNotifier,
         *,
         require_htf_alignment: bool = False,
-        min_rr: float = 0.5,
+        min_rr: float = 1.5,
+        min_stop_ticks: float = 3.0,
+        price_steps: dict[str, Decimal] | None = None,
         risk_pct: float = 0.005,
         htf_interval: str = "1h",
         journal=None,
     ) -> None:
-        if min_rr <= 0:
-            raise ValueError("min_rr must be positive")
+        if not isfinite(min_rr) or min_rr < 1.5:
+            raise ValueError("min_rr must be at least 1.5")
         if not 0.0 < risk_pct <= 1.0:
             raise ValueError("risk_pct must be in (0, 1]")
         if htf_interval not in {"1h", "4h", "1d"}:
@@ -53,6 +59,9 @@ class LiveRunner:
         self.notifier = notifier
         self.require_htf_alignment = require_htf_alignment
         self.min_rr = min_rr
+        self.min_stop_ticks = min_stop_ticks
+        self.price_steps = {str(key).upper(): Decimal(str(value)) for key, value in (price_steps or {}).items()}
+        self.stop_guard = StructuralStopGuard(str(min_stop_ticks))
         self.risk_pct = risk_pct
         self.htf_interval = htf_interval
         self.journal = journal
@@ -88,10 +97,14 @@ class LiveRunner:
             "warmup_symbols": 0,
             "raw_candidates": 0,
             "rr_rejected": 0,
+            "stop_rejected": 0,
+            "duplicate_suppressed": 0,
             "stale_suppressed": 0,
             "htf_filtered": 0,
             "telegram_sent": 0,
             "telegram_failed": 0,
+            "last_detection_latency_ms": 0.0,
+            "last_delivery_latency_ms": 0.0,
         }
         self._diagnostics_by_symbol: dict[str, dict[str, int]] = {}
         self.recent_sweeps: list[dict] = []
@@ -134,6 +147,7 @@ class LiveRunner:
                     {
                         "symbol": symbol,
                         "available_at": datetime.now(timezone.utc).isoformat(),
+                        "level": "ERROR",
                         "message": f"Warm-up error: {error}",
                     }
                 )
@@ -148,6 +162,7 @@ class LiveRunner:
             {
                 "symbol": "SYSTEM",
                 "available_at": self.warmup_completed_at.isoformat(),
+                "level": "INFO",
                 "message": (
                     f"Historical warm-up complete; symbols={warmed} "
                     f"closed_candles={total} failures={failures}"
@@ -192,10 +207,14 @@ class LiveRunner:
             "warmup_symbols": warmup_symbols,
             "raw_candidates": previous.get("raw_candidates", 0),
             "rr_rejected": previous.get("rr_rejected", 0),
+            "stop_rejected": previous.get("stop_rejected", 0),
+            "duplicate_suppressed": previous.get("duplicate_suppressed", 0),
             "stale_suppressed": previous.get("stale_suppressed", 0),
             "htf_filtered": previous.get("htf_filtered", 0),
             "telegram_sent": previous.get("telegram_sent", 0),
             "telegram_failed": previous.get("telegram_failed", 0),
+            "last_detection_latency_ms": previous.get("last_detection_latency_ms", 0.0),
+            "last_delivery_latency_ms": previous.get("last_delivery_latency_ms", 0.0),
         }
         return swings, breaks, sweeps, fvgs, obs
 
@@ -240,8 +259,8 @@ class LiveRunner:
             signal.symbol,
             signal.timeframe,
             signal.side.value,
-            signal.entry_price,
             signal.created_at,
+            signal.setup_type,
         )
 
     def _remember_signal_context(self, signal, sweeps, breaks, fvgs) -> None:
@@ -289,6 +308,7 @@ class LiveRunner:
         }
 
     async def _deliver_notification(self, signal, signal_id: str) -> bool:
+        delivery_started = perf_counter()
         attempts = 1 if not self.notifier.configured else 3
         sent = False
         for attempt in range(attempts):
@@ -298,10 +318,13 @@ class LiveRunner:
             if attempt + 1 < attempts:
                 await asyncio.sleep(0.5 * (2**attempt))
         error = getattr(self.notifier, "last_error", None)
+        delivery_latency_ms = (perf_counter() - delivery_started) * 1000.0
         self.notification_statuses[self._signal_key(signal)] = {
             "notification_status": "SENT" if sent else "FAILED",
             "notification_error": None if sent else error,
+            "delivery_latency_ms": round(delivery_latency_ms, 1),
         }
+        self.diagnostics["last_delivery_latency_ms"] = round(delivery_latency_ms, 1)
         if self.journal:
             try:
                 await asyncio.to_thread(
@@ -324,6 +347,7 @@ class LiveRunner:
             {
                 "symbol": signal.symbol,
                 "available_at": datetime.now(timezone.utc).isoformat(),
+                "level": "INFO" if sent else "ERROR",
                 "message": message,
             }
         )
@@ -366,7 +390,7 @@ class LiveRunner:
                     "Candle closed. Scanning %d symbols...",
                     len(self.streamer.symbols),
                 )
-                self.scan_logs.append({"symbol": candle.symbol, "available_at": candle.available_at.isoformat(), "message": "Candle closed"})
+                self.scan_logs.append({"symbol": candle.symbol, "available_at": candle.available_at.isoformat(), "level": "INFO", "message": "Candle closed"})
                 swings, breaks, sweeps, fvgs, obs = self._update_diagnostics_for_symbol(
                     candle.symbol, candles
                 )
@@ -383,6 +407,7 @@ class LiveRunner:
                     self.scan_logs.append({
                         "symbol": candle.symbol,
                         "available_at": candle.available_at.isoformat(),
+                        "level": "INFO",
                         "message": (
                             "Liquidity sweep confirmed; "
                             f"type={latest_sweep.sweep_type.value} "
@@ -390,7 +415,10 @@ class LiveRunner:
                         ),
                     })
                 strategy = self.strategy_by_symbol.setdefault(
-                    candle.symbol, PO3StrategyEngine(min_rr=self.min_rr)
+                    candle.symbol,
+                    PO3StrategyEngine(
+                        min_rr=self.min_rr,
+                    ),
                 )
                 raw_signals = strategy.generate_signals(
                     candles, sweeps, breaks, fvgs, obs, as_of=candle.available_at
@@ -402,28 +430,75 @@ class LiveRunner:
                 signals = self._score_with_htf(
                     current_signals, candles, candle.available_at
                 )
+                htf_filtered = len(current_signals) - len(signals)
+                risk_approved = []
+                for candidate in signals:
+                    decision = self.stop_guard.evaluate(
+                        candidate, self.price_steps.get(candidate.symbol)
+                    )
+                    if decision.approved:
+                        risk_approved.append(candidate)
+                        continue
+                    self.diagnostics["stop_rejected"] += 1
+                    self.scan_logs.append({
+                        "symbol": candidate.symbol,
+                        "available_at": candidate.created_at.isoformat(),
+                        "level": "INFO",
+                        "message": (
+                            "Risk veto; stage=STOP_GUARD "
+                            f"reason={decision.reason_code} "
+                            f"stop_ticks={decision.stop_ticks} "
+                            f"required_ticks={decision.required_ticks}"
+                        ),
+                    })
+                signals = risk_approved
                 self.diagnostics["raw_candidates"] = strategy.last_raw_candidates
                 self.diagnostics["rr_rejected"] = strategy.last_rr_rejected
+                self.diagnostics["duplicate_suppressed"] += strategy.last_duplicate_suppressed
                 self.diagnostics["stale_suppressed"] = stale_suppressed
-                self.diagnostics["htf_filtered"] = len(current_signals) - len(signals)
+                self.diagnostics["htf_filtered"] = htf_filtered
                 logger.info(
                     "Scan complete: %d symbol(s) ready, %d current signal(s), %d stale suppressed",
                     len(self.candles_by_symbol),
                     len(signals),
                     stale_suppressed,
                 )
-                self.scan_logs.append({"symbol": candle.symbol, "available_at": candle.available_at.isoformat(), "message": f"Scan complete; swings={len(swings)} sweeps={len(sweeps)} mss={mss_count} fvgs={len(fvgs)} current_signals={len(signals)} stale_suppressed={stale_suppressed}"})
+                self.scan_logs.append({"symbol": candle.symbol, "available_at": candle.available_at.isoformat(), "level": "INFO", "message": f"Scan complete; swings={len(swings)} sweeps={len(sweeps)} mss={mss_count} fvgs={len(fvgs)} current_signals={len(signals)} rr_rejected={strategy.last_rr_rejected} stop_rejected_total={self.diagnostics['stop_rejected']} stale_suppressed={stale_suppressed}"})
                 self.scan_logs[:] = self.scan_logs[-1000:]
                 for signal in signals:
-                    key = (signal.symbol, signal.timeframe, signal.side, signal.entry_price, signal.created_at)
+                    key = self._signal_key(signal)
                     if key in self._notified:
                         continue
                     self._notified.add(key)
+                    signal_id = ""
+                    if self.journal:
+                        signal_id, inserted = self.journal.save_signal_if_new(signal)
+                        if not inserted:
+                            self.diagnostics["duplicate_suppressed"] += 1
+                            self.scan_logs.append({
+                                "symbol": signal.symbol,
+                                "available_at": signal.created_at.isoformat(),
+                                "level": "INFO",
+                                "message": "Duplicate setup suppressed; existing journal claim retained",
+                            })
+                            continue
                     self.signal_history.append(signal)
                     self.signal_history[:] = self.signal_history[-500:]
                     self._remember_signal_context(signal, sweeps, breaks, fvgs)
                     self.diagnostics["signals"] = len(self.signal_history)
-                    signal_id = self.journal.save_signal(signal) if self.journal else ""
+                    detected_at = datetime.now(timezone.utc)
+                    self.diagnostics["last_detection_latency_ms"] = round(
+                        max(0.0, (detected_at - signal.created_at).total_seconds() * 1000.0),
+                        1,
+                    )
+                    self.notification_statuses[key] = {
+                        "notification_status": "PENDING",
+                        "notification_error": None,
+                    }
+                    # Yield immediately so the network delivery task can start
+                    # before non-critical logging and dashboard bookkeeping.
+                    self._schedule_notification(signal, signal_id)
+                    await asyncio.sleep(0)
                     logger.info(
                         "[SIGNAL FOUND] %s %s entry=%.8f rr=%.2f",
                         signal.symbol,
@@ -434,6 +509,7 @@ class LiveRunner:
                     self.scan_logs.append({
                         "symbol": signal.symbol,
                         "available_at": signal.created_at.isoformat(),
+                        "level": "INFO",
                         "message": (
                             f"Signal confirmed; side={signal.side.value} "
                             f"entry={signal.entry_price:.8f} "
@@ -442,7 +518,6 @@ class LiveRunner:
                         ),
                     })
                     self.scan_logs[:] = self.scan_logs[-1000:]
-                    self._schedule_notification(signal, signal_id)
                 if self.journal:
                     self.metrics = self.journal.metrics()
         finally:
@@ -459,7 +534,8 @@ def main() -> None:
     parser.add_argument("--symbols", nargs="+", help="Symbols, comma-separated or space-separated (overrides --symbol)")
     parser.add_argument("--top-volume", type=int, metavar="N", help="Discover top N USDT perpetuals by 24h volume")
     parser.add_argument("--interval", default="1h", choices=["15m", "1h", "4h", "1d"])
-    parser.add_argument("--min-rr", type=float, default=0.5)
+    parser.add_argument("--min-rr", type=float, default=1.5)
+    parser.add_argument("--min-stop-ticks", type=float, default=3.0)
     parser.add_argument("--risk-pct", type=float, default=0.005)
     parser.add_argument("--htf-interval", choices=["1h", "4h", "1d"], default="1h")
     parser.add_argument("--require-htf-alignment", action="store_true")
@@ -478,10 +554,17 @@ def main() -> None:
     else:
         symbols = [args.symbol]
     journal = SQLiteTradeJournal()
+    try:
+        price_steps = fetch_price_steps(symbols)
+    except Exception as exc:
+        logger.warning("Price precision discovery failed; using display fallback: %s", exc)
+        price_steps = {}
     runner = LiveRunner(
         BinanceKlineStreamer(symbols[0], args.interval, symbols=symbols),
-        TelegramNotifier(),
+        TelegramNotifier(price_steps=price_steps),
         min_rr=args.min_rr,
+        min_stop_ticks=args.min_stop_ticks,
+        price_steps=price_steps,
         risk_pct=args.risk_pct,
         htf_interval=args.htf_interval,
         require_htf_alignment=args.require_htf_alignment,

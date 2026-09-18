@@ -1,5 +1,6 @@
 """One-candle-at-a-time deterministic backtest orchestration."""
 
+from decimal import Decimal
 from typing import List, Optional, Sequence
 
 from core.domain import (
@@ -21,6 +22,7 @@ from engine.strategy import MultiTimeframeConfluenceEngine, PO3StrategyEngine
 from engine.imbalance import FVGDetector, OrderBlockDetector
 from engine.liquidity import LiquidityPoolDetector, LiquiditySweepDetector
 from engine.structure import StructureBreakDetector, SwingDetector
+from risk import StructuralStopGuard
 
 from .execution import ExecutionEngine
 from .metrics import compute_metrics
@@ -49,6 +51,8 @@ class DeterministicBacktestEngine:
         liquidity_lookback: int = 50,
         po3_lookback: int = 20,
         min_rr: float = 1.5,
+        min_stop_ticks: float = 3.0,
+        price_step: Decimal | float | str | None = None,
     ) -> None:
         if not isinstance(require_htf_alignment, bool):
             raise TypeError("require_htf_alignment must be a bool")
@@ -73,12 +77,15 @@ class DeterministicBacktestEngine:
             min_rr=min_rr,
             po3_lookback=po3_lookback,
         )
+        self._stop_guard = StructuralStopGuard(str(min_stop_ticks))
+        self._price_step = price_step
         self._confluence = confluence_engine or MultiTimeframeConfluenceEngine()
         self._require_htf_alignment = require_htf_alignment
         self._last_diagnostics = {
             "raw_po3_signals": 0,
             "htf_filtered": 0,
             "rr_filtered": 0,
+            "stop_filtered": 0,
             "swing_highs": 0,
             "swing_lows": 0,
             "liquidity_sweeps": 0,
@@ -105,6 +112,7 @@ class DeterministicBacktestEngine:
         raw_po3_keys: set[tuple] = set()
         htf_filtered_keys: set[tuple] = set()
         rr_filtered_keys: set[tuple] = set()
+        stop_filtered_keys: set[tuple] = set()
         swing_seen: set[SwingPoint] = set()
         sweep_seen: set[LiquiditySweep] = set()
         mss_seen: set[StructureBreak] = set()
@@ -210,6 +218,15 @@ class DeterministicBacktestEngine:
                     for signal in signals
                     if self._signal_key(signal) not in accepted_keys
                 )
+            if self._price_step is not None:
+                risk_approved = []
+                for signal in accepted:
+                    decision = self._stop_guard.evaluate(signal, self._price_step)
+                    if decision.approved:
+                        risk_approved.append(signal)
+                    else:
+                        stop_filtered_keys.add(self._signal_key(signal))
+                accepted = risk_approved
 
             # 4. Signals become orders only after this candle is closed.
             for signal in accepted:
@@ -246,6 +263,7 @@ class DeterministicBacktestEngine:
             "raw_po3_signals": len(raw_po3_keys),
             "htf_filtered": len(htf_filtered_keys),
             "rr_filtered": len(rr_filtered_keys),
+            "stop_filtered": len(stop_filtered_keys),
             "swing_highs": sum(item.swing_type is SwingType.SWING_HIGH for item in swing_seen),
             "swing_lows": sum(item.swing_type is SwingType.SWING_LOW for item in swing_seen),
             "liquidity_sweeps": len(sweep_seen),

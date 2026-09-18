@@ -7,6 +7,7 @@ contract without involving strategy code.
 from __future__ import annotations
 
 import json
+from decimal import Decimal, InvalidOperation
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -32,6 +33,38 @@ def fetch_active_usdt_symbols(*, timeout: float = 10.0) -> list[str]:
         for item in info.get("symbols", [])
         if item.get("status") == "TRADING" and item.get("quoteAsset") == "USDT"
     ]
+
+
+def fetch_price_steps(
+    symbols: list[str] | tuple[str, ...] | None = None,
+    *,
+    timeout: float = 10.0,
+) -> dict[str, Decimal]:
+    """Return Binance PRICE_FILTER tick sizes for active USD-M symbols."""
+    requested = {item.strip().upper() for item in symbols or () if item.strip()}
+    info = _read_json(
+        "https://fapi.binance.com/fapi/v1/exchangeInfo", timeout=timeout
+    )
+    steps: dict[str, Decimal] = {}
+    for item in info.get("symbols", []):
+        symbol = str(item.get("symbol") or "").upper()
+        if not symbol or (requested and symbol not in requested):
+            continue
+        price_filter = next(
+            (
+                value
+                for value in item.get("filters", [])
+                if value.get("filterType") == "PRICE_FILTER"
+            ),
+            None,
+        )
+        try:
+            step = Decimal(str(price_filter["tickSize"]))
+        except (InvalidOperation, KeyError, TypeError):
+            continue
+        if step > 0:
+            steps[symbol] = step
+    return steps
 
 
 def fetch_historical_candles(

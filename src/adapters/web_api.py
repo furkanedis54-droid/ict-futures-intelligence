@@ -62,7 +62,7 @@ def create_app(runner: Any = None):
         warmup_completed = getattr(item, "warmup_completed_at", None)
         last_scan = getattr(item, "last_scan_at", None)
         notifier = getattr(item, "notifier", None)
-        return {"running": bool(getattr(item, "running", False)), "stream_connected": bool(getattr(streamer, "connected", False)), "stream_endpoint": getattr(streamer, "endpoint", None), "stream_error": getattr(streamer, "last_error", None), "reconnect_count": getattr(streamer, "reconnect_count", 0), "raw_message_count": getattr(streamer, "raw_message_count", 0), "last_message_at": last_message.isoformat() if last_message else None, "symbols": list(getattr(streamer, "symbols", ())), "last_scan_at": last_scan.isoformat() if hasattr(last_scan, "isoformat") else last_scan, "warmup_completed_at": warmup_completed.isoformat() if warmup_completed else None, "active_positions": getattr(item, "active_positions_by_symbol", {}), "telegram": {"configured": bool(getattr(notifier, "configured", False)), "last_error": getattr(notifier, "last_error", None)}, "strategy_config": {"min_rr": getattr(item, "min_rr", None), "htf_interval": getattr(item, "htf_interval", None), "require_htf_alignment": getattr(item, "require_htf_alignment", False)}, "diagnostics": getattr(item, "diagnostics", {})}
+        return {"running": bool(getattr(item, "running", False)), "stream_connected": bool(getattr(streamer, "connected", False)), "stream_endpoint": getattr(streamer, "endpoint", None), "stream_error": getattr(streamer, "last_error", None), "reconnect_count": getattr(streamer, "reconnect_count", 0), "raw_message_count": getattr(streamer, "raw_message_count", 0), "last_message_at": last_message.isoformat() if last_message else None, "symbols": list(getattr(streamer, "symbols", ())), "last_scan_at": last_scan.isoformat() if hasattr(last_scan, "isoformat") else last_scan, "warmup_completed_at": warmup_completed.isoformat() if warmup_completed else None, "active_positions": getattr(item, "active_positions_by_symbol", {}), "telegram": {"configured": bool(getattr(notifier, "configured", False)), "last_error": getattr(notifier, "last_error", None)}, "strategy_config": {"min_rr": getattr(item, "min_rr", None), "min_stop_ticks": getattr(item, "min_stop_ticks", None), "htf_interval": getattr(item, "htf_interval", None), "require_htf_alignment": getattr(item, "require_htf_alignment", False)}, "diagnostics": getattr(item, "diagnostics", {})}
 
     @app.get("/api/signals")
     async def signals():
@@ -70,7 +70,7 @@ def create_app(runner: Any = None):
         journal = getattr(item, "journal", None)
         if journal is not None and hasattr(journal, "all_signals"):
             contexts = _contexts_by_timestamp(item)
-            return [{"symbol": row["symbol"], "side": row["direction"], "timeframe": row["timeframe"], "entry_price": row["entry_price"], "stop_loss": row["stop_loss"], "take_profit": row["tp1"], "tp2": row["tp2"], "risk_reward_ratio": row["rr_ratio"], "created_at": row["timestamp"], "status": row["status"], "entry_triggered_at": row["entry_triggered_at"], "notification_status": row["notification_status"], "notification_error": row["notification_error"], **contexts.get((row["symbol"], row["timestamp"]), {})} for row in journal.all_signals()]
+            return [{"symbol": row["symbol"], "side": row["direction"], "timeframe": row["timeframe"], "entry_price": row["entry_price"], "stop_loss": row["stop_loss"], "take_profit": row["tp1"], "tp2": row["tp2"], "risk_reward_ratio": row["rr_ratio"], "created_at": row["timestamp"], "status": row["status"], "entry_triggered_at": row["entry_triggered_at"], "notification_status": _notification_status(row["notification_status"]), "notification_error": row["notification_error"], **contexts.get((row["symbol"], row["timestamp"]), {})} for row in journal.all_signals()]
         return [_signal_json(signal, item) for signal in getattr(item, "signal_history", ())]
 
     @app.get("/api/klines/{symbol}")
@@ -182,6 +182,11 @@ def _empty_metrics() -> dict[str, float | int | None]:
     return {"win_rate": None, "profit_factor": None, "net_profit": None, "max_drawdown_pct": None, "total_trades": 0, "journal_signals": 0}
 
 
+def _notification_status(value: Any) -> str:
+    normalized = str(value or "").upper()
+    return normalized if normalized in {"PENDING", "SENT", "FAILED"} else "NOT_RECORDED"
+
+
 def _signal_json(signal: Any, runner: Any = None) -> dict[str, Any]:
     context = {}
     if runner is not None:
@@ -189,15 +194,15 @@ def _signal_json(signal: Any, runner: Any = None) -> dict[str, Any]:
             signal.symbol,
             signal.timeframe,
             signal.side.value,
-            signal.entry_price,
             signal.created_at,
+            signal.setup_type,
         )
         context = getattr(runner, "signal_contexts", {}).get(key, {})
         context = {
             **context,
             **getattr(runner, "notification_statuses", {}).get(key, {}),
         }
-    return {"symbol": signal.symbol, "side": signal.side.value, "timeframe": signal.timeframe, "entry_price": signal.entry_price, "stop_loss": signal.stop_loss, "take_profit": signal.take_profit, "tp2": getattr(signal, "take_profit_2", signal.take_profit), "risk_reward_ratio": signal.risk_reward_ratio, "created_at": signal.created_at.isoformat(), "status": getattr(signal.status, "value", signal.status), "confluence_score": getattr(signal, "confluence_score", 0.0), "htf_trend_aligned": getattr(signal, "htf_trend_aligned", False), "htf_key_zone_aligned": getattr(signal, "htf_key_zone_aligned", False), **context}
+    return {"symbol": signal.symbol, "side": signal.side.value, "timeframe": signal.timeframe, "entry_price": signal.entry_price, "stop_loss": signal.stop_loss, "take_profit": signal.take_profit_1, "tp2": signal.take_profit_2, "risk_reward_ratio": signal.risk_reward_ratio, "created_at": signal.created_at.isoformat(), "status": getattr(signal.status, "value", signal.status), "confluence_score": getattr(signal, "confluence_score", 0.0), "htf_trend_aligned": getattr(signal, "htf_trend_aligned", False), "htf_key_zone_aligned": getattr(signal, "htf_key_zone_aligned", False), **context}
 
 
 def _contexts_by_timestamp(runner: Any) -> dict[tuple[str, str], dict[str, Any]]:
@@ -209,8 +214,8 @@ def _contexts_by_timestamp(runner: Any) -> dict[tuple[str, str], dict[str, Any]]
             signal.symbol,
             signal.timeframe,
             signal.side.value,
-            signal.entry_price,
             signal.created_at,
+            signal.setup_type,
         )
         context = getattr(runner, "signal_contexts", {}).get(key, {})
         contexts[(signal.symbol, signal.created_at.isoformat())] = context

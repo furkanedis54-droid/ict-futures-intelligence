@@ -50,6 +50,22 @@ class TradeSignal:
     htf_key_zone_aligned: bool = False
     resolved_at: Optional[datetime] = None
 
+    @property
+    def take_profit_1(self) -> float:
+        """Return the 1.5R scale-out level without replacing the final thesis target."""
+        risk = abs(self.entry_price - self.stop_loss)
+        reward = min(1.5, self.risk_reward_ratio) * risk
+        return (
+            self.entry_price + reward
+            if self.side is SignalSide.BUY
+            else self.entry_price - reward
+        )
+
+    @property
+    def take_profit_2(self) -> float:
+        """Return the structural target used to validate the proposal's R:R."""
+        return self.take_profit
+
     def __post_init__(self) -> None:
         if not self.symbol:
             raise ValueError("symbol must not be empty")

@@ -57,6 +57,8 @@ def create_parser() -> argparse.ArgumentParser:
     parser.add_argument("--liquidity-lookback", type=int, default=50)
     parser.add_argument("--po3-lookback", type=int, default=20)
     parser.add_argument("--min-rr", type=float, default=1.5)
+    parser.add_argument("--min-stop-ticks", type=float, default=3.0)
+    parser.add_argument("--price-step", help="Optional venue tick size for stop guard")
     parser.add_argument("--output-json", help="Optional JSON report output path")
     return parser
 
@@ -87,6 +89,8 @@ def run_from_args(args: argparse.Namespace) -> BacktestResult:
         liquidity_lookback=args.liquidity_lookback,
         po3_lookback=args.po3_lookback,
         min_rr=args.min_rr,
+        min_stop_ticks=args.min_stop_ticks,
+        price_step=args.price_step,
     )
     result = engine.run_backtest(candles, htf_candles)
     print_result(result)
@@ -97,6 +101,7 @@ def run_from_args(args: argparse.Namespace) -> BacktestResult:
         f"Raw PO3 Signals : {diagnostics['raw_po3_signals']}\n"
         f"HTF Filtered    : {diagnostics['htf_filtered']}\n"
         f"R:R Filtered    : {diagnostics['rr_filtered']}\n"
+        f"Stop Guard      : {diagnostics['stop_filtered']}\n"
         f"Swing Highs     : {diagnostics['swing_highs']}\n"
         f"Swing Lows      : {diagnostics['swing_lows']}\n"
         f"Liquidity Sweeps: {diagnostics['liquidity_sweeps']}\n"

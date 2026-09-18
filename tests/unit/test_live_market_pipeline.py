@@ -1,5 +1,6 @@
 import asyncio
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 
 from adapters import binance_client
 from adapters.live_streamer import BinanceKlineStreamer
@@ -99,6 +100,27 @@ def test_historical_fetch_keeps_only_closed_bars(monkeypatch) -> None:
 
     assert candles == [closed]
     assert "limit=101" in captured["url"]
+
+
+def test_exchange_price_steps_are_loaded_from_price_filter(monkeypatch) -> None:
+    monkeypatch.setattr(
+        binance_client,
+        "_read_json",
+        lambda *_args, **_kwargs: {
+            "symbols": [
+                {
+                    "symbol": "KORUUSDT",
+                    "filters": [
+                        {"filterType": "PRICE_FILTER", "tickSize": "0.01000000"}
+                    ],
+                }
+            ]
+        },
+    )
+
+    steps = binance_client.fetch_price_steps(["KORUUSDT"])
+
+    assert steps == {"KORUUSDT": Decimal("0.01000000")}
 
 
 def test_live_runner_warmup_hydrates_each_symbol_without_signals(monkeypatch) -> None:

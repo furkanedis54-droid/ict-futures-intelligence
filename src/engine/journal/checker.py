@@ -28,7 +28,7 @@ class OutcomeChecker:
                     continue
                 self.journal.mark_entry_triggered(row["id"], candle.available_at)
             hit_sl = candle.low <= row["stop_loss"] if row["direction"] == "BUY" else candle.high >= row["stop_loss"]
-            hit_tp = candle.high >= row["tp1"] if row["direction"] == "BUY" else candle.low <= row["tp1"]
+            hit_tp = candle.high >= row["tp2"] if row["direction"] == "BUY" else candle.low <= row["tp2"]
             if hit_sl or hit_tp:
                 # When both levels occur inside one OHLC bar the intrabar path
                 # is unknowable; conservative backtest semantics choose SL.
