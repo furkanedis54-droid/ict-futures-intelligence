@@ -44,15 +44,23 @@ class TelegramNotifier:
 
     def format_signal(self, signal: TradeSignal) -> str:
         side = html.escape(signal.side.value)
+        side_icon = "🟢" if signal.side is SignalSide.BUY else "🔴"
+        direction = "LONG" if signal.side is SignalSide.BUY else "SHORT"
         tp2 = getattr(signal, "take_profit_2", signal.take_profit)
         return (
-            f"<b>{html.escape(signal.symbol)} {side}</b>\n"
-            f"Entry: <code>{signal.entry_price:.8f}</code>\n"
-            f"Stop Loss: <code>{signal.stop_loss:.8f}</code>\n"
-            f"TP1: <code>{signal.take_profit:.8f}</code>\n"
-            f"TP2: <code>{float(tp2):.8f}</code>\n"
-            f"R:R: <code>{signal.risk_reward_ratio:.2f}</code>\n"
-            f"Time: <code>{signal.created_at.isoformat()}</code>"
+            "👑 <b>ICT KINGS · ONAYLI SETUP</b>\n"
+            "━━━━━━━━━━━━━━━━━━\n"
+            f"{side_icon} <b>{html.escape(signal.symbol)} · {direction}</b>\n"
+            f"⏱ Zaman Dilimi: <code>{html.escape(signal.timeframe)}</code>\n\n"
+            f"🎯 Giriş: <code>{signal.entry_price:.8f}</code>\n"
+            f"🛡 Yapısal Stop: <code>{signal.stop_loss:.8f}</code>\n"
+            f"💎 TP1: <code>{signal.take_profit:.8f}</code>\n"
+            f"🚀 TP2: <code>{float(tp2):.8f}</code>\n"
+            f"⚖️ Risk / Ödül: <code>{signal.risk_reward_ratio:.2f}R</code>\n\n"
+            f"🧭 Yön: <code>{side}</code>\n"
+            f"🕒 Teyit (UTC): <code>{signal.created_at.isoformat()}</code>\n"
+            "━━━━━━━━━━━━━━━━━━\n"
+            "<i>Kapalı mum teyidi · Pozisyon boyutunu kişisel risk limitine göre hesapla.</i>"
         )
 
     def send_signal(self, signal: TradeSignal) -> bool:

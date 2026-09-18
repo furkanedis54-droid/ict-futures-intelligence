@@ -25,7 +25,7 @@ except ImportError:  # pragma: no cover - optional runtime dependency
 def create_app(runner: Any = None):
     if FastAPI is None:
         raise RuntimeError("FastAPI is required for the web dashboard")
-    app = FastAPI(title="ICT Futures Intelligence")
+    app = FastAPI(title="ICT Kings Trading Intelligence")
     state = {"runner": runner, "task": None}
     static = Path(__file__).resolve().parents[1] / "web" / "static" / "index.html"
     app.mount("/static", StaticFiles(directory=str(static.parent)), name="static")
@@ -107,9 +107,7 @@ def create_app(runner: Any = None):
     async def metrics():
         item = current_runner()
         metrics = getattr(item, "metrics", {})
-        if not metrics or not metrics.get("total_trades", 0):
-            return {**_baseline_metrics(), **{"journal_signals": metrics.get("journal_signals", 0) if metrics else 0}}
-        return metrics
+        return metrics or _empty_metrics()
 
     @app.post("/api/control/start")
     async def start():
@@ -134,7 +132,7 @@ def create_app(runner: Any = None):
         try:
             item = current_runner()
             symbols = list(getattr(item, "symbols", getattr(getattr(item, "streamer", None), "symbols", ())))
-            await websocket.send_json({"type": "INIT_STATE", "active_symbols_count": len(symbols), "status": {"symbols": symbols}, "metrics": getattr(item, "metrics", {}) or _baseline_metrics()})
+            await websocket.send_json({"type": "INIT_STATE", "active_symbols_count": len(symbols), "status": {"symbols": symbols}, "metrics": getattr(item, "metrics", {}) or _empty_metrics()})
             tick = 0
             cached_tickers = []
             while True:
@@ -167,7 +165,8 @@ def create_app(runner: Any = None):
                         cached_tickers.append({"symbol": symbol, "price": price, "change_24h": change, "status": "Sweep detected" if symbol in recent_sweep_symbols else ("Scanning" if symbol_candles else "Warming up")})
                 tick += 1
                 streamer = getattr(item, "streamer", None)
-                await websocket.send_json({"type": "status", "status": {"running": bool(getattr(item, "running", False)), "stream_connected": bool(getattr(streamer, "connected", False)), "stream_error": getattr(streamer, "last_error", None), "reconnect_count": getattr(streamer, "reconnect_count", 0), "raw_message_count": getattr(streamer, "raw_message_count", 0), "last_message_at": getattr(streamer, "last_message_at", None).isoformat() if getattr(streamer, "last_message_at", None) else None, "symbols": symbols, "last_scan_at": last_scan.isoformat() if last_scan else None, "warmup_completed_at": getattr(item, "warmup_completed_at", None).isoformat() if getattr(item, "warmup_completed_at", None) else None, "active_positions": getattr(item, "active_positions_by_symbol", {}), "diagnostics": getattr(item, "diagnostics", {})}, "metrics": getattr(item, "metrics", {}) or _baseline_metrics(), "countdown_seconds": max(0, int((next_close - now).total_seconds())), "tickers": cached_tickers if refresh_tickers else None, "recent_sweeps": getattr(item, "recent_sweeps", [])[-5:], "logs": list(getattr(item, "scan_logs", ())[-100:]), "signals": [_signal_json(s, item) for s in getattr(item, "signal_history", ())[-20:]]})
+                notifier = getattr(item, "notifier", None)
+                await websocket.send_json({"type": "status", "status": {"running": bool(getattr(item, "running", False)), "stream_connected": bool(getattr(streamer, "connected", False)), "stream_error": getattr(streamer, "last_error", None), "reconnect_count": getattr(streamer, "reconnect_count", 0), "raw_message_count": getattr(streamer, "raw_message_count", 0), "last_message_at": getattr(streamer, "last_message_at", None).isoformat() if getattr(streamer, "last_message_at", None) else None, "symbols": symbols, "last_scan_at": last_scan.isoformat() if last_scan else None, "warmup_completed_at": getattr(item, "warmup_completed_at", None).isoformat() if getattr(item, "warmup_completed_at", None) else None, "active_positions": getattr(item, "active_positions_by_symbol", {}), "telegram": {"configured": bool(getattr(notifier, "configured", False)), "last_error": getattr(notifier, "last_error", None)}, "diagnostics": getattr(item, "diagnostics", {})}, "metrics": getattr(item, "metrics", {}) or _empty_metrics(), "countdown_seconds": max(0, int((next_close - now).total_seconds())), "tickers": cached_tickers if refresh_tickers else None, "recent_sweeps": getattr(item, "recent_sweeps", [])[-5:], "logs": list(getattr(item, "scan_logs", ())[-100:]), "signals": [_signal_json(s, item) for s in getattr(item, "signal_history", ())[-20:]]})
                 await asyncio.sleep(1)
         except (WebSocketDisconnect, asyncio.CancelledError):
             return
@@ -178,8 +177,9 @@ def create_app(runner: Any = None):
     return app
 
 
-def _baseline_metrics() -> dict[str, float | int]:
-    return {"win_rate": 0.4138, "profit_factor": 1.78, "net_profit": 6742.0, "max_drawdown_pct": 8.86, "total_trades": 203}
+def _empty_metrics() -> dict[str, float | int | None]:
+    """Represent an empty journal without presenting illustrative results as real."""
+    return {"win_rate": None, "profit_factor": None, "net_profit": None, "max_drawdown_pct": None, "total_trades": 0, "journal_signals": 0}
 
 
 def _signal_json(signal: Any, runner: Any = None) -> dict[str, Any]:

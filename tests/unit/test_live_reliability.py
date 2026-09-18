@@ -93,6 +93,16 @@ def test_telegram_network_failure_is_observable_and_does_not_raise(monkeypatch) 
     assert "network error" in notifier.last_error.lower()
 
 
+def test_telegram_signal_message_is_clear_and_contains_execution_levels() -> None:
+    message = TelegramNotifier(token="token", chat_id="chat").format_signal(signal())
+
+    assert "ICT KINGS" in message
+    assert "BTCUSDT · LONG" in message
+    assert "Yapısal Stop" in message
+    assert "2.00R" in message
+    assert "Kapalı mum teyidi" in message
+
+
 def test_restart_does_not_reemit_historical_signal() -> None:
     old = signal(START)
     current = signal(START + timedelta(minutes=15))

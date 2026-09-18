@@ -1,65 +1,86 @@
 <!doctype html>
-<html lang="en">
+<html lang="tr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>ICT Futures Intelligence</title>
-  <link rel="stylesheet" href="/static/app.css?v=2">
-  <style>
-    .ticker-card{min-width:175px;border:0;border-right:1px solid var(--line);background:transparent;color:inherit}
-    .ticker-card:hover{background:rgba(66,214,255,.055)}
-    .ticker-card.up small{color:var(--green)}.ticker-card.down small{color:var(--red)}
-    .pill.danger{color:#ff9bad;border-color:rgba(255,98,125,.18)}
-    .pill.success{color:#82efc9;border-color:rgba(46,230,166,.18)}
-    .pill.delivery.sent{color:#82efc9}.pill.delivery.failed{color:#ff9bad}.pill.delivery.pending{color:#f6c85f}
-    .signal-progress{height:3px;margin-top:10px;border-radius:8px;background:rgba(255,255,255,.06);overflow:hidden}.signal-progress i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));box-shadow:0 0 10px var(--green)}
-    .ict-line{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;color:#708099;font-size:9px;text-transform:uppercase;letter-spacing:.04em}
-    .sweep-card{color:inherit;text-align:left;cursor:pointer}
-    .chart-message{height:100%;display:grid;place-items:center;color:var(--muted);font-size:12px}.fallback-chart{width:100%;height:100%;display:block;background:#070c17}
-  </style>
-  <script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
+  <meta name="theme-color" content="#05070d">
+  <title>ICT Kings — Trading Intelligence</title>
+  <link rel="preload" href="/static/assets/ict-kings-logo.png" as="image">
+  <link rel="stylesheet" href="/static/app.css?v=4">
+  <script defer src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
 </head>
 <body>
   <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
   <main class="shell">
     <header class="topbar glass">
-      <div class="brand"><span class="logo">I</span><div><h1>ICT Futures Intelligence</h1><p>Point-in-time market scanner</p></div></div>
+      <div class="brand">
+        <img class="brand-logo" src="/static/assets/ict-kings-logo.png" width="242" height="80" alt="ICT Kings">
+        <div class="brand-copy"><span>TRADING INTELLIGENCE</span><p>Point-in-time · closed-bar scanner</p></div>
+      </div>
       <div class="header-badges">
-        <span id="connection" class="status offline"><i></i> Offline</span>
-        <span id="active-symbols" class="badge">0 symbols</span>
-        <span class="badge"><span id="raw-messages">0</span>&nbsp; raw events</span>
+        <span id="connection" class="status offline"><i></i> Bağlanıyor</span>
+        <span id="engine-state" class="badge">Motor beklemede</span>
+        <span id="active-symbols" class="badge">0 sembol</span>
+        <span class="badge"><span id="raw-messages">0</span>&nbsp; olay</span>
         <span id="asia" class="session">Asia</span><span id="london" class="session">London KZ</span><span id="new-york" class="session">New York KZ</span>
-        <span class="countdown"><small>15m close</small><b id="countdown">--:--</b></span>
+        <span class="countdown"><small>15m kapanış</small><b id="countdown">--:--</b></span>
       </div>
     </header>
 
-    <section class="ticker-shell glass"><div id="ticker-track" class="ticker-track"><span class="empty-inline">Waiting for market stream…</span></div></section>
+    <section class="ticker-shell glass" aria-label="Market prices"><div id="ticker-track" class="ticker-track"><span class="empty-inline">Piyasa akışı bekleniyor…</span></div></section>
 
-    <section class="metrics">
-      <article class="metric glass"><span>Win rate</span><strong id="win-rate">—</strong><small>resolved journal</small></article>
-      <article class="metric glass"><span>Profit factor</span><strong id="profit-factor">—</strong><small>baseline / live</small></article>
-      <article class="metric glass"><span>Total trades</span><strong id="total-trades">—</strong><small>closed outcomes</small></article>
-      <article class="metric glass"><span>Net profit</span><strong id="net-profit">—</strong><small>account currency</small></article>
-      <article class="metric glass"><span>Max drawdown</span><strong id="max-dd">—</strong><small>peak to trough</small></article>
+    <section class="metrics" aria-label="Journal metrics">
+      <article class="metric glass"><span>Win rate</span><strong id="win-rate">—</strong><small>sonuçlanan journal</small></article>
+      <article class="metric glass"><span>Profit factor</span><strong id="profit-factor">—</strong><small>gerçekleşen işlemler</small></article>
+      <article class="metric glass"><span>Toplam işlem</span><strong id="total-trades">—</strong><small>kapanmış sonuçlar</small></article>
+      <article class="metric glass"><span>Net sonuç</span><strong id="net-profit">—</strong><small>hesap para birimi</small></article>
+      <article class="metric glass"><span>Max drawdown</span><strong id="max-dd">—</strong><small>zirveden düşüş</small></article>
     </section>
 
-    <section class="diagnostics glass">
-      <div><span>Closed candles</span><b id="diag-candles">0</b></div><div><span>Symbols with data</span><b id="diag-symbols">0</b></div><div><span>Swings</span><b id="diag-swings">0</b></div><div><span>Sweeps</span><b id="diag-sweeps">0</b></div><div><span>MSS</span><b id="diag-mss">0</b></div><div><span>FVGs</span><b id="diag-fvgs">0</b></div>
+    <section class="diagnostics glass" aria-label="Scanner diagnostics">
+      <div><span>Kapalı mum</span><b id="diag-candles">0</b></div><div><span>Verili sembol</span><b id="diag-symbols">0</b></div><div><span>Swing</span><b id="diag-swings">0</b></div><div><span>Sweep</span><b id="diag-sweeps">0</b></div><div><span>MSS</span><b id="diag-mss">0</b></div><div><span>FVG</span><b id="diag-fvgs">0</b></div>
     </section>
 
     <section class="workspace">
-      <article class="panel glass signals-panel"><div class="panel-head"><div><p class="eyebrow">OPPORTUNITIES</p><h2>Signal Stream</h2></div><a class="button" href="/api/export.csv">Export CSV</a></div><div id="signal-stream" class="scroll-area"><div class="empty"><span class="radar"></span><b>Waiting for confirmed PO3 setup</b><p>Closed candles are monitored without future leakage.</p></div></div></article>
-      <article class="panel glass"><div class="panel-head"><div><p class="eyebrow">ENGINE TRACE</p><h2>Scanner Feed</h2></div><div class="filters"><button class="selected" data-filter="all">All</button><button data-filter="sweep">Sweeps</button><button data-filter="signal">Signals</button></div></div><div id="scanner-logs" class="terminal scroll-area"><div class="empty"><span class="cursor"></span>Loading historical market context…</div></div></article>
+      <article class="panel glass signals-panel">
+        <div class="panel-head"><div><p class="eyebrow">ICT OPPORTUNITY FLOW</p><h1>Sinyal Akışı</h1><p class="panel-sub">Yalnızca kapanmış mumla onaylanan adaylar</p></div><a class="button" href="/api/export.csv">Journal CSV ↓</a></div>
+        <div id="signal-stream" class="scroll-area signal-list"><div class="empty-state"><span class="radar"></span><b>Onaylı PO3 kurulumu bekleniyor</b><p>Motor likidite → MSS → displacement/FVG → risk/ödül sırasını nedensel olarak izliyor.</p><div class="flow"><span>LIQUIDITY</span><i></i><span>STRUCTURE</span><i></i><span>ENTRY</span></div></div></div>
+      </article>
+
+      <article class="panel glass console-panel">
+        <div class="panel-head console-head"><div><p class="eyebrow">AUDITABLE ENGINE TRACE</p><h1>Operasyon Merkezi</h1><p class="panel-sub">Motorun yaptığı ve reddettiği her şey</p></div><span id="log-count" class="live-counter">0 kayıt</span></div>
+        <div class="ops-strip">
+          <div><span>Warm-up</span><b id="ops-warmup">Bekliyor</b></div><div><span>Son tarama</span><b id="ops-last-scan">—</b></div><div><span>Reconnect</span><b id="ops-reconnect">0</b></div><div><span>Telegram</span><b id="ops-telegram">—</b></div>
+        </div>
+        <div class="console-tools">
+          <div class="filters"><button class="selected" data-filter="all">Tümü</button><button data-filter="market">Market</button><button data-filter="sweep">Sweep</button><button data-filter="signal">Sinyal</button><button data-filter="error">Hata</button></div>
+          <label class="search"><span>⌕</span><input id="log-search" type="search" placeholder="Log ara…" autocomplete="off"></label>
+        </div>
+        <div id="scanner-logs" class="terminal scroll-area"><div class="empty-state compact"><span class="cursor"></span><b>Geçmiş bağlam yükleniyor</b><p>Bağlantı, warm-up ve kapalı mum taramaları burada izlenebilir.</p></div></div>
+      </article>
     </section>
-    <section class="liquidity glass"><div class="panel-head"><div><p class="eyebrow">LIQUIDITY RADAR</p><h2>Recent Sweeps</h2></div></div><div id="sweep-grid" class="sweep-grid"><div class="empty-inline">No confirmed sweep yet</div></div></section>
+
+    <section class="liquidity glass"><div class="panel-head"><div><p class="eyebrow">LIQUIDITY RADAR</p><h1>Son Likidite Süpürmeleri</h1></div><span class="section-hint">Kartı açmak için seç</span></div><div id="sweep-grid" class="sweep-grid"><div class="empty-inline">Henüz teyit edilmiş sweep yok — tarama aktif.</div></div></section>
   </main>
 
   <div id="drawer-backdrop" class="backdrop"></div>
-  <aside id="signal-drawer" class="drawer glass">
-    <div class="drawer-head"><div><p class="eyebrow">SIGNAL INTELLIGENCE</p><h2 id="drawer-title">Market chart</h2></div><button id="drawer-close" class="icon-button">×</button></div>
+  <aside id="signal-drawer" class="drawer glass" aria-label="Signal details" aria-hidden="true">
+    <div class="drawer-head"><div><p class="eyebrow">SIGNAL INTELLIGENCE</p><h2 id="drawer-title">Market grafiği</h2></div><button id="drawer-close" class="icon-button" aria-label="Kapat">×</button></div>
     <div id="chart" class="chart"></div>
     <div id="drawer-details" class="detail-grid"></div>
+    <section id="risk-calculator" class="risk-card" hidden>
+      <div class="risk-title"><div><p class="eyebrow">RISK CALCULATOR</p><h3>Pozisyon Planlayıcı</h3></div><span id="risk-validity" class="risk-badge">Yapısal stop</span></div>
+      <div class="risk-inputs">
+        <label>Kasa bakiyesi <span><input id="account-balance" type="number" min="0" step="100" inputmode="decimal"><em>USDT</em></span></label>
+        <label>İşlem riski <span><input id="risk-percent" type="number" min="0.01" max="100" step="0.1" inputmode="decimal"><em>%</em></span></label>
+        <label>Kullanılacak kaldıraç <span><input id="leverage" type="number" min="1" max="125" step="1" inputmode="numeric"><em>x</em></span></label>
+      </div>
+      <div class="risk-results">
+        <div><span>Risk tutarı</span><b id="risk-amount">—</b></div><div><span>Pozisyon miktarı</span><b id="position-quantity">—</b></div><div><span>Pozisyon büyüklüğü</span><b id="position-notional">—</b></div><div><span>Tahmini marjin</span><b id="required-margin">—</b></div><div><span>Efektif kaldıraç</span><b id="effective-leverage">—</b></div><div><span>Stop mesafesi</span><b id="stop-distance">—</b></div>
+      </div>
+      <p class="risk-note">Hesap, giriş ile yapısal stop arasındaki mesafeye dayanır. Komisyon, kayma, fonlama ve borsa bakım marjı dahil değildir; emir vermeden önce aşağı yuvarlayın.</p>
+    </section>
   </aside>
-  <script src="/static/app.js?v=3"></script>
+  <script src="/static/app.js?v=4"></script>
 </body>
 </html>

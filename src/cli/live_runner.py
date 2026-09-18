@@ -380,6 +380,15 @@ class LiveRunner:
                         "confirmed_at": latest_sweep.confirmed_at.isoformat(),
                     })
                     self.recent_sweeps[:] = self.recent_sweeps[-200:]
+                    self.scan_logs.append({
+                        "symbol": candle.symbol,
+                        "available_at": candle.available_at.isoformat(),
+                        "message": (
+                            "Liquidity sweep confirmed; "
+                            f"type={latest_sweep.sweep_type.value} "
+                            f"level={latest_sweep.swept_level_price:.8f}"
+                        ),
+                    })
                 strategy = self.strategy_by_symbol.setdefault(
                     candle.symbol, PO3StrategyEngine(min_rr=self.min_rr)
                 )
@@ -422,6 +431,17 @@ class LiveRunner:
                         signal.entry_price,
                         signal.risk_reward_ratio,
                     )
+                    self.scan_logs.append({
+                        "symbol": signal.symbol,
+                        "available_at": signal.created_at.isoformat(),
+                        "message": (
+                            f"Signal confirmed; side={signal.side.value} "
+                            f"entry={signal.entry_price:.8f} "
+                            f"stop={signal.stop_loss:.8f} "
+                            f"rr={signal.risk_reward_ratio:.2f}"
+                        ),
+                    })
+                    self.scan_logs[:] = self.scan_logs[-1000:]
                     self._schedule_notification(signal, signal_id)
                 if self.journal:
                     self.metrics = self.journal.metrics()
