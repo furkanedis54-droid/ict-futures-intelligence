@@ -14,6 +14,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
+from adapters.symbol_display import display_symbol
 from core.domain import SignalSide, TradeSignal
 
 
@@ -33,6 +34,7 @@ class TelegramNotifier:
             for symbol, step in (price_steps or {}).items()
         }
         self.last_error: str | None = None
+        self.last_outcome = "NOT_ATTEMPTED"
 
     @staticmethod
     def _load_local_env() -> None:
@@ -94,7 +96,7 @@ class TelegramNotifier:
         return (
             "👑 <b>ICT KINGS · ONAYLI SETUP</b>\n"
             "━━━━━━━━━━━━━━━━━━\n"
-            f"{side_icon} <b>{html.escape(signal.symbol)} · {direction} / {side}</b>\n"
+            f"{side_icon} <b>{html.escape(display_symbol(signal.symbol))} · {direction} / {side}</b>\n"
             f"⏱ Periyot: <code>{html.escape(signal.timeframe)}</code>\n"
             "📌 Emir: <b>LIMIT · geri çekilme bekle</b>\n\n"
             f"🎯 Giriş: <code>{entry}</code>\n"
@@ -113,6 +115,7 @@ class TelegramNotifier:
     def send_signal(self, signal: TradeSignal) -> bool:
         if not self.configured:
             self.last_error = "Telegram credentials are not configured"
+            self.last_outcome = "FAILED"
             return False
         dispatched_at = datetime.now(timezone.utc)
         body = urlencode({"chat_id": self.chat_id, "text": self.format_signal(signal, dispatched_at=dispatched_at), "parse_mode": "HTML"}).encode()
@@ -127,15 +130,20 @@ class TelegramNotifier:
                 result = json.loads(response.read().decode("utf-8"))
             if not result.get("ok"):
                 self.last_error = str(result.get("description") or "Telegram rejected request")
+                self.last_outcome = "FAILED"
                 return False
             self.last_error = None
+            self.last_outcome = "SENT"
             return True
         except HTTPError as exc:
             self.last_error = f"Telegram HTTP {exc.code}"
+            self.last_outcome = "FAILED"
         except URLError as exc:
             self.last_error = f"Telegram network error: {exc.reason}"
+            self.last_outcome = "UNCERTAIN"
         except (TimeoutError, OSError, ValueError, json.JSONDecodeError) as exc:
             self.last_error = f"Telegram delivery error: {type(exc).__name__}"
+            self.last_outcome = "UNCERTAIN"
         return False
 
 

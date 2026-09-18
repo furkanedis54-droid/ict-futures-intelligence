@@ -146,19 +146,22 @@ class SQLiteTradeJournal:
         self,
         signal_id: str,
         *,
-        sent: bool,
+        sent: bool | None = None,
+        status: str | None = None,
         error: str | None = None,
         notified_at: datetime | None = None,
     ) -> None:
-        status = "SENT" if sent else "FAILED"
+        resolved_status = status or ("SENT" if sent else "FAILED")
+        if resolved_status not in {"SENT", "FAILED", "UNCERTAIN"}:
+            raise ValueError("invalid notification status")
         with self._lock:
             self.connection.execute(
                 """UPDATE signals SET notification_status=?, notification_error=?,
                    notified_at=? WHERE id=?""",
                 (
-                    status,
-                    None if sent else (error or "Unknown delivery failure")[:500],
-                    notified_at.isoformat() if sent and notified_at else None,
+                    resolved_status,
+                    None if resolved_status == "SENT" else (error or "Unknown delivery failure")[:500],
+                    notified_at.isoformat() if resolved_status == "SENT" and notified_at else None,
                     signal_id,
                 ),
             )

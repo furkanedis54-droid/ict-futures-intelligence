@@ -49,6 +49,13 @@ mevcut fiyatından market emri çağrısı değildir. TP1 1.5R kısmi realize
 seviyesi, TP2 ise stratejinin yapısal hedefidir. Binance `PRICE_FILTER`
 hassasiyeti başlangıçta alınır ve yalnızca bildirim formatlamasında kullanılır.
 
+Telegram teslimatı duplicate mesajları önlemek için **at-most-once** çalışır:
+her journal claim'i için yalnızca tek HTTP isteği yapılır. İstekten sonra cevap
+alınamazsa sistem otomatik tekrar göndermez; sonucu `UNCERTAIN` olarak journal,
+dashboard ve loglarda görünür kılar. Venue sembolü veri ve execution katmanında
+aynen korunur; kullanıcı arayüzünde gerekirse açık bir gösterim alias'ı kullanılır
+(ör. Binance `龙虾USDT` kontratı kullanıcıya `LOBSTERUSDT` olarak gösterilir).
+
 Canlı başlangıçta her sembol için son 100 tamamen kapanmış mum REST
 üzerinden belleğe alınır. WebSocket sadece kapanmış yeni mumları yayınlar;
 warm-up sırasında bulunan eski adaylar Telegram'a yeniden gönderilmez.

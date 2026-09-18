@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from adapters.binance_client import fetch_historical_candles
+from adapters.symbol_display import display_symbol
 
 logger = logging.getLogger(__name__)
 
@@ -70,7 +71,7 @@ def create_app(runner: Any = None):
         journal = getattr(item, "journal", None)
         if journal is not None and hasattr(journal, "all_signals"):
             contexts = _contexts_by_timestamp(item)
-            return [{"symbol": row["symbol"], "side": row["direction"], "timeframe": row["timeframe"], "entry_price": row["entry_price"], "stop_loss": row["stop_loss"], "take_profit": row["tp1"], "tp2": row["tp2"], "risk_reward_ratio": row["rr_ratio"], "created_at": row["timestamp"], "status": row["status"], "entry_triggered_at": row["entry_triggered_at"], "notification_status": _notification_status(row["notification_status"]), "notification_error": row["notification_error"], **contexts.get((row["symbol"], row["timestamp"]), {})} for row in journal.all_signals()]
+            return [{"symbol": row["symbol"], "display_symbol": display_symbol(row["symbol"]), "side": row["direction"], "timeframe": row["timeframe"], "entry_price": row["entry_price"], "stop_loss": row["stop_loss"], "take_profit": row["tp1"], "tp2": row["tp2"], "risk_reward_ratio": row["rr_ratio"], "created_at": row["timestamp"], "status": row["status"], "entry_triggered_at": row["entry_triggered_at"], "notification_status": _notification_status(row["notification_status"]), "notification_error": row["notification_error"], **contexts.get((row["symbol"], row["timestamp"]), {})} for row in journal.all_signals()]
         return [_signal_json(signal, item) for signal in getattr(item, "signal_history", ())]
 
     @app.get("/api/klines/{symbol}")
@@ -162,11 +163,11 @@ def create_app(runner: Any = None):
                             if price is not None and anchor not in (None, 0)
                             else None
                         )
-                        cached_tickers.append({"symbol": symbol, "price": price, "change_24h": change, "status": "Sweep detected" if symbol in recent_sweep_symbols else ("Scanning" if symbol_candles else "Warming up")})
+                        cached_tickers.append({"symbol": symbol, "display_symbol": display_symbol(symbol), "price": price, "change_24h": change, "status": "Sweep detected" if symbol in recent_sweep_symbols else ("Scanning" if symbol_candles else "Warming up")})
                 tick += 1
                 streamer = getattr(item, "streamer", None)
                 notifier = getattr(item, "notifier", None)
-                await websocket.send_json({"type": "status", "status": {"running": bool(getattr(item, "running", False)), "stream_connected": bool(getattr(streamer, "connected", False)), "stream_error": getattr(streamer, "last_error", None), "reconnect_count": getattr(streamer, "reconnect_count", 0), "raw_message_count": getattr(streamer, "raw_message_count", 0), "last_message_at": getattr(streamer, "last_message_at", None).isoformat() if getattr(streamer, "last_message_at", None) else None, "symbols": symbols, "last_scan_at": last_scan.isoformat() if last_scan else None, "warmup_completed_at": getattr(item, "warmup_completed_at", None).isoformat() if getattr(item, "warmup_completed_at", None) else None, "active_positions": getattr(item, "active_positions_by_symbol", {}), "telegram": {"configured": bool(getattr(notifier, "configured", False)), "last_error": getattr(notifier, "last_error", None)}, "diagnostics": getattr(item, "diagnostics", {})}, "metrics": getattr(item, "metrics", {}) or _empty_metrics(), "countdown_seconds": max(0, int((next_close - now).total_seconds())), "tickers": cached_tickers if refresh_tickers else None, "recent_sweeps": getattr(item, "recent_sweeps", [])[-5:], "logs": list(getattr(item, "scan_logs", ())[-100:]), "signals": [_signal_json(s, item) for s in getattr(item, "signal_history", ())[-20:]]})
+                await websocket.send_json({"type": "status", "status": {"running": bool(getattr(item, "running", False)), "stream_connected": bool(getattr(streamer, "connected", False)), "stream_error": getattr(streamer, "last_error", None), "reconnect_count": getattr(streamer, "reconnect_count", 0), "raw_message_count": getattr(streamer, "raw_message_count", 0), "last_message_at": getattr(streamer, "last_message_at", None).isoformat() if getattr(streamer, "last_message_at", None) else None, "symbols": symbols, "last_scan_at": last_scan.isoformat() if last_scan else None, "warmup_completed_at": getattr(item, "warmup_completed_at", None).isoformat() if getattr(item, "warmup_completed_at", None) else None, "active_positions": getattr(item, "active_positions_by_symbol", {}), "telegram": {"configured": bool(getattr(notifier, "configured", False)), "last_error": getattr(notifier, "last_error", None)}, "diagnostics": getattr(item, "diagnostics", {})}, "metrics": getattr(item, "metrics", {}) or _empty_metrics(), "countdown_seconds": max(0, int((next_close - now).total_seconds())), "tickers": cached_tickers if refresh_tickers else None, "recent_sweeps": _display_items(getattr(item, "recent_sweeps", [])[-5:]), "logs": _display_items(list(getattr(item, "scan_logs", ())[-100:])), "signals": [_signal_json(s, item) for s in getattr(item, "signal_history", ())[-20:]]})
                 await asyncio.sleep(1)
         except (WebSocketDisconnect, asyncio.CancelledError):
             return
@@ -184,7 +185,14 @@ def _empty_metrics() -> dict[str, float | int | None]:
 
 def _notification_status(value: Any) -> str:
     normalized = str(value or "").upper()
-    return normalized if normalized in {"PENDING", "SENT", "FAILED"} else "NOT_RECORDED"
+    return normalized if normalized in {"PENDING", "SENT", "FAILED", "UNCERTAIN"} else "NOT_RECORDED"
+
+
+def _display_items(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [
+        {**item, "display_symbol": display_symbol(item.get("symbol", ""))}
+        for item in items
+    ]
 
 
 def _signal_json(signal: Any, runner: Any = None) -> dict[str, Any]:
@@ -202,7 +210,7 @@ def _signal_json(signal: Any, runner: Any = None) -> dict[str, Any]:
             **context,
             **getattr(runner, "notification_statuses", {}).get(key, {}),
         }
-    return {"symbol": signal.symbol, "side": signal.side.value, "timeframe": signal.timeframe, "entry_price": signal.entry_price, "stop_loss": signal.stop_loss, "take_profit": signal.take_profit_1, "tp2": signal.take_profit_2, "risk_reward_ratio": signal.risk_reward_ratio, "created_at": signal.created_at.isoformat(), "status": getattr(signal.status, "value", signal.status), "confluence_score": getattr(signal, "confluence_score", 0.0), "htf_trend_aligned": getattr(signal, "htf_trend_aligned", False), "htf_key_zone_aligned": getattr(signal, "htf_key_zone_aligned", False), **context}
+    return {"symbol": signal.symbol, "display_symbol": display_symbol(signal.symbol), "side": signal.side.value, "timeframe": signal.timeframe, "entry_price": signal.entry_price, "stop_loss": signal.stop_loss, "take_profit": signal.take_profit_1, "tp2": signal.take_profit_2, "risk_reward_ratio": signal.risk_reward_ratio, "created_at": signal.created_at.isoformat(), "status": getattr(signal.status, "value", signal.status), "confluence_score": getattr(signal, "confluence_score", 0.0), "htf_trend_aligned": getattr(signal, "htf_trend_aligned", False), "htf_key_zone_aligned": getattr(signal, "htf_key_zone_aligned", False), **context}
 
 
 def _contexts_by_timestamp(runner: Any) -> dict[tuple[str, str], dict[str, Any]]:

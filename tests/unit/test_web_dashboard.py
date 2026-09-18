@@ -23,4 +23,6 @@ def test_dashboard_contains_risk_calculator_audit_log_and_logo() -> None:
     assert "id=\"scanner-logs\"" in html
     assert "assets/ict-kings-logo.png" in html
     assert "Math.abs(entry - stop)" in script
+    assert "signal.display_symbol || signal.symbol" in script
+    assert "item.display_symbol || item.symbol" in script
     assert (STATIC / "assets" / "ict-kings-logo.png").is_file()

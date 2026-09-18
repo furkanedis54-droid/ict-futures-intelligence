@@ -39,7 +39,7 @@ function renderTicker(items) {
   const cards = items.map((item) => {
     const change = numeric(item.change_24h), direction = change === null ? "" : change >= 0 ? "up" : "down";
     const changeText = change === null ? (item.status || "Hazırlanıyor") : `${change >= 0 ? "+" : ""}${change.toFixed(2)}%`;
-    return `<button class="ticker-card ${direction}" data-symbol="${escapeHtml(item.symbol)}" type="button"><b>${escapeHtml(item.symbol)}</b><span>${formatPrice(item.price)}</span><small>${escapeHtml(changeText)}</small></button>`;
+    return `<button class="ticker-card ${direction}" data-symbol="${escapeHtml(item.symbol)}" type="button"><b>${escapeHtml(item.display_symbol || item.symbol)}</b><span>${formatPrice(item.price)}</span><small>${escapeHtml(changeText)}</small></button>`;
   }).join("");
   host.innerHTML = cards + cards;
   host.style.animationDuration = `${Math.max(120, items.length * 4)}s`;
@@ -55,11 +55,11 @@ function renderSignals(items = []) {
   state.signalSignature = signature;
   if (!ordered.length) return;
   host.innerHTML = ordered.map((signal, index) => {
-    const sell = signal.side === "SELL", delivery = String(signal.notification_status || "PENDING").toLowerCase();
+    const sell = signal.side === "SELL", delivery = String(signal.notification_status || "PENDING").toLowerCase(), deliveryClass = delivery === "uncertain" ? "unknown" : delivery;
     const price = numeric(state.prices[signal.symbol]), start = numeric(signal.entry_price), target = numeric(signal.tp2 ?? signal.take_profit);
     const progress = price !== null && start !== null && target !== null && target !== start ? Math.max(0, Math.min(100, ((price - start) / (target - start)) * 100)) : 0;
     const fvg = signal.fvg_bottom != null && signal.fvg_top != null ? `${formatPrice(signal.fvg_bottom)}–${formatPrice(signal.fvg_top)}` : "Bekliyor";
-    return `<article class="signal-card ${sell ? "sell" : ""}" data-index="${index}"><div class="signal-top"><div class="signal-identity"><span class="side-mark">${sell ? "↓" : "↑"}</span><div><b>${escapeHtml(signal.symbol)} · ${escapeHtml(signal.side)}</b><div class="ict-line"><span>${escapeHtml(signal.timeframe || "15m")}</span><span>LIMIT · RETRACEMENT</span><span>${escapeHtml(formatTime(signal.created_at))}</span></div></div></div><small>${escapeHtml(signal.status || "PENDING")}</small></div><div class="signal-levels"><div class="level"><span>Entry</span><b>${formatPrice(signal.entry_price)}</b></div><div class="level stop"><span>Stop</span><b>${formatPrice(signal.stop_loss)}</b></div><div class="level target"><span>TP1 · 1.5R</span><b>${formatPrice(signal.take_profit)}</b></div><div class="level target"><span>TP2 · Yapısal</span><b>${formatPrice(signal.tp2)}</b></div><div class="level"><span>R:R</span><b>${Number(signal.risk_reward_ratio || 0).toFixed(2)}R</b></div></div><div class="signal-progress"><i style="width:${progress}%"></i></div><div class="signal-meta"><div class="pills"><span class="pill">${escapeHtml(signal.sweep_type || "Sweep")}</span><span class="pill">MSS ${escapeHtml(signal.mss_direction || "—")}</span><span class="pill">FVG ${fvg}</span></div><span class="pill delivery ${delivery}">TG ${escapeHtml(delivery.toUpperCase())}</span></div></article>`;
+    return `<article class="signal-card ${sell ? "sell" : ""}" data-index="${index}"><div class="signal-top"><div class="signal-identity"><span class="side-mark">${sell ? "↓" : "↑"}</span><div><b>${escapeHtml(signal.display_symbol || signal.symbol)} · ${escapeHtml(signal.side)}</b><div class="ict-line"><span>${escapeHtml(signal.timeframe || "15m")}</span><span>LIMIT · RETRACEMENT</span><span>${escapeHtml(formatTime(signal.created_at))}</span></div></div></div><small>${escapeHtml(signal.status || "PENDING")}</small></div><div class="signal-levels"><div class="level"><span>Entry</span><b>${formatPrice(signal.entry_price)}</b></div><div class="level stop"><span>Stop</span><b>${formatPrice(signal.stop_loss)}</b></div><div class="level target"><span>TP1 · 1.5R</span><b>${formatPrice(signal.take_profit)}</b></div><div class="level target"><span>TP2 · Yapısal</span><b>${formatPrice(signal.tp2)}</b></div><div class="level"><span>R:R</span><b>${Number(signal.risk_reward_ratio || 0).toFixed(2)}R</b></div></div><div class="signal-progress"><i style="width:${progress}%"></i></div><div class="signal-meta"><div class="pills"><span class="pill">${escapeHtml(signal.sweep_type || "Sweep")}</span><span class="pill">MSS ${escapeHtml(signal.mss_direction || "—")}</span><span class="pill">FVG ${fvg}</span></div><span class="pill delivery ${deliveryClass}">TG ${escapeHtml(delivery.toUpperCase())}</span></div></article>`;
   }).join("");
 }
 
@@ -94,7 +94,7 @@ function appendLogs(items = []) {
     const type = classifyLog(item), row = document.createElement("div");
     row.className = `log-line ${type}`;
     row.dataset.type = type;
-    row.innerHTML = `<span class="log-time">${escapeHtml(formatTime(item.available_at))}</span><span class="log-type">${type.toUpperCase()}</span><span class="log-symbol">${escapeHtml(item.symbol || "SYSTEM")}</span><span>${escapeHtml(item.message || "")}</span>`;
+    row.innerHTML = `<span class="log-time">${escapeHtml(formatTime(item.available_at))}</span><span class="log-type">${type.toUpperCase()}</span><span class="log-symbol">${escapeHtml(item.display_symbol || item.symbol || "SYSTEM")}</span><span>${escapeHtml(item.message || "")}</span>`;
     host.appendChild(row);
   });
   while (host.children.length > 300) host.firstElementChild?.remove();
@@ -113,7 +113,7 @@ function renderSweeps(items = []) {
   const ordered = items.slice().reverse(), signature = ordered.map((item) => `${item.symbol}:${item.confirmed_at}`).join("|");
   if (signature === state.sweepSignature) return;
   state.sweepSignature = signature;
-  host.innerHTML = ordered.map((item) => `<button class="sweep-card" data-symbol="${escapeHtml(item.symbol)}" type="button"><b>${escapeHtml(item.symbol)}</b><p>${escapeHtml(item.type)}</p><small>${formatPrice(item.level)} · ${escapeHtml(formatTime(item.confirmed_at))}</small></button>`).join("");
+  host.innerHTML = ordered.map((item) => `<button class="sweep-card" data-symbol="${escapeHtml(item.symbol)}" type="button"><b>${escapeHtml(item.display_symbol || item.symbol)}</b><p>${escapeHtml(item.type)}</p><small>${formatPrice(item.level)} · ${escapeHtml(formatTime(item.confirmed_at))}</small></button>`).join("");
 }
 
 function renderOperations(status = {}) {
@@ -189,7 +189,7 @@ async function openDrawer(signal) {
   const drawer = byId("signal-drawer"), backdrop = byId("drawer-backdrop");
   if (!drawer || !backdrop || !signal?.symbol) return;
   drawer.classList.add("open"); drawer.setAttribute("aria-hidden", "false"); backdrop.classList.add("open");
-  const interval = signal.timeframe || "15m"; setText("drawer-title", `${signal.symbol} ${signal.side || "WATCH"} · ${interval}`);
+  const interval = signal.timeframe || "15m"; setText("drawer-title", `${signal.display_symbol || signal.symbol} ${signal.side || "WATCH"} · ${interval}`);
   const fvgRange = signal.fvg_bottom != null && signal.fvg_top != null ? `${formatPrice(signal.fvg_bottom)} – ${formatPrice(signal.fvg_top)}` : "Eklenmedi";
   const details = byId("drawer-details");
   if (details) details.innerHTML = [["Liquidity sweep", `${signal.sweep_type || "—"} · ${formatPrice(signal.sweep_level)}`], ["Sweep teyidi", signal.sweep_confirmed_at ? formatTime(signal.sweep_confirmed_at) : "—"], ["MSS", `${signal.mss_direction || "—"} · ${signal.mss_confirmed_at ? formatTime(signal.mss_confirmed_at) : "—"}`], ["FVG aralığı", fvgRange], ["Entry · LIMIT", formatPrice(signal.entry_price)], ["Stop loss", formatPrice(signal.stop_loss)], ["TP1 · 1.5R", formatPrice(signal.take_profit)], ["TP2 · Yapısal", formatPrice(signal.tp2)], ["Risk / reward", signal.risk_reward_ratio != null ? `${Number(signal.risk_reward_ratio).toFixed(2)}R` : "—"]].map(([key, value]) => `<div class="detail-item"><span>${escapeHtml(key)}</span><b>${escapeHtml(value)}</b></div>`).join("");

@@ -3,7 +3,9 @@ from decimal import Decimal
 from urllib.error import URLError
 
 from adapters.database import SQLiteTradeJournal
+from adapters.symbol_display import display_symbol
 from adapters.telegram_notifier import TelegramNotifier
+from adapters.web_api import _signal_json
 from cli.live_runner import LiveRunner
 from core.domain import Candlestick, SignalSide, TradeSignal
 from engine.journal import OutcomeChecker
@@ -12,9 +14,9 @@ from engine.journal import OutcomeChecker
 START = datetime(2026, 9, 18, tzinfo=timezone.utc)
 
 
-def signal(created_at: datetime = START) -> TradeSignal:
+def signal(created_at: datetime = START, symbol: str = "BTCUSDT") -> TradeSignal:
     trigger = Candlestick(
-        "BTCUSDT",
+        symbol,
         "15m",
         created_at - timedelta(minutes=15),
         created_at,
@@ -25,7 +27,7 @@ def signal(created_at: datetime = START) -> TradeSignal:
         10.0,
     )
     return TradeSignal(
-        "BTCUSDT",
+        symbol,
         "15m",
         SignalSide.BUY,
         100.0,
@@ -92,6 +94,7 @@ def test_telegram_network_failure_is_observable_and_does_not_raise(monkeypatch) 
 
     assert notifier.send_signal(signal()) is False
     assert "network error" in notifier.last_error.lower()
+    assert notifier.last_outcome == "UNCERTAIN"
 
 
 def test_telegram_signal_message_is_clear_and_contains_execution_levels() -> None:
@@ -172,3 +175,60 @@ def test_failed_async_delivery_is_persisted_without_raising() -> None:
     row = journal.all_signals()[0]
     assert row["notification_status"] == "FAILED"
     assert runner.diagnostics["telegram_failed"] == 1
+
+
+def test_ambiguous_delivery_is_attempted_once_and_never_retried() -> None:
+    class UncertainNotifier:
+        configured = True
+        last_error = "Telegram delivery error: TimeoutError"
+        last_outcome = "UNCERTAIN"
+
+        def __init__(self) -> None:
+            self.calls = 0
+
+        def send_signal(self, item) -> bool:
+            self.calls += 1
+            return False
+
+    journal = SQLiteTradeJournal(":memory:")
+    item = signal()
+    signal_id = journal.save_signal(item)
+    notifier = UncertainNotifier()
+    runner = object.__new__(LiveRunner)
+    runner.notifier = notifier
+    runner.journal = journal
+    runner.diagnostics = {
+        "telegram_sent": 0,
+        "telegram_failed": 0,
+        "telegram_uncertain": 0,
+    }
+    runner.scan_logs = []
+    runner.notification_statuses = {}
+
+    import asyncio
+
+    assert asyncio.run(runner._deliver_notification(item, signal_id)) is False
+    row = journal.all_signals()[0]
+    assert notifier.calls == 1
+    assert row["notification_status"] == "UNCERTAIN"
+    assert runner.diagnostics["telegram_uncertain"] == 1
+    assert "AMBIGUOUS_RESPONSE_NO_RETRY" in runner.scan_logs[-1]["message"]
+
+
+def test_unicode_exchange_symbol_uses_display_alias_without_changing_identity() -> None:
+    canonical = "龙虾USDT"
+    item = signal(symbol=canonical)
+    notifier = TelegramNotifier(
+        token="token",
+        chat_id="chat",
+        price_steps={canonical: Decimal("0.01")},
+    )
+
+    message = notifier.format_signal(item, dispatched_at=START)
+    payload = _signal_json(item)
+
+    assert display_symbol(canonical) == "LOBSTERUSDT"
+    assert "LOBSTERUSDT" in message
+    assert canonical not in message
+    assert payload["symbol"] == canonical
+    assert payload["display_symbol"] == "LOBSTERUSDT"

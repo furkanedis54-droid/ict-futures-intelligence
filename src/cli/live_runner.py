@@ -103,6 +103,7 @@ class LiveRunner:
             "htf_filtered": 0,
             "telegram_sent": 0,
             "telegram_failed": 0,
+            "telegram_uncertain": 0,
             "last_detection_latency_ms": 0.0,
             "last_delivery_latency_ms": 0.0,
         }
@@ -309,18 +310,18 @@ class LiveRunner:
 
     async def _deliver_notification(self, signal, signal_id: str) -> bool:
         delivery_started = perf_counter()
-        attempts = 1 if not self.notifier.configured else 3
-        sent = False
-        for attempt in range(attempts):
-            sent = await asyncio.to_thread(self.notifier.send_signal, signal)
-            if sent:
-                break
-            if attempt + 1 < attempts:
-                await asyncio.sleep(0.5 * (2**attempt))
+        # At-most-once delivery: after a POST leaves this process, a timeout
+        # cannot tell us whether Telegram accepted it. Retrying that ambiguous
+        # request creates duplicate messages, so uncertain results are surfaced
+        # for audit/manual action and are never re-dispatched automatically.
+        sent = await asyncio.to_thread(self.notifier.send_signal, signal)
         error = getattr(self.notifier, "last_error", None)
+        outcome = "SENT" if sent else getattr(self.notifier, "last_outcome", "FAILED")
+        if outcome not in {"SENT", "FAILED", "UNCERTAIN"}:
+            outcome = "FAILED"
         delivery_latency_ms = (perf_counter() - delivery_started) * 1000.0
         self.notification_statuses[self._signal_key(signal)] = {
-            "notification_status": "SENT" if sent else "FAILED",
+            "notification_status": outcome,
             "notification_error": None if sent else error,
             "delivery_latency_ms": round(delivery_latency_ms, 1),
         }
@@ -330,30 +331,40 @@ class LiveRunner:
                 await asyncio.to_thread(
                     self.journal.mark_notification,
                     signal_id,
-                    sent=sent,
+                    status=outcome,
                     error=error,
                     notified_at=datetime.now(timezone.utc) if sent else None,
                 )
             except Exception as exc:
                 logger.exception("Could not persist Telegram delivery state: %s", exc)
-        key = "telegram_sent" if sent else "telegram_failed"
+        key = {
+            "SENT": "telegram_sent",
+            "FAILED": "telegram_failed",
+            "UNCERTAIN": "telegram_uncertain",
+        }[outcome]
         self.diagnostics[key] = int(self.diagnostics.get(key, 0)) + 1
-        message = (
-            f"Telegram notification delivered for {signal.symbol}"
-            if sent
-            else f"Telegram notification failed for {signal.symbol}: {error}"
-        )
+        if sent:
+            message = f"Telegram notification delivered for {signal.symbol}"
+        elif outcome == "UNCERTAIN":
+            message = (
+                f"Telegram delivery uncertain for {signal.symbol}; "
+                f"stage=DISPATCH reason=AMBIGUOUS_RESPONSE_NO_RETRY error={error}"
+            )
+        else:
+            message = f"Telegram notification failed for {signal.symbol}: {error}"
         self.scan_logs.append(
             {
                 "symbol": signal.symbol,
                 "available_at": datetime.now(timezone.utc).isoformat(),
-                "level": "INFO" if sent else "ERROR",
+                "level": "INFO" if sent else "WARNING" if outcome == "UNCERTAIN" else "ERROR",
                 "message": message,
             }
         )
         self.scan_logs[:] = self.scan_logs[-1000:]
         if sent:
             logger.info("Telegram notification delivered: %s", signal.symbol)
+        elif outcome == "UNCERTAIN":
+            logger.warning("%s", message)
         else:
             logger.error("%s", message)
         return sent
