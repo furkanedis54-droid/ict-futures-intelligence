@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0034",
+  "title": "Forward playbook-specific single-label attribution",
+  "status": "PREREGISTERED_FORWARD_ATTRIBUTION",
+  "registered_at": "2026-09-20T21:54:17Z",
+  "authority": "OBSERVATION_ONLY",
+  "parent_experiments": ["EXP-0027", "EXP-0032", "EXP-0033"],
+  "journal_path": "data/trade_journal.sqlite3",
+  "metadata_policy_version": "exp0033-forward-strategy-metadata-v1",
+  "cohort_manifest": "experiments/EXP-0022C-capacity-gated-forward-100/manifest.json",
+  "named_playbooks": ["TREND_CONTINUATION", "HTF_LIQUIDITY_REVERSAL"],
+  "contrasts": [
+    {
+      "id": "DAILY_VALUE_LOCATION",
+      "field": "daily_value_location",
+      "selected": ["ALIGNED"],
+      "complement": ["MISALIGNED"],
+      "excluded": ["UNAVAILABLE"]
+    },
+    {
+      "id": "FVG_MIDDLE_BODY",
+      "field": "fvg_body_band",
+      "selected": ["HIGH"],
+      "complement": ["LOW", "MODERATE"],
+      "excluded": ["UNAVAILABLE"]
+    },
+    {
+      "id": "CONFIRMATION_1H_RELATIVE_VOLUME",
+      "field": "confirmation_1h_band",
+      "selected": ["ELEVATED"],
+      "complement": ["BELOW_CONTEXT", "TYPICAL"],
+      "excluded": ["UNAVAILABLE"]
+    }
+  ],
+  "readiness": {
+    "minimum_closed_forward_trades": 50,
+    "minimum_metadata_coverage": 0.95,
+    "minimum_closed_per_named_playbook": 12,
+    "minimum_closed_per_contrast_arm": 6,
+    "minimum_symbols_per_contrast_arm": 3,
+    "maximum_single_symbol_fraction": 0.4,
+    "minimum_trades_per_chronological_half": 3
+  },
+  "reporting_rules": [
+    "playbooks are never pooled for label comparisons",
+    "only one frozen label contrast is evaluated at a time",
+    "unavailable labels are reported and excluded rather than coerced",
+    "comparative deltas remain hidden until both arms pass sample-quality gates",
+    "core-60 and extension-40 membership remains attributable",
+    "no best-label search, composite score, threshold tuning, or multiple-comparison winner is allowed"
+  ],
+  "invariants": [
+    "analysis is read-only and cannot change strategy decisions",
+    "all rows are genuine forward closed shadow trades with LIVE metadata",
+    "RECOVERED metadata cannot enter the primary comparison",
+    "readiness opens descriptive review only and cannot nominate or promote a feature"
+  ]
+}

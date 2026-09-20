@@ -224,6 +224,12 @@ rewrite the active forward baseline.
     `LIVE`/`RECOVERED` quality. The labels cannot score, gate, size, veto,
     notify, or execute a candidate; stratified analysis waits for 30 live
     confirmations and at least 95% metadata capture.
+    EXP-0034 preregisters SR-02's playbook-specific single-label attribution.
+    It waits for 50 closed forward trades, at least 95% metadata coverage,
+    adequate representation of both named playbooks, and two sufficiently
+    diverse arms before revealing a descriptive delta. Core-60 and
+    extension-40 remain attributable. The report cannot nominate a label or
+    modify the baseline.
 26. **Limited live — explicit approval only.** Consider minimal risk only after
     all preceding gates pass, with a kill switch, exposure caps, reconciliation,
     and explicit user approval. No earlier step grants production authority.

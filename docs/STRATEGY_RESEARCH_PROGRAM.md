@@ -65,12 +65,18 @@ Lifecycle facts and metadata distinguish `LIVE` from `RECOVERED`; the initial
 checkpoint has zero post-registration confirmations and correctly authorizes
 neither analysis nor promotion.
 
-### SR-02 — forward stratified attribution
+### SR-02 — forward stratified attribution — preregistered; collecting
 
 Once metadata coverage is complete enough, report outcomes separately for each
 playbook and one nominated label at a time. Include complement, sample size,
 symbol concentration, time-block stability, costs, drawdown, and near misses.
 No composite score is permitted.
+EXP-0034 freezes three contrasts before forward outcomes exist: Daily
+`ALIGNED` versus `MISALIGNED`, FVG-body `HIGH` versus `LOW/MODERATE`, and H1
+relative-volume `ELEVATED` versus `BELOW_CONTEXT/TYPICAL`. Each contrast is
+reported inside each named playbook, requires both arms to pass trade-count,
+symbol-concentration, and chronological-half gates, and hides comparative
+deltas until then. Readiness permits descriptive review only.
 
 ### SR-03 — one-variable challengers
 

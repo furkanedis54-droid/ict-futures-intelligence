@@ -1,0 +1,616 @@
+{
+  "checks": {
+    "all_named_playbooks_populated": false,
+    "at_least_one_ready_contrast": false,
+    "minimum_closed_forward_trades": false,
+    "minimum_metadata_coverage": false,
+    "registered_cohort_only": true
+  },
+  "closed_forward_trades": 0,
+  "experiment_id": "EXP-0034",
+  "feature_nomination_authorized": false,
+  "generated_at": "2026-09-20T21:56:43.747524+00:00",
+  "metadata_attributed_closed_trades": 0,
+  "metadata_coverage": null,
+  "playbooks": {
+    "HTF_LIQUIDITY_REVERSAL": {
+      "cohort_buckets": {
+        "CORE_60": {
+          "count": 0,
+          "expectancy_r": null,
+          "max_drawdown_r": null,
+          "net_r": null,
+          "profit_factor": null,
+          "win_rate": null
+        },
+        "EXTENSION_40": {
+          "count": 0,
+          "expectancy_r": null,
+          "max_drawdown_r": null,
+          "net_r": null,
+          "profit_factor": null,
+          "win_rate": null
+        }
+      },
+      "contrasts": {
+        "CONFIRMATION_1H_RELATIVE_VOLUME": {
+          "complement": {
+            "checks": {
+              "maximum_single_symbol_fraction": false,
+              "minimum_first_half": false,
+              "minimum_second_half": false,
+              "minimum_symbols": false,
+              "minimum_trades": false
+            },
+            "chronological_halves": {
+              "first": {
+                "count": 0,
+                "expectancy_r": null,
+                "max_drawdown_r": null,
+                "net_r": null,
+                "profit_factor": null,
+                "win_rate": null
+              },
+              "second": {
+                "count": 0,
+                "expectancy_r": null,
+                "max_drawdown_r": null,
+                "net_r": null,
+                "profit_factor": null,
+                "win_rate": null
+              }
+            },
+            "maximum_single_symbol_fraction": null,
+            "metrics": {
+              "count": 0,
+              "expectancy_r": null,
+              "max_drawdown_r": null,
+              "net_r": null,
+              "profit_factor": null,
+              "win_rate": null
+            },
+            "ready": false,
+            "symbols": {}
+          },
+          "complement_values": [
+            "BELOW_CONTEXT",
+            "TYPICAL"
+          ],
+          "descriptive_delta": null,
+          "excluded_count": 0,
+          "promotion_authorized": false,
+          "selected": {
+            "checks": {
+              "maximum_single_symbol_fraction": false,
+              "minimum_first_half": false,
+              "minimum_second_half": false,
+              "minimum_symbols": false,
+              "minimum_trades": false
+            },
+            "chronological_halves": {
+              "first": {
+                "count": 0,
+                "expectancy_r": null,
+                "max_drawdown_r": null,
+                "net_r": null,
+                "profit_factor": null,
+                "win_rate": null
+              },
+              "second": {
+                "count": 0,
+                "expectancy_r": null,
+                "max_drawdown_r": null,
+                "net_r": null,
+                "profit_factor": null,
+                "win_rate": null
+              }
+            },
+            "maximum_single_symbol_fraction": null,
+            "metrics": {
+              "count": 0,
+              "expectancy_r": null,
+              "max_drawdown_r": null,
+              "net_r": null,
+              "profit_factor": null,
+              "win_rate": null
+            },
+            "ready": false,
+            "symbols": {}
+          },
+          "selected_values": [
+            "ELEVATED"
+          ],
+          "status": "WAIT_SAMPLE"
+        },
+        "DAILY_VALUE_LOCATION": {
+          "complement": {
+            "checks": {
+              "maximum_single_symbol_fraction": false,
+              "minimum_first_half": false,
+              "minimum_second_half": false,
+              "minimum_symbols": false,
+              "minimum_trades": false
+            },
+            "chronological_halves": {
+              "first": {
+                "count": 0,
+                "expectancy_r": null,
+                "max_drawdown_r": null,
+                "net_r": null,
+                "profit_factor": null,
+                "win_rate": null
+              },
+              "second": {
+                "count": 0,
+                "expectancy_r": null,
+                "max_drawdown_r": null,
+                "net_r": null,
+                "profit_factor": null,
+                "win_rate": null
+              }
+            },
+            "maximum_single_symbol_fraction": null,
+            "metrics": {
+              "count": 0,
+              "expectancy_r": null,
+              "max_drawdown_r": null,
+              "net_r": null,
+              "profit_factor": null,
+              "win_rate": null
+            },
+            "ready": false,
+            "symbols": {}
+          },
+          "complement_values": [
+            "MISALIGNED"
+          ],
+          "descriptive_delta": null,
+          "excluded_count": 0,
+          "promotion_authorized": false,
+          "selected": {
+            "checks": {
+              "maximum_single_symbol_fraction": false,
+              "minimum_first_half": false,
+              "minimum_second_half": false,
+              "minimum_symbols": false,
+              "minimum_trades": false
+            },
+            "chronological_halves": {
+              "first": {
+                "count": 0,
+                "expectancy_r": null,
+                "max_drawdown_r": null,
+                "net_r": null,
+                "profit_factor": null,
+                "win_rate": null
+              },
+              "second": {
+                "count": 0,
+                "expectancy_r": null,
+                "max_drawdown_r": null,
+                "net_r": null,
+                "profit_factor": null,
+                "win_rate": null
+              }
+            },
+            "maximum_single_symbol_fraction": null,
+            "metrics": {
+              "count": 0,
+              "expectancy_r": null,
+              "max_drawdown_r": null,
+              "net_r": null,
+              "profit_factor": null,
+              "win_rate": null
+            },
+            "ready": false,
+            "symbols": {}
+          },
+          "selected_values": [
+            "ALIGNED"
+          ],
+          "status": "WAIT_SAMPLE"
+        },
+        "FVG_MIDDLE_BODY": {
+          "complement": {
+            "checks": {
+              "maximum_single_symbol_fraction": false,
+              "minimum_first_half": false,
+              "minimum_second_half": false,
+              "minimum_symbols": false,
+              "minimum_trades": false
+            },
+            "chronological_halves": {
+              "first": {
+                "count": 0,
+                "expectancy_r": null,
+                "max_drawdown_r": null,
+                "net_r": null,
+                "profit_factor": null,
+                "win_rate": null
+              },
+              "second": {
+                "count": 0,
+                "expectancy_r": null,
+                "max_drawdown_r": null,
+                "net_r": null,
+                "profit_factor": null,
+                "win_rate": null
+              }
+            },
+            "maximum_single_symbol_fraction": null,
+            "metrics": {
+              "count": 0,
+              "expectancy_r": null,
+              "max_drawdown_r": null,
+              "net_r": null,
+              "profit_factor": null,
+              "win_rate": null
+            },
+            "ready": false,
+            "symbols": {}
+          },
+          "complement_values": [
+            "LOW",
+            "MODERATE"
+          ],
+          "descriptive_delta": null,
+          "excluded_count": 0,
+          "promotion_authorized": false,
+          "selected": {
+            "checks": {
+              "maximum_single_symbol_fraction": false,
+              "minimum_first_half": false,
+              "minimum_second_half": false,
+              "minimum_symbols": false,
+              "minimum_trades": false
+            },
+            "chronological_halves": {
+              "first": {
+                "count": 0,
+                "expectancy_r": null,
+                "max_drawdown_r": null,
+                "net_r": null,
+                "profit_factor": null,
+                "win_rate": null
+              },
+              "second": {
+                "count": 0,
+                "expectancy_r": null,
+                "max_drawdown_r": null,
+                "net_r": null,
+                "profit_factor": null,
+                "win_rate": null
+              }
+            },
+            "maximum_single_symbol_fraction": null,
+            "metrics": {
+              "count": 0,
+              "expectancy_r": null,
+              "max_drawdown_r": null,
+              "net_r": null,
+              "profit_factor": null,
+              "win_rate": null
+            },
+            "ready": false,
+            "symbols": {}
+          },
+          "selected_values": [
+            "HIGH"
+          ],
+          "status": "WAIT_SAMPLE"
+        }
+      },
+      "performance": {
+        "count": 0,
+        "expectancy_r": null,
+        "max_drawdown_r": null,
+        "net_r": null,
+        "profit_factor": null,
+        "win_rate": null
+      },
+      "status": "WAIT_SAMPLE"
+    },
+    "TREND_CONTINUATION": {
+      "cohort_buckets": {
+        "CORE_60": {
+          "count": 0,
+          "expectancy_r": null,
+          "max_drawdown_r": null,
+          "net_r": null,
+          "profit_factor": null,
+          "win_rate": null
+        },
+        "EXTENSION_40": {
+          "count": 0,
+          "expectancy_r": null,
+          "max_drawdown_r": null,
+          "net_r": null,
+          "profit_factor": null,
+          "win_rate": null
+        }
+      },
+      "contrasts": {
+        "CONFIRMATION_1H_RELATIVE_VOLUME": {
+          "complement": {
+            "checks": {
+              "maximum_single_symbol_fraction": false,
+              "minimum_first_half": false,
+              "minimum_second_half": false,
+              "minimum_symbols": false,
+              "minimum_trades": false
+            },
+            "chronological_halves": {
+              "first": {
+                "count": 0,
+                "expectancy_r": null,
+                "max_drawdown_r": null,
+                "net_r": null,
+                "profit_factor": null,
+                "win_rate": null
+              },
+              "second": {
+                "count": 0,
+                "expectancy_r": null,
+                "max_drawdown_r": null,
+                "net_r": null,
+                "profit_factor": null,
+                "win_rate": null
+              }
+            },
+            "maximum_single_symbol_fraction": null,
+            "metrics": {
+              "count": 0,
+              "expectancy_r": null,
+              "max_drawdown_r": null,
+              "net_r": null,
+              "profit_factor": null,
+              "win_rate": null
+            },
+            "ready": false,
+            "symbols": {}
+          },
+          "complement_values": [
+            "BELOW_CONTEXT",
+            "TYPICAL"
+          ],
+          "descriptive_delta": null,
+          "excluded_count": 0,
+          "promotion_authorized": false,
+          "selected": {
+            "checks": {
+              "maximum_single_symbol_fraction": false,
+              "minimum_first_half": false,
+              "minimum_second_half": false,
+              "minimum_symbols": false,
+              "minimum_trades": false
+            },
+            "chronological_halves": {
+              "first": {
+                "count": 0,
+                "expectancy_r": null,
+                "max_drawdown_r": null,
+                "net_r": null,
+                "profit_factor": null,
+                "win_rate": null
+              },
+              "second": {
+                "count": 0,
+                "expectancy_r": null,
+                "max_drawdown_r": null,
+                "net_r": null,
+                "profit_factor": null,
+                "win_rate": null
+              }
+            },
+            "maximum_single_symbol_fraction": null,
+            "metrics": {
+              "count": 0,
+              "expectancy_r": null,
+              "max_drawdown_r": null,
+              "net_r": null,
+              "profit_factor": null,
+              "win_rate": null
+            },
+            "ready": false,
+            "symbols": {}
+          },
+          "selected_values": [
+            "ELEVATED"
+          ],
+          "status": "WAIT_SAMPLE"
+        },
+        "DAILY_VALUE_LOCATION": {
+          "complement": {
+            "checks": {
+              "maximum_single_symbol_fraction": false,
+              "minimum_first_half": false,
+              "minimum_second_half": false,
+              "minimum_symbols": false,
+              "minimum_trades": false
+            },
+            "chronological_halves": {
+              "first": {
+                "count": 0,
+                "expectancy_r": null,
+                "max_drawdown_r": null,
+                "net_r": null,
+                "profit_factor": null,
+                "win_rate": null
+              },
+              "second": {
+                "count": 0,
+                "expectancy_r": null,
+                "max_drawdown_r": null,
+                "net_r": null,
+                "profit_factor": null,
+                "win_rate": null
+              }
+            },
+            "maximum_single_symbol_fraction": null,
+            "metrics": {
+              "count": 0,
+              "expectancy_r": null,
+              "max_drawdown_r": null,
+              "net_r": null,
+              "profit_factor": null,
+              "win_rate": null
+            },
+            "ready": false,
+            "symbols": {}
+          },
+          "complement_values": [
+            "MISALIGNED"
+          ],
+          "descriptive_delta": null,
+          "excluded_count": 0,
+          "promotion_authorized": false,
+          "selected": {
+            "checks": {
+              "maximum_single_symbol_fraction": false,
+              "minimum_first_half": false,
+              "minimum_second_half": false,
+              "minimum_symbols": false,
+              "minimum_trades": false
+            },
+            "chronological_halves": {
+              "first": {
+                "count": 0,
+                "expectancy_r": null,
+                "max_drawdown_r": null,
+                "net_r": null,
+                "profit_factor": null,
+                "win_rate": null
+              },
+              "second": {
+                "count": 0,
+                "expectancy_r": null,
+                "max_drawdown_r": null,
+                "net_r": null,
+                "profit_factor": null,
+                "win_rate": null
+              }
+            },
+            "maximum_single_symbol_fraction": null,
+            "metrics": {
+              "count": 0,
+              "expectancy_r": null,
+              "max_drawdown_r": null,
+              "net_r": null,
+              "profit_factor": null,
+              "win_rate": null
+            },
+            "ready": false,
+            "symbols": {}
+          },
+          "selected_values": [
+            "ALIGNED"
+          ],
+          "status": "WAIT_SAMPLE"
+        },
+        "FVG_MIDDLE_BODY": {
+          "complement": {
+            "checks": {
+              "maximum_single_symbol_fraction": false,
+              "minimum_first_half": false,
+              "minimum_second_half": false,
+              "minimum_symbols": false,
+              "minimum_trades": false
+            },
+            "chronological_halves": {
+              "first": {
+                "count": 0,
+                "expectancy_r": null,
+                "max_drawdown_r": null,
+                "net_r": null,
+                "profit_factor": null,
+                "win_rate": null
+              },
+              "second": {
+                "count": 0,
+                "expectancy_r": null,
+                "max_drawdown_r": null,
+                "net_r": null,
+                "profit_factor": null,
+                "win_rate": null
+              }
+            },
+            "maximum_single_symbol_fraction": null,
+            "metrics": {
+              "count": 0,
+              "expectancy_r": null,
+              "max_drawdown_r": null,
+              "net_r": null,
+              "profit_factor": null,
+              "win_rate": null
+            },
+            "ready": false,
+            "symbols": {}
+          },
+          "complement_values": [
+            "LOW",
+            "MODERATE"
+          ],
+          "descriptive_delta": null,
+          "excluded_count": 0,
+          "promotion_authorized": false,
+          "selected": {
+            "checks": {
+              "maximum_single_symbol_fraction": false,
+              "minimum_first_half": false,
+              "minimum_second_half": false,
+              "minimum_symbols": false,
+              "minimum_trades": false
+            },
+            "chronological_halves": {
+              "first": {
+                "count": 0,
+                "expectancy_r": null,
+                "max_drawdown_r": null,
+                "net_r": null,
+                "profit_factor": null,
+                "win_rate": null
+              },
+              "second": {
+                "count": 0,
+                "expectancy_r": null,
+                "max_drawdown_r": null,
+                "net_r": null,
+                "profit_factor": null,
+                "win_rate": null
+              }
+            },
+            "maximum_single_symbol_fraction": null,
+            "metrics": {
+              "count": 0,
+              "expectancy_r": null,
+              "max_drawdown_r": null,
+              "net_r": null,
+              "profit_factor": null,
+              "win_rate": null
+            },
+            "ready": false,
+            "symbols": {}
+          },
+          "selected_values": [
+            "HIGH"
+          ],
+          "status": "WAIT_SAMPLE"
+        }
+      },
+      "performance": {
+        "count": 0,
+        "expectancy_r": null,
+        "max_drawdown_r": null,
+        "net_r": null,
+        "profit_factor": null,
+        "win_rate": null
+      },
+      "status": "WAIT_SAMPLE"
+    }
+  },
+  "promotion_authorized": false,
+  "ready_contrasts": 0,
+  "schema_version": 1,
+  "status": "COLLECTING_FORWARD_STRATIFIED_EVIDENCE",
+  "strategy_decisions_changed": false
+}

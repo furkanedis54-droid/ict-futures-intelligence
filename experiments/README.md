@@ -127,3 +127,8 @@ Versioned manifests and reports will live here after a baseline exists. Phase 0 
   body, and H1 relative-volume labels. Status:
   **COLLECTING_FORWARD_STRATEGY_METADATA**; labels have no decision or
   promotion authority and recovered observations remain separate.
+- [`EXP-0034-forward-stratified-attribution`](EXP-0034-forward-stratified-attribution/report.md)
+  - playbook-specific, single-label forward attribution with frozen sample,
+  symbol-diversity and chronological-half gates. Status:
+  **COLLECTING_FORWARD_STRATIFIED_EVIDENCE**; comparative deltas remain hidden
+  and neither feature nomination nor promotion is authorized.

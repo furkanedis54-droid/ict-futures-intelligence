@@ -279,3 +279,10 @@ source policy versions and explicit `LIVE`/`RECOVERED` quality. A metadata
 failure is isolated from strategy, risk, portfolio, execution, and delivery.
 Forward stratified analysis requires 30 live confirmations and at least 95%
 capture; no label is promoted at collection time.
+
+EXP-0034 preregisters the subsequent forward attribution report. It evaluates
+only three frozen, single-label contrasts inside each playbook and withholds
+comparative deltas until both arms satisfy count, symbol-diversity,
+concentration, and chronological-half checks. Fifty closed forward trades and
+95% metadata coverage are minimum global gates. Readiness opens descriptive
+review only; feature nomination and production promotion remain forbidden.
