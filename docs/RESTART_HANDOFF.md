@@ -1,0 +1,83 @@
+# Restart Handoff
+
+Recorded: **2026-09-21 (Europe/Istanbul)**
+
+Branch: **main**
+
+Durable code checkpoint: **7ca2bb7**
+
+This file is the first operational reference after a terminal or agent-session
+restart. The detailed authoritative plans remain `ROADMAP.md`,
+`FORWARD_RESEARCH_PLAN.md`, and `STRATEGY_RESEARCH_PROGRAM.md`.
+
+## Current project state
+
+- The active strategy remains the frozen Daily/4H/1H ICT model with strong 4H
+  reclaim and closed H1 retrace/rejection confirmation.
+- The active collector profile is the immutable EXP-0022C nested 100-symbol
+  cohort in `configs/execution/exp0022c_delivery_shadow_100_v1.json`.
+- Runtime authority remains `HTF_SHADOW_ONLY`: Telegram mutation and real order
+  submission are disabled.
+- Step 15 operational evidence, EXP-0028B dependence data, EXP-0030 execution
+  evidence, EXP-0032 forward edge evidence, EXP-0033 metadata, and EXP-0034
+  stratified attribution collect in parallel.
+- No forward edge, profitability, production-readiness, or live-trading claim
+  is authorized.
+
+## Latest completed changes
+
+1. `ab9a85e` registered EXP-0032, the 50-closed-trade forward edge and
+   notional-specific cost-stress review gate.
+2. `83adb5b` implemented EXP-0033 append-only forward strategy metadata with
+   explicit `LIVE`/`RECOVERED` quality. It observes playbook identity, Daily
+   value location, source-FVG body band, and H1 relative-volume band without
+   changing decisions.
+3. `7ca2bb7` preregistered EXP-0034 playbook-specific, single-label forward
+   attribution. Comparative deltas remain hidden until frozen sample-quality
+   gates pass; feature nomination and promotion remain disabled.
+
+## Frozen research decision
+
+Do **not** create an SR-03 production challenger, new hard filter, composite
+score, or sizing rule from EXP-0025/26/27 development results. Wait for genuine
+EXP-0034 forward evidence. EXP-0034 compares only:
+
+- Daily `ALIGNED` versus `MISALIGNED`;
+- FVG-body `HIGH` versus `LOW/MODERATE`;
+- H1 relative-volume `ELEVATED` versus `BELOW_CONTEXT/TYPICAL`;
+
+and always within each named playbook separately.
+
+## Runtime snapshot at handoff
+
+- Launcher PID observed: `10908`
+- Worker PID observed: `3120`
+- Warm-up: `100/100` symbols and `10,000` closed candles, zero failures
+- Stream: Binance kline WebSocket connected for 100 symbols
+- Current log: `data/htf_shadow_collector_100_exp0033.stderr.log`
+
+PIDs are ephemeral evidence, not configuration. After restart, verify the
+process tree and log before acting. Do not start a duplicate collector.
+
+## Resume sequence
+
+1. Confirm `git status --short` is clean and `HEAD` equals `origin/main`.
+2. Inspect the exact live process tree and the latest collector log. If the
+   collector survived terminal closure, leave it running.
+3. If it stopped, restart exactly one instance with the registered EXP-0022C
+   config and verify the singleton lock, 100/100 warm-up, and WebSocket.
+4. Run the read-only checkpoints as needed:
+   - `scripts/run_strategy_metadata_checkpoint.py`
+   - `scripts/run_forward_stratified_attribution.py`
+   - `scripts/run_forward_edge_readiness.py`
+   - `scripts/run_twap_necessity_gate.py`
+   - `scripts/run_portfolio_dependence_readiness.py`
+5. Preserve all SQLite facts. Do not reset, backfill as `LIVE`, or reinterpret
+   recovered observations.
+6. Continue monitoring and reliability work. Prepare no SR-03 challenger until
+   EXP-0034's preregistered evidence gate permits descriptive review.
+
+## Verified test state
+
+The last full suite completed with **354 passed** and four existing FastAPI
+deprecation warnings. No test failure was open at handoff.

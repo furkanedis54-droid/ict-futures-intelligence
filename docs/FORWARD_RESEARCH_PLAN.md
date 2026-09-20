@@ -236,8 +236,9 @@ rewrite the active forward baseline.
 
 ## Restart checkpoint
 
-On the next session, resume the active **Step 15 operational checkpoint** and
-the registered EXP-0028B/EXP-0030/EXP-0032 collection gates. Keep the Step 14 report
+On the next session, begin with [`RESTART_HANDOFF.md`](RESTART_HANDOFF.md), then
+resume the active **Step 15 operational checkpoint** and the registered
+EXP-0028B/EXP-0030/EXP-0032/EXP-0033/EXP-0034 collection gates. Keep the Step 14 report
 read-only and do not reinterpret recovered observations as live evidence.
 Before changing or restarting the collector, verify the exact running process
 and command line; do not assume a remembered PID is still valid. Preserve all
@@ -246,3 +247,5 @@ sample. The active collector profile is EXP-0022C's fixed nested 100-symbol coho
 the launcher PID may own a separate Python worker process on Windows, so health
 checks must inspect the process tree and the collector log rather than assuming
 the launcher's working-set value is the worker's.
+Do not implement an SR-03 challenger or a production feature until EXP-0034's
+frozen forward sample gates permit descriptive review.
