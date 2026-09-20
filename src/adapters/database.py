@@ -19,6 +19,7 @@ from core.domain import (
     PortfolioRiskDecision,
     PortfolioExposure,
     PortfolioReturnObservation,
+    StrategyMetadataObservation,
     ExecutionSchedulingDecision,
     L1ExecutionSnapshot,
     HTFShadowTradeObservation,
@@ -115,6 +116,8 @@ class SQLiteTradeJournal:
                     confirmed_signal_id TEXT,
                     confirmed_entry REAL,
                     confirmed_rr REAL,
+                    collection_quality TEXT NOT NULL DEFAULT 'UNKNOWN'
+                        CHECK(collection_quality IN ('LIVE','RECOVERED','UNKNOWN')),
                     shadow INTEGER NOT NULL CHECK(shadow=1)
                 )"""
             )
@@ -357,6 +360,34 @@ class SQLiteTradeJournal:
                     UNIQUE(cohort_id, symbol, timeframe, event_time)
                 )"""
             )
+            self.connection.execute(
+                """CREATE TABLE IF NOT EXISTS htf_strategy_metadata (
+                    id TEXT PRIMARY KEY,
+                    cohort_id TEXT NOT NULL,
+                    base_signal_id TEXT NOT NULL,
+                    confirmation_signal_id TEXT NOT NULL,
+                    symbol TEXT NOT NULL,
+                    observed_at TEXT NOT NULL,
+                    quality TEXT NOT NULL CHECK(quality IN ('LIVE','RECOVERED')),
+                    playbook_family TEXT NOT NULL,
+                    playbook_reason TEXT NOT NULL,
+                    daily_direction_at_sweep TEXT,
+                    daily_break_type_at_sweep TEXT,
+                    daily_value_location TEXT NOT NULL,
+                    daily_range_position REAL,
+                    fvg_middle_body_fraction REAL,
+                    fvg_body_band TEXT NOT NULL,
+                    confirmation_1h_relative_volume REAL,
+                    confirmation_1h_band TEXT NOT NULL,
+                    playbook_policy_version TEXT NOT NULL,
+                    pd_array_policy_version TEXT NOT NULL,
+                    participation_policy_version TEXT NOT NULL,
+                    policy_version TEXT NOT NULL,
+                    schema_version INTEGER NOT NULL CHECK(schema_version=1),
+                    shadow INTEGER NOT NULL CHECK(shadow=1),
+                    UNIQUE(confirmation_signal_id, policy_version)
+                )"""
+            )
             existing = {
                 row["name"]
                 for row in self.connection.execute("PRAGMA table_info(signals)")
@@ -374,7 +405,95 @@ class SQLiteTradeJournal:
                     self.connection.execute(
                         f"ALTER TABLE signals ADD COLUMN {name} {definition}"
                     )
+            htf_event_columns = {
+                row["name"]
+                for row in self.connection.execute(
+                    "PRAGMA table_info(htf_shadow_events)"
+                )
+            }
+            if "collection_quality" not in htf_event_columns:
+                self.connection.execute(
+                    """ALTER TABLE htf_shadow_events ADD COLUMN
+                       collection_quality TEXT NOT NULL DEFAULT 'UNKNOWN'
+                       CHECK(collection_quality IN ('LIVE','RECOVERED','UNKNOWN'))"""
+                )
             self.connection.commit()
+
+    def save_htf_strategy_metadata(
+        self, observation: StrategyMetadataObservation
+    ) -> tuple[str, bool]:
+        """Persist one immutable observation without strategy authority."""
+        if not isinstance(observation, StrategyMetadataObservation):
+            raise TypeError("observation must be a StrategyMetadataObservation")
+        playbook = observation.playbook
+        pd_array = observation.pd_array
+        participation = observation.participation
+        observation_id = (
+            f"{observation.confirmation_signal_id}:{observation.policy_version}"
+        )
+        payload = (
+            observation_id,
+            observation.cohort_id,
+            observation.base_signal_id,
+            observation.confirmation_signal_id,
+            observation.symbol,
+            observation.observed_at.isoformat(),
+            observation.quality.value,
+            playbook.family.value,
+            playbook.reason.value,
+            (
+                playbook.daily_direction_at_sweep.value
+                if playbook.daily_direction_at_sweep is not None else None
+            ),
+            (
+                playbook.daily_break_type_at_sweep.value
+                if playbook.daily_break_type_at_sweep is not None else None
+            ),
+            pd_array.daily_value_location.value,
+            pd_array.daily_range_position,
+            pd_array.fvg_middle_body_fraction,
+            pd_array.fvg_body_band.value,
+            participation.confirmation_1h_relative_volume,
+            participation.confirmation_1h_band.value,
+            playbook.policy_version,
+            pd_array.policy_version,
+            participation.policy_version,
+            observation.policy_version,
+            observation.schema_version,
+            1,
+        )
+        with self._lock:
+            cursor = self.connection.execute(
+                """INSERT OR IGNORE INTO htf_strategy_metadata (
+                    id, cohort_id, base_signal_id, confirmation_signal_id, symbol,
+                    observed_at, quality, playbook_family, playbook_reason,
+                    daily_direction_at_sweep, daily_break_type_at_sweep,
+                    daily_value_location, daily_range_position,
+                    fvg_middle_body_fraction, fvg_body_band,
+                    confirmation_1h_relative_volume, confirmation_1h_band,
+                    playbook_policy_version, pd_array_policy_version,
+                    participation_policy_version, policy_version,
+                    schema_version, shadow
+                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                payload,
+            )
+            if cursor.rowcount != 1:
+                existing = self.connection.execute(
+                    "SELECT * FROM htf_strategy_metadata WHERE id=?",
+                    (observation_id,),
+                ).fetchone()
+                if tuple(existing) != payload:
+                    raise ValueError("immutable strategy metadata conflicts")
+            self.connection.commit()
+        return observation_id, cursor.rowcount == 1
+
+    def all_htf_strategy_metadata(self, limit: int = 5000) -> list[sqlite3.Row]:
+        limit = max(1, min(int(limit), 20000))
+        with self._lock:
+            return list(self.connection.execute(
+                """SELECT * FROM htf_strategy_metadata
+                   ORDER BY observed_at DESC, id DESC LIMIT ?""", (limit,)
+            ))
 
     def save_signal(self, signal: Any) -> str:
         signal_id, _inserted = self.save_signal_if_new(signal)
@@ -630,12 +749,15 @@ class SQLiteTradeJournal:
         decision_time: datetime,
         policy_version: str,
         confirmed_signal: TradeSignal | None = None,
+        collection_quality: str = "LIVE",
     ) -> tuple[str, bool]:
         """Persist an idempotent, append-only HTF prospective lifecycle fact."""
         if not event_type or not policy_version:
             raise ValueError("HTF shadow event identity fields must not be empty")
         if decision_time.tzinfo is None or decision_time.utcoffset() is None:
             raise ValueError("decision_time must be timezone-aware")
+        if collection_quality not in {"LIVE", "RECOVERED"}:
+            raise ValueError("collection_quality must be LIVE or RECOVERED")
         base_id = trade_signal_id(base_signal)
         event_id = f"{base_id}:{event_type}:{decision_time.isoformat()}"
         payload = (
@@ -655,6 +777,7 @@ class SQLiteTradeJournal:
             trade_signal_id(confirmed_signal) if confirmed_signal else None,
             confirmed_signal.entry_price if confirmed_signal else None,
             confirmed_signal.risk_reward_ratio if confirmed_signal else None,
+            collection_quality,
             1,
         )
         with self._lock:
@@ -663,8 +786,9 @@ class SQLiteTradeJournal:
                     id, base_signal_id, symbol, event_type, reason_code,
                     decision_time, policy_version, side, base_created_at,
                     base_entry, stop_loss, take_profit, base_rr,
-                    confirmed_signal_id, confirmed_entry, confirmed_rr, shadow
-                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    confirmed_signal_id, confirmed_entry, confirmed_rr,
+                    collection_quality, shadow
+                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 payload,
             )
             if cursor.rowcount != 1:
@@ -673,7 +797,7 @@ class SQLiteTradeJournal:
                               decision_time, policy_version, side, base_created_at,
                               base_entry, stop_loss, take_profit, base_rr,
                               confirmed_signal_id, confirmed_entry, confirmed_rr,
-                              shadow
+                              collection_quality, shadow
                        FROM htf_shadow_events WHERE id=?""",
                     (event_id,),
                 ).fetchone()

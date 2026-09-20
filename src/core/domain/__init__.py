@@ -27,6 +27,10 @@ from .playbook import (
     PlaybookClassificationReason,
     PlaybookFamily,
 )
+from .strategy_metadata import (
+    StrategyMetadataObservation,
+    StrategyMetadataQuality,
+)
 from .market_delivery import (
     L1ExecutionSnapshot,
     MarketDeliveryAssessment,
@@ -167,6 +171,8 @@ __all__ = [
     "PlaybookClassification",
     "PlaybookClassificationReason",
     "PlaybookFamily",
+    "StrategyMetadataObservation",
+    "StrategyMetadataQuality",
     "EntryPolicy",
     "MarketDeliveryAssessment",
     "MarketDeliveryReason",

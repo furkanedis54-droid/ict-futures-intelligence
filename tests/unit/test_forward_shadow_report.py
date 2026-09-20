@@ -24,7 +24,12 @@ def _insert_fixture(journal: SQLiteTradeJournal) -> None:
         ("e5", "b2", "ETHUSDT", "EXPIRED", "TTL", T0, "p1", "SELL", T0, 200, 202, 196, 2, None, None, None, 1),
     ]
     connection.executemany(
-        "INSERT INTO htf_shadow_events VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        """INSERT INTO htf_shadow_events (
+            id, base_signal_id, symbol, event_type, reason_code, decision_time,
+            policy_version, side, base_created_at, base_entry, stop_loss,
+            take_profit, base_rr, confirmed_signal_id, confirmed_entry,
+            confirmed_rr, shadow
+        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
         events,
     )
     connection.execute(

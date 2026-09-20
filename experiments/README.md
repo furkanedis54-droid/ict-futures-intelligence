@@ -122,3 +122,8 @@ Versioned manifests and reports will live here after a baseline exists. Phase 0 
   - Step 25 forward-only edge and cost-stress readiness gate. Status:
   **COLLECTING_FORWARD_EDGE_EVIDENCE**; the initial eligible closed sample is
   zero, no notional tier passes, and no edge or production claim is authorized.
+- [`EXP-0033-forward-strategy-metadata`](EXP-0033-forward-strategy-metadata/report.md)
+  - append-only forward capture of playbook, Daily value-location, source-FVG
+  body, and H1 relative-volume labels. Status:
+  **COLLECTING_FORWARD_STRATEGY_METADATA**; labels have no decision or
+  promotion authority and recovered observations remain separate.

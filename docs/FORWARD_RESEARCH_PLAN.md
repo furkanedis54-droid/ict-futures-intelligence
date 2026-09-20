@@ -218,6 +218,12 @@ rewrite the active forward baseline.
     edge claim. In parallel, [`STRATEGY_RESEARCH_PROGRAM.md`](STRATEGY_RESEARCH_PROGRAM.md)
     defines the evidence controls and ordered observation-only candidate queue;
     it cannot change the running baseline.
+    EXP-0033 now implements SR-01's append-only forward metadata contract for
+    playbook identity, Daily value location, source-FVG body quality, and H1
+    relative volume. Both lifecycle events and metadata carry explicit
+    `LIVE`/`RECOVERED` quality. The labels cannot score, gate, size, veto,
+    notify, or execute a candidate; stratified analysis waits for 30 live
+    confirmations and at least 95% metadata capture.
 26. **Limited live — explicit approval only.** Consider minimal risk only after
     all preceding gates pass, with a kill switch, exposure caps, reconciliation,
     and explicit user approval. No earlier step grants production authority.

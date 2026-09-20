@@ -53,13 +53,17 @@ periodicity in
 
 ## Ordered candidate queue
 
-### SR-01 — observation-only strategy metadata
+### SR-01 — observation-only strategy metadata — implemented; collecting
 
 Persist, at the confirmation decision timestamp, the causal playbook identity,
 Daily value-location label, source-FVG middle-body fraction label, and H1
 relative-volume label. The contract must record provenance, availability time,
 quality, policy version, and the registered cohort. It may not alter candidate
 eligibility, score, risk, portfolio, execution, or notification decisions.
+EXP-0033 implements this append-only contract for the fixed 100-symbol cohort.
+Lifecycle facts and metadata distinguish `LIVE` from `RECOVERED`; the initial
+checkpoint has zero post-registration confirmations and correctly authorizes
+neither analysis nor promotion.
 
 ### SR-02 — forward stratified attribution
 

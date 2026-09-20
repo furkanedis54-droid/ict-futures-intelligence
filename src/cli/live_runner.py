@@ -36,12 +36,14 @@ from engine.imbalance import FVGDetector, OrderBlockDetector
 from engine.liquidity import LiquiditySweepDetector
 from engine.liquidity import LiquidityLifecycleManager, LiquidityPoolDetector
 from engine.strategy import (
+    HTFPlaybookClassifier,
     HTFSwingStrategyEngine,
     MarketConfirmationDeliveryPolicy,
     OpportunityDeliveryPolicy,
     PO3StrategyEngine,
     RetraceRejectionConfirmer,
 )
+from features import PDArrayQualityAnnotator, ParticipationAnnotator
 from engine.strategy import MultiTimeframeConfluenceEngine
 from engine.strategy import LiquidityTargetSelector
 from engine.structure import StructureBreakDetector, SwingDetector
@@ -59,6 +61,8 @@ from core.domain import (
     PortfolioReturnQuality,
     ShadowTradeOutcome,
     SignalSide,
+    StrategyMetadataObservation,
+    StrategyMetadataQuality,
     trade_signal_id,
 )
 from engine.backtest import ExecutionCostStressEngine, ProspectiveShadowTradeObserver
@@ -106,6 +110,7 @@ class LiveRunner:
         portfolio_risk_config: dict | None = None,
         portfolio_dependence_config: dict | None = None,
         scheduling_config: dict | None = None,
+        strategy_metadata_config: dict | None = None,
         delivery_shadow_max_entry_distance_r: float = 0.25,
         delivery_shadow_validity_hours: float = 24.0,
         htf_shadow_config: dict | None = None,
@@ -193,6 +198,32 @@ class LiveRunner:
             str(symbol).upper() for symbol in htf["universe_symbols"]
         }
         self.htf_shadow_hourly_by_symbol: dict[str, list[Candlestick]] = {}
+        metadata = strategy_metadata_config or {"enabled": False}
+        if not isinstance(metadata, dict):
+            raise TypeError("strategy_metadata_config must be an object")
+        self.strategy_metadata_enabled = bool(metadata.get("enabled", False))
+        self.strategy_metadata_policy_version = str(
+            metadata.get("policy_version", "exp0033-forward-strategy-metadata-v1")
+        )
+        self.strategy_metadata_cohort_id = str(
+            metadata.get("cohort_id", "UNREGISTERED")
+        )
+        registered_text = str(metadata.get("registered_at", "1970-01-01T00:00:00Z"))
+        self.strategy_metadata_registered_at = datetime.fromisoformat(
+            registered_text.replace("Z", "+00:00")
+        )
+        if self.strategy_metadata_enabled and (
+            metadata.get("schema_version") != 1
+            or metadata.get("authority") != "OBSERVATION_ONLY"
+            or self.strategy_metadata_cohort_id == "UNREGISTERED"
+            or not self.strategy_metadata_policy_version
+            or self.strategy_metadata_registered_at.utcoffset() != timedelta(0)
+        ):
+            raise ValueError("strategy metadata observation config is invalid")
+        self.strategy_metadata_pd_annotator = PDArrayQualityAnnotator()
+        self.strategy_metadata_participation_annotator = ParticipationAnnotator()
+        self.strategy_metadata_playbook_classifier = HTFPlaybookClassifier()
+        self.htf_shadow_provenance: dict[str, object] = {}
         market_delivery = market_delivery_config or {
             "max_adverse_entry_drift_r": 0.1,
             "max_confirmation_age_seconds": 60.0,
@@ -359,6 +390,8 @@ class LiveRunner:
             "htf_shadow_confirmed": 0,
             "htf_shadow_terminal": 0,
             "htf_shadow_failures": 0,
+            "strategy_metadata_observations": 0,
+            "strategy_metadata_failures": 0,
             "htf_quote_actionable": 0,
             "htf_quote_missed": 0,
             "htf_quote_invalidated": 0,
@@ -1102,6 +1135,7 @@ class LiveRunner:
                 decision_time=decision_time,
                 policy_version="exp0022-prospective-shadow-v1",
                 confirmed_signal=confirmed_signal,
+                collection_quality="RECOVERED" if recovery_mode else "LIVE",
             )
         self.scan_logs.append({
             "symbol": base_signal.symbol,
@@ -1114,6 +1148,96 @@ class LiveRunner:
                 "policy=exp0022-prospective-shadow-v1"
             ),
         })
+
+    def _record_strategy_metadata(
+        self,
+        base_signal,
+        confirmed_signal,
+        hourly,
+        *,
+        recovery_mode: bool,
+    ) -> None:
+        """Record causal research labels without changing any decision."""
+        if (
+            not self.strategy_metadata_enabled
+            or confirmed_signal.created_at < self.strategy_metadata_registered_at
+        ):
+            return
+        try:
+            base_signal_id = trade_signal_id(base_signal)
+            provenance = self.htf_shadow_provenance.get(base_signal_id)
+            if provenance is None:
+                raise LookupError("base signal provenance is unavailable")
+            eligible_hourly = [
+                item for item in hourly
+                if item.available_at <= confirmed_signal.created_at
+            ]
+            daily = self.aggregator.aggregate_candles(eligible_hourly, "1d")
+            four_hour = self.aggregator.aggregate_candles(eligible_hourly, "4h")
+            if not daily or not four_hour:
+                raise LookupError("metadata timeframe context is unavailable")
+            daily_swings = self.swing_detector.detect_swings(daily)
+            fvgs = self.fvg_detector.detect_fvgs(
+                eligible_hourly, as_of=confirmed_signal.created_at
+            )
+            pd_array = self.strategy_metadata_pd_annotator.observe(
+                base_signal,
+                confirmed_signal,
+                eligible_hourly,
+                daily_swings,
+                fvgs,
+                [],
+                [],
+            )
+            participation = self.strategy_metadata_participation_annotator.observe(
+                base_signal,
+                confirmed_signal,
+                four_hour,
+                eligible_hourly,
+                provenance,
+            )
+            playbook = self.strategy_metadata_playbook_classifier.classify(
+                base_signal, provenance
+            )
+            observation = StrategyMetadataObservation(
+                cohort_id=self.strategy_metadata_cohort_id,
+                symbol=confirmed_signal.symbol,
+                observed_at=confirmed_signal.created_at,
+                quality=(
+                    StrategyMetadataQuality.RECOVERED
+                    if recovery_mode else StrategyMetadataQuality.LIVE
+                ),
+                playbook=playbook,
+                pd_array=pd_array,
+                participation=participation,
+                policy_version=self.strategy_metadata_policy_version,
+            )
+            if self.journal:
+                _observation_id, inserted = self.journal.save_htf_strategy_metadata(
+                    observation
+                )
+                if inserted:
+                    self.diagnostics["strategy_metadata_observations"] += 1
+            self.scan_logs.append({
+                "symbol": confirmed_signal.symbol,
+                "available_at": confirmed_signal.created_at.isoformat(),
+                "level": "INFO",
+                "message": (
+                    "Forward strategy metadata recorded; stage=STRATEGY_RESEARCH "
+                    f"playbook={playbook.family.value} "
+                    f"value={pd_array.daily_value_location.value} "
+                    f"fvg_body={pd_array.fvg_body_band.value} "
+                    f"h1_rvol={participation.confirmation_1h_band.value} "
+                    f"quality={observation.quality.value}"
+                ),
+            })
+        except Exception as exc:
+            self.diagnostics["strategy_metadata_failures"] += 1
+            logger.warning(
+                "Strategy metadata failed without affecting %s: %s",
+                confirmed_signal.symbol,
+                exc,
+            )
 
     async def _capture_htf_confirmation_quote(
         self,
@@ -1531,6 +1655,14 @@ class LiveRunner:
                     signals = self.htf_shadow_strategy.generate_signals(
                         daily, four_hour, hourly, **keyword
                     )
+                    self.htf_shadow_provenance.update({
+                        item.signal_id: item
+                        for item in getattr(
+                            self.htf_shadow_strategy,
+                            "last_signal_provenance",
+                            (),
+                        )
+                    })
             for signal in signals:
                 signal_id = trade_signal_id(signal)
                 if signal_id in self._htf_shadow_seen:
@@ -1595,6 +1727,13 @@ class LiveRunner:
                     confirmed_signal=confirmed,
                     recovery_mode=recovery_mode,
                 )
+                if confirmed is not None:
+                    self._record_strategy_metadata(
+                        signal,
+                        confirmed,
+                        hourly,
+                        recovery_mode=recovery_mode,
+                    )
                 if confirmed is not None and not recovery_mode:
                     self._schedule_htf_confirmation_quote(signal, confirmed)
                 self.htf_shadow_armed.pop(signal_id, None)
@@ -2060,6 +2199,11 @@ def main() -> None:
     scheduling_config = shadow_config.get("large_order_scheduling", {})
     if not isinstance(scheduling_config, dict):
         parser.error("--htf-shadow-config large_order_scheduling must be an object")
+    strategy_metadata_config = shadow_config.get(
+        "strategy_metadata_observation", {"enabled": False}
+    )
+    if not isinstance(strategy_metadata_config, dict):
+        parser.error("strategy_metadata_observation must be an object")
     instance_lock = SingleInstanceLock("data/live_runner.lock")
     try:
         instance_lock.acquire()
@@ -2112,6 +2256,7 @@ def main() -> None:
         portfolio_risk_config=portfolio_config,
         portfolio_dependence_config=dependence_config,
         scheduling_config=scheduling_config,
+        strategy_metadata_config=strategy_metadata_config,
         htf_shadow_only=args.htf_shadow_only,
     )
     history_manifest = Path(shadow_config["htf_history_manifest"])

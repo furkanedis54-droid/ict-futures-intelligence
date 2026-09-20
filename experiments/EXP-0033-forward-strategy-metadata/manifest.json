@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0033",
+  "title": "Observation-only forward strategy metadata",
+  "status": "REGISTERED_FORWARD_METADATA_COLLECTION",
+  "registered_at": "2026-09-20T21:39:00Z",
+  "authority": "OBSERVATION_ONLY",
+  "parent_experiments": ["EXP-0022C", "EXP-0025", "EXP-0026", "EXP-0027", "EXP-0032"],
+  "cohort_id": "EXP-0022C-FORWARD-100-V1",
+  "policy_version": "exp0033-forward-strategy-metadata-v1",
+  "labels": [
+    "playbook family from Daily structure at the 4H sweep",
+    "Daily value-location alignment at confirmation",
+    "source-FVG middle-candle body fraction band",
+    "H1 confirmation relative-volume band versus the preceding 20 bars"
+  ],
+  "quality_values": ["LIVE", "RECOVERED"],
+  "readiness": {
+    "minimum_live_confirmations": 30,
+    "minimum_live_metadata_capture_rate": 0.95,
+    "maximum_identity_conflicts": 0,
+    "require_complete_playbook_attribution": true
+  },
+  "invariants": [
+    "labels use only information available at the confirmation timestamp",
+    "recovered metadata cannot masquerade as live capture",
+    "one immutable row exists per confirmation and policy version",
+    "metadata failure cannot veto or modify a strategy decision",
+    "metadata cannot change risk, portfolio, execution, Telegram, or order authority",
+    "no label is a gate, score, sizing input, or edge claim"
+  ]
+}

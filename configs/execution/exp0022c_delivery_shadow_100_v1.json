@@ -52,6 +52,16 @@
     "real_order_submission": false
   },
   "portfolio_risk_config": "configs/risk/portfolio_inventory_shadow_100_v1.json",
+  "strategy_metadata_observation": {
+    "enabled": true,
+    "schema_version": 1,
+    "experiment_id": "EXP-0033",
+    "cohort_id": "EXP-0022C-FORWARD-100-V1",
+    "registered_at": "2026-09-20T21:39:00Z",
+    "policy_version": "exp0033-forward-strategy-metadata-v1",
+    "authority": "OBSERVATION_ONLY",
+    "changes_strategy_decisions": false
+  },
   "portfolio_dependence_observation": {
     "enabled": true,
     "policy_version": "portfolio-dependence-observation-v1",

@@ -271,3 +271,11 @@ collecting and authorizes no edge claim. The parallel strategy-improvement
 protocol is documented in
 [`docs/STRATEGY_RESEARCH_PROGRAM.md`](STRATEGY_RESEARCH_PROGRAM.md); nominated
 features remain observation-only until separately registered evidence exists.
+
+EXP-0033 implements the first strategy-improvement data contract without
+changing the baseline. At each causal confirmation it can append playbook,
+Daily value-location, source-FVG body, and H1 relative-volume labels with
+source policy versions and explicit `LIVE`/`RECOVERED` quality. A metadata
+failure is isolated from strategy, risk, portfolio, execution, and delivery.
+Forward stratified analysis requires 30 live confirmations and at least 95%
+capture; no label is promoted at collection time.

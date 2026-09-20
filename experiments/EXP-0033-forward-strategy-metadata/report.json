@@ -1,0 +1,22 @@
+{
+  "checks": {
+    "complete_playbook_attribution": false,
+    "maximum_identity_conflicts": true,
+    "minimum_live_confirmations": false,
+    "minimum_live_metadata_capture_rate": false
+  },
+  "confirmation_1h_band": {},
+  "daily_value_location": {},
+  "experiment_id": "EXP-0033",
+  "fvg_body_band": {},
+  "generated_at": "2026-09-20T21:42:24.046746+00:00",
+  "labels_change_decisions": false,
+  "live_confirmations": 0,
+  "live_metadata_capture_rate": null,
+  "live_metadata_captured": 0,
+  "metadata_quality": {},
+  "playbooks": {},
+  "promotion_authorized": false,
+  "schema_version": 1,
+  "status": "COLLECTING_FORWARD_STRATEGY_METADATA"
+}
