@@ -96,6 +96,13 @@ Core-symbol return facts are append-only mirrored into both registered cohort
 identities; extension-symbol facts belong only to EXP-0028B. This preserves a
 continuous core panel and an independently queryable expanded panel.
 
+On collector restart, each established cohort resumes from its latest persisted
+1H return checkpoint. Contiguous closed bars present in the REST warm-up window
+are replayed in timestamp order and explicitly stored as `RECOVERED`; they are
+never relabeled as live observations and cannot schedule a historical quote.
+The collector records the outage as a reconciliation gap. A gap older than the
+warm-up window remains `UNRECOVERED` and is surfaced instead of being bridged.
+
 `--htf-shadow-only` is an operational isolation switch, not a strategy
 parameter. It disables startup notification replay, legacy PO3 signal scans,
 legacy outcome mutation, Telegram dispatch, and unnecessary price-precision

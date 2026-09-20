@@ -200,6 +200,26 @@ def test_live_runner_warmup_hydrates_each_symbol_without_signals(monkeypatch) ->
     assert runner.warmup_completed_at is not None
 
 
+def test_market_diagnostic_refresh_preserves_operational_counters() -> None:
+    runner = LiveRunner(
+        BinanceKlineStreamer("BTCUSDT", "15m"),
+        _Notifier(),
+        htf_shadow_only=True,
+    )
+    runner.diagnostics["collector_gaps"] = 3
+    runner.diagnostics["htf_depth_snapshots"] = 7
+    runner.diagnostics["scheduling_direct_market"] = 11
+    candles = [_candle("BTCUSDT", index) for index in range(8)]
+    runner.candles_by_symbol["BTCUSDT"] = candles
+
+    runner._update_diagnostics_for_symbol("BTCUSDT", candles)
+
+    assert runner.diagnostics["collector_gaps"] == 3
+    assert runner.diagnostics["htf_depth_snapshots"] == 7
+    assert runner.diagnostics["scheduling_direct_market"] == 11
+    assert runner.diagnostics["closed_candles"] == 8
+
+
 def test_htf_shadow_only_mode_never_runs_legacy_signal_or_telegram_path() -> None:
     class OneCandleStreamer:
         symbols = ("BTCUSDT",)

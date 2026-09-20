@@ -583,9 +583,15 @@ class LiveRunner:
         )
         if self.journal:
             await asyncio.to_thread(self.journal.save_collection_data_gap, gap)
-        self.diagnostics["collector_gaps"] += 1
-        self.diagnostics["collector_gap_expected_bars"] += expected_bars
-        self.diagnostics["collector_gap_recovered_bars"] += recovered_count
+        self.diagnostics["collector_gaps"] = int(
+            self.diagnostics.get("collector_gaps", 0)
+        ) + 1
+        self.diagnostics["collector_gap_expected_bars"] = int(
+            self.diagnostics.get("collector_gap_expected_bars", 0)
+        ) + expected_bars
+        self.diagnostics["collector_gap_recovered_bars"] = int(
+            self.diagnostics.get("collector_gap_recovered_bars", 0)
+        ) + recovered_count
         message = (
             "Closed-bar collection gap; stage=DATA_RECONCILIATION "
             f"status={status.value} expected={expected_bars} "
@@ -608,6 +614,7 @@ class LiveRunner:
         previous: Candlestick | None,
         *,
         recovery_mode: bool,
+        cohort_ids: tuple[str, ...] | None = None,
     ) -> None:
         """Persist forward returns as metadata without changing any veto."""
         if (
@@ -624,10 +631,14 @@ class LiveRunner:
                 or previous.event_time >= candle.event_time
             ):
                 raise ValueError("previous candle is not a causal same-stream predecessor")
-            cohort_ids = self.portfolio_dependence_cohorts_by_symbol.get(
-                candle.symbol, ()
+            selected_cohorts = (
+                cohort_ids
+                if cohort_ids is not None
+                else self.portfolio_dependence_cohorts_by_symbol.get(
+                    candle.symbol, ()
+                )
             )
-            for cohort_id in cohort_ids:
+            for cohort_id in selected_cohorts:
                 observation = PortfolioReturnObservation(
                     cohort_id=cohort_id,
                     venue=self.portfolio_dependence_venue,
@@ -658,6 +669,153 @@ class LiveRunner:
                 exc,
             )
 
+    def _recover_startup_closed_bars(self) -> None:
+        """Replay post-checkpoint warm-up bars as recovered, never as live facts."""
+        if not self.portfolio_dependence_enabled or self.journal is None:
+            return
+        cohort_ids = tuple(sorted({
+            cohort_id
+            for memberships in self.portfolio_dependence_cohorts_by_symbol.values()
+            for cohort_id in memberships
+        }))
+        checkpoints = self.journal.latest_portfolio_return_observations(cohort_ids)
+        latest_by_symbol = {}
+        for row in checkpoints:
+            if row["timeframe"] != self.portfolio_dependence_timeframe:
+                continue
+            current = latest_by_symbol.get(row["symbol"])
+            if current is None or row["event_time"] > current["event_time"]:
+                latest_by_symbol[row["symbol"]] = row
+
+            candles = self.candles_by_symbol.get(row["symbol"], [])
+            checkpoint_time = datetime.fromisoformat(row["event_time"])
+            checkpoint_index = next(
+                (
+                    index
+                    for index, item in enumerate(candles)
+                    if item.event_time == checkpoint_time
+                ),
+                None,
+            )
+            if checkpoint_index is None:
+                continue
+            previous = candles[checkpoint_index]
+            duration = self._interval_duration(self.portfolio_dependence_timeframe)
+            expected_time = checkpoint_time + duration
+            for item in candles[checkpoint_index + 1:]:
+                if item.event_time != expected_time:
+                    break
+                self._record_portfolio_return_observation(
+                    item,
+                    previous,
+                    recovery_mode=True,
+                    cohort_ids=(row["cohort_id"],),
+                )
+                previous = item
+                expected_time += duration
+
+        detected_at = datetime.now(timezone.utc)
+        for symbol, checkpoint in latest_by_symbol.items():
+            candles = self.candles_by_symbol.get(symbol, [])
+            checkpoint_time = datetime.fromisoformat(checkpoint["event_time"])
+            checkpoint_index = next(
+                (
+                    index
+                    for index, item in enumerate(candles)
+                    if item.event_time == checkpoint_time
+                ),
+                None,
+            )
+            duration = self._interval_duration(self.portfolio_dependence_timeframe)
+            if checkpoint_index is None:
+                if candles and candles[-1].event_time > checkpoint_time:
+                    latest = candles[-1]
+                    expected_bars = int(
+                        (latest.event_time - checkpoint_time) / duration
+                    )
+                    gap = CollectionDataGap(
+                        symbol=symbol,
+                        timeframe=self.portfolio_dependence_timeframe,
+                        missing_from=(
+                            datetime.fromisoformat(checkpoint["available_at"])
+                            + duration
+                        ),
+                        missing_to=latest.available_at,
+                        detected_at=detected_at,
+                        expected_bars=expected_bars,
+                        recovered_bars=0,
+                        status=CollectionGapStatus.UNRECOVERED,
+                    )
+                    self.journal.save_collection_data_gap(gap)
+                    self.diagnostics["collector_gaps"] = int(
+                        self.diagnostics.get("collector_gaps", 0)
+                    ) + 1
+                    self.diagnostics["collector_gap_expected_bars"] = int(
+                        self.diagnostics.get("collector_gap_expected_bars", 0)
+                    ) + expected_bars
+                    logger.warning(
+                        "%s Startup gap exceeds warm-up history; "
+                        "status=UNRECOVERED expected=%d recovered=0",
+                        symbol,
+                        expected_bars,
+                    )
+                continue
+            if checkpoint_index == len(candles) - 1:
+                continue
+            latest = candles[-1]
+            expected_bars = int((latest.event_time - checkpoint_time) / duration)
+            if expected_bars <= 0:
+                continue
+            by_time = {item.event_time: item for item in candles[checkpoint_index + 1:]}
+            recovered: list[Candlestick] = []
+            expected_time = checkpoint_time + duration
+            while expected_time <= latest.event_time:
+                item = by_time.get(expected_time)
+                if item is None:
+                    break
+                recovered.append(item)
+                expected_time += duration
+
+            for item in recovered:
+                self.last_scan_at = item.available_at
+                self._update_htf_prospective_shadow(item, recovery_mode=True)
+
+            recovered_count = len(recovered)
+            status = (
+                CollectionGapStatus.FULLY_RECOVERED
+                if recovered_count == expected_bars
+                else CollectionGapStatus.UNRECOVERED
+                if recovered_count == 0
+                else CollectionGapStatus.PARTIALLY_RECOVERED
+            )
+            gap = CollectionDataGap(
+                symbol=symbol,
+                timeframe=self.portfolio_dependence_timeframe,
+                missing_from=datetime.fromisoformat(checkpoint["available_at"]) + duration,
+                missing_to=latest.available_at,
+                detected_at=detected_at,
+                expected_bars=expected_bars,
+                recovered_bars=recovered_count,
+                status=status,
+            )
+            self.journal.save_collection_data_gap(gap)
+            self.diagnostics["collector_gaps"] = int(
+                self.diagnostics.get("collector_gaps", 0)
+            ) + 1
+            self.diagnostics["collector_gap_expected_bars"] = int(
+                self.diagnostics.get("collector_gap_expected_bars", 0)
+            ) + expected_bars
+            self.diagnostics["collector_gap_recovered_bars"] = int(
+                self.diagnostics.get("collector_gap_recovered_bars", 0)
+            ) + recovered_count
+            logger.warning(
+                "%s Startup closed-bar recovery; status=%s expected=%d recovered=%d",
+                symbol,
+                status.value,
+                expected_bars,
+                recovered_count,
+            )
+
     def _update_diagnostics_for_symbol(
         self, symbol: str, candles: list[Candlestick]
     ) -> tuple[list, list, list, list, list]:
@@ -675,12 +833,11 @@ class LiveRunner:
         }
         warmup_candles = sum(len(items) for items in self.candles_by_symbol.values())
         warmup_symbols = sum(bool(items) for items in self.candles_by_symbol.values())
-        previous = self.diagnostics
-        self.diagnostics = {
-            "runner_mode": previous.get(
-                "runner_mode",
-                "HTF_SHADOW_ONLY" if self.htf_shadow_only else "LIVE_LEGACY_WITH_HTF_SHADOW",
-            ),
+        # Operational counters are append-only runtime facts.  Recomputing the
+        # market diagnostics must not discard counters that are maintained by
+        # collection, execution, portfolio, or delivery paths.
+        updated = dict(self.diagnostics)
+        updated.update({
             "closed_candles": warmup_candles,
             "symbols_with_data": warmup_symbols,
             "swings": sum(item["swings"] for item in self._diagnostics_by_symbol.values()),
@@ -690,42 +847,8 @@ class LiveRunner:
             "signals": len(self.signal_history),
             "warmup_candles": warmup_candles,
             "warmup_symbols": warmup_symbols,
-            "raw_candidates": previous.get("raw_candidates", 0),
-            "rr_rejected": previous.get("rr_rejected", 0),
-            "stop_rejected": previous.get("stop_rejected", 0),
-            "cost_rejected": previous.get("cost_rejected", 0),
-            "duplicate_suppressed": previous.get("duplicate_suppressed", 0),
-            "stale_suppressed": previous.get("stale_suppressed", 0),
-            "htf_filtered": previous.get("htf_filtered", 0),
-            "telegram_sent": previous.get("telegram_sent", 0),
-            "telegram_failed": previous.get("telegram_failed", 0),
-            "telegram_uncertain": previous.get("telegram_uncertain", 0),
-            "shadow_exit_plans": previous.get("shadow_exit_plans", 0),
-            "shadow_exit_plan_failures": previous.get("shadow_exit_plan_failures", 0),
-            "shadow_delivery_assessments": previous.get("shadow_delivery_assessments", 0),
-            "shadow_delivery_failures": previous.get("shadow_delivery_failures", 0),
-            "htf_shadow_armed": previous.get("htf_shadow_armed", 0),
-            "htf_shadow_confirmed": previous.get("htf_shadow_confirmed", 0),
-            "htf_shadow_terminal": previous.get("htf_shadow_terminal", 0),
-            "htf_shadow_failures": previous.get("htf_shadow_failures", 0),
-            "htf_quote_actionable": previous.get("htf_quote_actionable", 0),
-            "htf_quote_missed": previous.get("htf_quote_missed", 0),
-            "htf_quote_invalidated": previous.get("htf_quote_invalidated", 0),
-            "htf_quote_expired": previous.get("htf_quote_expired", 0),
-            "htf_quote_failures": previous.get("htf_quote_failures", 0),
-            "htf_shadow_trades_opened": previous.get("htf_shadow_trades_opened", 0),
-            "htf_shadow_trades_closed": previous.get("htf_shadow_trades_closed", 0),
-            "htf_shadow_trade_ambiguities": previous.get("htf_shadow_trade_ambiguities", 0),
-            "htf_shadow_trade_failures": previous.get("htf_shadow_trade_failures", 0),
-            "portfolio_return_observations": previous.get(
-                "portfolio_return_observations", 0
-            ),
-            "portfolio_return_observation_failures": previous.get(
-                "portfolio_return_observation_failures", 0
-            ),
-            "last_detection_latency_ms": previous.get("last_detection_latency_ms", 0.0),
-            "last_delivery_latency_ms": previous.get("last_delivery_latency_ms", 0.0),
-        }
+        })
+        self.diagnostics = updated
         return swings, breaks, sweeps, fvgs, obs
 
     def _score_with_htf(
@@ -1371,7 +1494,11 @@ class LiveRunner:
                 return
             source = list(self.candles_by_symbol.get(candle.symbol, ()))
             self._merge_htf_shadow_source(candle.symbol, source)
-            hourly = self.htf_shadow_hourly_by_symbol.get(candle.symbol, [])
+            hourly = [
+                item
+                for item in self.htf_shadow_hourly_by_symbol.get(candle.symbol, [])
+                if item.available_at <= candle.available_at
+            ]
             if not hourly or hourly[-1].available_at != candle.available_at:
                 return
             self._advance_htf_shadow_positions(hourly[-1])
@@ -1599,6 +1726,7 @@ class LiveRunner:
             self.startup_notifications.clear()
             if not self.candles_by_symbol:
                 await self.warm_up()
+            self._recover_startup_closed_bars()
             async for candle in self.streamer.stream():
                 candles = self.candles_by_symbol.setdefault(candle.symbol, [])
                 if candles and candle.event_time <= candles[-1].event_time:

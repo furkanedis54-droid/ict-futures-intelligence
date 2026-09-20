@@ -1249,6 +1249,29 @@ class SQLiteTradeJournal:
                    ORDER BY event_time, symbol LIMIT ?""", (limit,)
             ))
 
+    def latest_portfolio_return_observations(
+        self, cohort_ids: tuple[str, ...]
+    ) -> list[sqlite3.Row]:
+        """Return the latest persisted checkpoint for each cohort/symbol stream."""
+        if not cohort_ids:
+            return []
+        placeholders = ",".join("?" for _ in cohort_ids)
+        query = f"""SELECT observations.*
+                    FROM portfolio_return_observations AS observations
+                    JOIN (
+                        SELECT cohort_id, symbol, timeframe, MAX(event_time) AS event_time
+                        FROM portfolio_return_observations
+                        WHERE cohort_id IN ({placeholders})
+                        GROUP BY cohort_id, symbol, timeframe
+                    ) AS latest
+                    ON observations.cohort_id=latest.cohort_id
+                    AND observations.symbol=latest.symbol
+                    AND observations.timeframe=latest.timeframe
+                    AND observations.event_time=latest.event_time
+                    ORDER BY observations.cohort_id, observations.symbol"""
+        with self._lock:
+            return list(self.connection.execute(query, cohort_ids))
+
     def all_htf_depth_execution_snapshots(self, limit: int = 500) -> list[sqlite3.Row]:
         limit = max(1, min(int(limit), 5000))
         with self._lock:
