@@ -213,4 +213,9 @@ score, or production change; OB/breaker overlap and FVG-width results were
 insufficiently populated. EXP-0026 then nominated elevated 1H confirmation
 relative volume only as forward metadata; 4H MSS-volume cohorts were
 under-populated. No absolute-volume rule, eligibility filter, or collector
-decision change was introduced.
+decision change was introduced. EXP-0027 then assigned every frozen confirmed
+trade to one outcome-independent identity: 6 Daily-aligned trend-continuation
+trades and 17 Daily-opposed HTF liquidity-reversal trades. Their sharply
+different development outcomes require separate research reporting, not an
+inverted gate or a claim of edge. The running EXP-0022B baseline remains
+unchanged.

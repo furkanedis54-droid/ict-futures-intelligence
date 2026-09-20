@@ -222,6 +222,20 @@ failed fact to stage `STRATEGY_ALPHA_QUALITY`, a typed reason, causal decision
 time, observed normalized value, threshold, policy version, and evidence
 reference. It does not resize risk or alter an accepted signal's stop/target.
 
+## Playbook-classification contract
+
+`PlaybookClassification` is an immutable, outcome-independent label produced
+from a `TradeSignal` and its matching `HTFSignalProvenance`. It records the
+signal and candidate identities, playbook family, attributable reason, signal
+side, causally available Daily direction and break type at sweep confirmation,
+and classifier policy version.
+
+The families are `TREND_CONTINUATION`, `HTF_LIQUIDITY_REVERSAL`, and explicit
+`UNCLASSIFIED`. Daily direction and break type must be present together. A
+missing context cannot be forced into either named family, and signal/provenance
+identity mismatch is an error. Classification consumes no outcome data and
+does not change strategy eligibility.
+
 ## Forward Shadow report contract
 
 `ForwardShadowReport` is a derived, schema-versioned, read-only representation

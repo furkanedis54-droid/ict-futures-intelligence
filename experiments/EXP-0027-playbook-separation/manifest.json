@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0027",
+  "title": "Causal trend-continuation versus HTF liquidity-reversal separation",
+  "status": "PREREGISTERED_NOT_RUN",
+  "registered_at": "2026-09-20T09:00:00Z",
+  "authority": "OFFLINE_RESEARCH_ONLY",
+  "parent_experiments": ["EXP-0021", "EXP-0023", "EXP-0026"],
+  "datasets_manifest": "experiments/EXP-0014-htf-multi-asset-density/manifest.json",
+  "baseline_reference_report": "experiments/EXP-0026-volume-participation/report.json",
+  "baseline_route": "H1_REJECTION",
+  "hypothesis": "The strong-reclaim HTF population contains causally distinct trend-continuation and Daily-countertrend liquidity-reversal hypotheses that should be evaluated separately rather than blended into one score.",
+  "identities": {
+    "TREND_CONTINUATION": "At 4H sweep confirmation, the proposed side matches the latest causally confirmed Daily structure-break direction.",
+    "HTF_LIQUIDITY_REVERSAL": "At 4H sweep confirmation, the proposed side opposes the latest causally confirmed Daily structure-break direction; the frozen strong 4H sweep/reclaim and subsequent displaced MSS provide the reversal identity.",
+    "UNCLASSIFIED": "No Daily structure break was causally available at 4H sweep confirmation. This branch cannot be silently assigned to either playbook."
+  },
+  "lifecycles": {
+    "TREND_CONTINUATION": [
+      "WATCHLIST: a causal Daily structure direction and relevant 4H opposing-side liquidity objective are observable.",
+      "ARMED: strong 4H sweep/reclaim and displaced MSS close in the same direction as Daily structure.",
+      "ACTIONABLE: the frozen 1H FVG plan receives a later closed H1 rejection confirmation and passes cost checks.",
+      "MISSED, INVALIDATED, and EXPIRED remain terminal attributed outcomes under the existing lifecycle contract."
+    ],
+    "HTF_LIQUIDITY_REVERSAL": [
+      "WATCHLIST: a causal Daily structure direction exists while a potential counter-Daily 4H liquidity raid develops.",
+      "ARMED: strong 4H sweep/reclaim and displaced MSS close opposite the latest Daily structure direction.",
+      "ACTIONABLE: the frozen 1H FVG plan receives a later closed H1 rejection confirmation and passes cost checks.",
+      "MISSED, INVALIDATED, and EXPIRED remain terminal attributed outcomes under the existing lifecycle contract."
+    ]
+  },
+  "analysis_rules": {
+    "mutually_exclusive_assignment": true,
+    "outcome_independent_identity": true,
+    "minimum_closed_trades_per_named_playbook": 5,
+    "minimum_second_half_trades_per_named_playbook": 2,
+    "require_complete_attribution": true,
+    "no_cross_playbook_score": true,
+    "no_hard_gate": true
+  },
+  "frozen": [
+    "EXP-0020 strong-reclaim base population",
+    "EXP-0021 H1 rejection route",
+    "structural stop and Daily target",
+    "24-hour validity and conservative stop precedence",
+    "commission and cost policy",
+    "dataset, classifier identities, and sample thresholds"
+  ],
+  "decision_rule": "Declare the two named playbooks empirically separable only when baseline parity and complete mutually exclusive attribution hold and both named branches meet full-period and second-half sample minima. Otherwise report insufficient separation. No result may modify EXP-0022B, create a pooled score, or promote either playbook.",
+  "limitations": [
+    "The seven-symbol development data and outcomes have already been observed.",
+    "Daily alignment separates hypotheses but does not by itself prove either has edge.",
+    "Both branches inherit the same 4H sweep/MSS mechanism and may remain statistically dependent.",
+    "Small branch samples can produce unstable expectancy and drawdown estimates.",
+    "This audit cannot establish edge, production readiness, or permission for live trading."
+  ]
+}

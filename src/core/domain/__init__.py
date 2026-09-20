@@ -22,6 +22,11 @@ from .pd_array_quality import (
     PDArrayQualityObservation,
 )
 from .participation import ParticipationObservation, RelativeVolumeBand
+from .playbook import (
+    PlaybookClassification,
+    PlaybookClassificationReason,
+    PlaybookFamily,
+)
 from .market_delivery import (
     L1ExecutionSnapshot,
     MarketDeliveryAssessment,
@@ -142,6 +147,9 @@ __all__ = [
     "PDArrayQualityObservation",
     "ParticipationObservation",
     "RelativeVolumeBand",
+    "PlaybookClassification",
+    "PlaybookClassificationReason",
+    "PlaybookFamily",
     "EntryPolicy",
     "MarketDeliveryAssessment",
     "MarketDeliveryReason",

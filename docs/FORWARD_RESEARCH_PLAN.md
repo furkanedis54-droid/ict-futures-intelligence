@@ -139,10 +139,16 @@ challenger; promotion remains separately registered and forward-evidence-gated.
     and is nominated only for separate forward metadata. The 4H MSS-volume
     bands lacked the required second-half branch sizes. No absolute volume
     threshold, score, strategy filter, or EXP-0022B change was made.
-20. **EXP-0027 — Playbook Separation.** Separate trend-continuation and HTF
-    liquidity-reversal hypotheses if the census shows they are distinct
-    populations. Give each explicit identity, lifecycle, and evaluation; do not
-    blend incompatible behavior into one score.
+20. **EXP-0027 — Playbook Separation — completed offline; identities separated for independent research.**
+    The latest causally confirmed Daily structure direction at the 4H sweep
+    separates `TREND_CONTINUATION` (signal aligned with Daily structure) from
+    `HTF_LIQUIDITY_REVERSAL` (signal opposed to Daily structure). All 23 frozen
+    H1-rejection outcomes received exactly one identity and EXP-0026 baseline
+    parity held. The development sample contained 6 continuation trades
+    (-1.0316R expectancy; zero wins) and 17 reversal trades (+0.6295R;
+    PF 2.302). These small, already-observed cohorts justify separate lifecycle
+    reporting only. They do not prove reversal edge, reject continuation,
+    create a hard gate, or alter EXP-0022B.
 21. **Evidence-based portfolio development.** Only after sufficient concurrent
     observations, compare the conservative static cluster against measured,
     causal rolling correlation/beta. Do not estimate unstable correlations from

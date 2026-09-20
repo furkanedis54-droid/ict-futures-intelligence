@@ -77,3 +77,19 @@ Versioned manifests and reports will live here after a baseline exists. Phase 0 
   - append-only, fresh-quote delivery audit started in shadow mode. Status:
   **COLLECTING**; current legacy rows validate plumbing only, while HTF evidence
   begins only when a frozen EXP-0021 market-confirmation signal is observed.
+- [`EXP-0023-feature-census`](EXP-0023-feature-census/report.md) - causal feature
+  inventory and redundancy audit. No feature was promoted.
+- [`EXP-0024-entry-route-ablation`](EXP-0024-entry-route-ablation/report.md) -
+  H1 rejection versus CSD, iFVG, and controlled union. No challenger met every
+  preregistered requirement; H1 rejection remains the baseline.
+- [`EXP-0025-pd-array-quality`](EXP-0025-pd-array-quality/report.md) - descriptive
+  PD-array/value-location cohorts. Two labels were nominated only as forward
+  metadata; no score or gate was created.
+- [`EXP-0026-volume-participation`](EXP-0026-volume-participation/report.md) -
+  causal relative-volume audit. Elevated H1 confirmation volume was nominated
+  only as forward metadata; no absolute-volume rule was introduced.
+- [`EXP-0027-playbook-separation`](EXP-0027-playbook-separation/report.md) -
+  outcome-independent Daily-aligned continuation versus Daily-opposed HTF
+  liquidity-reversal identities. Status: **SEPARATED_FOR_INDEPENDENT_RESEARCH**;
+  small development cohorts must remain separately reported and cannot justify
+  a production gate or edge claim.

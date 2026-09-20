@@ -1,0 +1,200 @@
+{
+  "acceptance_checks": {
+    "baseline_parity": true,
+    "complete_attribution": true,
+    "htf_liquidity_reversal_sample": true,
+    "mutually_exclusive": true,
+    "trend_continuation_sample": true
+  },
+  "attribution": {
+    "assignments": 23,
+    "complete": true,
+    "mutually_exclusive": true,
+    "records": 23,
+    "unique_assignments": 23
+  },
+  "base_population": {
+    "confirmation_cost_vetoes": 0,
+    "confirmed": 23,
+    "cost_approved": 44,
+    "generated": 46
+  },
+  "baseline_metrics": {
+    "closed_trades": 23,
+    "fee_drag_r": 0.6468288276938878,
+    "gross_expectancy_r": 0.2242930241136926,
+    "losses": 14,
+    "max_drawdown_r": 5.052624195184593,
+    "net_expectancy_r": 0.19617003160526264,
+    "net_r": 4.511910726921041,
+    "profit_factor": 1.3130828731678004,
+    "win_rate": 0.391304347826087,
+    "wins": 9
+  },
+  "baseline_parity": {
+    "closed_trades": true,
+    "confirmed_count": true,
+    "max_drawdown_r": true,
+    "net_expectancy_r": true,
+    "profit_factor": true
+  },
+  "confirmation_statuses": {
+    "CONFIRMATION_RR_BELOW_MINIMUM": 7,
+    "CONFIRMED": 23,
+    "EXPIRED_UNTOUCHED": 7,
+    "STRUCTURALLY_INVALIDATED": 7
+  },
+  "decision": "The two causal identities are sufficiently populated for independent research reporting. Keep separate playbook statistics and lifecycles; do not pool them into a score or change production.",
+  "experiment_id": "EXP-0027",
+  "families": {
+    "HTF_LIQUIDITY_REVERSAL": {
+      "count": 17,
+      "daily_break_types": {
+        "BOS": 14,
+        "MSS": 3
+      },
+      "metrics": {
+        "closed_trades": 17,
+        "fee_drag_r": 0.4569447202326619,
+        "gross_expectancy_r": 0.6563964443891135,
+        "losses": 8,
+        "max_drawdown_r": 4.041604895860683,
+        "net_expectancy_r": 0.6295173431989569,
+        "net_r": 10.701794834382266,
+        "profit_factor": 2.30170765441186,
+        "win_rate": 0.5294117647058824,
+        "wins": 9
+      },
+      "second_half": {
+        "closed_trades": 8,
+        "fee_drag_r": 0.28807463401327366,
+        "gross_expectancy_r": 0.6745242734049279,
+        "losses": 3,
+        "max_drawdown_r": 2.0518333414852856,
+        "net_expectancy_r": 0.6385149441532687,
+        "net_r": 5.10811955322615,
+        "profit_factor": 2.6286106180672384,
+        "win_rate": 0.625,
+        "wins": 5
+      },
+      "second_half_count": 8,
+      "symbols": {
+        "ADAUSDT": 1,
+        "BNBUSDT": 2,
+        "BTCUSDT": 1,
+        "DOGEUSDT": 4,
+        "ETHUSDT": 3,
+        "SOLUSDT": 4,
+        "XRPUSDT": 2
+      }
+    },
+    "TREND_CONTINUATION": {
+      "count": 6,
+      "daily_break_types": {
+        "BOS": 5,
+        "MSS": 1
+      },
+      "metrics": {
+        "closed_trades": 6,
+        "fee_drag_r": 0.18988410746122586,
+        "gross_expectancy_r": -1.0,
+        "losses": 6,
+        "max_drawdown_r": 6.189884107461226,
+        "net_expectancy_r": -1.0316473512435376,
+        "net_r": -6.189884107461226,
+        "profit_factor": 0.0,
+        "win_rate": 0.0,
+        "wins": 0
+      },
+      "second_half": {
+        "closed_trades": 2,
+        "fee_drag_r": 0.02687538996522604,
+        "gross_expectancy_r": -1.0,
+        "losses": 2,
+        "max_drawdown_r": 2.026875389965226,
+        "net_expectancy_r": -1.013437694982613,
+        "net_r": -2.026875389965226,
+        "profit_factor": 0.0,
+        "win_rate": 0.0,
+        "wins": 0
+      },
+      "second_half_count": 2,
+      "symbols": {
+        "ADAUSDT": 3,
+        "ETHUSDT": 1,
+        "XRPUSDT": 2
+      }
+    },
+    "UNCLASSIFIED": {
+      "count": 0,
+      "daily_break_types": {},
+      "metrics": {
+        "closed_trades": 0,
+        "fee_drag_r": 0,
+        "gross_expectancy_r": 0.0,
+        "losses": 0,
+        "max_drawdown_r": 0.0,
+        "net_expectancy_r": 0.0,
+        "net_r": 0,
+        "profit_factor": 0.0,
+        "win_rate": 0.0,
+        "wins": 0
+      },
+      "second_half": {
+        "closed_trades": 0,
+        "fee_drag_r": 0,
+        "gross_expectancy_r": 0.0,
+        "losses": 0,
+        "max_drawdown_r": 0.0,
+        "net_expectancy_r": 0.0,
+        "net_r": 0,
+        "profit_factor": 0.0,
+        "win_rate": 0.0,
+        "wins": 0
+      },
+      "second_half_count": 0,
+      "symbols": {}
+    }
+  },
+  "generated_at": "2026-09-20T09:41:39.868752+03:00",
+  "half_boundary": "2025-09-17T21:30:00+00:00",
+  "lifecycle_contracts": {
+    "HTF_LIQUIDITY_REVERSAL": [
+      "WATCHLIST: a causal Daily structure direction exists while a potential counter-Daily 4H liquidity raid develops.",
+      "ARMED: strong 4H sweep/reclaim and displaced MSS close opposite the latest Daily structure direction.",
+      "ACTIONABLE: the frozen 1H FVG plan receives a later closed H1 rejection confirmation and passes cost checks.",
+      "MISSED, INVALIDATED, and EXPIRED remain terminal attributed outcomes under the existing lifecycle contract."
+    ],
+    "TREND_CONTINUATION": [
+      "WATCHLIST: a causal Daily structure direction and relevant 4H opposing-side liquidity objective are observable.",
+      "ARMED: strong 4H sweep/reclaim and displaced MSS close in the same direction as Daily structure.",
+      "ACTIONABLE: the frozen 1H FVG plan receives a later closed H1 rejection confirmation and passes cost checks.",
+      "MISSED, INVALIDATED, and EXPIRED remain terminal attributed outcomes under the existing lifecycle contract."
+    ]
+  },
+  "limitations": [
+    "The seven-symbol development data and outcomes have already been observed.",
+    "Daily alignment separates hypotheses but does not by itself prove either has edge.",
+    "Both branches inherit the same 4H sweep/MSS mechanism and may remain statistically dependent.",
+    "Small branch samples can produce unstable expectancy and drawdown estimates.",
+    "This audit cannot establish edge, production readiness, or permission for live trading."
+  ],
+  "reproducibility": {
+    "baseline_report_sha256": "334adf8d6027a54525f3454691a7b82626e6dec79f40938fdb570d94de6ddc56",
+    "data_manifest_sha256": "c94608d9e09ce01428e4188620432a14b6c0717ad4c5b8d769ab887989ea25e5",
+    "git_dirty": true,
+    "git_revision": "ae301386c0bde6ca72957f9301e21cd9311e0339",
+    "manifest_sha256": "fe7ef830a54f6613c0ec6f064de4c09141f430e8bccdda70687362b71e0ee2e9"
+  },
+  "sample_checks": {
+    "HTF_LIQUIDITY_REVERSAL": {
+      "minimum_closed_trades": true,
+      "minimum_second_half_trades": true
+    },
+    "TREND_CONTINUATION": {
+      "minimum_closed_trades": true,
+      "minimum_second_half_trades": true
+    }
+  },
+  "status": "SEPARATED_FOR_INDEPENDENT_RESEARCH"
+}
