@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0031",
+  "title": "Demo venue order reconciliation contract and activation gate",
+  "status": "PREREGISTERED_OFFLINE_CONTRACT_AUDIT",
+  "registered_at": "2026-09-21T00:05:00+03:00",
+  "authority": "OFFLINE_NO_ORDER_SUBMISSION",
+  "parent_experiments": ["EXP-0022C", "EXP-0030"],
+  "policy_version": "venue-order-reconciliation-v1",
+  "acknowledgement_timeout_seconds": 5,
+  "required_contract_cases": [
+    "acknowledgement",
+    "partial_fill_then_cancel",
+    "rejection",
+    "acknowledgement_timeout_query_only",
+    "duplicate_event_suppression",
+    "out_of_order_gap_query",
+    "reconnect_snapshot_recovery",
+    "terminal_reopen_conflict",
+    "fill_regression_conflict"
+  ],
+  "future_demo_activation_gate": {
+    "explicit_demo_credentials_and_user_authorization_required": true,
+    "minimum_completed_order_lifecycles": 20,
+    "minimum_acknowledgement_capture_rate": 1.0,
+    "minimum_final_state_reconciliation_rate": 1.0,
+    "maximum_blind_resubmissions": 0,
+    "required_observed_scenarios": [
+      "acknowledged",
+      "filled",
+      "partial_fill_and_cancel",
+      "rejected",
+      "timeout_then_query",
+      "disconnect_then_snapshot_reconciliation"
+    ]
+  },
+  "invariants": [
+    "client order identity is stable across adapter and venue facts",
+    "cumulative fill cannot decrease",
+    "venue sequence cannot silently skip or conflict",
+    "terminal orders cannot reopen",
+    "timeouts require venue query and never authorize blind resubmission",
+    "snapshot recovery remains attributable",
+    "backtest, paper, demo, and future live adapters share status vocabulary"
+  ],
+  "forbidden": [
+    "submitting any order during the offline contract audit",
+    "using production credentials",
+    "assuming an HTTP timeout means rejection",
+    "inventing missing fills or queue priority",
+    "granting live authority from contract-test success"
+  ]
+}

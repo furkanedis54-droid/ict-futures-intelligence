@@ -1,0 +1,23 @@
+{
+  "active_trading_authority_changed": false,
+  "blind_resubmissions": 0,
+  "checks": {
+    "acknowledgement": true,
+    "acknowledgement_timeout_query_only": true,
+    "duplicate_event_suppression": true,
+    "fill_regression_conflict": true,
+    "out_of_order_gap_query": true,
+    "partial_fill_then_cancel": true,
+    "reconnect_snapshot_recovery": true,
+    "rejection": true,
+    "terminal_reopen_conflict": true
+  },
+  "demo_activation_gate_passed": false,
+  "experiment_id": "EXP-0031",
+  "external_requests": 0,
+  "generated_at": "2026-09-20T21:21:21.370180+00:00",
+  "orders_submitted": 0,
+  "production_credentials_used": false,
+  "schema_version": 1,
+  "status": "CONTRACT_READY_AWAITING_DEMO_AUTHORIZATION"
+}

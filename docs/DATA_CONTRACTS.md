@@ -146,6 +146,23 @@ depth captured before order creation is rejected as non-causal. These paper
 events do not alter the parallel prospective-plan outcome, authorize a venue
 request, or claim queue/hidden-liquidity knowledge.
 
+## Venue order reconciliation
+
+`VenueOrderUpdate` and `VenueOrderState` define the shared status vocabulary for
+a future demo/live adapter without embedding exchange I/O in domain logic.
+Updates carry stable client and venue identities, an authoritative venue
+sequence, cumulative filled quantity, average fill, venue-event time, receive
+time, source (`STREAM` or `SNAPSHOT`) and explicit status. Cumulative fill may
+not decrease, sequence gaps require a venue query, duplicate event IDs are
+idempotently suppressed, conflicting identities fail closed, and terminal
+orders cannot reopen.
+
+An acknowledgement timeout produces `UNKNOWN` plus `QUERY_REQUIRED`; it never
+means rejected and never authorizes blind resubmission. A reconnect snapshot
+may bridge a missing sequence only as an attributable
+`SNAPSHOT_GAP_RECOVERED` decision. These contracts contain no API credentials,
+network calls, exchange adapter, or order-submission authority.
+
 ## Shadow portfolio/inventory authority
 
 `PortfolioRiskDecision` evaluates an actionable shadow plan after single-trade

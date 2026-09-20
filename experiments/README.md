@@ -113,3 +113,8 @@ Versioned manifests and reports will live here after a baseline exists. Phase 0 
   - notional-specific forward depth, scheduling, and paper-fill readiness gate.
   Status: **COLLECTING_FORWARD_EXECUTION_EVIDENCE**; no TWAP slicing or order
   authority was introduced.
+- [`EXP-0031-demo-venue-reconciliation`](EXP-0031-demo-venue-reconciliation/report.md)
+  - deterministic acknowledgement/fill/cancel/reject/timeout, duplicate,
+  sequence-gap and reconnect-snapshot contract audit. Status:
+  **CONTRACT_READY_AWAITING_DEMO_AUTHORIZATION**; no external request or order
+  was submitted.

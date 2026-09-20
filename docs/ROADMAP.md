@@ -254,3 +254,10 @@ reconciliation before deciding whether any tier warrants a paper TWAP
 ablation. Insufficient visible depth is a capacity veto rather than assumed
 sliceable liquidity. The initial checkpoint is collecting; no TWAP execution
 logic or authority exists.
+
+EXP-0031 implements and audits the pure Step 24 venue-order reconciliation
+contract. Stable client/venue identity, cumulative-fill monotonicity, duplicate
+suppression, sequence-gap queries, snapshot recovery, terminal-state closure,
+and acknowledgement timeout without blind resubmission are deterministic and
+tested. The contract audit makes no external request and submits no order.
+Actual demo interaction remains separately authorization- and evidence-gated.

@@ -196,9 +196,17 @@ rewrite the active forward baseline.
     ablation; direct-market dominance rejects that complexity for the tier.
     The initial report is correctly collecting with zero eligible facts. No
     TWAP slices, orders, Telegram messages, or active decisions were added.
-24. **Venue/demo reconciliation.** Add actual acknowledgement, fill, cancel,
-    reject, timeout, duplicate-message, and out-of-order-event reconciliation
-    against a demo/test venue before any limited-live consideration.
+24. **Venue/demo reconciliation - offline contract ready.** EXP-0031 now
+    implements the pure shared state machine for acknowledgement, partial fill,
+    fill, cancel, reject, expiry, timeout, duplicate, sequence-gap, reconnect
+    snapshot and terminal-conflict handling. Timeout moves the order to
+    `UNKNOWN` and requires a venue query; blind resubmission is always forbidden.
+    The offline matrix passes with zero external requests and zero submitted
+    orders. Actual demo activation remains closed until explicit demo
+    credentials and user authorization are provided; it then requires at least
+    20 completed lifecycles, 100% acknowledgement capture, 100% final-state
+    reconciliation, every registered failure/reconnect scenario, and zero blind
+    resubmissions.
 25. **Forward edge evaluation.** Do not evaluate edge before at least 50 forward
     closed trades. Promotion additionally requires positive net expectancy,
     profit factor above 1, acceptable max drawdown, robustness under registered
@@ -209,13 +217,13 @@ rewrite the active forward baseline.
 
 ## Restart checkpoint
 
-On the next session, resume at **Step 15: Forward operational-quality
-checkpoint**. Keep the Step 14 report read-only and use it to inspect progress;
-do not advance to feature research before the registered operational gate.
+On the next session, resume the active **Step 15 operational checkpoint** and
+the registered EXP-0028B/EXP-0030 collection gates. Keep the Step 14 report
+read-only and do not reinterpret recovered observations as live evidence.
 Before changing or restarting the collector, verify the exact running process
 and command line; do not assume a remembered PID is still valid. Preserve all
 append-only prospective facts and do not reset or reinterpret the forward
-sample. The active collector profile is EXP-0022B's fixed 60-symbol cohort;
+sample. The active collector profile is EXP-0022C's fixed nested 100-symbol cohort;
 the launcher PID may own a separate Python worker process on Windows, so health
 checks must inspect the process tree and the collector log rather than assuming
 the launcher's working-set value is the worker's.
