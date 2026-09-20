@@ -149,10 +149,14 @@ challenger; promotion remains separately registered and forward-evidence-gated.
     PF 2.302). These small, already-observed cohorts justify separate lifecycle
     reporting only. They do not prove reversal edge, reject continuation,
     create a hard gate, or alter EXP-0022B.
-21. **Evidence-based portfolio development.** Only after sufficient concurrent
-    observations, compare the conservative static cluster against measured,
-    causal rolling correlation/beta. Do not estimate unstable correlations from
-    a tiny sample or let portfolio logic manufacture alpha.
+21. **Evidence-based portfolio development — forward panel collection active.**
+    EXP-0028 preregisters the readiness gate and adds append-only, observation-
+    only 1H return facts with explicit `LIVE`/`RECOVERED` quality. Correlation
+    and beta remain forbidden until the 60-symbol panel has at least 2,160
+    complete hours, three 720-hour windows, 95% panel coverage, no unresolved
+    gaps, and at most 10% recovered observations. The first checkpoint is
+    correctly `COLLECTING_FORWARD_DEPENDENCE_PANEL`; no correlation/beta was
+    estimated. The conservative one-cluster policy and all R caps remain active.
 22. **Two-stage Telegram delivery.** After operational validation, design
     `WATCHLIST/ARMED` notice followed by `ACTIONABLE` confirmation. Explicitly
     mark missed entries and avoid recurring blind limit-order signals. This

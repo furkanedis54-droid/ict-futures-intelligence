@@ -55,6 +55,8 @@ from core.domain import (
     HTFShadowTradeObservation,
     OpportunityStage,
     PortfolioRiskVerdict,
+    PortfolioReturnObservation,
+    PortfolioReturnQuality,
     ShadowTradeOutcome,
     SignalSide,
     trade_signal_id,
@@ -102,6 +104,7 @@ class LiveRunner:
         paper_execution_policy_version: str = "exp0022-paper-market-ioc-v1",
         paper_execution_enabled: bool = True,
         portfolio_risk_config: dict | None = None,
+        portfolio_dependence_config: dict | None = None,
         scheduling_config: dict | None = None,
         delivery_shadow_max_entry_distance_r: float = 0.25,
         delivery_shadow_validity_hours: float = 24.0,
@@ -238,6 +241,26 @@ class LiveRunner:
             max_symbol_risk_r=portfolio["max_symbol_open_risk_r"],
             policy_version=portfolio["policy_version"],
         )
+        dependence = portfolio_dependence_config or {"enabled": False}
+        self.portfolio_dependence_enabled = bool(dependence.get("enabled", False))
+        self.portfolio_dependence_cohort_id = str(
+            dependence.get("cohort_id", "UNREGISTERED")
+        )
+        self.portfolio_dependence_venue = str(
+            dependence.get("venue", "BINANCE_USDM")
+        )
+        self.portfolio_dependence_timeframe = str(
+            dependence.get("timeframe", "1h")
+        )
+        self.portfolio_dependence_policy_version = str(
+            dependence.get("policy_version", "portfolio-dependence-observation-v1")
+        )
+        if self.portfolio_dependence_enabled and (
+            self.portfolio_dependence_cohort_id == "UNREGISTERED"
+            or self.portfolio_dependence_timeframe != "1h"
+            or not self.portfolio_dependence_policy_version
+        ):
+            raise ValueError("portfolio dependence observation config is invalid")
         self._portfolio_decision_lock = asyncio.Lock()
         scheduling = scheduling_config or {
             "enabled": True,
@@ -336,6 +359,8 @@ class LiveRunner:
             "collector_gaps": 0,
             "collector_gap_expected_bars": 0,
             "collector_gap_recovered_bars": 0,
+            "portfolio_return_observations": 0,
+            "portfolio_return_observation_failures": 0,
             "last_detection_latency_ms": 0.0,
             "last_delivery_latency_ms": 0.0,
         }
@@ -550,6 +575,58 @@ class LiveRunner:
         logger.warning("%s %s", incoming.symbol, message)
         return recovered
 
+    def _record_portfolio_return_observation(
+        self,
+        candle: Candlestick,
+        previous: Candlestick | None,
+        *,
+        recovery_mode: bool,
+    ) -> None:
+        """Persist forward returns as metadata without changing any veto."""
+        if (
+            not self.portfolio_dependence_enabled
+            or self.journal is None
+            or previous is None
+            or candle.timeframe != self.portfolio_dependence_timeframe
+        ):
+            return
+        try:
+            if (
+                previous.symbol != candle.symbol
+                or previous.timeframe != candle.timeframe
+                or previous.event_time >= candle.event_time
+            ):
+                raise ValueError("previous candle is not a causal same-stream predecessor")
+            observation = PortfolioReturnObservation(
+                cohort_id=self.portfolio_dependence_cohort_id,
+                venue=self.portfolio_dependence_venue,
+                symbol=candle.symbol,
+                timeframe=candle.timeframe,
+                event_time=candle.event_time,
+                available_at=candle.available_at,
+                observed_at=max(datetime.now(timezone.utc), candle.available_at),
+                previous_close=previous.close,
+                close=candle.close,
+                return_fraction=candle.close / previous.close - 1.0,
+                quality=(
+                    PortfolioReturnQuality.RECOVERED
+                    if recovery_mode else PortfolioReturnQuality.LIVE
+                ),
+                policy_version=self.portfolio_dependence_policy_version,
+            )
+            _observation_id, inserted = (
+                self.journal.save_portfolio_return_observation(observation)
+            )
+            if inserted:
+                self.diagnostics["portfolio_return_observations"] += 1
+        except Exception as exc:
+            self.diagnostics["portfolio_return_observation_failures"] += 1
+            logger.warning(
+                "Portfolio return observation failed without affecting %s: %s",
+                candle.symbol,
+                exc,
+            )
+
     def _update_diagnostics_for_symbol(
         self, symbol: str, candles: list[Candlestick]
     ) -> tuple[list, list, list, list, list]:
@@ -609,6 +686,12 @@ class LiveRunner:
             "htf_shadow_trades_closed": previous.get("htf_shadow_trades_closed", 0),
             "htf_shadow_trade_ambiguities": previous.get("htf_shadow_trade_ambiguities", 0),
             "htf_shadow_trade_failures": previous.get("htf_shadow_trade_failures", 0),
+            "portfolio_return_observations": previous.get(
+                "portfolio_return_observations", 0
+            ),
+            "portfolio_return_observation_failures": previous.get(
+                "portfolio_return_observation_failures", 0
+            ),
             "last_detection_latency_ms": previous.get("last_detection_latency_ms", 0.0),
             "last_delivery_latency_ms": previous.get("last_delivery_latency_ms", 0.0),
         }
@@ -1474,12 +1557,20 @@ class LiveRunner:
                     continue
                 recovered = await self._recover_closed_bar_gap(candle)
                 for recovered_candle in recovered:
+                    previous = candles[-1] if candles else None
+                    self._record_portfolio_return_observation(
+                        recovered_candle, previous, recovery_mode=True
+                    )
                     candles.append(recovered_candle)
                     candles[:] = candles[-500:]
                     self.last_scan_at = recovered_candle.available_at
                     self._update_htf_prospective_shadow(
                         recovered_candle, recovery_mode=True
                     )
+                previous = candles[-1] if candles else None
+                self._record_portfolio_return_observation(
+                    candle, previous, recovery_mode=False
+                )
                 candles.append(candle)
                 candles[:] = candles[-500:]
                 self.last_scan_at = candle.available_at
@@ -1783,6 +1874,13 @@ def main() -> None:
     missing_portfolio_symbols = set(symbols) - set(portfolio_config.get("symbol_clusters", {}))
     if missing_portfolio_symbols:
         parser.error("portfolio risk config does not map every runtime symbol")
+    dependence_config = shadow_config.get(
+        "portfolio_dependence_observation", {"enabled": False}
+    )
+    if not isinstance(dependence_config, dict):
+        parser.error("portfolio_dependence_observation must be an object")
+    dependence_config = dict(dependence_config)
+    dependence_config["cohort_id"] = shadow_config.get("cohort_id", "UNREGISTERED")
     scheduling_config = shadow_config.get("large_order_scheduling", {})
     if not isinstance(scheduling_config, dict):
         parser.error("--htf-shadow-config large_order_scheduling must be an object")
@@ -1836,6 +1934,7 @@ def main() -> None:
         ),
         paper_execution_enabled=paper_config.get("enabled", False),
         portfolio_risk_config=portfolio_config,
+        portfolio_dependence_config=dependence_config,
         scheduling_config=scheduling_config,
         htf_shadow_only=args.htf_shadow_only,
     )

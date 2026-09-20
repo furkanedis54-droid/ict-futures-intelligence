@@ -29,6 +29,14 @@
     "authority": "OBSERVATION_ONLY", "real_order_submission": false
   },
   "portfolio_risk_config": "configs/risk/portfolio_inventory_shadow_60_v1.json",
+  "portfolio_dependence_observation": {
+    "enabled": true,
+    "policy_version": "portfolio-dependence-observation-v1",
+    "venue": "BINANCE_USDM",
+    "timeframe": "1h",
+    "authority": "OBSERVATION_ONLY",
+    "changes_portfolio_decisions": false
+  },
   "large_order_scheduling": {
     "enabled": true, "policy_version": "large-order-scheduling-shadow-v1",
     "max_direct_top_level_ratio": 0.25, "max_direct_levels": 2,

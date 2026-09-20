@@ -64,6 +64,12 @@ universe exactly and every dataset hash must match; otherwise startup fails
 closed. All 60 portfolio entries deliberately remain in one conservative
 shared-beta cluster until Step 21 can test measured dependence.
 
+`configs/execution/exp0022b_delivery_shadow_60_v1.json` also enables
+`portfolio_dependence_observation`. It journals closed 1H return facts under
+`portfolio-dependence-observation-v1` with observation-only authority. This
+telemetry does not replace `portfolio_inventory_shadow_60_v1.json`, change
+cluster membership, or loosen any R limit.
+
 `--htf-shadow-only` is an operational isolation switch, not a strategy
 parameter. It disables startup notification replay, legacy PO3 signal scans,
 legacy outcome mutation, Telegram dispatch, and unnecessary price-precision

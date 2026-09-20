@@ -50,6 +50,7 @@ from .portfolio_risk import (
     PortfolioRiskReason,
     PortfolioRiskVerdict,
 )
+from .portfolio_dependence import PortfolioReturnObservation, PortfolioReturnQuality
 from .execution_scheduling import (
     ExecutionSchedulingDecision,
     SchedulingReason,
@@ -169,6 +170,8 @@ __all__ = [
     "PortfolioRiskDecision",
     "PortfolioRiskReason",
     "PortfolioRiskVerdict",
+    "PortfolioReturnObservation",
+    "PortfolioReturnQuality",
     "ExecutionSchedulingDecision",
     "SchedulingReason",
     "SchedulingVerdict",

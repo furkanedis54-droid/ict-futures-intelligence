@@ -156,7 +156,7 @@
       "symbols": {}
     }
   },
-  "generated_at": "2026-09-20T09:41:39.868752+03:00",
+  "generated_at": "2026-09-20T09:50:38.319330+03:00",
   "half_boundary": "2025-09-17T21:30:00+00:00",
   "lifecycle_contracts": {
     "HTF_LIQUIDITY_REVERSAL": [
@@ -183,7 +183,7 @@
     "baseline_report_sha256": "334adf8d6027a54525f3454691a7b82626e6dec79f40938fdb570d94de6ddc56",
     "data_manifest_sha256": "c94608d9e09ce01428e4188620432a14b6c0717ad4c5b8d769ab887989ea25e5",
     "git_dirty": true,
-    "git_revision": "ae301386c0bde6ca72957f9301e21cd9311e0339",
+    "git_revision": "8609ffcff182dcee54456cef985974451b99259f",
     "manifest_sha256": "fe7ef830a54f6613c0ec6f064de4c09141f430e8bccdda70687362b71e0ee2e9"
   },
   "sample_checks": {

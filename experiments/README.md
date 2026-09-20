@@ -93,3 +93,7 @@ Versioned manifests and reports will live here after a baseline exists. Phase 0 
   liquidity-reversal identities. Status: **SEPARATED_FOR_INDEPENDENT_RESEARCH**;
   small development cohorts must remain separately reported and cannot justify
   a production gate or edge claim.
+- [`EXP-0028-portfolio-dependence-readiness`](EXP-0028-portfolio-dependence-readiness/report.md)
+  - forward 1H return-panel readiness gate for later rolling correlation and
+  BTC-beta research. Status: **COLLECTING_FORWARD_DEPENDENCE_PANEL**; no model
+  was estimated and the conservative static portfolio policy is unchanged.

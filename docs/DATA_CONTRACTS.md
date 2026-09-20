@@ -236,6 +236,19 @@ missing context cannot be forced into either named family, and signal/provenance
 identity mismatch is an error. Classification consumes no outcome data and
 does not change strategy eligibility.
 
+## Portfolio-dependence observation contract
+
+`PortfolioReturnObservation` is an append-only shadow fact for one closed 1H
+bar in a registered cohort. It records venue, symbol, event/availability/
+observation timestamps, previous and current close, deterministic close-to-
+close return, policy version, and `LIVE` or `RECOVERED` quality. Its stable ID
+is cohort + symbol + timeframe + event time; duplicate ingestion is idempotent.
+
+These observations have no strategy, portfolio-veto, execution, Telegram, or
+order authority. Recovered bars remain explicitly distinguishable from live
+captures. Rolling correlation/beta research consumes them only after the
+separately registered readiness gate passes.
+
 ## Forward Shadow report contract
 
 `ForwardShadowReport` is a derived, schema-versioned, read-only representation

@@ -218,4 +218,8 @@ trade to one outcome-independent identity: 6 Daily-aligned trend-continuation
 trades and 17 Daily-opposed HTF liquidity-reversal trades. Their sharply
 different development outcomes require separate research reporting, not an
 inverted gate or a claim of edge. The running EXP-0022B baseline remains
-unchanged.
+unchanged. EXP-0028 now collects append-only forward hourly return facts for
+the registered 60-symbol cohort and enforces a 90-day/three-window readiness
+gate before any rolling correlation or BTC-beta estimate. The first checkpoint
+is collecting with no model estimate; the static shared-beta cluster and every
+existing portfolio R cap remain authoritative.

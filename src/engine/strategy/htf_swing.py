@@ -77,7 +77,7 @@ class HTFSwingStrategyEngine:
         self._validate_stream(four_hour, "4h")
         self._validate_stream(hourly, "1h")
         daily_swings = SwingDetector().detect_swings(daily)
-        daily_breaks = StructureBreakDetector().detect_breaks(daily, daily_swings)
+        daily_breaks = self._detect_htf_breaks(daily, daily_swings)
         h4_swings = SwingDetector().detect_swings(four_hour)
         h4_breaks = self._detect_htf_breaks(four_hour, h4_swings)
         h4_sweeps = LiquiditySweepDetector().detect_sweeps(four_hour, [], h4_swings)

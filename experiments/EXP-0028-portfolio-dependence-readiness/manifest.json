@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0028",
+  "title": "Forward rolling-correlation and beta readiness gate",
+  "status": "PREREGISTERED_COLLECTION_GATE",
+  "registered_at": "2026-09-20T07:00:00Z",
+  "authority": "OBSERVATION_ONLY",
+  "parent_experiments": ["EXP-0022B", "EXP-0027"],
+  "cohort_manifest": "experiments/EXP-0022B-expanded-forward-cohort/manifest.json",
+  "static_portfolio_config": "configs/risk/portfolio_inventory_shadow_60_v1.json",
+  "journal_path": "data/trade_journal.sqlite3",
+  "hypothesis": "A sufficiently complete forward hourly return panel may support stable rolling correlation and BTC-beta research without assuming that 60 crypto contracts provide independent diversification.",
+  "readiness": {
+    "minimum_complete_panel_hours": 2160,
+    "rolling_window_hours": 720,
+    "minimum_full_windows": 3,
+    "minimum_panel_coverage": 0.95,
+    "maximum_recovered_fraction": 0.10,
+    "maximum_unrecovered_gaps": 0,
+    "require_all_registered_symbols": true
+  },
+  "future_analysis_only_after_ready": [
+    "hourly close-to-close return correlation by rolling 720-hour window",
+    "rolling beta to BTCUSDT with explicit intercept and minimum variance checks",
+    "cluster stability across windows and volatility regimes",
+    "comparison against the conservative one-cluster safety baseline"
+  ],
+  "forbidden_before_ready": [
+    "changing symbol cluster membership",
+    "loosening total, directional, cluster, or symbol R caps",
+    "using historical seed bars as if they were forward observations",
+    "claiming diversification, edge, or production readiness"
+  ],
+  "decision_rule": "Only a complete passing readiness report may open a separately preregistered rolling-dependence experiment. This gate never changes the active static portfolio policy itself.",
+  "limitations": [
+    "Ninety days is a minimum measurement gate, not proof of regime stability.",
+    "Crypto return dependence can change abruptly and remains venue-specific.",
+    "Recovered bars remain attributable and cannot masquerade as live captures.",
+    "Correlation and beta describe co-movement, not strategy alpha."
+  ]
+}

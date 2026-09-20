@@ -18,6 +18,7 @@ from core.domain import (
     PaperOrderEvent,
     PortfolioRiskDecision,
     PortfolioExposure,
+    PortfolioReturnObservation,
     ExecutionSchedulingDecision,
     L1ExecutionSnapshot,
     HTFShadowTradeObservation,
@@ -335,6 +336,25 @@ class SQLiteTradeJournal:
                     status TEXT NOT NULL,
                     policy_version TEXT NOT NULL,
                     shadow INTEGER NOT NULL CHECK(shadow=1)
+                )"""
+            )
+            self.connection.execute(
+                """CREATE TABLE IF NOT EXISTS portfolio_return_observations (
+                    id TEXT PRIMARY KEY,
+                    cohort_id TEXT NOT NULL,
+                    venue TEXT NOT NULL,
+                    symbol TEXT NOT NULL,
+                    timeframe TEXT NOT NULL,
+                    event_time TEXT NOT NULL,
+                    available_at TEXT NOT NULL,
+                    observed_at TEXT NOT NULL,
+                    previous_close REAL NOT NULL,
+                    close REAL NOT NULL,
+                    return_fraction REAL NOT NULL,
+                    quality TEXT NOT NULL CHECK(quality IN ('LIVE','RECOVERED')),
+                    policy_version TEXT NOT NULL,
+                    shadow INTEGER NOT NULL CHECK(shadow=1),
+                    UNIQUE(cohort_id, symbol, timeframe, event_time)
                 )"""
             )
             existing = {
@@ -1173,6 +1193,56 @@ class SQLiteTradeJournal:
             return list(self.connection.execute(
                 """SELECT * FROM collector_data_gaps
                    ORDER BY detected_at DESC, symbol LIMIT ?""", (limit,)
+            ))
+
+    def save_portfolio_return_observation(
+        self, observation: PortfolioReturnObservation
+    ) -> tuple[str, bool]:
+        """Persist one idempotent forward return fact without decision authority."""
+        if not isinstance(observation, PortfolioReturnObservation):
+            raise TypeError("observation must be a PortfolioReturnObservation")
+        observation_id = observation.observation_id
+        payload = (
+            observation_id, observation.cohort_id, observation.venue,
+            observation.symbol, observation.timeframe,
+            observation.event_time.isoformat(), observation.available_at.isoformat(),
+            observation.observed_at.isoformat(), observation.previous_close,
+            observation.close, observation.return_fraction,
+            observation.quality.value, observation.policy_version, 1,
+        )
+        with self._lock:
+            cursor = self.connection.execute(
+                """INSERT OR IGNORE INTO portfolio_return_observations (
+                    id, cohort_id, venue, symbol, timeframe, event_time,
+                    available_at, observed_at, previous_close, close,
+                    return_fraction, quality, policy_version, shadow
+                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                payload,
+            )
+            if cursor.rowcount != 1:
+                existing = self.connection.execute(
+                    "SELECT * FROM portfolio_return_observations WHERE id=?",
+                    (observation_id,),
+                ).fetchone()
+                stable_existing = tuple(existing[index] for index in (
+                    0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13
+                ))
+                stable_payload = tuple(payload[index] for index in (
+                    0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13
+                ))
+                if stable_existing != stable_payload:
+                    raise ValueError("immutable portfolio return observation conflicts")
+            self.connection.commit()
+        return observation_id, cursor.rowcount == 1
+
+    def all_portfolio_return_observations(
+        self, limit: int = 20000
+    ) -> list[sqlite3.Row]:
+        limit = max(1, min(int(limit), 200000))
+        with self._lock:
+            return list(self.connection.execute(
+                """SELECT * FROM portfolio_return_observations
+                   ORDER BY event_time, symbol LIMIT ?""", (limit,)
             ))
 
     def all_htf_depth_execution_snapshots(self, limit: int = 500) -> list[sqlite3.Row]:
