@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import argparse
 import json
 from pathlib import Path
 import sys
@@ -14,9 +15,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from adapters.live_streamer import BinanceKlineStreamer
 
 
-async def main() -> None:
+async def main(config_path: str) -> None:
     config = json.loads(
-        Path("configs/execution/exp0022b_delivery_shadow_60_v1.json").read_text(
+        Path(config_path).read_text(
             encoding="utf-8"
         )
     )
@@ -45,4 +46,10 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--config",
+        default="configs/execution/exp0022b_delivery_shadow_60_v1.json",
+    )
+    args = parser.parse_args()
+    asyncio.run(main(args.config))

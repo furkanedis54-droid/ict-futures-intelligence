@@ -165,6 +165,26 @@ challenger; promotion remains separately registered and forward-evidence-gated.
     forward confirmations and at least 90% quote capture) and a separate
     Telegram-mutation enablement. Neither is bypassed: the current adapter is
     untouched and the audit emits zero external messages.
+
+### Capacity-gated universe expansion
+
+EXP-0022C preserves the registered 60-symbol core and adds a separately
+attributable 40-symbol extension, producing a 100-symbol observation-only
+cohort. Expansion was accepted only after causal performance engineering:
+new-entry scans are skipped when the latest closed H1 bars cannot form an FVG,
+and structure-break/swing-sweep detection uses indexed causal state. The frozen
+EXP-0027 results retained exact parity. The all-100 scan measured 35.396 seconds
+against a pre-activation amended 40-second capacity limit and the unchanged
+60-second quote-age rule; the observed steady-state sample required 4.225
+strategy seconds for 11/100 symbols. Portfolio caps, the shared-beta safety
+cluster, strategy thresholds, Telegram, and order authority are unchanged.
+
+After all registered experiments and forward checkpoints finish, the next
+evidence-driven program will be produced under
+[`POST_EXPERIMENT_PLANNING_GATE.md`](POST_EXPERIMENT_PLANNING_GATE.md). Until
+then, reliability and offline research may continue in parallel but cannot
+rewrite the active forward baseline.
+
 23. **TWAP decision.** Use accumulated forward depth and paper-fill evidence to
     decide whether TWAP is necessary for realistic intended size. If warranted,
     first implement deterministic paper slicing with duration, participation,

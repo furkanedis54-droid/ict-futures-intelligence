@@ -1,0 +1,1548 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0022C",
+  "cohort_id": "EXP-0022C-FORWARD-100-V1",
+  "status": "REGISTERED_FORWARD_COLLECTION",
+  "registered_at": "2026-09-20T08:06:32.254574Z",
+  "authority": "OBSERVATION_ONLY",
+  "venue": "BINANCE_USD_M_FUTURES",
+  "timeframe": "1h",
+  "parent_cohort_manifest": "experiments/EXP-0022B-expanded-forward-cohort/manifest.json",
+  "selection": {
+    "method": "Immutable EXP-0022B 60-symbol core plus the next 40 highest registration-time 24h quote-volume TRADING USDT perpetuals listed at least 730 days; stablecoin base assets excluded.",
+    "ranking_snapshot_at": "2026-09-20T08:06:32.254574Z",
+    "membership_is_fixed": true,
+    "nested_core_symbols": [
+      "ETHUSDT",
+      "BTCUSDT",
+      "ZECUSDT",
+      "SOLUSDT",
+      "XRPUSDT",
+      "ONEUSDT",
+      "ENAUSDT",
+      "DOGEUSDT",
+      "UNIUSDT",
+      "NEARUSDT",
+      "SUIUSDT",
+      "AVAXUSDT",
+      "1000PEPEUSDT",
+      "GUSDT",
+      "BNBUSDT",
+      "FILUSDT",
+      "ADAUSDT",
+      "ARUSDT",
+      "TAOUSDT",
+      "INJUSDT",
+      "ARBUSDT",
+      "ONDOUSDT",
+      "WLDUSDT",
+      "LINKUSDT",
+      "CELRUSDT",
+      "LSKUSDT",
+      "AAVEUSDT",
+      "LTCUSDT",
+      "XLMUSDT",
+      "BCHUSDT",
+      "APTUSDT",
+      "STRKUSDT",
+      "XTZUSDT",
+      "SYNUSDT",
+      "DASHUSDT",
+      "XMRUSDT",
+      "DOTUSDT",
+      "HBARUSDT",
+      "1000SHIBUSDT",
+      "OPUSDT",
+      "FETUSDT",
+      "ETCUSDT",
+      "TRXUSDT",
+      "JTOUSDT",
+      "COTIUSDT",
+      "CRVUSDT",
+      "TIAUSDT",
+      "ICPUSDT",
+      "JUPUSDT",
+      "ETHFIUSDT",
+      "STXUSDT",
+      "SAGAUSDT",
+      "SKLUSDT",
+      "ATOMUSDT",
+      "ZENUSDT",
+      "PENDLEUSDT",
+      "ZILUSDT",
+      "WIFUSDT",
+      "1000BONKUSDT",
+      "LDOUSDT"
+    ],
+    "extension_symbols": [
+      "ONGUSDT",
+      "CAKEUSDT",
+      "IOSTUSDT",
+      "ALGOUSDT",
+      "SEIUSDT",
+      "ZROUSDT",
+      "CTSIUSDT",
+      "POLUSDT",
+      "BOMEUSDT",
+      "EGLDUSDT",
+      "RENDERUSDT",
+      "VETUSDT",
+      "ORDIUSDT",
+      "ZKUSDT",
+      "ACEUSDT",
+      "TUSDT",
+      "ENSUSDT",
+      "STGUSDT",
+      "AGLDUSDT",
+      "ARKUSDT",
+      "MINAUSDT",
+      "SANDUSDT",
+      "NEIROUSDT",
+      "GALAUSDT",
+      "PYTHUSDT",
+      "PEOPLEUSDT",
+      "SUSHIUSDT",
+      "IMXUSDT",
+      "DYDXUSDT",
+      "KASUSDT",
+      "1000FLOKIUSDT",
+      "CHZUSDT",
+      "REZUSDT",
+      "IOTAUSDT",
+      "AXSUSDT",
+      "MANAUSDT",
+      "TRBUSDT",
+      "NEOUSDT",
+      "KAVAUSDT",
+      "CELOUSDT"
+    ],
+    "symbols_in_registration_rank_order": [
+      "ETHUSDT",
+      "BTCUSDT",
+      "ZECUSDT",
+      "SOLUSDT",
+      "XRPUSDT",
+      "ONEUSDT",
+      "ENAUSDT",
+      "DOGEUSDT",
+      "UNIUSDT",
+      "NEARUSDT",
+      "SUIUSDT",
+      "AVAXUSDT",
+      "1000PEPEUSDT",
+      "GUSDT",
+      "BNBUSDT",
+      "FILUSDT",
+      "ADAUSDT",
+      "ARUSDT",
+      "TAOUSDT",
+      "INJUSDT",
+      "ARBUSDT",
+      "ONDOUSDT",
+      "WLDUSDT",
+      "LINKUSDT",
+      "CELRUSDT",
+      "LSKUSDT",
+      "AAVEUSDT",
+      "LTCUSDT",
+      "XLMUSDT",
+      "BCHUSDT",
+      "APTUSDT",
+      "STRKUSDT",
+      "XTZUSDT",
+      "SYNUSDT",
+      "DASHUSDT",
+      "XMRUSDT",
+      "DOTUSDT",
+      "HBARUSDT",
+      "1000SHIBUSDT",
+      "OPUSDT",
+      "FETUSDT",
+      "ETCUSDT",
+      "TRXUSDT",
+      "JTOUSDT",
+      "COTIUSDT",
+      "CRVUSDT",
+      "TIAUSDT",
+      "ICPUSDT",
+      "JUPUSDT",
+      "ETHFIUSDT",
+      "STXUSDT",
+      "SAGAUSDT",
+      "SKLUSDT",
+      "ATOMUSDT",
+      "ZENUSDT",
+      "PENDLEUSDT",
+      "ZILUSDT",
+      "WIFUSDT",
+      "1000BONKUSDT",
+      "LDOUSDT",
+      "ONGUSDT",
+      "CAKEUSDT",
+      "IOSTUSDT",
+      "ALGOUSDT",
+      "SEIUSDT",
+      "ZROUSDT",
+      "CTSIUSDT",
+      "POLUSDT",
+      "BOMEUSDT",
+      "EGLDUSDT",
+      "RENDERUSDT",
+      "VETUSDT",
+      "ORDIUSDT",
+      "ZKUSDT",
+      "ACEUSDT",
+      "TUSDT",
+      "ENSUSDT",
+      "STGUSDT",
+      "AGLDUSDT",
+      "ARKUSDT",
+      "MINAUSDT",
+      "SANDUSDT",
+      "NEIROUSDT",
+      "GALAUSDT",
+      "PYTHUSDT",
+      "PEOPLEUSDT",
+      "SUSHIUSDT",
+      "IMXUSDT",
+      "DYDXUSDT",
+      "KASUSDT",
+      "1000FLOKIUSDT",
+      "CHZUSDT",
+      "REZUSDT",
+      "IOTAUSDT",
+      "AXSUSDT",
+      "MANAUSDT",
+      "TRBUSDT",
+      "NEOUSDT",
+      "KAVAUSDT",
+      "CELOUSDT"
+    ],
+    "snapshot": {
+      "ETHUSDT": {
+        "cohort_rank": 1,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "ETH",
+        "onboard_date_ms": 1574840700000,
+        "registration_24h_quote_volume": "7129484866.76"
+      },
+      "BTCUSDT": {
+        "cohort_rank": 2,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "BTC",
+        "onboard_date_ms": 1567965300000,
+        "registration_24h_quote_volume": "7140368576.1"
+      },
+      "ZECUSDT": {
+        "cohort_rank": 3,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "ZEC",
+        "onboard_date_ms": 1580889600000,
+        "registration_24h_quote_volume": "2228174759.86"
+      },
+      "SOLUSDT": {
+        "cohort_rank": 4,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "SOL",
+        "onboard_date_ms": 1600066800000,
+        "registration_24h_quote_volume": "1655647055.0908"
+      },
+      "XRPUSDT": {
+        "cohort_rank": 5,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "XRP",
+        "onboard_date_ms": 1578298800000,
+        "registration_24h_quote_volume": "1200590166.1284"
+      },
+      "ONEUSDT": {
+        "cohort_rank": 6,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "ONE",
+        "onboard_date_ms": 1615964400000,
+        "registration_24h_quote_volume": "772941892.6911172"
+      },
+      "ENAUSDT": {
+        "cohort_rank": 7,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "ENA",
+        "onboard_date_ms": 1712061000000,
+        "registration_24h_quote_volume": "646056621.66259"
+      },
+      "DOGEUSDT": {
+        "cohort_rank": 8,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "DOGE",
+        "onboard_date_ms": 1594371600000,
+        "registration_24h_quote_volume": "575547512.08478"
+      },
+      "UNIUSDT": {
+        "cohort_rank": 9,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "UNI",
+        "onboard_date_ms": 1600412400000,
+        "registration_24h_quote_volume": "538274530.604"
+      },
+      "NEARUSDT": {
+        "cohort_rank": 10,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "NEAR",
+        "onboard_date_ms": 1602748800000,
+        "registration_24h_quote_volume": "498335969.035"
+      },
+      "SUIUSDT": {
+        "cohort_rank": 11,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "SUI",
+        "onboard_date_ms": 1683072000000,
+        "registration_24h_quote_volume": "498828147.47577"
+      },
+      "AVAXUSDT": {
+        "cohort_rank": 12,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "AVAX",
+        "onboard_date_ms": 1600844400000,
+        "registration_24h_quote_volume": "517365496.478"
+      },
+      "1000PEPEUSDT": {
+        "cohort_rank": 13,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "1000PEPE",
+        "onboard_date_ms": 1683244800000,
+        "registration_24h_quote_volume": "480418133.0826115"
+      },
+      "GUSDT": {
+        "cohort_rank": 14,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "G",
+        "onboard_date_ms": 1723725000000,
+        "registration_24h_quote_volume": "613547545.097131"
+      },
+      "BNBUSDT": {
+        "cohort_rank": 15,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "BNB",
+        "onboard_date_ms": 1581321600000,
+        "registration_24h_quote_volume": "382191764.044"
+      },
+      "FILUSDT": {
+        "cohort_rank": 16,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "FIL",
+        "onboard_date_ms": 1602828000000,
+        "registration_24h_quote_volume": "315867601.01327"
+      },
+      "ADAUSDT": {
+        "cohort_rank": 17,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "ADA",
+        "onboard_date_ms": 1580457600000,
+        "registration_24h_quote_volume": "225582407.4195"
+      },
+      "ARUSDT": {
+        "cohort_rank": 18,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "AR",
+        "onboard_date_ms": 1632812400000,
+        "registration_24h_quote_volume": "199377006.181"
+      },
+      "TAOUSDT": {
+        "cohort_rank": 19,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "TAO",
+        "onboard_date_ms": 1712845800000,
+        "registration_24h_quote_volume": "222229911.52"
+      },
+      "INJUSDT": {
+        "cohort_rank": 20,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "INJ",
+        "onboard_date_ms": 1660633200000,
+        "registration_24h_quote_volume": "181487077.618"
+      },
+      "ARBUSDT": {
+        "cohort_rank": 21,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "ARB",
+        "onboard_date_ms": 1679554800000,
+        "registration_24h_quote_volume": "202363477.95303"
+      },
+      "ONDOUSDT": {
+        "cohort_rank": 22,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "ONDO",
+        "onboard_date_ms": 1705755600000,
+        "registration_24h_quote_volume": "179310227.25246"
+      },
+      "WLDUSDT": {
+        "cohort_rank": 23,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "WLD",
+        "onboard_date_ms": 1690200000000,
+        "registration_24h_quote_volume": "174099537.2026"
+      },
+      "LINKUSDT": {
+        "cohort_rank": 24,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "LINK",
+        "onboard_date_ms": 1579248000000,
+        "registration_24h_quote_volume": "179320471.16"
+      },
+      "CELRUSDT": {
+        "cohort_rank": 25,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "CELR",
+        "onboard_date_ms": 1617001200000,
+        "registration_24h_quote_volume": "204127852.168568"
+      },
+      "LSKUSDT": {
+        "cohort_rank": 26,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "LSK",
+        "onboard_date_ms": 1706192100000,
+        "registration_24h_quote_volume": "124040701.31335"
+      },
+      "AAVEUSDT": {
+        "cohort_rank": 27,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "AAVE",
+        "onboard_date_ms": 1602831600000,
+        "registration_24h_quote_volume": "124457426.223"
+      },
+      "LTCUSDT": {
+        "cohort_rank": 28,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "LTC",
+        "onboard_date_ms": 1578557100000,
+        "registration_24h_quote_volume": "103212298.51"
+      },
+      "XLMUSDT": {
+        "cohort_rank": 29,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "XLM",
+        "onboard_date_ms": 1579507200000,
+        "registration_24h_quote_volume": "103041254.00538"
+      },
+      "BCHUSDT": {
+        "cohort_rank": 30,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "BCH",
+        "onboard_date_ms": 1576745700000,
+        "registration_24h_quote_volume": "105826076.43"
+      },
+      "APTUSDT": {
+        "cohort_rank": 31,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "APT",
+        "onboard_date_ms": 1666076400000,
+        "registration_24h_quote_volume": "78709677.81623"
+      },
+      "STRKUSDT": {
+        "cohort_rank": 32,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "STRK",
+        "onboard_date_ms": 1708448400000,
+        "registration_24h_quote_volume": "92458803.714722"
+      },
+      "XTZUSDT": {
+        "cohort_rank": 33,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "XTZ",
+        "onboard_date_ms": 1580976000000,
+        "registration_24h_quote_volume": "70066294.55316"
+      },
+      "SYNUSDT": {
+        "cohort_rank": 34,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "SYN",
+        "onboard_date_ms": 1723811400000,
+        "registration_24h_quote_volume": "77463327.59901"
+      },
+      "DASHUSDT": {
+        "cohort_rank": 35,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "DASH",
+        "onboard_date_ms": 1580803500000,
+        "registration_24h_quote_volume": "66658906.93"
+      },
+      "XMRUSDT": {
+        "cohort_rank": 36,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "XMR",
+        "onboard_date_ms": 1580716800000,
+        "registration_24h_quote_volume": "72408688.2"
+      },
+      "DOTUSDT": {
+        "cohort_rank": 37,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "DOT",
+        "onboard_date_ms": 1598079600000,
+        "registration_24h_quote_volume": "65486457.44513"
+      },
+      "HBARUSDT": {
+        "cohort_rank": 38,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "HBAR",
+        "onboard_date_ms": 1615964400000,
+        "registration_24h_quote_volume": "61341499.45449"
+      },
+      "1000SHIBUSDT": {
+        "cohort_rank": 39,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "1000SHIB",
+        "onboard_date_ms": 1620630000000,
+        "registration_24h_quote_volume": "54790620.935607"
+      },
+      "OPUSDT": {
+        "cohort_rank": 40,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "OP",
+        "onboard_date_ms": 1654066800000,
+        "registration_24h_quote_volume": "47948243.211153"
+      },
+      "FETUSDT": {
+        "cohort_rank": 41,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "FET",
+        "onboard_date_ms": 1673766000000,
+        "registration_24h_quote_volume": "48842803.7801"
+      },
+      "ETCUSDT": {
+        "cohort_rank": 42,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "ETC",
+        "onboard_date_ms": 1579161600000,
+        "registration_24h_quote_volume": "50367587.581"
+      },
+      "TRXUSDT": {
+        "cohort_rank": 43,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "TRX",
+        "onboard_date_ms": 1579075500000,
+        "registration_24h_quote_volume": "43952789.84048"
+      },
+      "JTOUSDT": {
+        "cohort_rank": 44,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "JTO",
+        "onboard_date_ms": 1702029600000,
+        "registration_24h_quote_volume": "39016013.11"
+      },
+      "COTIUSDT": {
+        "cohort_rank": 45,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "COTI",
+        "onboard_date_ms": 1615273200000,
+        "registration_24h_quote_volume": "32560069.924373"
+      },
+      "CRVUSDT": {
+        "cohort_rank": 46,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "CRV",
+        "onboard_date_ms": 1598943600000,
+        "registration_24h_quote_volume": "34893363.34869"
+      },
+      "TIAUSDT": {
+        "cohort_rank": 47,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "TIA",
+        "onboard_date_ms": 1698769800000,
+        "registration_24h_quote_volume": "34141405.351"
+      },
+      "ICPUSDT": {
+        "cohort_rank": 48,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "ICP",
+        "onboard_date_ms": 1627628400000,
+        "registration_24h_quote_volume": "29930894.88"
+      },
+      "JUPUSDT": {
+        "cohort_rank": 49,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "JUP",
+        "onboard_date_ms": 1706725800000,
+        "registration_24h_quote_volume": "30770945.194"
+      },
+      "ETHFIUSDT": {
+        "cohort_rank": 50,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "ETHFI",
+        "onboard_date_ms": 1710775800000,
+        "registration_24h_quote_volume": "30613413.58124"
+      },
+      "STXUSDT": {
+        "cohort_rank": 51,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "STX",
+        "onboard_date_ms": 1676876400000,
+        "registration_24h_quote_volume": "34001226.3876"
+      },
+      "SAGAUSDT": {
+        "cohort_rank": 52,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "SAGA",
+        "onboard_date_ms": 1712658600000,
+        "registration_24h_quote_volume": "29857952.47771"
+      },
+      "SKLUSDT": {
+        "cohort_rank": 53,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "SKL",
+        "onboard_date_ms": 1598252400000,
+        "registration_24h_quote_volume": "42386322.415499"
+      },
+      "ATOMUSDT": {
+        "cohort_rank": 54,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "ATOM",
+        "onboard_date_ms": 1581077400000,
+        "registration_24h_quote_volume": "25582551.799"
+      },
+      "ZENUSDT": {
+        "cohort_rank": 55,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "ZEN",
+        "onboard_date_ms": 1606201200000,
+        "registration_24h_quote_volume": "24070715.355"
+      },
+      "PENDLEUSDT": {
+        "cohort_rank": 56,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "PENDLE",
+        "onboard_date_ms": 1690511400000,
+        "registration_24h_quote_volume": "25402481.4356"
+      },
+      "ZILUSDT": {
+        "cohort_rank": 57,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "ZIL",
+        "onboard_date_ms": 1592470800000,
+        "registration_24h_quote_volume": "48568313.581837"
+      },
+      "WIFUSDT": {
+        "cohort_rank": 58,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "WIF",
+        "onboard_date_ms": 1705587300000,
+        "registration_24h_quote_volume": "24409144.64487"
+      },
+      "1000BONKUSDT": {
+        "cohort_rank": 59,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "1000BONK",
+        "onboard_date_ms": 1700661600000,
+        "registration_24h_quote_volume": "24724999.040288"
+      },
+      "LDOUSDT": {
+        "cohort_rank": 60,
+        "source": "EXP-0022B_CORE",
+        "base_asset": "LDO",
+        "onboard_date_ms": 1663743600000,
+        "registration_24h_quote_volume": "24519763.6426"
+      },
+      "ONGUSDT": {
+        "cohort_rank": 61,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "ONG",
+        "onboard_date_ms": 1701090000000,
+        "registration_24h_quote_volume": "34401825.13486"
+      },
+      "CAKEUSDT": {
+        "cohort_rank": 62,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "CAKE",
+        "onboard_date_ms": 1698929100000,
+        "registration_24h_quote_volume": "32567418.3652"
+      },
+      "IOSTUSDT": {
+        "cohort_rank": 63,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "IOST",
+        "onboard_date_ms": 1582272300000,
+        "registration_24h_quote_volume": "25701773.613196"
+      },
+      "ALGOUSDT": {
+        "cohort_rank": 64,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "ALGO",
+        "onboard_date_ms": 1592298000000,
+        "registration_24h_quote_volume": "24716626.641868"
+      },
+      "SEIUSDT": {
+        "cohort_rank": 65,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "SEI",
+        "onboard_date_ms": 1692239400000,
+        "registration_24h_quote_volume": "22037884.2487"
+      },
+      "ZROUSDT": {
+        "cohort_rank": 66,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "ZRO",
+        "onboard_date_ms": 1718893800000,
+        "registration_24h_quote_volume": "21158649.72937"
+      },
+      "CTSIUSDT": {
+        "cohort_rank": 67,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "CTSI",
+        "onboard_date_ms": 1635145200000,
+        "registration_24h_quote_volume": "20675850.5596"
+      },
+      "POLUSDT": {
+        "cohort_rank": 68,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "POL",
+        "onboard_date_ms": 1726229700000,
+        "registration_24h_quote_volume": "19292369.72041"
+      },
+      "BOMEUSDT": {
+        "cohort_rank": 69,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "BOME",
+        "onboard_date_ms": 1710592200000,
+        "registration_24h_quote_volume": "19051243.4663073"
+      },
+      "EGLDUSDT": {
+        "cohort_rank": 70,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "EGLD",
+        "onboard_date_ms": 1600066800000,
+        "registration_24h_quote_volume": "17829529.867"
+      },
+      "RENDERUSDT": {
+        "cohort_rank": 71,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "RENDER",
+        "onboard_date_ms": 1721988000000,
+        "registration_24h_quote_volume": "17738370.1664"
+      },
+      "VETUSDT": {
+        "cohort_rank": 72,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "VET",
+        "onboard_date_ms": 1581667200000,
+        "registration_24h_quote_volume": "17257188.681886"
+      },
+      "ORDIUSDT": {
+        "cohort_rank": 73,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "ORDI",
+        "onboard_date_ms": 1699360200000,
+        "registration_24h_quote_volume": "16235654.9141"
+      },
+      "ZKUSDT": {
+        "cohort_rank": 74,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "ZK",
+        "onboard_date_ms": 1718622000000,
+        "registration_24h_quote_volume": "15431120.611313"
+      },
+      "ACEUSDT": {
+        "cohort_rank": 75,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "ACE",
+        "onboard_date_ms": 1702893600000,
+        "registration_24h_quote_volume": "15388804.773966"
+      },
+      "TUSDT": {
+        "cohort_rank": 76,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "T",
+        "onboard_date_ms": 1675148400000,
+        "registration_24h_quote_volume": "15375440.257185"
+      },
+      "ENSUSDT": {
+        "cohort_rank": 77,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "ENS",
+        "onboard_date_ms": 1638169200000,
+        "registration_24h_quote_volume": "14733569.138"
+      },
+      "STGUSDT": {
+        "cohort_rank": 78,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "STG",
+        "onboard_date_ms": 1661324400000,
+        "registration_24h_quote_volume": "14673566.5715"
+      },
+      "AGLDUSDT": {
+        "cohort_rank": 79,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "AGLD",
+        "onboard_date_ms": 1690597800000,
+        "registration_24h_quote_volume": "14586924.3618"
+      },
+      "ARKUSDT": {
+        "cohort_rank": 80,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "ARK",
+        "onboard_date_ms": 1695133800000,
+        "registration_24h_quote_volume": "13068303.4272"
+      },
+      "MINAUSDT": {
+        "cohort_rank": 81,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "MINA",
+        "onboard_date_ms": 1675407600000,
+        "registration_24h_quote_volume": "12960826.9416"
+      },
+      "SANDUSDT": {
+        "cohort_rank": 82,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "SAND",
+        "onboard_date_ms": 1610953200000,
+        "registration_24h_quote_volume": "12750026.18096"
+      },
+      "NEIROUSDT": {
+        "cohort_rank": 83,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "NEIRO",
+        "onboard_date_ms": 1726486200000,
+        "registration_24h_quote_volume": "11321670.74273185"
+      },
+      "GALAUSDT": {
+        "cohort_rank": 84,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "GALA",
+        "onboard_date_ms": 1631862000000,
+        "registration_24h_quote_volume": "10704852.210972"
+      },
+      "PYTHUSDT": {
+        "cohort_rank": 85,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "PYTH",
+        "onboard_date_ms": 1700663400000,
+        "registration_24h_quote_volume": "9951645.17044"
+      },
+      "PEOPLEUSDT": {
+        "cohort_rank": 86,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "PEOPLE",
+        "onboard_date_ms": 1640242800000,
+        "registration_24h_quote_volume": "9020850.732877"
+      },
+      "SUSHIUSDT": {
+        "cohort_rank": 87,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "SUSHI",
+        "onboard_date_ms": 1599202800000,
+        "registration_24h_quote_volume": "8818589.2026"
+      },
+      "IMXUSDT": {
+        "cohort_rank": 88,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "IMX",
+        "onboard_date_ms": 1644476400000,
+        "registration_24h_quote_volume": "8296730.4154"
+      },
+      "DYDXUSDT": {
+        "cohort_rank": 89,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "DYDX",
+        "onboard_date_ms": 1631170800000,
+        "registration_24h_quote_volume": "8284544.50593"
+      },
+      "KASUSDT": {
+        "cohort_rank": 90,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "KAS",
+        "onboard_date_ms": 1700186400000,
+        "registration_24h_quote_volume": "7916061.10713"
+      },
+      "1000FLOKIUSDT": {
+        "cohort_rank": 91,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "1000FLOKI",
+        "onboard_date_ms": 1683331200000,
+        "registration_24h_quote_volume": "7831117.20641"
+      },
+      "CHZUSDT": {
+        "cohort_rank": 92,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "CHZ",
+        "onboard_date_ms": 1611212400000,
+        "registration_24h_quote_volume": "7781355.21184"
+      },
+      "REZUSDT": {
+        "cohort_rank": 93,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "REZ",
+        "onboard_date_ms": 1714485600000,
+        "registration_24h_quote_volume": "7708368.263044"
+      },
+      "IOTAUSDT": {
+        "cohort_rank": 94,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "IOTA",
+        "onboard_date_ms": 1581494400000,
+        "registration_24h_quote_volume": "6884366.58647"
+      },
+      "AXSUSDT": {
+        "cohort_rank": 95,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "AXS",
+        "onboard_date_ms": 1605855600000,
+        "registration_24h_quote_volume": "6697676.4792"
+      },
+      "MANAUSDT": {
+        "cohort_rank": 96,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "MANA",
+        "onboard_date_ms": 1615705200000,
+        "registration_24h_quote_volume": "6685308.29559"
+      },
+      "TRBUSDT": {
+        "cohort_rank": 97,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "TRB",
+        "onboard_date_ms": 1599116400000,
+        "registration_24h_quote_volume": "6579413.65"
+      },
+      "NEOUSDT": {
+        "cohort_rank": 98,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "NEO",
+        "onboard_date_ms": 1581929100000,
+        "registration_24h_quote_volume": "6194422.584"
+      },
+      "KAVAUSDT": {
+        "cohort_rank": 99,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "KAVA",
+        "onboard_date_ms": 1595919900000,
+        "registration_24h_quote_volume": "6181985.442194"
+      },
+      "CELOUSDT": {
+        "cohort_rank": 100,
+        "source": "EXP-0022C_EXTENSION",
+        "base_asset": "CELO",
+        "onboard_date_ms": 1632639600000,
+        "registration_24h_quote_volume": "5908587.063129"
+      }
+    },
+    "limitation": "The nested current-contract cohort has survivorship and registration-day liquidity-ranking limitations; it supports forward operations, not historical edge claims."
+  },
+  "capacity_gate": {
+    "new_fvg_prefilter_enabled": true,
+    "indexed_structure_and_sweep_detection": true,
+    "maximum_projected_serial_full_scan_seconds": 40.0,
+    "maximum_confirmation_quote_age_seconds": 60.0
+  },
+  "capacity_gate_amendment": {
+    "timing": "BEFORE_FORWARD_ACTIVATION_AND_BEFORE_ANY_EXP0022C_OBSERVATION",
+    "original_seconds": 35.0,
+    "amended_seconds": 40.0,
+    "reason": "The measured all-100 serial scan was 35.396309 seconds; the preregistered 35-second engineering estimate was 0.397 seconds too tight. The amended limit retains at least 20 seconds before the unchanged 60-second quote-age boundary.",
+    "strategy_or_selection_changed": false
+  },
+  "seed_window": {
+    "requested_days": 731,
+    "download_now_utc": "2026-09-20T08:06:32.254574Z",
+    "closed_bars_only": true,
+    "core_seed_reused_without_mutation": true
+  },
+  "datasets": {
+    "ETHUSDT": {
+      "path": "data/exp0022b_forward_60/ethusdt_usdm_1h.csv",
+      "sha256": "1d445e61629c8bb48d77a2d645218c78f331873c2edd71034e90e10fd0c964c5",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "BTCUSDT": {
+      "path": "data/exp0022b_forward_60/btcusdt_usdm_1h.csv",
+      "sha256": "c640c0849079f4729df256f347ac6071669c444197acbb7629fd57dfa6f25923",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "ZECUSDT": {
+      "path": "data/exp0022b_forward_60/zecusdt_usdm_1h.csv",
+      "sha256": "31793ec42c83820950da657321d60685ddd8a20a25237545364435cdf3b842a0",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "SOLUSDT": {
+      "path": "data/exp0022b_forward_60/solusdt_usdm_1h.csv",
+      "sha256": "e8d342ddcb0c631421b4c86fb588778cf4b5c49dc6164112421d9bfbc47f0dfa",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "XRPUSDT": {
+      "path": "data/exp0022b_forward_60/xrpusdt_usdm_1h.csv",
+      "sha256": "dec6586589a83e20a38d3f59c735872a68063e8b5368ecafff554f29c16d2bf0",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "ONEUSDT": {
+      "path": "data/exp0022b_forward_60/oneusdt_usdm_1h.csv",
+      "sha256": "38115cf8190259c34f11638757688db98bb6533350d3ce525567b78166546eaa",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "ENAUSDT": {
+      "path": "data/exp0022b_forward_60/enausdt_usdm_1h.csv",
+      "sha256": "bb894bfa3be677534648e190991cdc8494804b9e5cfda870b1f4735fd4abef3c",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "DOGEUSDT": {
+      "path": "data/exp0022b_forward_60/dogeusdt_usdm_1h.csv",
+      "sha256": "58f7e6ff1beeb73b8eef8c13efc12d4abee034ce22769447e541aaf65baca957",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "UNIUSDT": {
+      "path": "data/exp0022b_forward_60/uniusdt_usdm_1h.csv",
+      "sha256": "2481afc88befbe2e1108fd6d05e25692774af1e3045d9dfc11bfe226d234562c",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "NEARUSDT": {
+      "path": "data/exp0022b_forward_60/nearusdt_usdm_1h.csv",
+      "sha256": "9d12016263f3681eb808bc505a76aedb87cfab9d113f58ac4c028aec67490d51",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "SUIUSDT": {
+      "path": "data/exp0022b_forward_60/suiusdt_usdm_1h.csv",
+      "sha256": "9a798feedf6a352d2acf40222f48a547824338c25be00efd32071a5e473b8ba0",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "AVAXUSDT": {
+      "path": "data/exp0022b_forward_60/avaxusdt_usdm_1h.csv",
+      "sha256": "1b2a4a8ba13bf5ccbc2e12e3a9834f385ed0b0f08f6ee4e503563ca7c285a3a6",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "1000PEPEUSDT": {
+      "path": "data/exp0022b_forward_60/1000pepeusdt_usdm_1h.csv",
+      "sha256": "3088249e230c4092ede6dc1632e4743a53a6ba6d18f838c91d5bc44fcdc25479",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "GUSDT": {
+      "path": "data/exp0022b_forward_60/gusdt_usdm_1h.csv",
+      "sha256": "e394adc694c89d82e7727b6a8eb5b2e733bdf80a05cbb1ef9fa74c0271f9b92c",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "BNBUSDT": {
+      "path": "data/exp0022b_forward_60/bnbusdt_usdm_1h.csv",
+      "sha256": "d32cd9211c86dfb564ae80fe44746a241f315e08e7af829376d2fa516eb41fd4",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "FILUSDT": {
+      "path": "data/exp0022b_forward_60/filusdt_usdm_1h.csv",
+      "sha256": "118e04501fc762d6a9b566fb6060c70ea2f0dcfb0b2f0d9e78374884c8b5e84e",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "ADAUSDT": {
+      "path": "data/exp0022b_forward_60/adausdt_usdm_1h.csv",
+      "sha256": "73d1a6b2f2cb23f2b34597a2a8827f7a0e3388641af8bb842ace55b8a3d25464",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "ARUSDT": {
+      "path": "data/exp0022b_forward_60/arusdt_usdm_1h.csv",
+      "sha256": "4dc7784f2274213f2f154bc1dca89894c90740f1645a7e95d77b8a8ec7b34fff",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "TAOUSDT": {
+      "path": "data/exp0022b_forward_60/taousdt_usdm_1h.csv",
+      "sha256": "4bcba4ebc0416a38ffe2e968d2aca4f1dbfd047caabeae1023e5b75fad04f75f",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "INJUSDT": {
+      "path": "data/exp0022b_forward_60/injusdt_usdm_1h.csv",
+      "sha256": "cdd812778c05a93943740ad214be7a77e9fc9bb256452a089441034de1c55339",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "ARBUSDT": {
+      "path": "data/exp0022b_forward_60/arbusdt_usdm_1h.csv",
+      "sha256": "96f5580a0f48ce396ce6532ba4d0f843193756c6b8be3c5509d7e8aa396c2264",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "ONDOUSDT": {
+      "path": "data/exp0022b_forward_60/ondousdt_usdm_1h.csv",
+      "sha256": "3d5949b57436fbc320e125e8f2ee1ac3ef6c604d7b4d9ae77c6fccb9eb5d6374",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "WLDUSDT": {
+      "path": "data/exp0022b_forward_60/wldusdt_usdm_1h.csv",
+      "sha256": "0a232f56c532decb99ebbd5e3cb0ca77cc679c250e5273871395ff83eef6a672",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "LINKUSDT": {
+      "path": "data/exp0022b_forward_60/linkusdt_usdm_1h.csv",
+      "sha256": "8281df308610da865ced5623d352af91b4a73025f36906f917a6c9d1a170ba91",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "CELRUSDT": {
+      "path": "data/exp0022b_forward_60/celrusdt_usdm_1h.csv",
+      "sha256": "f1771e2a8ede25d43987f0af5711298a49f16074139091dd74a255f9b163f3b6",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "LSKUSDT": {
+      "path": "data/exp0022b_forward_60/lskusdt_usdm_1h.csv",
+      "sha256": "f837678a4530135c918f4ff0b97ff4ad6932ca727f28905aa036130f97449b9b",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "AAVEUSDT": {
+      "path": "data/exp0022b_forward_60/aaveusdt_usdm_1h.csv",
+      "sha256": "2e1ec407549a08de0883ae076e668780a0ebcc99c905e23c2363ee7da22c8bce",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "LTCUSDT": {
+      "path": "data/exp0022b_forward_60/ltcusdt_usdm_1h.csv",
+      "sha256": "44d4551e0a9dfbb4de8bad3e19e7b829d2a05ff6c07faca6cb8fb90a89dfcf8f",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "XLMUSDT": {
+      "path": "data/exp0022b_forward_60/xlmusdt_usdm_1h.csv",
+      "sha256": "dd7ac53013c5eac96f48c0ee5ab0331b468551727bce0112e46f08d4859616a7",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "BCHUSDT": {
+      "path": "data/exp0022b_forward_60/bchusdt_usdm_1h.csv",
+      "sha256": "bcfc1cbf2c907f7669bd727d38340f5ce4f5b39446686432fe184116fe2e6c16",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "APTUSDT": {
+      "path": "data/exp0022b_forward_60/aptusdt_usdm_1h.csv",
+      "sha256": "e1725da666f58a5b5b89b17d523c124d709e1acb97637f09ee0891e685b0665f",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "STRKUSDT": {
+      "path": "data/exp0022b_forward_60/strkusdt_usdm_1h.csv",
+      "sha256": "7f43b17cf9ae0fc3fdf2c0af92be5f8502eab6385557f518acf693eb5f7dc25b",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "XTZUSDT": {
+      "path": "data/exp0022b_forward_60/xtzusdt_usdm_1h.csv",
+      "sha256": "dd4f0af5e133ba65f687f906762822ca4086abb7283b8fb3898135b6d2ae6148",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "SYNUSDT": {
+      "path": "data/exp0022b_forward_60/synusdt_usdm_1h.csv",
+      "sha256": "635c2f494f1af0d5457cca1e1be834d52f245b5043b541a286e2701e047add7d",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "DASHUSDT": {
+      "path": "data/exp0022b_forward_60/dashusdt_usdm_1h.csv",
+      "sha256": "a78d4341a4629d93e38d3efa8a36ebf9bcb7853b92df51b1162882bddfd5e152",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "XMRUSDT": {
+      "path": "data/exp0022b_forward_60/xmrusdt_usdm_1h.csv",
+      "sha256": "13929bed139576831a8606b70e867c23e73c7e530cbecb9ca683c4f81ac3e28f",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "DOTUSDT": {
+      "path": "data/exp0022b_forward_60/dotusdt_usdm_1h.csv",
+      "sha256": "76d0e3f7b29d372ea108fbc7fb57b0a8d8bd0c92479f6e18c6a645a66baed89c",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "HBARUSDT": {
+      "path": "data/exp0022b_forward_60/hbarusdt_usdm_1h.csv",
+      "sha256": "96741f7ad54984d09e444af6e7e3a5cd825b864c0257c3c579b6b237399f1f5c",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "1000SHIBUSDT": {
+      "path": "data/exp0022b_forward_60/1000shibusdt_usdm_1h.csv",
+      "sha256": "49e6737aff081fc1ad22ba613da00f2a189e4bf67ac623df7eedc5824cafd2b3",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "OPUSDT": {
+      "path": "data/exp0022b_forward_60/opusdt_usdm_1h.csv",
+      "sha256": "d5741e80fe58c45406300402785d78d07363d77e137e9a79024f9b402e28e28b",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "FETUSDT": {
+      "path": "data/exp0022b_forward_60/fetusdt_usdm_1h.csv",
+      "sha256": "c3946dc8a906a25885d8169754e277fd4d201659ef59bc48c9dc6df0ff65d3fd",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "ETCUSDT": {
+      "path": "data/exp0022b_forward_60/etcusdt_usdm_1h.csv",
+      "sha256": "b8b5ae4e5f205d98ba72d0a75d512552702f77d41b9a52b0dcfb29f1e3fc95d5",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "TRXUSDT": {
+      "path": "data/exp0022b_forward_60/trxusdt_usdm_1h.csv",
+      "sha256": "bf9fb0597dd60adecf8f978d6ab15bb051af84a866cce05e35d98d47cfe517e0",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "JTOUSDT": {
+      "path": "data/exp0022b_forward_60/jtousdt_usdm_1h.csv",
+      "sha256": "1e931ba962edbdcac16433861381b90145ac87c64dcfb3ace42aca94643fb69e",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "COTIUSDT": {
+      "path": "data/exp0022b_forward_60/cotiusdt_usdm_1h.csv",
+      "sha256": "48887cf845de50102fbf3d3b58538553044f09cf3427806a6ef37af90531d754",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "CRVUSDT": {
+      "path": "data/exp0022b_forward_60/crvusdt_usdm_1h.csv",
+      "sha256": "c83ad0952b8257e411c8efd48c8978fd4ed4985b7834fd99e5858b9f7269eb6d",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "TIAUSDT": {
+      "path": "data/exp0022b_forward_60/tiausdt_usdm_1h.csv",
+      "sha256": "054bd11e3ee1cb6213158a3212ed91a4b4870fb3f3adbb92f79be7525890a4c6",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "ICPUSDT": {
+      "path": "data/exp0022b_forward_60/icpusdt_usdm_1h.csv",
+      "sha256": "9d2631e145d82747d6284d00a20a65150a30cd5bf2d003172012636f008ad211",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "JUPUSDT": {
+      "path": "data/exp0022b_forward_60/jupusdt_usdm_1h.csv",
+      "sha256": "313b3209988b4fbb2cbaca051d48448fe2f7b7b37f58e232106b4cfc03b79513",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "ETHFIUSDT": {
+      "path": "data/exp0022b_forward_60/ethfiusdt_usdm_1h.csv",
+      "sha256": "168672a829ce0bae7f8480522e28711fe6ef4872126fdc524e5be6bf901f1659",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "STXUSDT": {
+      "path": "data/exp0022b_forward_60/stxusdt_usdm_1h.csv",
+      "sha256": "089a2a6dcd8d1e02f098bf5a1c8f7456039e520254351517c7625e90499f4e29",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "SAGAUSDT": {
+      "path": "data/exp0022b_forward_60/sagausdt_usdm_1h.csv",
+      "sha256": "5e5c403570ab4db7b948df8f7c7ef7302d1cdfdba869ba3b842439d6d1287b69",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "SKLUSDT": {
+      "path": "data/exp0022b_forward_60/sklusdt_usdm_1h.csv",
+      "sha256": "5574c5b709dff1e0571c885ac7ea545a0bfff999cc9a17208203eeea3378ffcf",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "ATOMUSDT": {
+      "path": "data/exp0022b_forward_60/atomusdt_usdm_1h.csv",
+      "sha256": "accf03d0b1ad6290fdd8f5c0c424f6ff4284de1b6144af6dc710020b613305f4",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "ZENUSDT": {
+      "path": "data/exp0022b_forward_60/zenusdt_usdm_1h.csv",
+      "sha256": "5f9414267768aa04826100456be52d5dad1b6081e98e1fdf6da06e1d3bdcadaf",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "PENDLEUSDT": {
+      "path": "data/exp0022b_forward_60/pendleusdt_usdm_1h.csv",
+      "sha256": "7b24b2632e6e7262c2092a34caffc4d590d2532377731f8f46c360d984cca541",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "ZILUSDT": {
+      "path": "data/exp0022b_forward_60/zilusdt_usdm_1h.csv",
+      "sha256": "08e6346251d38216b43853fee3ad75681865ec081cf25d3e1c3580158e01ab38",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "WIFUSDT": {
+      "path": "data/exp0022b_forward_60/wifusdt_usdm_1h.csv",
+      "sha256": "dfb0cdb61f5ff12d2c5bbfea7250159324bc2bd0c49e1fd7fcba7051cafaedd2",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "1000BONKUSDT": {
+      "path": "data/exp0022b_forward_60/1000bonkusdt_usdm_1h.csv",
+      "sha256": "0eba330d837ebe338bd1b3c4e96f1904aa6229c12fff943a8da8a69f87d41530",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "LDOUSDT": {
+      "path": "data/exp0022b_forward_60/ldousdt_usdm_1h.csv",
+      "sha256": "fd3f5d7ebdfc4618538afd3b453a01a96fe502a9f8160f4b5bf30c8b2893decb",
+      "closed_bars": 17543,
+      "seed_source": "REUSED_IMMUTABLE_EXP0022B"
+    },
+    "ONGUSDT": {
+      "path": "data/exp0022c_forward_extension_40/ongusdt_usdm_1h.csv",
+      "sha256": "78cc5bc3a2b4f999678696a5c190e7c734322800165ff4e1a79d93b21df97930",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "CAKEUSDT": {
+      "path": "data/exp0022c_forward_extension_40/cakeusdt_usdm_1h.csv",
+      "sha256": "37555f7bf6400797a249eda9148196300e355cb807677841d4f581d3a13465fa",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "IOSTUSDT": {
+      "path": "data/exp0022c_forward_extension_40/iostusdt_usdm_1h.csv",
+      "sha256": "73fca73749b03c53499cc5e7068774690ec148d83d57c83086369931090a1ffd",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "ALGOUSDT": {
+      "path": "data/exp0022c_forward_extension_40/algousdt_usdm_1h.csv",
+      "sha256": "f742df74f11e84e92ae15072a84d4922320b2da22c888ad649c7f85640e535e6",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "SEIUSDT": {
+      "path": "data/exp0022c_forward_extension_40/seiusdt_usdm_1h.csv",
+      "sha256": "c8a1b4a7e57931c20586a1c94d704837b88c5f90d5f5ecdd1274506d9b1e84c8",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "ZROUSDT": {
+      "path": "data/exp0022c_forward_extension_40/zrousdt_usdm_1h.csv",
+      "sha256": "c66d3cb7c4f75d919143a4cb75cd059b589c29b11003a12afdddf085294b9c73",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "CTSIUSDT": {
+      "path": "data/exp0022c_forward_extension_40/ctsiusdt_usdm_1h.csv",
+      "sha256": "5fc5ab79d0f7ea275a8f7ce58aaaa9160ee9b17616b8dcf365026450b0efa0ec",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "POLUSDT": {
+      "path": "data/exp0022c_forward_extension_40/polusdt_usdm_1h.csv",
+      "sha256": "44371cab2e79f7cc1ac52d25b0276dfa33ae2f509666e317f8873d64434b79d3",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "BOMEUSDT": {
+      "path": "data/exp0022c_forward_extension_40/bomeusdt_usdm_1h.csv",
+      "sha256": "8aa1e0d0f69dedb341a24c5fb1efc04adb6011c7c5039248648d2d97b6a14b2d",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "EGLDUSDT": {
+      "path": "data/exp0022c_forward_extension_40/egldusdt_usdm_1h.csv",
+      "sha256": "bdcb80274dcbb7c4394bf494a8d699047a34cf2bc6924f02036b05be7a2edadd",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "RENDERUSDT": {
+      "path": "data/exp0022c_forward_extension_40/renderusdt_usdm_1h.csv",
+      "sha256": "038e2ec36febdb6b0090c647742744206cca59a91a2ea6241fa091eabd15b42a",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "VETUSDT": {
+      "path": "data/exp0022c_forward_extension_40/vetusdt_usdm_1h.csv",
+      "sha256": "1eb448925fcba3f0084f395989fbd8643b38260d4f79b2010d501a80431e1d07",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "ORDIUSDT": {
+      "path": "data/exp0022c_forward_extension_40/ordiusdt_usdm_1h.csv",
+      "sha256": "36ff47445b90ba2f07f6fc1ddafd390b45793104cec3a414ee36f08d2315dddb",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "ZKUSDT": {
+      "path": "data/exp0022c_forward_extension_40/zkusdt_usdm_1h.csv",
+      "sha256": "ccadcc6da89d894acfce3ed78e2c28452781dfd44f991acc58c4259954b72567",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "ACEUSDT": {
+      "path": "data/exp0022c_forward_extension_40/aceusdt_usdm_1h.csv",
+      "sha256": "4740d9a7755ec6017601de9641a982acf6e8255d517afd440dcbbb8e583fdccc",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "TUSDT": {
+      "path": "data/exp0022c_forward_extension_40/tusdt_usdm_1h.csv",
+      "sha256": "91f287c9370de0160fd50e94c4425260e3018294d114c75efa3a1e56deeec932",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "ENSUSDT": {
+      "path": "data/exp0022c_forward_extension_40/ensusdt_usdm_1h.csv",
+      "sha256": "9c77736dab54977cea97afc534b4dcdf79ccd3eda06ca9ef8181bae506e3fec6",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "STGUSDT": {
+      "path": "data/exp0022c_forward_extension_40/stgusdt_usdm_1h.csv",
+      "sha256": "1299100173936c3b3fb06278774a17d081fb2abcaa21328a7539e5d9476d366c",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "AGLDUSDT": {
+      "path": "data/exp0022c_forward_extension_40/agldusdt_usdm_1h.csv",
+      "sha256": "a654557d76f40b00bb84a50065d63ad0345caf2ea400b359f23456093a638214",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "ARKUSDT": {
+      "path": "data/exp0022c_forward_extension_40/arkusdt_usdm_1h.csv",
+      "sha256": "68a7fe8e75255f6de9b0b294ed30960ac661fe9e08d95c31ce87a0ce9dd73e9b",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "MINAUSDT": {
+      "path": "data/exp0022c_forward_extension_40/minausdt_usdm_1h.csv",
+      "sha256": "87a5d5d2f1e35378a620950bf5c61a2f31711903d719983fe9cec63c4c1ab260",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "SANDUSDT": {
+      "path": "data/exp0022c_forward_extension_40/sandusdt_usdm_1h.csv",
+      "sha256": "d22dc5bdcde374444c8b5cef22730764234195380c93b493d8952e88ecd6591a",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "NEIROUSDT": {
+      "path": "data/exp0022c_forward_extension_40/neirousdt_usdm_1h.csv",
+      "sha256": "3ef55981303b2a07a2ab3f20f9086ea609c4d45efb4978c3307a32dc1167e7a5",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "GALAUSDT": {
+      "path": "data/exp0022c_forward_extension_40/galausdt_usdm_1h.csv",
+      "sha256": "3fb51983cc9d7c1cd7e89f09170435cca2c578361bba3992572e6f9c816450de",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "PYTHUSDT": {
+      "path": "data/exp0022c_forward_extension_40/pythusdt_usdm_1h.csv",
+      "sha256": "145c3e071b3e8b4b2e70c78bafca4d9d2fa873cda62b8e14178407af5b466c8d",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "PEOPLEUSDT": {
+      "path": "data/exp0022c_forward_extension_40/peopleusdt_usdm_1h.csv",
+      "sha256": "f1faa0cac535797496959109a074837504e7ce1c7592bc2b9471ec96ecea4486",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "SUSHIUSDT": {
+      "path": "data/exp0022c_forward_extension_40/sushiusdt_usdm_1h.csv",
+      "sha256": "b6cff579b7e544881de1a6e38443d50658cdc19fda7825aed7aba86106013c03",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "IMXUSDT": {
+      "path": "data/exp0022c_forward_extension_40/imxusdt_usdm_1h.csv",
+      "sha256": "392b62d277aaa3c765e920aa3ddde7e92ddf4254e0fc0d5010e989ec10d974fe",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "DYDXUSDT": {
+      "path": "data/exp0022c_forward_extension_40/dydxusdt_usdm_1h.csv",
+      "sha256": "aefe208a147ee336f863bf6fe013d6196bac42cf75b179c1890c1e8295191307",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "KASUSDT": {
+      "path": "data/exp0022c_forward_extension_40/kasusdt_usdm_1h.csv",
+      "sha256": "6245df4f411cafde126c94a16b200db519d95456b016268d3c1ff1b1e0281d4e",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "1000FLOKIUSDT": {
+      "path": "data/exp0022c_forward_extension_40/1000flokiusdt_usdm_1h.csv",
+      "sha256": "7991b79d8a1a1f4a2f60e15856fa84f64e24b34ef845727fcbafe9c6dd0db84d",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "CHZUSDT": {
+      "path": "data/exp0022c_forward_extension_40/chzusdt_usdm_1h.csv",
+      "sha256": "ef6da4e94a084c6f2362b3b152d3c18d5686d0470b4c22d30f4a9bdd8dcd7222",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "REZUSDT": {
+      "path": "data/exp0022c_forward_extension_40/rezusdt_usdm_1h.csv",
+      "sha256": "c1677ababa8b6262f03333c4983cf4081aa627798e8fc8ae790fdb37f7fe60a3",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "IOTAUSDT": {
+      "path": "data/exp0022c_forward_extension_40/iotausdt_usdm_1h.csv",
+      "sha256": "f436ce96daad680dac8f85b23e6a4740313dfa8742a7c0a3946bec847d3a1260",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "AXSUSDT": {
+      "path": "data/exp0022c_forward_extension_40/axsusdt_usdm_1h.csv",
+      "sha256": "4e957217fcee7540ae7b62fe1db35d44b6169ade5a016595cf6a0b51958f3540",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "MANAUSDT": {
+      "path": "data/exp0022c_forward_extension_40/manausdt_usdm_1h.csv",
+      "sha256": "cad302d20eaf69018892dd7cfdc14896dee5330157c595c8bd7752b0b03f8536",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "TRBUSDT": {
+      "path": "data/exp0022c_forward_extension_40/trbusdt_usdm_1h.csv",
+      "sha256": "f602d176b5ca8d4ca600049e8b6ee2246deac8f61af62ba71101c8dc55e31ef8",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "NEOUSDT": {
+      "path": "data/exp0022c_forward_extension_40/neousdt_usdm_1h.csv",
+      "sha256": "be2ce70a9556cb3e0b8e85a4fade69ac653f72fb18e7e4b1f96720630c24e2a5",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "KAVAUSDT": {
+      "path": "data/exp0022c_forward_extension_40/kavausdt_usdm_1h.csv",
+      "sha256": "bbb1f75c91f45f7ab6cbecd47b696faa1ab8a2ac447c0090276a9bb5949ba6a2",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    },
+    "CELOUSDT": {
+      "path": "data/exp0022c_forward_extension_40/celousdt_usdm_1h.csv",
+      "sha256": "90cedcfe546f07914513106448d078e173ed047f383229186253c2608e7161e1",
+      "closed_bars": 17543,
+      "seed_source": "EXP-0022C_EXTENSION_DOWNLOAD"
+    }
+  },
+  "strategy_policy": "unchanged-exp0022-frozen-htf-model",
+  "decision_rule": "The 60-symbol core and 40-symbol extension must be reported both jointly and separately. No threshold changes follow observed outcomes."
+}

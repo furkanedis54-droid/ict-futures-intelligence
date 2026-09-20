@@ -693,15 +693,19 @@ class SQLiteTradeJournal:
                 )
             )
 
-    def active_htf_shadow_base_ids(self) -> set[str]:
+    def active_htf_shadow_base_ids(self, symbol: str | None = None) -> set[str]:
         """Return armed candidates without any later terminal event."""
+        where = "WHERE symbol=?" if symbol is not None else ""
+        parameters = (symbol,) if symbol is not None else ()
         with self._lock:
             rows = self.connection.execute(
-                """SELECT base_signal_id
+                f"""SELECT base_signal_id
                    FROM htf_shadow_events
+                   {where}
                    GROUP BY base_signal_id
                    HAVING SUM(event_type='ARMED') > 0
-                      AND SUM(event_type<>'ARMED') = 0"""
+                      AND SUM(event_type<>'ARMED') = 0""",
+                parameters,
             )
             return {str(row[0]) for row in rows}
 

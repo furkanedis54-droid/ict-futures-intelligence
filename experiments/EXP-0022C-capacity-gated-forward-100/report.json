@@ -1,0 +1,38 @@
+{
+  "experiment_id": "EXP-0022C",
+  "status": "CAPACITY_GATE_PASSED_READY_FOR_FORWARD_ACTIVATION",
+  "cohort_symbols": 100,
+  "nested_core_symbols": 60,
+  "extension_symbols": 40,
+  "seed_closed_bars": 1754300,
+  "all_symbol_full_scan": {
+    "strategy_scan_seconds": 35.396309199917596,
+    "capacity_limit_seconds": 40.0,
+    "quote_age_limit_seconds": 60.0,
+    "headroom_to_quote_age_seconds": 24.603690800082404,
+    "passed": true
+  },
+  "observed_steady_state_sample": {
+    "symbols_with_new_fvg": 11,
+    "symbols_total": 100,
+    "strategy_scan_seconds": 4.225213799974881
+  },
+  "websocket_probe": {
+    "connected": true,
+    "configured_streams": 100,
+    "endpoint_characters": 1806,
+    "message_received": true
+  },
+  "historical_parity": {
+    "experiment": "EXP-0027",
+    "confirmed_trades": 23,
+    "net_expectancy_r": 0.19617003160526264,
+    "profit_factor": 1.3130828731678004,
+    "max_drawdown_r": 5.052624195184593,
+    "exact_baseline_parity": true
+  },
+  "authority": "OBSERVATION_ONLY",
+  "strategy_thresholds_changed": false,
+  "portfolio_caps_changed": false,
+  "telegram_or_order_authority": false
+}

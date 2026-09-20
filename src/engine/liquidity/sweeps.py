@@ -1,5 +1,7 @@
 """Close-confirmed liquidity sweep detection over active causal targets."""
 
+from bisect import bisect_left, bisect_right, insort
+from collections import defaultdict
 from typing import List
 
 from core.domain import (
@@ -64,6 +66,8 @@ class LiquiditySweepDetector:
                 swing.swing_type.value,
             ),
         )
+        if not pools:
+            return self._detect_swing_sweeps(candles, ordered_swings)
         consumed_pools: set[LiquidityPool] = set()
         consumed_swings: set[SwingPoint] = set()
         sweeps: List[LiquiditySweep] = []
@@ -110,6 +114,50 @@ class LiquiditySweepDetector:
                 sweeps.append(self._from_swing(candle, swing))
                 consumed_swings.add(swing)
 
+        return sweeps
+
+    def _detect_swing_sweeps(
+        self,
+        candles: List[Candlestick],
+        ordered_swings: List[SwingPoint],
+    ) -> List[LiquiditySweep]:
+        """Linearithmic swing-only path equivalent to the causal reference loop."""
+        activation: dict[int, list[tuple[int, SwingPoint]]] = defaultdict(list)
+        available_times = [item.available_at for item in candles]
+        event_times = [item.event_time for item in candles]
+        for order, swing in enumerate(ordered_swings):
+            first = max(
+                bisect_left(available_times, swing.confirmed_at),
+                bisect_right(event_times, swing.event_time),
+            )
+            if first < len(candles):
+                activation[first].append((order, swing))
+
+        by_order = {order: swing for order, swing in enumerate(ordered_swings)}
+        highs: list[tuple[float, int]] = []
+        lows: list[tuple[float, int]] = []
+        sweeps: List[LiquiditySweep] = []
+        upper_order = len(ordered_swings)
+        for candle_index, candle in enumerate(candles):
+            for order, swing in activation.get(candle_index, ()):
+                entry = (swing.price, order)
+                insort(
+                    highs if swing.swing_type is SwingType.SWING_HIGH else lows,
+                    entry,
+                )
+
+            high_start = bisect_left(highs, (candle.close, -1))
+            high_end = bisect_left(highs, (candle.high, -1))
+            high_swept = highs[high_start:high_end]
+            low_start = bisect_right(lows, (candle.low, upper_order))
+            low_end = bisect_right(lows, (candle.close, upper_order))
+            low_swept = lows[low_start:low_end]
+            if not high_swept and not low_swept:
+                continue
+            del highs[high_start:high_end]
+            del lows[low_start:low_end]
+            for _price, order in sorted(high_swept + low_swept, key=lambda item: item[1]):
+                sweeps.append(self._from_swing(candle, by_order[order]))
         return sweeps
 
     @staticmethod

@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0028B",
+  "title": "Forward 100-symbol rolling-correlation and beta readiness gate",
+  "status": "PREREGISTERED_COLLECTION_GATE",
+  "registered_at": "2026-09-20T08:06:32.254574Z",
+  "authority": "OBSERVATION_ONLY",
+  "parent_experiments": ["EXP-0022C", "EXP-0027", "EXP-0028"],
+  "cohort_manifest": "experiments/EXP-0022C-capacity-gated-forward-100/manifest.json",
+  "static_portfolio_config": "configs/risk/portfolio_inventory_shadow_100_v1.json",
+  "journal_path": "data/trade_journal.sqlite3",
+  "hypothesis": "A complete nested 100-symbol forward hourly panel may support stable rolling-dependence research while retaining the 60-symbol core as a separately attributable subset.",
+  "readiness": {
+    "minimum_complete_panel_hours": 2160,
+    "rolling_window_hours": 720,
+    "minimum_full_windows": 3,
+    "minimum_panel_coverage": 0.95,
+    "maximum_recovered_fraction": 0.10,
+    "maximum_unrecovered_gaps": 0,
+    "require_all_registered_symbols": true
+  },
+  "future_analysis_only_after_ready": [
+    "100-symbol hourly return correlation by rolling 720-hour window",
+    "rolling beta to BTCUSDT with explicit intercept and minimum variance checks",
+    "60-core versus 40-extension dependence and stability",
+    "cluster stability across windows and volatility regimes"
+  ],
+  "forbidden_before_ready": [
+    "changing symbol cluster membership",
+    "loosening any portfolio R cap",
+    "treating seed history as forward observations",
+    "claiming diversification, edge, or production readiness"
+  ],
+  "decision_rule": "Only a complete passing readiness report may open a separately preregistered dependence-model experiment. The conservative one-cluster policy remains active.",
+  "limitations": [
+    "Ninety days is a minimum measurement gate, not proof of regime stability.",
+    "The extension is registration-time liquidity ranked and retains survivorship limitations.",
+    "Recovered bars remain attributable and cannot masquerade as live captures.",
+    "Correlation and beta describe co-movement, not strategy alpha."
+  ]
+}

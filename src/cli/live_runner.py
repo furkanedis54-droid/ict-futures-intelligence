@@ -261,6 +261,33 @@ class LiveRunner:
             or not self.portfolio_dependence_policy_version
         ):
             raise ValueError("portfolio dependence observation config is invalid")
+        raw_memberships = dependence.get("cohort_memberships")
+        if raw_memberships is None:
+            raw_memberships = [{
+                "cohort_id": self.portfolio_dependence_cohort_id,
+                "symbols": list(self.streamer.symbols),
+            }]
+        if not isinstance(raw_memberships, list) or not raw_memberships:
+            raise ValueError("portfolio cohort memberships must be a non-empty list")
+        runtime_symbols = set(self.streamer.symbols)
+        memberships: dict[str, list[str]] = {
+            symbol: [] for symbol in self.streamer.symbols
+        }
+        for membership in raw_memberships:
+            if not isinstance(membership, dict):
+                raise ValueError("portfolio cohort membership must be an object")
+            cohort_id = str(membership.get("cohort_id", ""))
+            symbols = tuple(str(item).upper() for item in membership.get("symbols", ()))
+            if not cohort_id or not symbols or not set(symbols).issubset(runtime_symbols):
+                raise ValueError("portfolio cohort membership is invalid")
+            for symbol in symbols:
+                if cohort_id in memberships[symbol]:
+                    raise ValueError("duplicate symbol/cohort membership")
+                memberships[symbol].append(cohort_id)
+        self.portfolio_dependence_cohorts_by_symbol = {
+            symbol: tuple(cohort_ids)
+            for symbol, cohort_ids in memberships.items()
+        }
         self._portfolio_decision_lock = asyncio.Lock()
         scheduling = scheduling_config or {
             "enabled": True,
@@ -597,28 +624,32 @@ class LiveRunner:
                 or previous.event_time >= candle.event_time
             ):
                 raise ValueError("previous candle is not a causal same-stream predecessor")
-            observation = PortfolioReturnObservation(
-                cohort_id=self.portfolio_dependence_cohort_id,
-                venue=self.portfolio_dependence_venue,
-                symbol=candle.symbol,
-                timeframe=candle.timeframe,
-                event_time=candle.event_time,
-                available_at=candle.available_at,
-                observed_at=max(datetime.now(timezone.utc), candle.available_at),
-                previous_close=previous.close,
-                close=candle.close,
-                return_fraction=candle.close / previous.close - 1.0,
-                quality=(
-                    PortfolioReturnQuality.RECOVERED
-                    if recovery_mode else PortfolioReturnQuality.LIVE
-                ),
-                policy_version=self.portfolio_dependence_policy_version,
+            cohort_ids = self.portfolio_dependence_cohorts_by_symbol.get(
+                candle.symbol, ()
             )
-            _observation_id, inserted = (
-                self.journal.save_portfolio_return_observation(observation)
-            )
-            if inserted:
-                self.diagnostics["portfolio_return_observations"] += 1
+            for cohort_id in cohort_ids:
+                observation = PortfolioReturnObservation(
+                    cohort_id=cohort_id,
+                    venue=self.portfolio_dependence_venue,
+                    symbol=candle.symbol,
+                    timeframe=candle.timeframe,
+                    event_time=candle.event_time,
+                    available_at=candle.available_at,
+                    observed_at=max(datetime.now(timezone.utc), candle.available_at),
+                    previous_close=previous.close,
+                    close=candle.close,
+                    return_fraction=candle.close / previous.close - 1.0,
+                    quality=(
+                        PortfolioReturnQuality.RECOVERED
+                        if recovery_mode else PortfolioReturnQuality.LIVE
+                    ),
+                    policy_version=self.portfolio_dependence_policy_version,
+                )
+                _observation_id, inserted = (
+                    self.journal.save_portfolio_return_observation(observation)
+                )
+                if inserted:
+                    self.diagnostics["portfolio_return_observations"] += 1
         except Exception as exc:
             self.diagnostics["portfolio_return_observation_failures"] += 1
             logger.warning(
@@ -1344,18 +1375,35 @@ class LiveRunner:
             if not hourly or hourly[-1].available_at != candle.available_at:
                 return
             self._advance_htf_shadow_positions(hourly[-1])
-            daily = self.aggregator.aggregate_candles(hourly, "1d")
-            four_hour = self.aggregator.aggregate_candles(hourly, "4h")
-            if not daily or not four_hour:
-                return
-            signals = self.htf_shadow_strategy.generate_signals(
-                daily, four_hour, hourly
-            )
             active_ids = (
-                self.journal.active_htf_shadow_base_ids()
+                self.journal.active_htf_shadow_base_ids(symbol=candle.symbol)
                 if self.journal else set()
             )
             evaluated_at = hourly[-1].available_at
+            needs_restore = bool(active_ids.difference(self._htf_shadow_seen))
+            latest_gaps = self.fvg_detector.detect_fvgs(
+                hourly[-3:], as_of=evaluated_at
+            )
+            has_new_entry_gap = any(
+                gap.created_at == evaluated_at for gap in latest_gaps
+            )
+            signals = ()
+            supports_fast_path = bool(getattr(
+                self.htf_shadow_strategy,
+                "supports_latest_entry_fast_path",
+                False,
+            ))
+            if needs_restore or has_new_entry_gap or not supports_fast_path:
+                daily = self.aggregator.aggregate_candles(hourly, "1d")
+                four_hour = self.aggregator.aggregate_candles(hourly, "4h")
+                if daily and four_hour:
+                    keyword = (
+                        {"new_entry_at": evaluated_at}
+                        if supports_fast_path and not needs_restore else {}
+                    )
+                    signals = self.htf_shadow_strategy.generate_signals(
+                        daily, four_hour, hourly, **keyword
+                    )
             for signal in signals:
                 signal_id = trade_signal_id(signal)
                 if signal_id in self._htf_shadow_seen:

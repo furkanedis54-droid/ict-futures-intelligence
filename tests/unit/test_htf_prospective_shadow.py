@@ -28,7 +28,9 @@ def test_frozen_htf_shadow_arms_then_confirms_without_notifying() -> None:
         def __init__(self, item):
             self.item = item
 
-        def generate_signals(self, _daily, _four_hour, _hourly):
+        def generate_signals(
+            self, _daily, _four_hour, _hourly, *, new_entry_at=None
+        ):
             return (self.item,)
 
     history = [hourly(index) for index in range(24)]
@@ -92,3 +94,69 @@ def test_htf_shadow_event_is_idempotent() -> None:
     assert first[1] is True
     assert second == (first[0], False)
     assert len(journal.all_htf_shadow_events()) == 1
+
+
+def test_steady_state_skips_full_strategy_when_latest_bar_cannot_create_fvg() -> None:
+    class FastStrategy:
+        supports_latest_entry_fast_path = True
+        calls = 0
+
+        def generate_signals(self, *_args, **_kwargs):
+            self.calls += 1
+            return ()
+
+    history = [hourly(index) for index in range(24)]
+    runner = LiveRunner(
+        streamer=type("Streamer", (), {"symbols": ["BTCUSDT"]})(),
+        notifier=type("Notifier", (), {})(),
+    )
+    strategy = FastStrategy()
+    runner.htf_shadow_strategy = strategy
+    runner.candles_by_symbol["BTCUSDT"] = history
+
+    runner._update_htf_prospective_shadow(history[-1])
+
+    assert strategy.calls == 0
+    assert runner.diagnostics["htf_shadow_failures"] == 0
+
+
+def test_active_candidate_forces_full_restore_even_without_new_fvg() -> None:
+    history = [hourly(index) for index in range(24)]
+    trigger = history[-2]
+    base = TradeSignal(
+        "BTCUSDT", "1h", SignalSide.BUY,
+        100.0, 90.0, 130.0, 3.0,
+        trigger, trigger.available_at,
+        setup_type="HTF_D1_4H_SWEEP_MSS_1H_FVG",
+    )
+
+    class FastStrategy:
+        supports_latest_entry_fast_path = True
+        calls = 0
+
+        def generate_signals(self, *_args, **kwargs):
+            self.calls += 1
+            assert "new_entry_at" not in kwargs
+            return (base,)
+
+    journal = SQLiteTradeJournal(":memory:")
+    journal.save_htf_shadow_event(
+        base,
+        event_type="ARMED",
+        reason_code="TEST",
+        decision_time=base.created_at,
+        policy_version="test-v1",
+    )
+    runner = LiveRunner(
+        streamer=type("Streamer", (), {"symbols": ["BTCUSDT"]})(),
+        notifier=type("Notifier", (), {})(),
+        journal=journal,
+    )
+    strategy = FastStrategy()
+    runner.htf_shadow_strategy = strategy
+    runner.candles_by_symbol["BTCUSDT"] = history
+
+    runner._update_htf_prospective_shadow(history[-1])
+
+    assert strategy.calls == 1
+    assert runner.htf_shadow_armed

@@ -1,0 +1,41 @@
+{
+  "active_portfolio_policy_changed": false,
+  "checks": {
+    "all_registered_symbols_observed": false,
+    "maximum_recovered_fraction": false,
+    "minimum_complete_panel_hours": false,
+    "minimum_full_windows": false,
+    "minimum_panel_coverage": false,
+    "no_unrecovered_gaps": true,
+    "static_baseline_is_single_conservative_cluster": true
+  },
+  "cohort_id": "EXP-0022C-FORWARD-100-V1",
+  "complete_panel_hours": 0,
+  "correlation_or_beta_estimated": false,
+  "decision": "Continue append-only forward return collection. Keep every symbol in the conservative shared-beta cluster and retain all current R caps.",
+  "distinct_observed_hours": 0,
+  "experiment_id": "EXP-0028B",
+  "full_rolling_windows": 0,
+  "generated_at": "2026-09-20T08:49:00.611899+00:00",
+  "limitations": [
+    "Ninety days is a minimum measurement gate, not proof of regime stability.",
+    "The extension is registration-time liquidity ranked and retains survivorship limitations.",
+    "Recovered bars remain attributable and cannot masquerade as live captures.",
+    "Correlation and beta describe co-movement, not strategy alpha."
+  ],
+  "observation_rows": 0,
+  "observed_symbols": 0,
+  "panel_coverage": 0.0,
+  "quality_counts": {},
+  "recovered_fraction": 0.0,
+  "registered_symbols": 100,
+  "reproducibility": {
+    "cohort_manifest_sha256": "e783fd49c6905cd057905326e601081c37ae1b4387ac98bfe77ae7658454b061",
+    "git_dirty": true,
+    "git_revision": "28974aaec2a578d06f7cf896c48ddbfd7bbec39e",
+    "manifest_sha256": "49f11206a6a605b67f53102690f1c062e1e002345c40bf114f961bf3aee3b06e",
+    "static_config_sha256": "5bd455a0aca2cfe676539bdfa65f659c37f1742b78e5e3b415e1f23e21962189"
+  },
+  "status": "COLLECTING_FORWARD_DEPENDENCE_PANEL",
+  "unrecovered_gaps_since_registration": 0
+}

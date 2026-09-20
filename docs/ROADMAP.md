@@ -231,3 +231,18 @@ wiring Telegram: one early `WATCHLIST/ARMED` phase, one entry-capable
 forward confirmations with at least 90% quote capture and Telegram mutation is
 separately enabled. The running shadow baseline and all trading decisions are
 unchanged.
+
+The forward universe is now capacity-gated rather than count-maximized.
+EXP-0022C keeps the original 60 contracts as an immutable nested core and adds
+40 eligible, registration-time liquidity-ranked contracts. Indexed causal
+structure/sweep detection plus a latest-bar FVG prefilter reduced the measured
+all-100 serial strategy scan to 35.396 seconds; the steady-state sample scanned
+11/100 symbols in 4.225 strategy seconds. Historical EXP-0027 outputs remained
+exact. EXP-0028B starts a distinct 100-symbol dependence panel, while every
+portfolio R cap and the conservative shared-beta cluster remain unchanged.
+
+The end of the registered EXP sequence is an explicit planning checkpoint, not
+an idle period. [`docs/POST_EXPERIMENT_PLANNING_GATE.md`](POST_EXPERIMENT_PLANNING_GATE.md)
+defines the evidence required for the next ranked reliability/research/
+execution plan. Forward collection continues while causal performance,
+observability, replay, and data-quality work proceed in the parallel lane.

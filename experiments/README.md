@@ -77,6 +77,10 @@ Versioned manifests and reports will live here after a baseline exists. Phase 0 
   - append-only, fresh-quote delivery audit started in shadow mode. Status:
   **COLLECTING**; current legacy rows validate plumbing only, while HTF evidence
   begins only when a frozen EXP-0021 market-confirmation signal is observed.
+- [`EXP-0022C-capacity-gated-forward-100`](EXP-0022C-capacity-gated-forward-100/report.md)
+  - immutable 60-symbol core plus a 40-symbol extension after causal capacity
+  optimization. Status: **CAPACITY_GATE_PASSED_READY_FOR_FORWARD_ACTIVATION**;
+  no strategy threshold, portfolio cap, Telegram, or order authority changed.
 - [`EXP-0023-feature-census`](EXP-0023-feature-census/report.md) - causal feature
   inventory and redundancy audit. No feature was promoted.
 - [`EXP-0024-entry-route-ablation`](EXP-0024-entry-route-ablation/report.md) -
@@ -97,6 +101,10 @@ Versioned manifests and reports will live here after a baseline exists. Phase 0 
   - forward 1H return-panel readiness gate for later rolling correlation and
   BTC-beta research. Status: **COLLECTING_FORWARD_DEPENDENCE_PANEL**; no model
   was estimated and the conservative static portfolio policy is unchanged.
+- [`EXP-0028B-portfolio-dependence-readiness-100`](EXP-0028B-portfolio-dependence-readiness-100/report.md)
+  - distinct forward panel gate for the nested 100-symbol cohort. Status:
+  **COLLECTING_FORWARD_DEPENDENCE_PANEL**; no correlation/beta model exists and
+  the one-cluster safety baseline remains active.
 - [`EXP-0029-two-stage-notification-lifecycle`](EXP-0029-two-stage-notification-lifecycle/report.md)
   - deterministic early/actionable/terminal notification projection and dual
   authorization gate. Status: **CONTRACT_READY_AWAITING_OPERATIONAL_GATE**;

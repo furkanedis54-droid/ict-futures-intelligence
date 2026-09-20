@@ -124,7 +124,7 @@ def markdown(payload: dict) -> str:
         f"- `{name}`: {'PASS' if passed else 'WAIT'}"
         for name, passed in payload["checks"].items()
     )
-    return f"""# EXP-0028 — Portfolio Dependence Readiness
+    return f"""# {payload['experiment_id']} - Portfolio Dependence Readiness
 
 Status: **{payload['status']}**
 

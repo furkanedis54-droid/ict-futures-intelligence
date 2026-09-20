@@ -1,22 +1,22 @@
-# EXP-0028 — Portfolio Dependence Readiness
+# EXP-0028 - Portfolio Dependence Readiness
 
 Status: **COLLECTING_FORWARD_DEPENDENCE_PANEL**
 
-- Registered/observed symbols: 60 / 0
-- Observation rows: 0
-- Complete hourly panels: 0
-- Panel coverage: 0.0%
+- Registered/observed symbols: 60 / 60
+- Observation rows: 60
+- Complete hourly panels: 1
+- Panel coverage: 100.0%
 - Full 720-hour windows: 0
 - Recovered fraction: 0.0%
 - Unrecovered gaps since registration: 0
 
 ## Readiness checks
 
-- `all_registered_symbols_observed`: WAIT
+- `all_registered_symbols_observed`: PASS
 - `minimum_complete_panel_hours`: WAIT
 - `minimum_full_windows`: WAIT
-- `minimum_panel_coverage`: WAIT
-- `maximum_recovered_fraction`: WAIT
+- `minimum_panel_coverage`: PASS
+- `maximum_recovered_fraction`: PASS
 - `no_unrecovered_gaps`: PASS
 - `static_baseline_is_single_conservative_cluster`: PASS
 

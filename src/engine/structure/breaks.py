@@ -1,5 +1,8 @@
 """Close-confirmed BOS and MSS detection over confirmed swing levels."""
 
+from bisect import bisect_left, bisect_right
+from collections import defaultdict
+import heapq
 from typing import List
 
 from core.domain import (
@@ -53,20 +56,40 @@ class StructureBreakDetector:
                 swing.swing_type.value,
             ),
         )
+        activation: dict[int, list[tuple[int, SwingPoint]]] = defaultdict(list)
+        available_times = [item.available_at for item in candles]
+        event_times = [item.event_time for item in candles]
+        for order, swing in enumerate(ordered_swings):
+            first = max(
+                bisect_left(available_times, swing.confirmed_at),
+                bisect_right(event_times, swing.event_time),
+            )
+            if first < len(candles):
+                activation[first].append((order, swing))
+
         consumed: set[SwingPoint] = set()
+        active: dict[SwingType, list[tuple[float, float, float, int, SwingPoint]]] = {
+            SwingType.SWING_HIGH: [],
+            SwingType.SWING_LOW: [],
+        }
         trend = MarketTrend.NEUTRAL
         breaks: List[StructureBreak] = []
 
-        for candle in candles:
-            confirmed = [
-                swing
-                for swing in ordered_swings
-                if swing.confirmed_at <= candle.available_at
-                and swing.event_time < candle.event_time
-                and swing not in consumed
-            ]
-            latest_high = self._latest(confirmed, SwingType.SWING_HIGH)
-            latest_low = self._latest(confirmed, SwingType.SWING_LOW)
+        for candle_index, candle in enumerate(candles):
+            for order, swing in activation.get(candle_index, ()):
+                heapq.heappush(active[swing.swing_type], (
+                    -float(swing.bar_index),
+                    -swing.event_time.timestamp(),
+                    -swing.confirmed_at.timestamp(),
+                    order,
+                    swing,
+                ))
+            latest_high = self._latest_active(
+                active[SwingType.SWING_HIGH], consumed
+            )
+            latest_low = self._latest_active(
+                active[SwingType.SWING_LOW], consumed
+            )
             bullish_break = (
                 latest_high is not None and candle.close > latest_high.price
             )
@@ -116,6 +139,15 @@ class StructureBreakDetector:
             trend = direction
 
         return breaks
+
+    @staticmethod
+    def _latest_active(
+        heap: list[tuple[float, float, float, int, SwingPoint]],
+        consumed: set[SwingPoint],
+    ) -> SwingPoint | None:
+        while heap and heap[0][-1] in consumed:
+            heapq.heappop(heap)
+        return heap[0][-1] if heap else None
 
     @staticmethod
     def _latest(

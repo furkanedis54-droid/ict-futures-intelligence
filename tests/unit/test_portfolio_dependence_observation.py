@@ -84,3 +84,35 @@ def test_runner_records_metadata_without_portfolio_decision() -> None:
         assert runner.diagnostics["portfolio_return_observations"] == 1
     finally:
         journal.close()
+
+
+def test_runner_mirrors_nested_core_return_without_relabeling_cohorts() -> None:
+    journal = SQLiteTradeJournal(":memory:")
+    runner = LiveRunner(
+        streamer=type("Streamer", (), {"symbols": ["BTCUSDT", "ALTUSDT"]})(),
+        notifier=object(), journal=journal, htf_shadow_only=True,
+        portfolio_dependence_config={
+            "enabled": True, "cohort_id": "FORWARD-100",
+            "venue": "BINANCE_USDM", "timeframe": "1h",
+            "policy_version": "portfolio-dependence-observation-v1",
+            "cohort_memberships": [
+                {"cohort_id": "FORWARD-60", "symbols": ["BTCUSDT"]},
+                {
+                    "cohort_id": "FORWARD-100",
+                    "symbols": ["BTCUSDT", "ALTUSDT"],
+                },
+            ],
+        },
+    )
+    try:
+        runner._record_portfolio_return_observation(
+            candle(1, 101.0), candle(0, 100.0), recovery_mode=False
+        )
+        rows = journal.all_portfolio_return_observations()
+        assert {row["cohort_id"] for row in rows} == {
+            "FORWARD-60", "FORWARD-100"
+        }
+        assert len({row["id"] for row in rows}) == 2
+        assert runner.diagnostics["portfolio_return_observations"] == 2
+    finally:
+        journal.close()

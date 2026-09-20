@@ -249,6 +249,12 @@ order authority. Recovered bars remain explicitly distinguishable from live
 captures. Rolling correlation/beta research consumes them only after the
 separately registered readiness gate passes.
 
+A symbol may belong to multiple explicitly registered nested observation
+cohorts. The collector then writes one immutable fact per cohort identity from
+the same candle; the cohort is part of the stable observation ID. This is not
+duplication within a sample: queries remain cohort-scoped, so the original
+60-symbol panel and expanded 100-symbol panel stay independently attributable.
+
 ## Two-stage notification decision contract
 
 `LifecycleNotificationDecision` is an immutable projection fact, not an order

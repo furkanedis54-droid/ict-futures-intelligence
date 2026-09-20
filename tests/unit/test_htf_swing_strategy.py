@@ -88,6 +88,26 @@ def test_strategy_rejects_wrong_timeframe_before_detection() -> None:
         )
 
 
+def test_latest_entry_fast_path_requires_latest_utc_availability() -> None:
+    hourly = [
+        candle(timeframe="1h", event_time=START + timedelta(hours=index))
+        for index in range(3)
+    ]
+    daily = [
+        Candlestick(
+            "BTCUSDT", "1d", START, START + timedelta(days=1),
+            100.0, 112.0, 95.0, 105.0, 1.0,
+        )
+    ]
+    with pytest.raises(ValueError, match="latest hourly availability"):
+        HTFSwingStrategyEngine().generate_signals(
+            daily,
+            [candle(timeframe="4h")],
+            hourly,
+            new_entry_at=hourly[-2].available_at,
+        )
+
+
 def test_daily_context_mode_requires_explicit_boolean() -> None:
     with pytest.raises(TypeError, match="daily_context_is_hard_gate"):
         HTFSwingStrategyEngine(daily_context_is_hard_gate="false")

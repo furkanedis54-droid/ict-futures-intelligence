@@ -64,11 +64,37 @@ universe exactly and every dataset hash must match; otherwise startup fails
 closed. All 60 portfolio entries deliberately remain in one conservative
 shared-beta cluster until Step 21 can test measured dependence.
 
+EXP-0022C nests that immutable 60-symbol core inside a separately registered
+100-symbol cohort and adds 40 registration-time liquidity-ranked contracts.
+Its profile is `configs/execution/exp0022c_delivery_shadow_100_v1.json`; seed
+membership and hashes live in
+`experiments/EXP-0022C-capacity-gated-forward-100/manifest.json`. The original
+EXP-0022B manifest and datasets are not rewritten. All 100 symbols remain in
+one conservative shared-beta cluster under
+`portfolio_inventory_shadow_100_v1.json`; universe size grants no additional
+risk or diversification assumption.
+
+The 100-symbol profile enables no new strategy rule. A causal latest-bar FVG
+prefilter avoids replaying the full model when a new entry candidate cannot
+exist, while active opportunities still advance every hour. Indexed structure-
+break and swing-sweep detectors preserve the reference outputs with lower
+complexity. The measured all-symbol strategy scan is below the registered
+40-second capacity boundary and the quote-age rule remains 60 seconds.
+
 `configs/execution/exp0022b_delivery_shadow_60_v1.json` also enables
 `portfolio_dependence_observation`. It journals closed 1H return facts under
 `portfolio-dependence-observation-v1` with observation-only authority. This
 telemetry does not replace `portfolio_inventory_shadow_60_v1.json`, change
 cluster membership, or loosen any R limit.
+
+The expanded collector writes dependence observations under cohort
+`EXP-0022C-FORWARD-100-V1`. EXP-0028B applies the same 2,160-hour, three-window
+readiness gate to all 100 symbols and separately requires later core-versus-
+extension stability analysis. EXP-0028's original 60-symbol facts remain
+attributable and are never relabeled as EXP-0028B observations.
+Core-symbol return facts are append-only mirrored into both registered cohort
+identities; extension-symbol facts belong only to EXP-0028B. This preserves a
+continuous core panel and an independently queryable expanded panel.
 
 `--htf-shadow-only` is an operational isolation switch, not a strategy
 parameter. It disables startup notification replay, legacy PO3 signal scans,

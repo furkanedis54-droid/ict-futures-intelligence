@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from core.domain import (
     Candlestick,
@@ -28,6 +28,7 @@ from engine.structure import StructureBreakDetector, SwingDetector
 
 class HTFSwingStrategyEngine:
     POLICY_VERSION = "htf-swing-alpha-v1"
+    supports_latest_entry_fast_path = True
 
     def __init__(
         self,
@@ -72,6 +73,8 @@ class HTFSwingStrategyEngine:
         daily: list[Candlestick],
         four_hour: list[Candlestick],
         hourly: list[Candlestick],
+        *,
+        new_entry_at: datetime | None = None,
     ) -> tuple[TradeSignal, ...]:
         self._validate_stream(daily, "1d")
         self._validate_stream(four_hour, "4h")
@@ -81,7 +84,18 @@ class HTFSwingStrategyEngine:
         h4_swings = SwingDetector().detect_swings(four_hour)
         h4_breaks = self._detect_htf_breaks(four_hour, h4_swings)
         h4_sweeps = LiquiditySweepDetector().detect_sweeps(four_hour, [], h4_swings)
-        h1_gaps = FVGDetector().detect_fvgs(hourly)
+        if new_entry_at is None:
+            h1_gaps = FVGDetector().detect_fvgs(hourly)
+        else:
+            if new_entry_at.tzinfo is None or new_entry_at.utcoffset() != timedelta(0):
+                raise ValueError("new_entry_at must use UTC")
+            if not hourly or hourly[-1].available_at != new_entry_at:
+                raise ValueError("new_entry_at must match the latest hourly availability")
+            h1_gaps = [
+                gap
+                for gap in FVGDetector().detect_fvgs(hourly[-3:], as_of=new_entry_at)
+                if gap.created_at == new_entry_at
+            ]
         hourly_by_available = {item.available_at: item for item in hourly}
 
         accepted_by_entry = {}
