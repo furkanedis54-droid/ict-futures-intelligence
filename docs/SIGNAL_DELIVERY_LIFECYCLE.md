@@ -1,6 +1,6 @@
 # Signal Delivery Lifecycle
 
-Status: **domain contract implemented; live Telegram wiring pending**.
+Status: **two-stage shadow contract implemented; external Telegram wiring gated**.
 
 Telegram is a delivery adapter, not a strategy or fill engine. A setup may be
 valid while a manual entry is no longer executable. Those facts must never be
@@ -38,6 +38,21 @@ The live adapter must eventually perform this assessment immediately before
 dispatch using a fresh venue quote. Until that wiring and its shadow audit are
 complete, the existing Telegram path remains the frozen 15m branch and is not
 evidence that HTF signals are actionable.
+
+## Two-stage projection and delivery authorization
+
+`TwoStageNotificationPolicy` projects both `WATCHLIST` and `ARMED` into one
+idempotent `EARLY` notification phase. `ACTIONABLE` is the only phase that may
+contain an entry instruction. `MISSED`, `INVALIDATED`, and `EXPIRED` project to
+one terminal phase; `MISSED` is explicitly marked `do_not_chase`. A terminal
+phase can be emitted only for a previously announced opportunity, and a
+terminal opportunity cannot reopen. Repeated phases are suppressed.
+
+Projection is independent from external-send authorization. A projected
+message remains `SHADOW_ONLY` unless both the forward operational-quality gate
+has passed and Telegram mutation is explicitly enabled. A suppressed decision
+has no delivery authorization. EXP-0029 audits this contract offline and does
+not call the Telegram adapter.
 
 ## Current adapter audit
 

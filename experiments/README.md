@@ -97,3 +97,7 @@ Versioned manifests and reports will live here after a baseline exists. Phase 0 
   - forward 1H return-panel readiness gate for later rolling correlation and
   BTC-beta research. Status: **COLLECTING_FORWARD_DEPENDENCE_PANEL**; no model
   was estimated and the conservative static portfolio policy is unchanged.
+- [`EXP-0029-two-stage-notification-lifecycle`](EXP-0029-two-stage-notification-lifecycle/report.md)
+  - deterministic early/actionable/terminal notification projection and dual
+  authorization gate. Status: **CONTRACT_READY_AWAITING_OPERATIONAL_GATE**;
+  Telegram is not wired and no external message is sent.

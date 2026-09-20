@@ -1,0 +1,84 @@
+{
+  "authority": "OFFLINE_SHADOW_ONLY",
+  "checks": {
+    "duplicate_early_suppressed": true,
+    "early_has_no_entry_instruction": true,
+    "missed_is_do_not_chase": true,
+    "no_external_send": true,
+    "only_actionable_may_instruct_entry": true,
+    "post_terminal_reopen_suppressed": true,
+    "telegram_mutation_disabled": true
+  },
+  "decisions": [
+    {
+      "authorization": "OPERATIONAL_GATE_CLOSED",
+      "case": "watchlist",
+      "disposition": "SHADOW_ONLY",
+      "do_not_chase": false,
+      "entry_instruction_allowed": false,
+      "phase": "EARLY",
+      "reason_code": "OPPORTUNITY_DEVELOPING",
+      "stage": "WATCHLIST"
+    },
+    {
+      "authorization": "NOT_APPLICABLE",
+      "case": "armed_duplicate",
+      "disposition": "SUPPRESS",
+      "do_not_chase": false,
+      "entry_instruction_allowed": false,
+      "phase": "EARLY",
+      "reason_code": "DUPLICATE_PHASE",
+      "stage": "ARMED"
+    },
+    {
+      "authorization": "OPERATIONAL_GATE_CLOSED",
+      "case": "actionable",
+      "disposition": "SHADOW_ONLY",
+      "do_not_chase": false,
+      "entry_instruction_allowed": true,
+      "phase": "ACTIONABLE",
+      "reason_code": "ENTRY_ACTIONABLE",
+      "stage": "ACTIONABLE"
+    },
+    {
+      "authorization": "OPERATIONAL_GATE_CLOSED",
+      "case": "missed",
+      "disposition": "SHADOW_ONLY",
+      "do_not_chase": true,
+      "entry_instruction_allowed": false,
+      "phase": "TERMINAL",
+      "reason_code": "DO_NOT_CHASE_MISSED",
+      "stage": "MISSED"
+    },
+    {
+      "authorization": "NOT_APPLICABLE",
+      "case": "unannounced_expiry",
+      "disposition": "SUPPRESS",
+      "do_not_chase": false,
+      "entry_instruction_allowed": false,
+      "phase": "TERMINAL",
+      "reason_code": "SILENT_TERMINAL_AUDIT_ONLY",
+      "stage": "EXPIRED"
+    },
+    {
+      "authorization": "NOT_APPLICABLE",
+      "case": "post_terminal_reopen",
+      "disposition": "SUPPRESS",
+      "do_not_chase": false,
+      "entry_instruction_allowed": false,
+      "phase": "ACTIONABLE",
+      "reason_code": "TERMINAL_ALREADY_RECORDED",
+      "stage": "ACTIONABLE"
+    }
+  ],
+  "experiment_id": "EXP-0029",
+  "external_messages_sent": 0,
+  "forward_checkpoint": {
+    "confirmations": 0,
+    "operational_ready": false,
+    "quote_capture_rate": null
+  },
+  "status": "CONTRACT_READY_AWAITING_OPERATIONAL_GATE",
+  "strategy_or_execution_changed": false,
+  "telegram_mutation_enabled": false
+}

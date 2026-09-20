@@ -66,6 +66,13 @@ from .opportunity import (
     OpportunityReason,
     OpportunityStage,
 )
+from .notification_lifecycle import (
+    LifecycleNotificationDecision,
+    NotificationAuthorization,
+    NotificationDisposition,
+    NotificationPhase,
+    NotificationReason,
+)
 from .htf_swing import HTFSignalProvenance, HTFSwingRejection, HTFSwingRejectReason
 from .htf_replay import HTFReplayOutcome, HTFTradeReplayResult
 from .htf_entry_path import HTFEntryPathAudit
@@ -205,6 +212,11 @@ __all__ = [
     "OpportunityAssessment",
     "OpportunityReason",
     "OpportunityStage",
+    "LifecycleNotificationDecision",
+    "NotificationAuthorization",
+    "NotificationDisposition",
+    "NotificationPhase",
+    "NotificationReason",
     "OrderStatus",
     "OrderType",
     "OrderBlock",

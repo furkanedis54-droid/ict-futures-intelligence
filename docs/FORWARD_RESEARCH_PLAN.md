@@ -157,10 +157,14 @@ challenger; promotion remains separately registered and forward-evidence-gated.
     gaps, and at most 10% recovered observations. The first checkpoint is
     correctly `COLLECTING_FORWARD_DEPENDENCE_PANEL`; no correlation/beta was
     estimated. The conservative one-cluster policy and all R caps remain active.
-22. **Two-stage Telegram delivery.** After operational validation, design
-    `WATCHLIST/ARMED` notice followed by `ACTIONABLE` confirmation. Explicitly
-    mark missed entries and avoid recurring blind limit-order signals. This
-    remains shadow/paper until separately approved.
+22. **Two-stage Telegram delivery - shadow contract implemented.** EXP-0029
+    projects `WATCHLIST/ARMED` into one idempotent early notice and permits an
+    entry instruction only at `ACTIONABLE`. `MISSED` is terminal and explicitly
+    says not to chase; invalidated/expired opportunities cannot reopen. External
+    delivery requires both the Step 15 operational gate (at least 30 genuine
+    forward confirmations and at least 90% quote capture) and a separate
+    Telegram-mutation enablement. Neither is bypassed: the current adapter is
+    untouched and the audit emits zero external messages.
 23. **TWAP decision.** Use accumulated forward depth and paper-fill evidence to
     decide whether TWAP is necessary for realistic intended size. If warranted,
     first implement deterministic paper slicing with duration, participation,

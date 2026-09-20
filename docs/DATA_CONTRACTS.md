@@ -249,6 +249,19 @@ order authority. Recovered bars remain explicitly distinguishable from live
 captures. Rolling correlation/beta research consumes them only after the
 separately registered readiness gate passes.
 
+## Two-stage notification decision contract
+
+`LifecycleNotificationDecision` is an immutable projection fact, not an order
+or fill. It records opportunity and policy identity, source opportunity stage,
+notification phase, disposition, typed reason, delivery authorization, UTC
+evaluation time, entry-instruction permission, and `do_not_chase` state.
+
+Only a non-suppressed `ACTIONABLE` decision may allow entry instructions.
+`MISSED` must exactly set `do_not_chase`. `SEND_EXTERNAL` requires explicit
+authorization; `SHADOW_ONLY` cannot claim authorization; and suppressed phases
+use `NOT_APPLICABLE`. Duplicate phases and post-terminal reopening are
+suppressed deterministically from prior recorded phase facts.
+
 ## Forward Shadow report contract
 
 `ForwardShadowReport` is a derived, schema-versioned, read-only representation

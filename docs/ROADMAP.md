@@ -223,3 +223,11 @@ the registered 60-symbol cohort and enforces a 90-day/three-window readiness
 gate before any rolling correlation or BTC-beta estimate. The first checkpoint
 is collecting with no model estimate; the static shared-beta cluster and every
 existing portfolio R cap remain authoritative.
+
+EXP-0029 now defines and tests the two-stage notification projection without
+wiring Telegram: one early `WATCHLIST/ARMED` phase, one entry-capable
+`ACTIONABLE` phase, and one non-reopenable terminal phase. `MISSED` is always
+`do_not_chase`. External sending remains closed until Step 15 reaches 30 real
+forward confirmations with at least 90% quote capture and Telegram mutation is
+separately enabled. The running shadow baseline and all trading decisions are
+unchanged.
