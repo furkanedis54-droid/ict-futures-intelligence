@@ -261,3 +261,13 @@ suppression, sequence-gap queries, snapshot recovery, terminal-state closure,
 and acknowledgement timeout without blind resubmission are deterministic and
 tested. The contract audit makes no external request and submits no order.
 Actual demo interaction remains separately authorization- and evidence-gated.
+
+EXP-0032 registers the Step 25 forward-edge readiness gate. It keeps playbooks
+and reference notionals separate, requires 50 genuinely forward closed trades,
+positive net expectancy, profit factor above one, bounded chronological
+drawdown, complete attribution, clean gap reconciliation, and a qualifying
+1x/2x/3x cost-stress tier. Its initial zero-sample result is correctly
+collecting and authorizes no edge claim. The parallel strategy-improvement
+protocol is documented in
+[`docs/STRATEGY_RESEARCH_PROGRAM.md`](STRATEGY_RESEARCH_PROGRAM.md); nominated
+features remain observation-only until separately registered evidence exists.

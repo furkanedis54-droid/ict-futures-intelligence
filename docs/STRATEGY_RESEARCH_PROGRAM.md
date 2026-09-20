@@ -1,0 +1,114 @@
+# Strategy Research Program
+
+Status: **candidate program; no production promotion authority**
+
+Last updated: **2026-09-21**
+
+## Objective
+
+Improve robust, cost-aware expectancy without replacing the ICT identity of
+the strategy, mining trade count, or changing the active forward baseline from
+already-observed outcomes. This program converts the completed EXP-0023 through
+EXP-0027 findings into forward-observable evidence before any challenger is
+allowed.
+
+## Evidence already available
+
+- EXP-0024 retained the causal H1 rejection entry route; CSD, iFVG, and their
+  controlled union did not pass every registered acceptance check.
+- EXP-0025 nominated Daily value-location alignment and high source-FVG
+  middle-body fraction only as metadata.
+- EXP-0026 nominated elevated H1 rejection-candle relative volume only as
+  metadata. It did not justify an absolute-volume threshold.
+- EXP-0027 established two different research identities. Its 6 trend-
+  continuation and 17 HTF-liquidity-reversal observations are too small and
+  already observed, so their outcomes cannot authorize a gate.
+
+## Research controls
+
+1. Maintain an append-only trial ledger containing the hypothesis, information
+   family, causal timestamp, frozen thresholds, tested variants, sample, costs,
+   and result. Related variants count as trials, including rejected variants.
+2. Use chronological, embargoed or purged evaluation whenever labels overlap
+   in time. Random folds are forbidden. Report stability by time block, symbol,
+   playbook, and core-60/extension-40 membership.
+3. Keep $1k, $10k, and $50k capacity tiers separate. Evaluate net results at
+   1x, 2x, and 3x registered costs; incomplete book visibility is not a fill.
+4. Treat session, liquidity, and volatility state first as diagnostics, not as
+   eligibility gates. Cryptocurrency liquidity and volatility have documented
+   intraday periodicity, so pooled averages can conceal unstable conditions.
+5. Never turn the best in-sample subgroup into a rule. A candidate must survive
+   a frozen out-of-sample comparison and then genuine forward observation.
+
+These controls respond directly to the documented risk of backtest overfitting
+and repeated strategy selection described by Bailey et al. in
+[The Probability of Backtest Overfitting](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2326253),
+the time-series leakage controls discussed in the
+[SMARTboost validation design](https://academic.oup.com/jfec/article/23/3/nbae028/7901240),
+and the importance of explicit trading-cost modeling in
+[Carrasco and Kon\u00e9](https://academic.oup.com/jfec/advance-article-abstract/doi/10.1093/jjfinec/nbad015/7176024).
+The session/regime diagnostic is motivated by documented crypto-market
+periodicity in
+[Periodicity in Cryptocurrency Volatility and Liquidity](https://arxiv.org/abs/2109.12142).
+
+## Ordered candidate queue
+
+### SR-01 — observation-only strategy metadata
+
+Persist, at the confirmation decision timestamp, the causal playbook identity,
+Daily value-location label, source-FVG middle-body fraction label, and H1
+relative-volume label. The contract must record provenance, availability time,
+quality, policy version, and the registered cohort. It may not alter candidate
+eligibility, score, risk, portfolio, execution, or notification decisions.
+
+### SR-02 — forward stratified attribution
+
+Once metadata coverage is complete enough, report outcomes separately for each
+playbook and one nominated label at a time. Include complement, sample size,
+symbol concentration, time-block stability, costs, drawdown, and near misses.
+No composite score is permitted.
+
+### SR-03 — one-variable challengers
+
+Only a label with consistent incremental evidence may enter a preregistered
+ablation. Prefer ranking or sizing research over a hard gate unless the feature
+expresses setup identity or safety. Compare the same setup population, stop,
+target, and cost assumptions.
+
+### SR-04 — playbook-specific baselines
+
+If sufficient forward samples confirm different behavior, evaluate trend
+continuation and HTF liquidity reversal independently. Do not pool their
+thresholds, expectancy, or promotion decisions.
+
+### SR-05 — regime and session stability
+
+Label causal session, spread/depth, and volatility conditions to locate
+fragility. Begin with observation and interaction diagnostics. A regime veto
+requires separate ablation evidence and must not be inferred from a small bad
+cluster.
+
+### SR-06 — selection-bias audit
+
+After multiple challengers exist, quantify the full trial count and selection
+risk. Use the trial ledger and a combinatorially symmetric or comparable
+time-ordered robustness analysis before calling any apparent winner stable.
+
+## Promotion gate
+
+A candidate can be proposed—not automatically promoted—only when all of the
+following are true:
+
+- its question and information family are non-redundant;
+- causal availability and prefix invariance are tested;
+- the hypothesis, thresholds, sample rules, costs, and decision rule were
+  frozen before the evaluation sample;
+- chronological out-of-sample results improve the registered objective without
+  unacceptable drawdown or frequency collapse;
+- the result is not dominated by one symbol, short interval, or capacity tier;
+- 2x and 3x cost stress and forward metadata evidence do not reverse it;
+- the user reviews the evidence before any baseline change.
+
+Failure is a retained research result, not a reason to retune the same sample.
+This program feeds the post-experiment planning gate; it does not pre-commit
+the later plan or grant live-order authority.

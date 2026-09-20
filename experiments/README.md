@@ -118,3 +118,7 @@ Versioned manifests and reports will live here after a baseline exists. Phase 0 
   sequence-gap and reconnect-snapshot contract audit. Status:
   **CONTRACT_READY_AWAITING_DEMO_AUTHORIZATION**; no external request or order
   was submitted.
+- [`EXP-0032-forward-edge-readiness`](EXP-0032-forward-edge-readiness/report.md)
+  - Step 25 forward-only edge and cost-stress readiness gate. Status:
+  **COLLECTING_FORWARD_EDGE_EVIDENCE**; the initial eligible closed sample is
+  zero, no notional tier passes, and no edge or production claim is authorized.

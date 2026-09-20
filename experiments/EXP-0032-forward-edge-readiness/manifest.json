@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0032",
+  "title": "Forward edge and cost-stress readiness gate",
+  "status": "PREREGISTERED_FORWARD_EVIDENCE_GATE",
+  "registered_at": "2026-09-20T21:27:00Z",
+  "authority": "OBSERVATION_ONLY",
+  "parent_experiments": ["EXP-0022C", "EXP-0027", "EXP-0030", "EXP-0031"],
+  "journal_path": "data/trade_journal.sqlite3",
+  "reference_notionals_usdt": [1000, 10000, 50000],
+  "cost_multipliers": [1, 2, 3],
+  "readiness": {
+    "minimum_closed_forward_trades": 50,
+    "minimum_net_expectancy_r": 0.0,
+    "minimum_profit_factor": 1.0,
+    "maximum_drawdown_r": 10.0,
+    "minimum_quote_capture_rate": 0.9,
+    "minimum_complete_cost_stress_fraction": 0.9,
+    "maximum_unrecovered_closed_bars": 0,
+    "require_complete_playbook_attribution": true
+  },
+  "cost_stress_acceptance": {
+    "one_x_positive_expectancy_and_pf_above_one": true,
+    "two_x_positive_expectancy_and_pf_above_one": true,
+    "three_x_non_negative_expectancy_and_pf_at_least_one": true,
+    "at_least_one_reference_notional_must_pass": true
+  },
+  "required_comparisons": [
+    "playbooks reported separately",
+    "portfolio approved versus vetoed branches",
+    "DIRECT_MARKET versus TWAP_CANDIDATE versus depth-veto branches by notional",
+    "core-60 versus extension-40 versus combined-100 once attribution exists"
+  ],
+  "invariants": [
+    "no profitability claim before every gate passes",
+    "no pooling of distinct playbooks or notional tiers",
+    "recovered operational facts remain attributable",
+    "vetoed candidates remain in shadow comparison",
+    "this report cannot change strategy, risk, portfolio, execution, Telegram, or order authority"
+  ]
+}

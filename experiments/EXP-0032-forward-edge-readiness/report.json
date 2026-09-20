@@ -1,0 +1,193 @@
+{
+  "active_decisions_changed": false,
+  "checks": {
+    "complete_playbook_attribution": false,
+    "cost_stress_tier_passes": false,
+    "maximum_drawdown": false,
+    "minimum_closed_forward_trades": false,
+    "minimum_quote_capture_rate": false,
+    "no_unrecovered_closed_bars": true,
+    "positive_net_expectancy": false,
+    "profit_factor_above_one": false
+  },
+  "confirmations": 0,
+  "cost_stress_by_notional": [
+    {
+      "complete_fraction": {
+        "1": null,
+        "2": null,
+        "3": null
+      },
+      "decision": "WAIT",
+      "multipliers": {
+        "1": {
+          "count": 0,
+          "expectancy_r": null,
+          "gross_gains_r": null,
+          "gross_losses_r": null,
+          "max_drawdown_r": null,
+          "net_r": null,
+          "profit_factor": null
+        },
+        "2": {
+          "count": 0,
+          "expectancy_r": null,
+          "gross_gains_r": null,
+          "gross_losses_r": null,
+          "max_drawdown_r": null,
+          "net_r": null,
+          "profit_factor": null
+        },
+        "3": {
+          "count": 0,
+          "expectancy_r": null,
+          "gross_gains_r": null,
+          "gross_losses_r": null,
+          "max_drawdown_r": null,
+          "net_r": null,
+          "profit_factor": null
+        }
+      },
+      "reference_notional_usdt": 1000.0
+    },
+    {
+      "complete_fraction": {
+        "1": null,
+        "2": null,
+        "3": null
+      },
+      "decision": "WAIT",
+      "multipliers": {
+        "1": {
+          "count": 0,
+          "expectancy_r": null,
+          "gross_gains_r": null,
+          "gross_losses_r": null,
+          "max_drawdown_r": null,
+          "net_r": null,
+          "profit_factor": null
+        },
+        "2": {
+          "count": 0,
+          "expectancy_r": null,
+          "gross_gains_r": null,
+          "gross_losses_r": null,
+          "max_drawdown_r": null,
+          "net_r": null,
+          "profit_factor": null
+        },
+        "3": {
+          "count": 0,
+          "expectancy_r": null,
+          "gross_gains_r": null,
+          "gross_losses_r": null,
+          "max_drawdown_r": null,
+          "net_r": null,
+          "profit_factor": null
+        }
+      },
+      "reference_notional_usdt": 10000.0
+    },
+    {
+      "complete_fraction": {
+        "1": null,
+        "2": null,
+        "3": null
+      },
+      "decision": "WAIT",
+      "multipliers": {
+        "1": {
+          "count": 0,
+          "expectancy_r": null,
+          "gross_gains_r": null,
+          "gross_losses_r": null,
+          "max_drawdown_r": null,
+          "net_r": null,
+          "profit_factor": null
+        },
+        "2": {
+          "count": 0,
+          "expectancy_r": null,
+          "gross_gains_r": null,
+          "gross_losses_r": null,
+          "max_drawdown_r": null,
+          "net_r": null,
+          "profit_factor": null
+        },
+        "3": {
+          "count": 0,
+          "expectancy_r": null,
+          "gross_gains_r": null,
+          "gross_losses_r": null,
+          "max_drawdown_r": null,
+          "net_r": null,
+          "profit_factor": null
+        }
+      },
+      "reference_notional_usdt": 50000.0
+    }
+  ],
+  "edge_claim_authorized": false,
+  "edge_evidence_gate_passed": false,
+  "experiment_id": "EXP-0032",
+  "generated_at": "2026-09-20T21:32:24.651581+00:00",
+  "joint_review_required": false,
+  "overall": {
+    "count": 0,
+    "expectancy_r": null,
+    "gross_gains_r": null,
+    "gross_losses_r": null,
+    "max_drawdown_r": null,
+    "net_r": null,
+    "profit_factor": null
+  },
+  "playbook_attribution": {
+    "attributed": 0,
+    "closed": 0
+  },
+  "playbooks": {},
+  "portfolio_comparison": {
+    "APPROVE": {
+      "count": 0,
+      "expectancy_r": null,
+      "gross_gains_r": null,
+      "gross_losses_r": null,
+      "max_drawdown_r": null,
+      "net_r": null,
+      "profit_factor": null
+    },
+    "UNRECORDED": {
+      "count": 0,
+      "expectancy_r": null,
+      "gross_gains_r": null,
+      "gross_losses_r": null,
+      "max_drawdown_r": null,
+      "net_r": null,
+      "profit_factor": null
+    },
+    "VETO": {
+      "count": 0,
+      "expectancy_r": null,
+      "gross_gains_r": null,
+      "gross_losses_r": null,
+      "max_drawdown_r": null,
+      "net_r": null,
+      "profit_factor": null
+    }
+  },
+  "quote_capture_rate": null,
+  "scheduling_comparison": [],
+  "schema_version": 1,
+  "status": "COLLECTING_FORWARD_EDGE_EVIDENCE",
+  "thresholds": {
+    "maximum_drawdown_r": 10.0,
+    "maximum_unrecovered_closed_bars": 0,
+    "minimum_closed_forward_trades": 50,
+    "minimum_complete_cost_stress_fraction": 0.9,
+    "minimum_net_expectancy_r": 0.0,
+    "minimum_profit_factor": 1.0,
+    "minimum_quote_capture_rate": 0.9,
+    "require_complete_playbook_attribution": true
+  },
+  "unrecovered_closed_bars": 0
+}

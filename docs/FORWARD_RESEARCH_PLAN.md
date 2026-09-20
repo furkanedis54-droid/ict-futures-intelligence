@@ -207,10 +207,17 @@ rewrite the active forward baseline.
     20 completed lifecycles, 100% acknowledgement capture, 100% final-state
     reconciliation, every registered failure/reconnect scenario, and zero blind
     resubmissions.
-25. **Forward edge evaluation.** Do not evaluate edge before at least 50 forward
-    closed trades. Promotion additionally requires positive net expectancy,
-    profit factor above 1, acceptable max drawdown, robustness under registered
-    cost stress, and comparison with and without portfolio/execution vetoes.
+25. **Forward edge evaluation — gate registered and collecting.** EXP-0032
+    reads only post-registration prospective facts and requires at least 50
+    closed forward trades, positive net expectancy, profit factor above 1,
+    no more than 10R chronological max drawdown, at least 90% quote capture,
+    complete playbook attribution, clean gap reconciliation, and a passing
+    notional-specific 1x/2x/3x cost-stress tier. Portfolio-approved, vetoed,
+    and execution-scheduling branches remain separately attributable. The
+    initial checkpoint correctly has zero eligible closed trades and makes no
+    edge claim. In parallel, [`STRATEGY_RESEARCH_PROGRAM.md`](STRATEGY_RESEARCH_PROGRAM.md)
+    defines the evidence controls and ordered observation-only candidate queue;
+    it cannot change the running baseline.
 26. **Limited live — explicit approval only.** Consider minimal risk only after
     all preceding gates pass, with a kill switch, exposure caps, reconciliation,
     and explicit user approval. No earlier step grants production authority.
@@ -218,7 +225,7 @@ rewrite the active forward baseline.
 ## Restart checkpoint
 
 On the next session, resume the active **Step 15 operational checkpoint** and
-the registered EXP-0028B/EXP-0030 collection gates. Keep the Step 14 report
+the registered EXP-0028B/EXP-0030/EXP-0032 collection gates. Keep the Step 14 report
 read-only and do not reinterpret recovered observations as live evidence.
 Before changing or restarting the collector, verify the exact running process
 and command line; do not assume a remembered PID is still valid. Preserve all

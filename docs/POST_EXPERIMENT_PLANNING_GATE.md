@@ -17,3 +17,8 @@ Until then, useful parallel work is limited to causal performance engineering,
 observability, deterministic replay, data-quality automation, documentation,
 and separately preregistered offline research. None of these lanes may mutate
 the frozen forward strategy or grant Telegram/order authority.
+
+The candidate strategy-improvement sequence and its anti-overfitting controls
+are maintained in [`STRATEGY_RESEARCH_PROGRAM.md`](STRATEGY_RESEARCH_PROGRAM.md).
+That queue supplies evidence to this gate; it does not predetermine the next
+plan or authorize a production feature.
