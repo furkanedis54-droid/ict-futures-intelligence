@@ -28,8 +28,9 @@ def create_app(runner: Any = None):
         raise RuntimeError("FastAPI is required for the web dashboard")
     app = FastAPI(title="ICT Kings Trading Intelligence")
     state = {"runner": runner, "task": None}
-    static = Path(__file__).resolve().parents[1] / "web" / "static" / "index.html"
-    app.mount("/static", StaticFiles(directory=str(static.parent)), name="static")
+    static_dir = Path(__file__).resolve().parents[1] / "web" / "static"
+    static = static_dir / "index.html"
+    app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
 
     @app.on_event("startup")
     async def start_live_runner() -> None:
@@ -54,6 +55,22 @@ def create_app(runner: Any = None):
             static.read_text(encoding="utf-8"),
             headers={"Cache-Control": "no-store, no-cache, must-revalidate"},
         )
+
+    @app.get("/forward")
+    async def forward_dashboard():
+        from fastapi.responses import HTMLResponse
+        return HTMLResponse(
+            (static_dir / "forward.html").read_text(encoding="utf-8"),
+            headers={"Cache-Control": "no-store, no-cache, must-revalidate"},
+        )
+
+    @app.get("/api/forward-shadow")
+    async def forward_shadow_report():
+        item = current_runner()
+        journal = getattr(item, "journal", None)
+        if journal is None or not hasattr(journal, "forward_shadow_report"):
+            return _empty_forward_shadow_report()
+        return journal.forward_shadow_report()
 
     @app.get("/api/status")
     async def status():
@@ -181,6 +198,17 @@ def create_app(runner: Any = None):
 def _empty_metrics() -> dict[str, float | int | None]:
     """Represent an empty journal without presenting illustrative results as real."""
     return {"win_rate": None, "profit_factor": None, "net_profit": None, "max_drawdown_pct": None, "total_trades": 0, "journal_signals": 0}
+
+
+def _empty_forward_shadow_report() -> dict[str, Any]:
+    """Keep the report honest when the app has no configured journal."""
+    from adapters.database import SQLiteTradeJournal
+
+    journal = SQLiteTradeJournal(":memory:")
+    try:
+        return journal.forward_shadow_report()
+    finally:
+        journal.close()
 
 
 def _notification_status(value: Any) -> str:

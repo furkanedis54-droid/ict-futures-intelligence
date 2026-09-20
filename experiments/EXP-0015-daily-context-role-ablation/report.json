@@ -1,0 +1,175 @@
+{
+  "decision": "DAILY_CONTEXT_QUALITY_ONLY is nominated for causal outcome replay, not production. Daily alignment remains visible as quality metadata and cannot add confidence twice.",
+  "experiment_id": "EXP-0015",
+  "generated_at": "2026-09-18T12:38:32.561208+03:00",
+  "reproducibility": {
+    "data_manifest_sha256": "c94608d9e09ce01428e4188620432a14b6c0717ad4c5b8d769ab887989ea25e5",
+    "git_dirty": true,
+    "git_revision": "028b014ed11775a139a8e5a677f909abd92d40f1"
+  },
+  "status": "NOMINATED_FOR_OUTCOME_REPLAY",
+  "variants": [
+    {
+      "cost_approved": 9,
+      "daily_context_is_hard_gate": true,
+      "daily_location_aligned_signals": 9,
+      "daily_trend_aligned_signals": 9,
+      "max_stop_cost_r": 0.22451428571428572,
+      "mean_stop_cost_r": 0.06210717593981052,
+      "median_stop_cost_r": 0.027576296296296297,
+      "portfolio_signals_per_year": 4.497178361739725,
+      "rejections": {
+        "DAILY_TREND_MISMATCH": 4317,
+        "INVALID_PRICE_GEOMETRY": 2,
+        "MSS_BODY_FRACTION_BELOW_MINIMUM": 109,
+        "MSS_BREAK_EXTENSION_BELOW_MINIMUM": 22,
+        "NO_1H_FVG": 2,
+        "NO_4H_MSS": 1344,
+        "NO_DAILY_TREND": 83,
+        "NO_DAILY_VALUE_RANGE": 11,
+        "OUTSIDE_DAILY_VALUE_ZONE": 1821,
+        "RR_BELOW_MINIMUM": 119
+      },
+      "signals": 9,
+      "symbols": [
+        {
+          "cost_approved": 2,
+          "daily_location_aligned_signals": 2,
+          "daily_trend_aligned_signals": 2,
+          "signals": 2,
+          "signals_per_year": 0.9993729692754945,
+          "symbol": "BTCUSDT"
+        },
+        {
+          "cost_approved": 1,
+          "daily_location_aligned_signals": 1,
+          "daily_trend_aligned_signals": 1,
+          "signals": 1,
+          "signals_per_year": 0.49968648463774723,
+          "symbol": "ETHUSDT"
+        },
+        {
+          "cost_approved": 1,
+          "daily_location_aligned_signals": 1,
+          "daily_trend_aligned_signals": 1,
+          "signals": 1,
+          "signals_per_year": 0.49968648463774723,
+          "symbol": "BNBUSDT"
+        },
+        {
+          "cost_approved": 0,
+          "daily_location_aligned_signals": 0,
+          "daily_trend_aligned_signals": 0,
+          "signals": 0,
+          "signals_per_year": 0.0,
+          "symbol": "SOLUSDT"
+        },
+        {
+          "cost_approved": 1,
+          "daily_location_aligned_signals": 1,
+          "daily_trend_aligned_signals": 1,
+          "signals": 1,
+          "signals_per_year": 0.49968648463774723,
+          "symbol": "XRPUSDT"
+        },
+        {
+          "cost_approved": 1,
+          "daily_location_aligned_signals": 1,
+          "daily_trend_aligned_signals": 1,
+          "signals": 1,
+          "signals_per_year": 0.49968648463774723,
+          "symbol": "DOGEUSDT"
+        },
+        {
+          "cost_approved": 3,
+          "daily_location_aligned_signals": 3,
+          "daily_trend_aligned_signals": 3,
+          "signals": 3,
+          "signals_per_year": 1.4990594539132416,
+          "symbol": "ADAUSDT"
+        }
+      ],
+      "variant": "STRICT_DAILY_GATES"
+    },
+    {
+      "cost_approved": 60,
+      "daily_context_is_hard_gate": false,
+      "daily_location_aligned_signals": 50,
+      "daily_trend_aligned_signals": 15,
+      "max_stop_cost_r": 0.9019529411764706,
+      "mean_stop_cost_r": 0.08267233020424954,
+      "median_stop_cost_r": 0.03177984496124031,
+      "portfolio_signals_per_year": 31.480248532178074,
+      "rejections": {
+        "DUPLICATE_ENTRY_SUPERSEDED": 22,
+        "INVALID_PRICE_GEOMETRY": 14,
+        "MSS_BODY_FRACTION_BELOW_MINIMUM": 463,
+        "MSS_BREAK_EXTENSION_BELOW_MINIMUM": 107,
+        "NO_1H_FVG": 8,
+        "NO_4H_MSS": 6587,
+        "NO_EXTERNAL_TARGET": 7,
+        "RR_BELOW_MINIMUM": 568
+      },
+      "signals": 63,
+      "symbols": [
+        {
+          "cost_approved": 9,
+          "daily_location_aligned_signals": 8,
+          "daily_trend_aligned_signals": 2,
+          "signals": 10,
+          "signals_per_year": 4.996864846377472,
+          "symbol": "BTCUSDT"
+        },
+        {
+          "cost_approved": 7,
+          "daily_location_aligned_signals": 6,
+          "daily_trend_aligned_signals": 2,
+          "signals": 7,
+          "signals_per_year": 3.4978053924642305,
+          "symbol": "ETHUSDT"
+        },
+        {
+          "cost_approved": 8,
+          "daily_location_aligned_signals": 7,
+          "daily_trend_aligned_signals": 1,
+          "signals": 8,
+          "signals_per_year": 3.997491877101978,
+          "symbol": "BNBUSDT"
+        },
+        {
+          "cost_approved": 12,
+          "daily_location_aligned_signals": 8,
+          "daily_trend_aligned_signals": 2,
+          "signals": 13,
+          "signals_per_year": 6.495924300290714,
+          "symbol": "SOLUSDT"
+        },
+        {
+          "cost_approved": 8,
+          "daily_location_aligned_signals": 7,
+          "daily_trend_aligned_signals": 3,
+          "signals": 9,
+          "signals_per_year": 4.497178361739725,
+          "symbol": "XRPUSDT"
+        },
+        {
+          "cost_approved": 8,
+          "daily_location_aligned_signals": 7,
+          "daily_trend_aligned_signals": 1,
+          "signals": 8,
+          "signals_per_year": 3.997491877101978,
+          "symbol": "DOGEUSDT"
+        },
+        {
+          "cost_approved": 8,
+          "daily_location_aligned_signals": 7,
+          "daily_trend_aligned_signals": 4,
+          "signals": 8,
+          "signals_per_year": 3.997491877101978,
+          "symbol": "ADAUSDT"
+        }
+      ],
+      "variant": "DAILY_CONTEXT_QUALITY_ONLY"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0024",
+  "title": "Causal entry-route ablation on the frozen strong-reclaim setup population",
+  "status": "PREREGISTERED_NOT_RUN",
+  "registered_at": "2026-09-20T06:10:00Z",
+  "prerun_amendment": {
+    "amended_at": "2026-09-20T06:25:00Z",
+    "reason": "Corrected a direction contradiction before implementation or result generation: an iFVG aligned to the base setup must originate from an opposite-direction FVG that is closed through in the setup direction.",
+    "results_seen_before_amendment": false
+  },
+  "authority": "OFFLINE_RESEARCH_ONLY",
+  "parent_experiments": ["EXP-0020", "EXP-0021", "EXP-0023"],
+  "datasets_manifest": "experiments/EXP-0014-htf-multi-asset-density/manifest.json",
+  "baseline_reference_report": "experiments/EXP-0021-h1-retrace-confirmation/report.json",
+  "hypothesis": "A causally confirmed CSD or iFVG route may improve entry timing on the identical frozen 4H strong-reclaim setup population without stacking correlated delivery signals or weakening structural identity.",
+  "base_population": {
+    "policy": "EXP-0020 STRONG_RECLAIM_0_50",
+    "daily_context": "QUALITY_ONLY",
+    "four_hour_identity": "liquidity sweep, reclaim ratio >= 0.50, same-direction displaced MSS",
+    "entry_location": "first direction-compatible 1H FVG after MSS",
+    "structural_stop": "frozen sweep extreme",
+    "target": "frozen eligible Daily external swing",
+    "validity_hours": 24
+  },
+  "variants": {
+    "H1_REJECTION_BASELINE": {
+      "definition": "Existing EXP-0021 first later closed 1H candle that touches the frozen entry and closes back in trade direction.",
+      "fill": "confirmation close"
+    },
+    "CSD_CONFIRMATION": {
+      "definition": "Causal operational CSD definition in definitions.md; no claim that the label exhausts discretionary ICT interpretation.",
+      "fill": "confirmation close"
+    },
+    "IFVG_CONFIRMATION": {
+      "definition": "Causal opposite-direction FVG inversion and later retest definition in definitions.md.",
+      "fill": "retest-confirmation close"
+    },
+    "CONTROLLED_UNION": {
+      "definition": "Earliest causally available valid confirmation among the three routes; one trade maximum per base setup with deterministic tie order.",
+      "fill": "winning route confirmation close"
+    }
+  },
+  "frozen_execution": {
+    "commission_rate": "0.0004",
+    "slippage_rate": "0",
+    "minimum_rr_after_confirmation": 1.5,
+    "same_bar_structural_stop_has_priority": true,
+    "cost_policy": "exp0022-entry-economics-v1"
+  },
+  "reporting": [
+    "base setup count and route eligibility funnel",
+    "closed-trade retention versus H1 rejection baseline",
+    "net expectancy R, profit factor and chronological max drawdown",
+    "first-half and second-half results",
+    "route overlap matrix and controlled-union winning route",
+    "reason-coded pending, invalidated, expired and RR/cost rejections"
+  ],
+  "acceptance": {
+    "minimum_closed_trade_retention_vs_rejection": 0.4,
+    "minimum_net_expectancy_r": 0.0,
+    "minimum_profit_factor": 1.0,
+    "require_expectancy_improvement": true,
+    "require_profit_factor_improvement": true,
+    "require_drawdown_improvement": true,
+    "require_second_half_not_worse": true,
+    "winner_order": "highest net expectancy R, then highest profit factor, then lowest max drawdown, then lexical route name"
+  },
+  "decision_rule": "This run may reject routes or nominate at most one challenger definition. It cannot modify EXP-0022B, production, Telegram, risk, portfolio, or execution behavior. Any nomination requires a separately registered forward challenger after the operational gate.",
+  "limitations": [
+    "The seven-symbol historical dataset and parent setup have already been observed; results are development evidence, not pristine OOS proof.",
+    "Closed 1H OHLC cannot reveal intrabar event order; structural invalidation receives conservative priority.",
+    "CSD and iFVG are explicit machine-operational definitions and may be narrower than discretionary chart interpretation.",
+    "No route parameter or lookback may be tuned after results are viewed."
+  ]
+}

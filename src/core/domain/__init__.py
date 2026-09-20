@@ -1,8 +1,81 @@
 """Immutable domain contracts."""
 
 from .contracts import Candlestick, DataValidationResult
+from .alpha import ALPHA_STAGE, AlphaQualityPolicy, AlphaQualityRejection, AlphaReason
 from .backtest import BacktestResult, PerformanceMetrics
 from .execution import Order, OrderStatus, OrderType
+from .exit_plan import (
+    ExitPlan,
+    ExitPolicy,
+    ExitPolicyReport,
+    ExitTradeResult,
+    TargetLevel,
+    TargetType,
+)
+from .entry_audit import EntryPathAudit, IntrabarOutcome, StopPathClass
+from .entry_confirmation import EntryConfirmationResult, EntryConfirmationStatus
+from .entry_route import EntryRoute, EntryRouteResult, EntryRouteStatus
+from .pd_array_quality import (
+    DailyValueLocation,
+    FVGBodyBand,
+    FVGWidthBand,
+    PDArrayQualityObservation,
+)
+from .participation import ParticipationObservation, RelativeVolumeBand
+from .market_delivery import (
+    L1ExecutionSnapshot,
+    MarketDeliveryAssessment,
+    MarketDeliveryReason,
+)
+from .market_depth import BookWalkEstimate, DepthExecutionSnapshot, DepthLevel
+from .cost_stress import (
+    CostStressContext,
+    CostStressResult,
+    CostStressStatus,
+)
+from .collection_gap import CollectionDataGap, CollectionGapStatus
+from .paper_execution import (
+    PaperOrderEvent,
+    PaperOrderReason,
+    PaperOrderStatus,
+)
+from .portfolio_risk import (
+    PortfolioExposure,
+    PortfolioRiskDecision,
+    PortfolioRiskReason,
+    PortfolioRiskVerdict,
+)
+from .execution_scheduling import (
+    ExecutionSchedulingDecision,
+    SchedulingReason,
+    SchedulingVerdict,
+)
+from .shadow_trade import (
+    HTFShadowTradeObservation,
+    HTFShadowTradePlan,
+    ShadowTradeOutcome,
+)
+from .opportunity import (
+    OpportunityAssessment,
+    OpportunityReason,
+    OpportunityStage,
+)
+from .htf_swing import HTFSignalProvenance, HTFSwingRejection, HTFSwingRejectReason
+from .htf_replay import HTFReplayOutcome, HTFTradeReplayResult
+from .htf_entry_path import HTFEntryPathAudit
+from .trade_management import (
+    ManagedTradeResult,
+    ManagementAction,
+    TradeManagementPolicy,
+    TradeManagementReport,
+)
+from .order_lifecycle import (
+    OrderLifecycleReason,
+    PendingOrderExpiry,
+    PendingOrderInvalidation,
+    PendingOrderLifecyclePolicy,
+    StructuralFreshnessPolicy,
+)
 from .imbalance import (
     BreakerBlock,
     BreakerStatus,
@@ -27,7 +100,7 @@ from .portfolio import (
     PositionStatus,
     PortfolioState,
 )
-from .signal import SignalSide, SignalStatus, TradeSignal
+from .signal import EntryPolicy, SignalSide, SignalStatus, TradeSignal, trade_signal_id
 from .structure import (
     DealingRange,
     MarketTrend,
@@ -40,6 +113,10 @@ from .structure import (
 
 __all__ = [
     "Candlestick",
+    "ALPHA_STAGE",
+    "AlphaQualityPolicy",
+    "AlphaQualityRejection",
+    "AlphaReason",
     "BreakerBlock",
     "BreakerStatus",
     "BreakerType",
@@ -49,7 +126,55 @@ __all__ = [
     "FVGStatus",
     "FVGType",
     "FairValueGap",
+    "ExitPlan",
+    "ExitPolicy",
+    "ExitPolicyReport",
+    "ExitTradeResult",
+    "EntryPathAudit",
+    "EntryConfirmationResult",
+    "EntryConfirmationStatus",
+    "EntryRoute",
+    "EntryRouteResult",
+    "EntryRouteStatus",
+    "DailyValueLocation",
+    "FVGBodyBand",
+    "FVGWidthBand",
+    "PDArrayQualityObservation",
+    "ParticipationObservation",
+    "RelativeVolumeBand",
+    "EntryPolicy",
+    "MarketDeliveryAssessment",
+    "MarketDeliveryReason",
+    "L1ExecutionSnapshot",
+    "BookWalkEstimate",
+    "DepthExecutionSnapshot",
+    "DepthLevel",
+    "CostStressContext",
+    "CostStressResult",
+    "CostStressStatus",
+    "CollectionDataGap",
+    "CollectionGapStatus",
+    "PaperOrderEvent",
+    "PaperOrderReason",
+    "PaperOrderStatus",
+    "PortfolioExposure",
+    "PortfolioRiskDecision",
+    "PortfolioRiskReason",
+    "PortfolioRiskVerdict",
+    "ExecutionSchedulingDecision",
+    "SchedulingReason",
+    "SchedulingVerdict",
+    "HTFShadowTradeObservation",
+    "HTFShadowTradePlan",
+    "ShadowTradeOutcome",
     "LiquidityPool",
+    "IntrabarOutcome",
+    "HTFSwingRejection",
+    "HTFSwingRejectReason",
+    "HTFSignalProvenance",
+    "HTFReplayOutcome",
+    "HTFTradeReplayResult",
+    "HTFEntryPathAudit",
     "LiquiditySweep",
     "LiquidityType",
     "PoolStatus",
@@ -61,9 +186,14 @@ __all__ = [
     "SignalSide",
     "SignalStatus",
     "MarketTrend",
+    "ManagedTradeResult",
+    "ManagementAction",
     "OBStatus",
     "OBType",
     "Order",
+    "OpportunityAssessment",
+    "OpportunityReason",
+    "OpportunityStage",
     "OrderStatus",
     "OrderType",
     "OrderBlock",
@@ -71,7 +201,18 @@ __all__ = [
     "StructureBreakType",
     "StructureLevel",
     "SwingPoint",
+    "StopPathClass",
+    "OrderLifecycleReason",
+    "PendingOrderExpiry",
+    "PendingOrderInvalidation",
+    "PendingOrderLifecyclePolicy",
+    "StructuralFreshnessPolicy",
     "SwingType",
     "SweepType",
+    "TargetLevel",
+    "TargetType",
+    "TradeManagementPolicy",
+    "TradeManagementReport",
     "TradeSignal",
+    "trade_signal_id",
 ]

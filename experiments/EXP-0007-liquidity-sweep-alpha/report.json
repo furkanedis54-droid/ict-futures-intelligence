@@ -1,0 +1,3729 @@
+{
+  "data_integrity": {
+    "development_1m_rows": 87822,
+    "parent_15m_exact_matches": 5759,
+    "parent_15m_rows": 5759
+  },
+  "experiment_id": "EXP-0007",
+  "generated_at": "2026-09-18T10:27:26.315746+03:00",
+  "interpretation": "Sealed-forward nominees: STRONG_RECLAIM. This known window is diagnostic and does not authorize production.",
+  "oos_window": {
+    "end": "2026-09-17T03:15:00+00:00",
+    "start": "2026-08-30T03:30:00+00:00"
+  },
+  "reproducibility": {
+    "git_dirty": true,
+    "git_revision": "028b014ed11775a139a8e5a677f909abd92d40f1",
+    "htf_1h_sha256": "102b2b8cdf5faaa4d1d9602417bc68b81bffd6ea6d5134d79944bda446b69f3b",
+    "implementation_sha256": "c6b9489c1b64e641435c6844cf46f9d3b46a2f6778fca02841ae19773ddaadcd",
+    "intrabar_1m_sha256": "8a5fd370da657ff23ff4f7c17e9c204575a1ca85eae7c9b694837e53a3d36ec9",
+    "parent_15m_sha256": "2aad659da25768e6a92cbc96b2d88d01d23ede47d3499ea18aa3f362e9153d8a"
+  },
+  "sealed_forward_nominees": [
+    "STRONG_RECLAIM"
+  ],
+  "sealed_forward_oos": {
+    "reserved_1m_rows": 1457,
+    "start": "2026-09-17T03:30:00+00:00"
+  },
+  "status": "DIAGNOSTIC_ONLY",
+  "variants": [
+    {
+      "full_history": {
+        "alpha_rejections": 0,
+        "cost_rejections": 66,
+        "diagnostics": {
+          "alpha_filtered": 0,
+          "cost_filtered": 66,
+          "entry_bar_stop_ambiguities": 11,
+          "htf_filtered": 94,
+          "liquidity_sweeps": 1479,
+          "mss_events": 275,
+          "pending_order_expired": 0,
+          "pending_order_invalidated": 0,
+          "raw_po3_signals": 2059,
+          "rr_filtered": 1658,
+          "stop_filtered": 1,
+          "swing_highs": 783,
+          "swing_lows": 772
+        },
+        "filled_signals": 36,
+        "generated_signals": 50
+      },
+      "name": "ALPHA_BASELINE",
+      "oos": {
+        "alpha_rejections": 0,
+        "alpha_rejections_by_reason": {},
+        "max_drawdown_r": 6.888239386478664,
+        "median_mae_r": 1.0274741955069482,
+        "median_mfe_r": 1.6121794871794872,
+        "median_minutes_to_entry": 320,
+        "net_expectancy_r": -0.44026060467981737,
+        "net_r": -5.723387860837626,
+        "path_counts": {
+          "FAST_STOP_NO_MFE": 1,
+          "STOP_AFTER_LOW_MFE": 4,
+          "STOP_AFTER_USEFUL_MFE": 3,
+          "TARGET_REACHED": 4,
+          "UNRESOLVED_INTRAMINUTE": 1
+        },
+        "profit_factor": 0.48406862232816084,
+        "trade_count": 13
+      },
+      "oos_alpha_rejection_records": [],
+      "policy_version": "alpha-quality-baseline-v1",
+      "rules": {
+        "require_mss_displacement": false,
+        "require_strong_sweep_reclaim": false
+      },
+      "versus_baseline": {
+        "expectancy_r_delta": 0.0,
+        "max_drawdown_r_delta": 0.0,
+        "trade_count_delta": 0
+      }
+    },
+    {
+      "full_history": {
+        "alpha_rejections": 482,
+        "cost_rejections": 47,
+        "diagnostics": {
+          "alpha_filtered": 482,
+          "cost_filtered": 47,
+          "entry_bar_stop_ambiguities": 9,
+          "htf_filtered": 77,
+          "liquidity_sweeps": 1479,
+          "mss_events": 275,
+          "pending_order_expired": 0,
+          "pending_order_invalidated": 0,
+          "raw_po3_signals": 1491,
+          "rr_filtered": 1198,
+          "stop_filtered": 1,
+          "swing_highs": 783,
+          "swing_lows": 772
+        },
+        "filled_signals": 32,
+        "generated_signals": 41
+      },
+      "name": "STRONG_RECLAIM",
+      "oos": {
+        "alpha_rejections": 153,
+        "alpha_rejections_by_reason": {
+          "SWEEP_RECLAIM_BELOW_MINIMUM": 153
+        },
+        "max_drawdown_r": 5.487039321307752,
+        "median_mae_r": 1.0274741955069482,
+        "median_mfe_r": 1.6121794871794872,
+        "median_minutes_to_entry": 324,
+        "net_expectancy_r": -0.3971265182656968,
+        "net_r": -4.368391700922665,
+        "path_counts": {
+          "STOP_AFTER_LOW_MFE": 3,
+          "STOP_AFTER_USEFUL_MFE": 4,
+          "TARGET_REACHED": 3,
+          "UNRESOLVED_INTRAMINUTE": 1
+        },
+        "profit_factor": 0.48087417098313334,
+        "trade_count": 11
+      },
+      "oos_alpha_rejection_records": [
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-30T03:30:00+00:00:SSL_SWEEP:78147.17",
+          "decision_time": "2026-08-30T03:30:00+00:00",
+          "observed_value": 0.25659029317570264,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-30T07:30:00+00:00:BSL_SWEEP:78233.7",
+          "decision_time": "2026-08-30T07:30:00+00:00",
+          "observed_value": 0.16584491259513562,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-30T09:30:00+00:00:SSL_SWEEP:77990.0",
+          "decision_time": "2026-08-30T09:30:00+00:00",
+          "observed_value": 0.4124999999985448,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-30T10:45:00+00:00:SSL_SWEEP:78106.07",
+          "decision_time": "2026-08-30T10:45:00+00:00",
+          "observed_value": 0.11467808097007694,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-30T11:45:00+00:00:BSL_SWEEP:78207.22",
+          "decision_time": "2026-08-30T11:45:00+00:00",
+          "observed_value": 0.4692351926396645,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-30T17:30:00+00:00:BSL_SWEEP:78966.76",
+          "decision_time": "2026-08-30T17:30:00+00:00",
+          "observed_value": 0.1234591224672844,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-30T21:30:00+00:00:SSL_SWEEP:78626.0",
+          "decision_time": "2026-08-30T21:30:00+00:00",
+          "observed_value": 0.12,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-31T00:00:00+00:00:SSL_SWEEP:77487.73",
+          "decision_time": "2026-08-31T00:00:00+00:00",
+          "observed_value": 0.3983146412974508,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-31T00:00:00+00:00:SSL_SWEEP:77506.63",
+          "decision_time": "2026-08-31T00:00:00+00:00",
+          "observed_value": 0.3461500503325775,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-31T00:30:00+00:00:SSL_SWEEP:77896.0",
+          "decision_time": "2026-08-31T00:30:00+00:00",
+          "observed_value": 0.030436272270453906,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-31T05:30:00+00:00:BSL_SWEEP:78000.0",
+          "decision_time": "2026-08-31T05:30:00+00:00",
+          "observed_value": 0.007398902921313312,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-31T07:15:00+00:00:SSL_SWEEP:78117.11",
+          "decision_time": "2026-08-31T07:15:00+00:00",
+          "observed_value": 0.12984356197343971,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-31T07:45:00+00:00:SSL_SWEEP:78229.82",
+          "decision_time": "2026-08-31T07:45:00+00:00",
+          "observed_value": 0.4016892555489233,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-31T08:15:00+00:00:BSL_SWEEP:78185.89",
+          "decision_time": "2026-08-31T08:15:00+00:00",
+          "observed_value": 0.17356893060919495,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-31T08:45:00+00:00:SSL_SWEEP:78280.0",
+          "decision_time": "2026-08-31T08:45:00+00:00",
+          "observed_value": 0.21721958925750645,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-31T12:45:00+00:00:SSL_SWEEP:77864.16",
+          "decision_time": "2026-08-31T12:45:00+00:00",
+          "observed_value": 0.11315566835867734,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-31T14:00:00+00:00:BSL_SWEEP:77872.0",
+          "decision_time": "2026-08-31T14:00:00+00:00",
+          "observed_value": 0.024521276595747776,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-31T14:45:00+00:00:BSL_SWEEP:78543.86",
+          "decision_time": "2026-08-31T14:45:00+00:00",
+          "observed_value": 0.18639921722112054,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-31T15:45:00+00:00:BSL_SWEEP:78732.0",
+          "decision_time": "2026-08-31T15:45:00+00:00",
+          "observed_value": 0.30501089324622604,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-31T16:45:00+00:00:SSL_SWEEP:78721.98",
+          "decision_time": "2026-08-31T16:45:00+00:00",
+          "observed_value": 0.028605991603245628,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-31T17:30:00+00:00:SSL_SWEEP:78524.0",
+          "decision_time": "2026-08-31T17:30:00+00:00",
+          "observed_value": 0.3419999999998254,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-31T17:45:00+00:00:BSL_SWEEP:78931.49",
+          "decision_time": "2026-08-31T17:45:00+00:00",
+          "observed_value": 0.2281317189091836,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-31T20:45:00+00:00:BSL_SWEEP:78884.48",
+          "decision_time": "2026-08-31T20:45:00+00:00",
+          "observed_value": 0.012210012210055871,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-31T20:45:00+00:00:SSL_SWEEP:78851.93",
+          "decision_time": "2026-08-31T20:45:00+00:00",
+          "observed_value": 0.4696050880048301,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-01T00:15:00+00:00:SSL_SWEEP:78732.22",
+          "decision_time": "2026-09-01T00:15:00+00:00",
+          "observed_value": 0.13229937727648877,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-01T06:15:00+00:00:BSL_SWEEP:79071.12",
+          "decision_time": "2026-09-01T06:15:00+00:00",
+          "observed_value": 0.3718196013593483,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-01T15:00:00+00:00:BSL_SWEEP:78202.52",
+          "decision_time": "2026-09-01T15:00:00+00:00",
+          "observed_value": 0.1559057251219048,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-01T18:30:00+00:00:SSL_SWEEP:77000.0",
+          "decision_time": "2026-09-01T18:30:00+00:00",
+          "observed_value": 0.2175285171102905,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-01T18:45:00+00:00:BSL_SWEEP:76654.78",
+          "decision_time": "2026-09-01T18:45:00+00:00",
+          "observed_value": 0.16645263473311048,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-01T19:30:00+00:00:SSL_SWEEP:77318.0",
+          "decision_time": "2026-09-01T19:30:00+00:00",
+          "observed_value": 0.24694444444442828,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-02T02:00:00+00:00:SSL_SWEEP:76920.36",
+          "decision_time": "2026-09-02T02:00:00+00:00",
+          "observed_value": 0.49692886863478364,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-02T05:30:00+00:00:SSL_SWEEP:77727.61",
+          "decision_time": "2026-09-02T05:30:00+00:00",
+          "observed_value": 0.13457167489614175,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-02T13:45:00+00:00:SSL_SWEEP:77294.56",
+          "decision_time": "2026-09-02T13:45:00+00:00",
+          "observed_value": 0.13007049405579307,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-02T16:30:00+00:00:BSL_SWEEP:77490.0",
+          "decision_time": "2026-09-02T16:30:00+00:00",
+          "observed_value": 0.2823913043477818,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-02T16:30:00+00:00:SSL_SWEEP:77462.0",
+          "decision_time": "2026-09-02T16:30:00+00:00",
+          "observed_value": 0.015617751662317374,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-02T20:15:00+00:00:BSL_SWEEP:77416.0",
+          "decision_time": "2026-09-02T20:15:00+00:00",
+          "observed_value": 0.4968269230769063,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-03T01:45:00+00:00:BSL_SWEEP:77394.0",
+          "decision_time": "2026-09-03T01:45:00+00:00",
+          "observed_value": 0.28488219895286654,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-03T02:45:00+00:00:BSL_SWEEP:77792.0",
+          "decision_time": "2026-09-03T02:45:00+00:00",
+          "observed_value": 0.18287037037037038,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-03T03:30:00+00:00:BSL_SWEEP:77765.99",
+          "decision_time": "2026-09-03T03:30:00+00:00",
+          "observed_value": 0.14025085518819377,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-03T04:30:00+00:00:BSL_SWEEP:77582.0",
+          "decision_time": "2026-09-03T04:30:00+00:00",
+          "observed_value": 0.07697368421060291,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-03T07:45:00+00:00:BSL_SWEEP:77900.0",
+          "decision_time": "2026-09-03T07:45:00+00:00",
+          "observed_value": 0.0,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-03T10:30:00+00:00:SSL_SWEEP:77600.0",
+          "decision_time": "2026-09-03T10:30:00+00:00",
+          "observed_value": 0.43440437771860013,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-03T19:15:00+00:00:BSL_SWEEP:81333.33",
+          "decision_time": "2026-09-03T19:15:00+00:00",
+          "observed_value": 0.434799621743233,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-04T02:00:00+00:00:SSL_SWEEP:80904.0",
+          "decision_time": "2026-09-04T02:00:00+00:00",
+          "observed_value": 0.4938662140266528,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-04T02:00:00+00:00:SSL_SWEEP:80905.05",
+          "decision_time": "2026-09-04T02:00:00+00:00",
+          "observed_value": 0.481861319454999,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-04T06:45:00+00:00:SSL_SWEEP:80806.0",
+          "decision_time": "2026-09-04T06:45:00+00:00",
+          "observed_value": 0.17973280639201708,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-04T10:15:00+00:00:BSL_SWEEP:80966.75",
+          "decision_time": "2026-09-04T10:15:00+00:00",
+          "observed_value": 0.017551669316341886,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-04T12:45:00+00:00:BSL_SWEEP:79999.0",
+          "decision_time": "2026-09-04T12:45:00+00:00",
+          "observed_value": 0.23340790454884414,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-04T12:45:00+00:00:BSL_SWEEP:80060.01",
+          "decision_time": "2026-09-04T12:45:00+00:00",
+          "observed_value": 0.2921975952937079,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-04T13:15:00+00:00:BSL_SWEEP:79250.0",
+          "decision_time": "2026-09-04T13:15:00+00:00",
+          "observed_value": 0.047938437584198294,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-04T14:45:00+00:00:SSL_SWEEP:79000.0",
+          "decision_time": "2026-09-04T14:45:00+00:00",
+          "observed_value": 0.2743113681327301,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-04T20:15:00+00:00:BSL_SWEEP:79819.99",
+          "decision_time": "2026-09-04T20:15:00+00:00",
+          "observed_value": 0.10436432637594605,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-05T02:15:00+00:00:SSL_SWEEP:79550.75",
+          "decision_time": "2026-09-05T02:15:00+00:00",
+          "observed_value": 0.16872532790016803,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-05T08:00:00+00:00:BSL_SWEEP:79715.72",
+          "decision_time": "2026-09-05T08:00:00+00:00",
+          "observed_value": 0.12078003774364605,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-05T12:45:00+00:00:BSL_SWEEP:79735.97",
+          "decision_time": "2026-09-05T12:45:00+00:00",
+          "observed_value": 0.23823297396786614,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-05T14:00:00+00:00:SSL_SWEEP:79593.92",
+          "decision_time": "2026-09-05T14:00:00+00:00",
+          "observed_value": 0.41180150125111253,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-05T19:45:00+00:00:BSL_SWEEP:79862.15",
+          "decision_time": "2026-09-05T19:45:00+00:00",
+          "observed_value": 0.062425301093990464,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-05T19:45:00+00:00:BSL_SWEEP:79877.07",
+          "decision_time": "2026-09-05T19:45:00+00:00",
+          "observed_value": 0.23132658497611533,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-06T09:45:00+00:00:BSL_SWEEP:79889.99",
+          "decision_time": "2026-09-06T09:45:00+00:00",
+          "observed_value": 0.3393660633937017,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-06T14:45:00+00:00:SSL_SWEEP:79577.0",
+          "decision_time": "2026-09-06T14:45:00+00:00",
+          "observed_value": 0.41040697674416576,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-06T16:45:00+00:00:BSL_SWEEP:79734.59",
+          "decision_time": "2026-09-06T16:45:00+00:00",
+          "observed_value": 0.27912857420716386,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-06T22:15:00+00:00:BSL_SWEEP:79773.88",
+          "decision_time": "2026-09-06T22:15:00+00:00",
+          "observed_value": 0.1206997425696517,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-06T22:15:00+00:00:BSL_SWEEP:79786.0",
+          "decision_time": "2026-09-06T22:15:00+00:00",
+          "observed_value": 0.20623425692694836,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-06T22:30:00+00:00:SSL_SWEEP:79776.59",
+          "decision_time": "2026-09-06T22:30:00+00:00",
+          "observed_value": 0.36595908915478526,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-06T23:15:00+00:00:BSL_SWEEP:80200.0",
+          "decision_time": "2026-09-06T23:15:00+00:00",
+          "observed_value": 0.054737810487594483,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-07T01:15:00+00:00:BSL_SWEEP:80034.0",
+          "decision_time": "2026-09-07T01:15:00+00:00",
+          "observed_value": 0.3596110766884225,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-07T04:15:00+00:00:SSL_SWEEP:79647.04",
+          "decision_time": "2026-09-07T04:15:00+00:00",
+          "observed_value": 0.40036880355796056,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-07T07:45:00+00:00:SSL_SWEEP:79233.0",
+          "decision_time": "2026-09-07T07:45:00+00:00",
+          "observed_value": 0.2199223803363574,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-07T13:45:00+00:00:SSL_SWEEP:79374.0",
+          "decision_time": "2026-09-07T13:45:00+00:00",
+          "observed_value": 0.017973856209244868,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-07T15:45:00+00:00:BSL_SWEEP:78782.75",
+          "decision_time": "2026-09-07T15:45:00+00:00",
+          "observed_value": 0.025194029850753218,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-07T20:15:00+00:00:BSL_SWEEP:79244.0",
+          "decision_time": "2026-09-07T20:15:00+00:00",
+          "observed_value": 0.04797243572757304,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-07T20:15:00+00:00:BSL_SWEEP:79276.94",
+          "decision_time": "2026-09-07T20:15:00+00:00",
+          "observed_value": 0.34056619766069635,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-08T00:45:00+00:00:SSL_SWEEP:79168.01",
+          "decision_time": "2026-09-08T00:45:00+00:00",
+          "observed_value": 0.27103665148562434,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-08T01:30:00+00:00:BSL_SWEEP:79419.17",
+          "decision_time": "2026-09-08T01:30:00+00:00",
+          "observed_value": 0.4825700615172772,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-08T05:15:00+00:00:SSL_SWEEP:78660.0",
+          "decision_time": "2026-09-08T05:15:00+00:00",
+          "observed_value": 0.45714285714285713,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-08T05:15:00+00:00:SSL_SWEEP:78680.0",
+          "decision_time": "2026-09-08T05:15:00+00:00",
+          "observed_value": 0.224,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-08T06:15:00+00:00:SSL_SWEEP:78555.0",
+          "decision_time": "2026-09-08T06:15:00+00:00",
+          "observed_value": 0.34551199763013557,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-08T10:30:00+00:00:BSL_SWEEP:78882.0",
+          "decision_time": "2026-09-08T10:30:00+00:00",
+          "observed_value": 0.30284444444450653,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-08T11:00:00+00:00:BSL_SWEEP:78581.8",
+          "decision_time": "2026-09-08T11:00:00+00:00",
+          "observed_value": 0.1252268602541132,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-08T15:30:00+00:00:BSL_SWEEP:78545.46",
+          "decision_time": "2026-09-08T15:30:00+00:00",
+          "observed_value": 0.49477309064081115,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-08T17:30:00+00:00:SSL_SWEEP:78581.33",
+          "decision_time": "2026-09-08T17:30:00+00:00",
+          "observed_value": 0.43798200514160335,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-09T00:30:00+00:00:BSL_SWEEP:78662.75",
+          "decision_time": "2026-09-09T00:30:00+00:00",
+          "observed_value": 0.3876657196969884,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-09T03:45:00+00:00:SSL_SWEEP:78633.53",
+          "decision_time": "2026-09-09T03:45:00+00:00",
+          "observed_value": 0.29523468290931854,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-09T05:45:00+00:00:BSL_SWEEP:78978.39",
+          "decision_time": "2026-09-09T05:45:00+00:00",
+          "observed_value": 0.3245481927710905,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-09T05:45:00+00:00:BSL_SWEEP:78994.5",
+          "decision_time": "2026-09-09T05:45:00+00:00",
+          "observed_value": 0.47350785340315354,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-09T07:15:00+00:00:BSL_SWEEP:79290.63",
+          "decision_time": "2026-09-09T07:15:00+00:00",
+          "observed_value": 0.3773429642498476,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-09T08:45:00+00:00:BSL_SWEEP:79643.5",
+          "decision_time": "2026-09-09T08:45:00+00:00",
+          "observed_value": 0.030042918454935622,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-09T11:15:00+00:00:SSL_SWEEP:78840.59",
+          "decision_time": "2026-09-09T11:15:00+00:00",
+          "observed_value": 0.25169124024287376,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-09T14:00:00+00:00:BSL_SWEEP:79183.91",
+          "decision_time": "2026-09-09T14:00:00+00:00",
+          "observed_value": 0.2097142025328832,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-09T15:45:00+00:00:SSL_SWEEP:78548.46",
+          "decision_time": "2026-09-09T15:45:00+00:00",
+          "observed_value": 0.4560434281321648,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-09T19:15:00+00:00:SSL_SWEEP:78460.34",
+          "decision_time": "2026-09-09T19:15:00+00:00",
+          "observed_value": 0.1973717042336462,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-09T20:30:00+00:00:SSL_SWEEP:78060.03",
+          "decision_time": "2026-09-09T20:30:00+00:00",
+          "observed_value": 0.33195746467046533,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-10T01:15:00+00:00:BSL_SWEEP:78382.35",
+          "decision_time": "2026-09-10T01:15:00+00:00",
+          "observed_value": 0.37696210559698057,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-10T08:30:00+00:00:SSL_SWEEP:78147.98",
+          "decision_time": "2026-09-10T08:30:00+00:00",
+          "observed_value": 0.21393643031785545,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-10T12:45:00+00:00:SSL_SWEEP:77101.01",
+          "decision_time": "2026-09-10T12:45:00+00:00",
+          "observed_value": 0.35930203981333,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-10T20:30:00+00:00:BSL_SWEEP:77298.48",
+          "decision_time": "2026-09-10T20:30:00+00:00",
+          "observed_value": 0.4222993669592102,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-10T23:30:00+00:00:SSL_SWEEP:76676.07",
+          "decision_time": "2026-09-10T23:30:00+00:00",
+          "observed_value": 0.2745319941528019,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-11T00:15:00+00:00:SSL_SWEEP:76804.99",
+          "decision_time": "2026-09-11T00:15:00+00:00",
+          "observed_value": 0.054136705512813875,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-11T02:15:00+00:00:SSL_SWEEP:76982.6",
+          "decision_time": "2026-09-11T02:15:00+00:00",
+          "observed_value": 0.08958837772389416,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-11T08:15:00+00:00:BSL_SWEEP:77196.01",
+          "decision_time": "2026-09-11T08:15:00+00:00",
+          "observed_value": 0.1892987434129577,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-11T08:15:00+00:00:SSL_SWEEP:77182.0",
+          "decision_time": "2026-09-11T08:15:00+00:00",
+          "observed_value": 0.0,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-11T08:30:00+00:00:BSL_SWEEP:77403.19",
+          "decision_time": "2026-09-11T08:30:00+00:00",
+          "observed_value": 0.29339971093629164,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-11T09:45:00+00:00:BSL_SWEEP:77013.62",
+          "decision_time": "2026-09-11T09:45:00+00:00",
+          "observed_value": 0.3284792871866106,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-11T10:15:00+00:00:SSL_SWEEP:77069.06",
+          "decision_time": "2026-09-11T10:15:00+00:00",
+          "observed_value": 0.1286509040333463,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-11T12:45:00+00:00:SSL_SWEEP:77144.59",
+          "decision_time": "2026-09-11T12:45:00+00:00",
+          "observed_value": 0.40566115062704383,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-11T12:45:00+00:00:SSL_SWEEP:77478.0",
+          "decision_time": "2026-09-11T12:45:00+00:00",
+          "observed_value": 0.07825096757066054,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-11T13:00:00+00:00:BSL_SWEEP:78054.84",
+          "decision_time": "2026-09-11T13:00:00+00:00",
+          "observed_value": 0.23269435569743596,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-11T13:30:00+00:00:BSL_SWEEP:77544.0",
+          "decision_time": "2026-09-11T13:30:00+00:00",
+          "observed_value": 0.061609589041113834,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-11T14:00:00+00:00:SSL_SWEEP:78877.36",
+          "decision_time": "2026-09-11T14:00:00+00:00",
+          "observed_value": 0.32625786163521736,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-11T15:15:00+00:00:BSL_SWEEP:78528.01",
+          "decision_time": "2026-09-11T15:15:00+00:00",
+          "observed_value": 0.049010777401617474,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-11T15:15:00+00:00:BSL_SWEEP:78564.39",
+          "decision_time": "2026-09-11T15:15:00+00:00",
+          "observed_value": 0.18263944815996405,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-11T15:15:00+00:00:BSL_SWEEP:78575.32",
+          "decision_time": "2026-09-11T15:15:00+00:00",
+          "observed_value": 0.2297021772373611,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-11T19:45:00+00:00:SSL_SWEEP:77303.0",
+          "decision_time": "2026-09-11T19:45:00+00:00",
+          "observed_value": 0.0362606795151406,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-12T09:45:00+00:00:BSL_SWEEP:77351.3",
+          "decision_time": "2026-09-12T09:45:00+00:00",
+          "observed_value": 0.31895093062606517,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-12T11:45:00+00:00:SSL_SWEEP:77335.14",
+          "decision_time": "2026-09-12T11:45:00+00:00",
+          "observed_value": 0.16445066480064557,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-12T16:00:00+00:00:BSL_SWEEP:77397.27",
+          "decision_time": "2026-09-12T16:00:00+00:00",
+          "observed_value": 0.4148257241043838,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-12T18:00:00+00:00:SSL_SWEEP:77199.99",
+          "decision_time": "2026-09-12T18:00:00+00:00",
+          "observed_value": 0.3599592114207048,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-12T22:00:00+00:00:SSL_SWEEP:77255.19",
+          "decision_time": "2026-09-12T22:00:00+00:00",
+          "observed_value": 0.19780219780204358,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-13T05:15:00+00:00:SSL_SWEEP:77241.51",
+          "decision_time": "2026-09-13T05:15:00+00:00",
+          "observed_value": 0.1428118057759679,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-13T05:15:00+00:00:SSL_SWEEP:77244.78",
+          "decision_time": "2026-09-13T05:15:00+00:00",
+          "observed_value": 0.03536515238631301,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-13T06:15:00+00:00:BSL_SWEEP:77314.01",
+          "decision_time": "2026-09-13T06:15:00+00:00",
+          "observed_value": 0.3395427603717706,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-13T07:15:00+00:00:SSL_SWEEP:77148.5",
+          "decision_time": "2026-09-13T07:15:00+00:00",
+          "observed_value": 0.45835051546383354,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-13T07:15:00+00:00:SSL_SWEEP:77162.36",
+          "decision_time": "2026-09-13T07:15:00+00:00",
+          "observed_value": 0.1342206542654789,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-13T08:15:00+00:00:SSL_SWEEP:77058.42",
+          "decision_time": "2026-09-13T08:15:00+00:00",
+          "observed_value": 0.4470655926353275,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-13T14:00:00+00:00:BSL_SWEEP:76866.01",
+          "decision_time": "2026-09-13T14:00:00+00:00",
+          "observed_value": 0.2319642857141194,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-13T14:15:00+00:00:SSL_SWEEP:76967.13",
+          "decision_time": "2026-09-13T14:15:00+00:00",
+          "observed_value": 0.3636441623058838,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-13T14:15:00+00:00:SSL_SWEEP:76994.22",
+          "decision_time": "2026-09-13T14:15:00+00:00",
+          "observed_value": 0.10650146178478727,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-13T14:45:00+00:00:SSL_SWEEP:77184.01",
+          "decision_time": "2026-09-13T14:45:00+00:00",
+          "observed_value": 0.02174385736029668,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-13T16:45:00+00:00:BSL_SWEEP:77325.82",
+          "decision_time": "2026-09-13T16:45:00+00:00",
+          "observed_value": 0.35623869801113545,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-14T02:00:00+00:00:SSL_SWEEP:77011.33",
+          "decision_time": "2026-09-14T02:00:00+00:00",
+          "observed_value": 0.45534921104953546,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-14T02:45:00+00:00:BSL_SWEEP:77505.67",
+          "decision_time": "2026-09-14T02:45:00+00:00",
+          "observed_value": 0.05604719764007354,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-14T10:30:00+00:00:BSL_SWEEP:77999.99",
+          "decision_time": "2026-09-14T10:30:00+00:00",
+          "observed_value": 0.4222938333090108,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-14T13:00:00+00:00:SSL_SWEEP:77692.55",
+          "decision_time": "2026-09-14T13:00:00+00:00",
+          "observed_value": 0.07046070460693614,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-14T16:30:00+00:00:BSL_SWEEP:78712.29",
+          "decision_time": "2026-09-14T16:30:00+00:00",
+          "observed_value": 0.2952510016497775,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-14T23:45:00+00:00:SSL_SWEEP:78301.41",
+          "decision_time": "2026-09-14T23:45:00+00:00",
+          "observed_value": 0.23593334943223132,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-15T05:15:00+00:00:BSL_SWEEP:77450.0",
+          "decision_time": "2026-09-15T05:15:00+00:00",
+          "observed_value": 0.2068261823376087,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-15T05:15:00+00:00:SSL_SWEEP:77379.41",
+          "decision_time": "2026-09-15T05:15:00+00:00",
+          "observed_value": 0.378463476070524,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-15T07:45:00+00:00:BSL_SWEEP:77083.34",
+          "decision_time": "2026-09-15T07:45:00+00:00",
+          "observed_value": 0.25003822435144013,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-15T10:00:00+00:00:BSL_SWEEP:77007.84",
+          "decision_time": "2026-09-15T10:00:00+00:00",
+          "observed_value": 0.4572362098788032,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-15T11:00:00+00:00:BSL_SWEEP:77059.87",
+          "decision_time": "2026-09-15T11:00:00+00:00",
+          "observed_value": 0.05223752151455959,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-15T13:45:00+00:00:SSL_SWEEP:76388.72",
+          "decision_time": "2026-09-15T13:45:00+00:00",
+          "observed_value": 0.12755371277797262,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-15T14:30:00+00:00:BSL_SWEEP:76357.51",
+          "decision_time": "2026-09-15T14:30:00+00:00",
+          "observed_value": 0.06568690095845901,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-15T14:45:00+00:00:SSL_SWEEP:75872.89",
+          "decision_time": "2026-09-15T14:45:00+00:00",
+          "observed_value": 0.22741541681196614,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-15T14:45:00+00:00:SSL_SWEEP:75907.82",
+          "decision_time": "2026-09-15T14:45:00+00:00",
+          "observed_value": 0.020246436337219332,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-15T17:45:00+00:00:SSL_SWEEP:76703.59",
+          "decision_time": "2026-09-15T17:45:00+00:00",
+          "observed_value": 0.37672779338071927,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-15T18:45:00+00:00:BSL_SWEEP:75785.82",
+          "decision_time": "2026-09-15T18:45:00+00:00",
+          "observed_value": 0.010985804281033108,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-16T05:15:00+00:00:SSL_SWEEP:75768.25",
+          "decision_time": "2026-09-16T05:15:00+00:00",
+          "observed_value": 0.3725858073059767,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-16T09:00:00+00:00:SSL_SWEEP:75677.64",
+          "decision_time": "2026-09-16T09:00:00+00:00",
+          "observed_value": 0.43468871015784816,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-16T10:15:00+00:00:BSL_SWEEP:75950.0",
+          "decision_time": "2026-09-16T10:15:00+00:00",
+          "observed_value": 0.058823529411702324,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-16T11:45:00+00:00:BSL_SWEEP:76245.98",
+          "decision_time": "2026-09-16T11:45:00+00:00",
+          "observed_value": 0.30557256582960374,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-16T11:45:00+00:00:SSL_SWEEP:76194.21",
+          "decision_time": "2026-09-16T11:45:00+00:00",
+          "observed_value": 0.1769188434020256,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-16T16:00:00+00:00:BSL_SWEEP:75830.48",
+          "decision_time": "2026-09-16T16:00:00+00:00",
+          "observed_value": 0.35199129852736777,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-16T18:15:00+00:00:BSL_SWEEP:75950.0",
+          "decision_time": "2026-09-16T18:15:00+00:00",
+          "observed_value": 0.24885388696051894,
+          "policy_version": "alpha-quality-reclaim-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        }
+      ],
+      "policy_version": "alpha-quality-reclaim-v1",
+      "rules": {
+        "require_mss_displacement": false,
+        "require_strong_sweep_reclaim": true
+      },
+      "versus_baseline": {
+        "expectancy_r_delta": 0.04313408641412059,
+        "max_drawdown_r_delta": -1.4012000651709116,
+        "trade_count_delta": -2
+      }
+    },
+    {
+      "full_history": {
+        "alpha_rejections": 95,
+        "cost_rejections": 47,
+        "diagnostics": {
+          "alpha_filtered": 95,
+          "cost_filtered": 47,
+          "entry_bar_stop_ambiguities": 8,
+          "htf_filtered": 59,
+          "liquidity_sweeps": 1479,
+          "mss_events": 275,
+          "pending_order_expired": 0,
+          "pending_order_invalidated": 0,
+          "raw_po3_signals": 1408,
+          "rr_filtered": 1108,
+          "stop_filtered": 1,
+          "swing_highs": 783,
+          "swing_lows": 772
+        },
+        "filled_signals": 27,
+        "generated_signals": 40
+      },
+      "name": "MSS_DISPLACEMENT",
+      "oos": {
+        "alpha_rejections": 40,
+        "alpha_rejections_by_reason": {
+          "MSS_BODY_FRACTION_BELOW_MINIMUM": 29,
+          "MSS_BREAK_EXTENSION_BELOW_MINIMUM": 11
+        },
+        "max_drawdown_r": 6.406914373676193,
+        "median_mae_r": 1.0538605545435733,
+        "median_mfe_r": 1.3379808133786129,
+        "median_minutes_to_entry": 692.5,
+        "net_expectancy_r": -0.800864296709524,
+        "net_r": -6.406914373676192,
+        "path_counts": {
+          "STOP_AFTER_LOW_MFE": 4,
+          "STOP_AFTER_USEFUL_MFE": 3,
+          "TARGET_REACHED": 1
+        },
+        "profit_factor": 0.18861919271310396,
+        "trade_count": 8
+      },
+      "oos_alpha_rejection_records": [
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-08-30T03:45:00+00:00:BULLISH:78178.02",
+          "decision_time": "2026-08-30T03:45:00+00:00",
+          "observed_value": 0.25640146319151874,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-08-30T06:45:00+00:00:BULLISH:78214.0",
+          "decision_time": "2026-08-30T06:45:00+00:00",
+          "observed_value": 0.5652747978214553,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-08-31T05:30:00+00:00:BULLISH:77872.0",
+          "decision_time": "2026-08-31T05:30:00+00:00",
+          "observed_value": 0.5939263234445773,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-08-31T12:00:00+00:00:BEARISH:78316.91",
+          "decision_time": "2026-08-31T12:00:00+00:00",
+          "observed_value": 0.012557271338965469,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BREAK_EXTENSION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.1
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-08-31T21:15:00+00:00:BEARISH:78851.93",
+          "decision_time": "2026-08-31T21:15:00+00:00",
+          "observed_value": 0.16848408446263413,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-01T14:15:00+00:00:BULLISH:78202.52",
+          "decision_time": "2026-09-01T14:15:00+00:00",
+          "observed_value": 0.5356250000000016,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-02T08:15:00+00:00:BEARISH:77462.0",
+          "decision_time": "2026-09-02T08:15:00+00:00",
+          "observed_value": 0.34250076057189904,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-03T01:15:00+00:00:BULLISH:77394.0",
+          "decision_time": "2026-09-03T01:15:00+00:00",
+          "observed_value": 0.05139130434782482,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BREAK_EXTENSION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.1
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-03T10:15:00+00:00:BEARISH:77600.0",
+          "decision_time": "2026-09-03T10:15:00+00:00",
+          "observed_value": 0.37187499999999646,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-04T08:30:00+00:00:BULLISH:80966.75",
+          "decision_time": "2026-09-04T08:30:00+00:00",
+          "observed_value": 0.07081468218445568,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BREAK_EXTENSION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.1
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-04T22:00:00+00:00:BEARISH:79667.99",
+          "decision_time": "2026-09-04T22:00:00+00:00",
+          "observed_value": 0.4801041666666808,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-05T03:45:00+00:00:BULLISH:79622.0",
+          "decision_time": "2026-09-05T03:45:00+00:00",
+          "observed_value": 0.016304347826086956,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BREAK_EXTENSION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.1
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-05T05:00:00+00:00:BEARISH:79513.29",
+          "decision_time": "2026-09-05T05:00:00+00:00",
+          "observed_value": 0.5557782231128298,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-05T06:30:00+00:00:BULLISH:79630.74",
+          "decision_time": "2026-09-05T06:30:00+00:00",
+          "observed_value": 0.5145085803433305,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-06T05:00:00+00:00:BEARISH:79876.0",
+          "decision_time": "2026-09-06T05:00:00+00:00",
+          "observed_value": 0.4997872340426647,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-06T22:15:00+00:00:BEARISH:79776.59",
+          "decision_time": "2026-09-06T22:15:00+00:00",
+          "observed_value": 0.08684004911260987,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BREAK_EXTENSION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.1
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-06T23:00:00+00:00:BULLISH:80034.0",
+          "decision_time": "2026-09-06T23:00:00+00:00",
+          "observed_value": 0.5619360131254973,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-07T03:15:00+00:00:BEARISH:79800.0",
+          "decision_time": "2026-09-07T03:15:00+00:00",
+          "observed_value": 0.37399008446564924,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-07T14:00:00+00:00:BEARISH:79374.0",
+          "decision_time": "2026-09-07T14:00:00+00:00",
+          "observed_value": 0.24535752401287036,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-07T19:45:00+00:00:BULLISH:79244.0",
+          "decision_time": "2026-09-07T19:45:00+00:00",
+          "observed_value": 0.5536843283165034,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-07T22:00:00+00:00:BEARISH:79168.01",
+          "decision_time": "2026-09-07T22:00:00+00:00",
+          "observed_value": 0.5523076923077147,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-08T00:45:00+00:00:BULLISH:79210.0",
+          "decision_time": "2026-09-08T00:45:00+00:00",
+          "observed_value": 0.02698782174543801,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BREAK_EXTENSION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.1
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-08T11:15:00+00:00:BEARISH:78317.03",
+          "decision_time": "2026-09-08T11:15:00+00:00",
+          "observed_value": 0.010316391234351172,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BREAK_EXTENSION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.1
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-08T15:00:00+00:00:BULLISH:78545.46",
+          "decision_time": "2026-09-08T15:00:00+00:00",
+          "observed_value": 0.08983913663203995,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BREAK_EXTENSION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.1
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-08T17:45:00+00:00:BEARISH:78581.33",
+          "decision_time": "2026-09-08T17:45:00+00:00",
+          "observed_value": 0.4483045087228987,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-09T11:15:00+00:00:BEARISH:78900.0",
+          "decision_time": "2026-09-09T11:15:00+00:00",
+          "observed_value": 0.21757900189947463,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-09T15:15:00+00:00:BEARISH:78877.36",
+          "decision_time": "2026-09-09T15:15:00+00:00",
+          "observed_value": 0.43049713450344645,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-10T22:30:00+00:00:BEARISH:77083.17",
+          "decision_time": "2026-09-10T22:30:00+00:00",
+          "observed_value": 0.49996621849876777,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-11T12:45:00+00:00:BULLISH:77500.0",
+          "decision_time": "2026-09-11T12:45:00+00:00",
+          "observed_value": 0.2998972126488916,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-12T11:00:00+00:00:BEARISH:77335.14",
+          "decision_time": "2026-09-12T11:00:00+00:00",
+          "observed_value": 0.03317749962294023,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BREAK_EXTENSION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.1
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-13T19:45:00+00:00:BEARISH:77249.35",
+          "decision_time": "2026-09-13T19:45:00+00:00",
+          "observed_value": 0.5672458938349135,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-14T02:00:00+00:00:BULLISH:77083.34",
+          "decision_time": "2026-09-14T02:00:00+00:00",
+          "observed_value": 0.0900156636855271,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BREAK_EXTENSION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.1
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-14T21:15:00+00:00:BEARISH:78951.67",
+          "decision_time": "2026-09-14T21:15:00+00:00",
+          "observed_value": 0.5861044131666014,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-15T17:45:00+00:00:BULLISH:76603.59",
+          "decision_time": "2026-09-15T17:45:00+00:00",
+          "observed_value": 0.30433141799766816,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-16T02:45:00+00:00:BULLISH:75964.01",
+          "decision_time": "2026-09-16T02:45:00+00:00",
+          "observed_value": 0.13545327754532127,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-16T13:15:00+00:00:BEARISH:75874.0",
+          "decision_time": "2026-09-16T13:15:00+00:00",
+          "observed_value": 0.5940496333897126,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-16T16:15:00+00:00:BULLISH:75830.48",
+          "decision_time": "2026-09-16T16:15:00+00:00",
+          "observed_value": 0.24581441218291727,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-16T17:45:00+00:00:BEARISH:75476.17",
+          "decision_time": "2026-09-16T17:45:00+00:00",
+          "observed_value": 0.04481145694983031,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BREAK_EXTENSION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.1
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-16T18:30:00+00:00:BULLISH:75950.0",
+          "decision_time": "2026-09-16T18:30:00+00:00",
+          "observed_value": 0.4838407702937795,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-17T02:15:00+00:00:BEARISH:76222.0",
+          "decision_time": "2026-09-17T02:15:00+00:00",
+          "observed_value": 0.5527400451596862,
+          "policy_version": "alpha-quality-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        }
+      ],
+      "policy_version": "alpha-quality-displacement-v1",
+      "rules": {
+        "require_mss_displacement": true,
+        "require_strong_sweep_reclaim": false
+      },
+      "versus_baseline": {
+        "expectancy_r_delta": -0.3606036920297066,
+        "max_drawdown_r_delta": -0.4813250128024711,
+        "trade_count_delta": -5
+      }
+    },
+    {
+      "full_history": {
+        "alpha_rejections": 571,
+        "cost_rejections": 30,
+        "diagnostics": {
+          "alpha_filtered": 571,
+          "cost_filtered": 30,
+          "entry_bar_stop_ambiguities": 7,
+          "htf_filtered": 47,
+          "liquidity_sweeps": 1479,
+          "mss_events": 275,
+          "pending_order_expired": 0,
+          "pending_order_invalidated": 0,
+          "raw_po3_signals": 1014,
+          "rr_filtered": 803,
+          "stop_filtered": 1,
+          "swing_highs": 783,
+          "swing_lows": 772
+        },
+        "filled_signals": 26,
+        "generated_signals": 34
+      },
+      "name": "RECLAIM_AND_DISPLACEMENT",
+      "oos": {
+        "alpha_rejections": 193,
+        "alpha_rejections_by_reason": {
+          "MSS_BODY_FRACTION_BELOW_MINIMUM": 29,
+          "MSS_BREAK_EXTENSION_BELOW_MINIMUM": 11,
+          "SWEEP_RECLAIM_BELOW_MINIMUM": 153
+        },
+        "max_drawdown_r": 5.1220991333706145,
+        "median_mae_r": 1.0538605545435733,
+        "median_mfe_r": 1.649912423156331,
+        "median_minutes_to_entry": 692.5,
+        "net_expectancy_r": -0.6402623916713267,
+        "net_r": -5.122099133370614,
+        "path_counts": {
+          "STOP_AFTER_LOW_MFE": 3,
+          "STOP_AFTER_USEFUL_MFE": 4,
+          "TARGET_REACHED": 1
+        },
+        "profit_factor": 0.22527365930708076,
+        "trade_count": 8
+      },
+      "oos_alpha_rejection_records": [
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-30T03:30:00+00:00:SSL_SWEEP:78147.17",
+          "decision_time": "2026-08-30T03:30:00+00:00",
+          "observed_value": 0.25659029317570264,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-08-30T03:45:00+00:00:BULLISH:78178.02",
+          "decision_time": "2026-08-30T03:45:00+00:00",
+          "observed_value": 0.25640146319151874,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-08-30T06:45:00+00:00:BULLISH:78214.0",
+          "decision_time": "2026-08-30T06:45:00+00:00",
+          "observed_value": 0.5652747978214553,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-30T07:30:00+00:00:BSL_SWEEP:78233.7",
+          "decision_time": "2026-08-30T07:30:00+00:00",
+          "observed_value": 0.16584491259513562,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-30T09:30:00+00:00:SSL_SWEEP:77990.0",
+          "decision_time": "2026-08-30T09:30:00+00:00",
+          "observed_value": 0.4124999999985448,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-30T10:45:00+00:00:SSL_SWEEP:78106.07",
+          "decision_time": "2026-08-30T10:45:00+00:00",
+          "observed_value": 0.11467808097007694,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-30T11:45:00+00:00:BSL_SWEEP:78207.22",
+          "decision_time": "2026-08-30T11:45:00+00:00",
+          "observed_value": 0.4692351926396645,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-30T17:30:00+00:00:BSL_SWEEP:78966.76",
+          "decision_time": "2026-08-30T17:30:00+00:00",
+          "observed_value": 0.1234591224672844,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-30T21:30:00+00:00:SSL_SWEEP:78626.0",
+          "decision_time": "2026-08-30T21:30:00+00:00",
+          "observed_value": 0.12,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-31T00:00:00+00:00:SSL_SWEEP:77487.73",
+          "decision_time": "2026-08-31T00:00:00+00:00",
+          "observed_value": 0.3983146412974508,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-31T00:00:00+00:00:SSL_SWEEP:77506.63",
+          "decision_time": "2026-08-31T00:00:00+00:00",
+          "observed_value": 0.3461500503325775,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-31T00:30:00+00:00:SSL_SWEEP:77896.0",
+          "decision_time": "2026-08-31T00:30:00+00:00",
+          "observed_value": 0.030436272270453906,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-08-31T05:30:00+00:00:BULLISH:77872.0",
+          "decision_time": "2026-08-31T05:30:00+00:00",
+          "observed_value": 0.5939263234445773,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-31T05:30:00+00:00:BSL_SWEEP:78000.0",
+          "decision_time": "2026-08-31T05:30:00+00:00",
+          "observed_value": 0.007398902921313312,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-31T07:15:00+00:00:SSL_SWEEP:78117.11",
+          "decision_time": "2026-08-31T07:15:00+00:00",
+          "observed_value": 0.12984356197343971,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-31T07:45:00+00:00:SSL_SWEEP:78229.82",
+          "decision_time": "2026-08-31T07:45:00+00:00",
+          "observed_value": 0.4016892555489233,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-31T08:15:00+00:00:BSL_SWEEP:78185.89",
+          "decision_time": "2026-08-31T08:15:00+00:00",
+          "observed_value": 0.17356893060919495,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-31T08:45:00+00:00:SSL_SWEEP:78280.0",
+          "decision_time": "2026-08-31T08:45:00+00:00",
+          "observed_value": 0.21721958925750645,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-08-31T12:00:00+00:00:BEARISH:78316.91",
+          "decision_time": "2026-08-31T12:00:00+00:00",
+          "observed_value": 0.012557271338965469,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BREAK_EXTENSION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.1
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-31T12:45:00+00:00:SSL_SWEEP:77864.16",
+          "decision_time": "2026-08-31T12:45:00+00:00",
+          "observed_value": 0.11315566835867734,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-31T14:00:00+00:00:BSL_SWEEP:77872.0",
+          "decision_time": "2026-08-31T14:00:00+00:00",
+          "observed_value": 0.024521276595747776,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-31T14:45:00+00:00:BSL_SWEEP:78543.86",
+          "decision_time": "2026-08-31T14:45:00+00:00",
+          "observed_value": 0.18639921722112054,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-31T15:45:00+00:00:BSL_SWEEP:78732.0",
+          "decision_time": "2026-08-31T15:45:00+00:00",
+          "observed_value": 0.30501089324622604,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-31T16:45:00+00:00:SSL_SWEEP:78721.98",
+          "decision_time": "2026-08-31T16:45:00+00:00",
+          "observed_value": 0.028605991603245628,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-31T17:30:00+00:00:SSL_SWEEP:78524.0",
+          "decision_time": "2026-08-31T17:30:00+00:00",
+          "observed_value": 0.3419999999998254,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-31T17:45:00+00:00:BSL_SWEEP:78931.49",
+          "decision_time": "2026-08-31T17:45:00+00:00",
+          "observed_value": 0.2281317189091836,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-31T20:45:00+00:00:BSL_SWEEP:78884.48",
+          "decision_time": "2026-08-31T20:45:00+00:00",
+          "observed_value": 0.012210012210055871,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-08-31T20:45:00+00:00:SSL_SWEEP:78851.93",
+          "decision_time": "2026-08-31T20:45:00+00:00",
+          "observed_value": 0.4696050880048301,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-08-31T21:15:00+00:00:BEARISH:78851.93",
+          "decision_time": "2026-08-31T21:15:00+00:00",
+          "observed_value": 0.16848408446263413,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-01T00:15:00+00:00:SSL_SWEEP:78732.22",
+          "decision_time": "2026-09-01T00:15:00+00:00",
+          "observed_value": 0.13229937727648877,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-01T06:15:00+00:00:BSL_SWEEP:79071.12",
+          "decision_time": "2026-09-01T06:15:00+00:00",
+          "observed_value": 0.3718196013593483,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-01T14:15:00+00:00:BULLISH:78202.52",
+          "decision_time": "2026-09-01T14:15:00+00:00",
+          "observed_value": 0.5356250000000016,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-01T15:00:00+00:00:BSL_SWEEP:78202.52",
+          "decision_time": "2026-09-01T15:00:00+00:00",
+          "observed_value": 0.1559057251219048,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-01T18:30:00+00:00:SSL_SWEEP:77000.0",
+          "decision_time": "2026-09-01T18:30:00+00:00",
+          "observed_value": 0.2175285171102905,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-01T18:45:00+00:00:BSL_SWEEP:76654.78",
+          "decision_time": "2026-09-01T18:45:00+00:00",
+          "observed_value": 0.16645263473311048,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-01T19:30:00+00:00:SSL_SWEEP:77318.0",
+          "decision_time": "2026-09-01T19:30:00+00:00",
+          "observed_value": 0.24694444444442828,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-02T02:00:00+00:00:SSL_SWEEP:76920.36",
+          "decision_time": "2026-09-02T02:00:00+00:00",
+          "observed_value": 0.49692886863478364,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-02T05:30:00+00:00:SSL_SWEEP:77727.61",
+          "decision_time": "2026-09-02T05:30:00+00:00",
+          "observed_value": 0.13457167489614175,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-02T08:15:00+00:00:BEARISH:77462.0",
+          "decision_time": "2026-09-02T08:15:00+00:00",
+          "observed_value": 0.34250076057189904,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-02T13:45:00+00:00:SSL_SWEEP:77294.56",
+          "decision_time": "2026-09-02T13:45:00+00:00",
+          "observed_value": 0.13007049405579307,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-02T16:30:00+00:00:BSL_SWEEP:77490.0",
+          "decision_time": "2026-09-02T16:30:00+00:00",
+          "observed_value": 0.2823913043477818,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-02T16:30:00+00:00:SSL_SWEEP:77462.0",
+          "decision_time": "2026-09-02T16:30:00+00:00",
+          "observed_value": 0.015617751662317374,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-02T20:15:00+00:00:BSL_SWEEP:77416.0",
+          "decision_time": "2026-09-02T20:15:00+00:00",
+          "observed_value": 0.4968269230769063,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-03T01:15:00+00:00:BULLISH:77394.0",
+          "decision_time": "2026-09-03T01:15:00+00:00",
+          "observed_value": 0.05139130434782482,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BREAK_EXTENSION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.1
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-03T01:45:00+00:00:BSL_SWEEP:77394.0",
+          "decision_time": "2026-09-03T01:45:00+00:00",
+          "observed_value": 0.28488219895286654,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-03T02:45:00+00:00:BSL_SWEEP:77792.0",
+          "decision_time": "2026-09-03T02:45:00+00:00",
+          "observed_value": 0.18287037037037038,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-03T03:30:00+00:00:BSL_SWEEP:77765.99",
+          "decision_time": "2026-09-03T03:30:00+00:00",
+          "observed_value": 0.14025085518819377,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-03T04:30:00+00:00:BSL_SWEEP:77582.0",
+          "decision_time": "2026-09-03T04:30:00+00:00",
+          "observed_value": 0.07697368421060291,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-03T07:45:00+00:00:BSL_SWEEP:77900.0",
+          "decision_time": "2026-09-03T07:45:00+00:00",
+          "observed_value": 0.0,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-03T10:15:00+00:00:BEARISH:77600.0",
+          "decision_time": "2026-09-03T10:15:00+00:00",
+          "observed_value": 0.37187499999999646,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-03T10:30:00+00:00:SSL_SWEEP:77600.0",
+          "decision_time": "2026-09-03T10:30:00+00:00",
+          "observed_value": 0.43440437771860013,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-03T19:15:00+00:00:BSL_SWEEP:81333.33",
+          "decision_time": "2026-09-03T19:15:00+00:00",
+          "observed_value": 0.434799621743233,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-04T02:00:00+00:00:SSL_SWEEP:80904.0",
+          "decision_time": "2026-09-04T02:00:00+00:00",
+          "observed_value": 0.4938662140266528,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-04T02:00:00+00:00:SSL_SWEEP:80905.05",
+          "decision_time": "2026-09-04T02:00:00+00:00",
+          "observed_value": 0.481861319454999,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-04T06:45:00+00:00:SSL_SWEEP:80806.0",
+          "decision_time": "2026-09-04T06:45:00+00:00",
+          "observed_value": 0.17973280639201708,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-04T08:30:00+00:00:BULLISH:80966.75",
+          "decision_time": "2026-09-04T08:30:00+00:00",
+          "observed_value": 0.07081468218445568,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BREAK_EXTENSION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.1
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-04T10:15:00+00:00:BSL_SWEEP:80966.75",
+          "decision_time": "2026-09-04T10:15:00+00:00",
+          "observed_value": 0.017551669316341886,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-04T12:45:00+00:00:BSL_SWEEP:79999.0",
+          "decision_time": "2026-09-04T12:45:00+00:00",
+          "observed_value": 0.23340790454884414,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-04T12:45:00+00:00:BSL_SWEEP:80060.01",
+          "decision_time": "2026-09-04T12:45:00+00:00",
+          "observed_value": 0.2921975952937079,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-04T13:15:00+00:00:BSL_SWEEP:79250.0",
+          "decision_time": "2026-09-04T13:15:00+00:00",
+          "observed_value": 0.047938437584198294,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-04T14:45:00+00:00:SSL_SWEEP:79000.0",
+          "decision_time": "2026-09-04T14:45:00+00:00",
+          "observed_value": 0.2743113681327301,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-04T20:15:00+00:00:BSL_SWEEP:79819.99",
+          "decision_time": "2026-09-04T20:15:00+00:00",
+          "observed_value": 0.10436432637594605,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-04T22:00:00+00:00:BEARISH:79667.99",
+          "decision_time": "2026-09-04T22:00:00+00:00",
+          "observed_value": 0.4801041666666808,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-05T02:15:00+00:00:SSL_SWEEP:79550.75",
+          "decision_time": "2026-09-05T02:15:00+00:00",
+          "observed_value": 0.16872532790016803,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-05T03:45:00+00:00:BULLISH:79622.0",
+          "decision_time": "2026-09-05T03:45:00+00:00",
+          "observed_value": 0.016304347826086956,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BREAK_EXTENSION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.1
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-05T05:00:00+00:00:BEARISH:79513.29",
+          "decision_time": "2026-09-05T05:00:00+00:00",
+          "observed_value": 0.5557782231128298,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-05T06:30:00+00:00:BULLISH:79630.74",
+          "decision_time": "2026-09-05T06:30:00+00:00",
+          "observed_value": 0.5145085803433305,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-05T08:00:00+00:00:BSL_SWEEP:79715.72",
+          "decision_time": "2026-09-05T08:00:00+00:00",
+          "observed_value": 0.12078003774364605,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-05T12:45:00+00:00:BSL_SWEEP:79735.97",
+          "decision_time": "2026-09-05T12:45:00+00:00",
+          "observed_value": 0.23823297396786614,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-05T14:00:00+00:00:SSL_SWEEP:79593.92",
+          "decision_time": "2026-09-05T14:00:00+00:00",
+          "observed_value": 0.41180150125111253,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-05T19:45:00+00:00:BSL_SWEEP:79862.15",
+          "decision_time": "2026-09-05T19:45:00+00:00",
+          "observed_value": 0.062425301093990464,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-05T19:45:00+00:00:BSL_SWEEP:79877.07",
+          "decision_time": "2026-09-05T19:45:00+00:00",
+          "observed_value": 0.23132658497611533,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-06T05:00:00+00:00:BEARISH:79876.0",
+          "decision_time": "2026-09-06T05:00:00+00:00",
+          "observed_value": 0.4997872340426647,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-06T09:45:00+00:00:BSL_SWEEP:79889.99",
+          "decision_time": "2026-09-06T09:45:00+00:00",
+          "observed_value": 0.3393660633937017,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-06T14:45:00+00:00:SSL_SWEEP:79577.0",
+          "decision_time": "2026-09-06T14:45:00+00:00",
+          "observed_value": 0.41040697674416576,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-06T16:45:00+00:00:BSL_SWEEP:79734.59",
+          "decision_time": "2026-09-06T16:45:00+00:00",
+          "observed_value": 0.27912857420716386,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-06T22:15:00+00:00:BEARISH:79776.59",
+          "decision_time": "2026-09-06T22:15:00+00:00",
+          "observed_value": 0.08684004911260987,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BREAK_EXTENSION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.1
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-06T22:15:00+00:00:BSL_SWEEP:79773.88",
+          "decision_time": "2026-09-06T22:15:00+00:00",
+          "observed_value": 0.1206997425696517,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-06T22:15:00+00:00:BSL_SWEEP:79786.0",
+          "decision_time": "2026-09-06T22:15:00+00:00",
+          "observed_value": 0.20623425692694836,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-06T22:30:00+00:00:SSL_SWEEP:79776.59",
+          "decision_time": "2026-09-06T22:30:00+00:00",
+          "observed_value": 0.36595908915478526,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-06T23:00:00+00:00:BULLISH:80034.0",
+          "decision_time": "2026-09-06T23:00:00+00:00",
+          "observed_value": 0.5619360131254973,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-06T23:15:00+00:00:BSL_SWEEP:80200.0",
+          "decision_time": "2026-09-06T23:15:00+00:00",
+          "observed_value": 0.054737810487594483,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-07T01:15:00+00:00:BSL_SWEEP:80034.0",
+          "decision_time": "2026-09-07T01:15:00+00:00",
+          "observed_value": 0.3596110766884225,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-07T03:15:00+00:00:BEARISH:79800.0",
+          "decision_time": "2026-09-07T03:15:00+00:00",
+          "observed_value": 0.37399008446564924,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-07T04:15:00+00:00:SSL_SWEEP:79647.04",
+          "decision_time": "2026-09-07T04:15:00+00:00",
+          "observed_value": 0.40036880355796056,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-07T07:45:00+00:00:SSL_SWEEP:79233.0",
+          "decision_time": "2026-09-07T07:45:00+00:00",
+          "observed_value": 0.2199223803363574,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-07T13:45:00+00:00:SSL_SWEEP:79374.0",
+          "decision_time": "2026-09-07T13:45:00+00:00",
+          "observed_value": 0.017973856209244868,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-07T14:00:00+00:00:BEARISH:79374.0",
+          "decision_time": "2026-09-07T14:00:00+00:00",
+          "observed_value": 0.24535752401287036,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-07T15:45:00+00:00:BSL_SWEEP:78782.75",
+          "decision_time": "2026-09-07T15:45:00+00:00",
+          "observed_value": 0.025194029850753218,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-07T19:45:00+00:00:BULLISH:79244.0",
+          "decision_time": "2026-09-07T19:45:00+00:00",
+          "observed_value": 0.5536843283165034,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-07T20:15:00+00:00:BSL_SWEEP:79244.0",
+          "decision_time": "2026-09-07T20:15:00+00:00",
+          "observed_value": 0.04797243572757304,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-07T20:15:00+00:00:BSL_SWEEP:79276.94",
+          "decision_time": "2026-09-07T20:15:00+00:00",
+          "observed_value": 0.34056619766069635,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-07T22:00:00+00:00:BEARISH:79168.01",
+          "decision_time": "2026-09-07T22:00:00+00:00",
+          "observed_value": 0.5523076923077147,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-08T00:45:00+00:00:BULLISH:79210.0",
+          "decision_time": "2026-09-08T00:45:00+00:00",
+          "observed_value": 0.02698782174543801,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BREAK_EXTENSION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.1
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-08T00:45:00+00:00:SSL_SWEEP:79168.01",
+          "decision_time": "2026-09-08T00:45:00+00:00",
+          "observed_value": 0.27103665148562434,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-08T01:30:00+00:00:BSL_SWEEP:79419.17",
+          "decision_time": "2026-09-08T01:30:00+00:00",
+          "observed_value": 0.4825700615172772,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-08T05:15:00+00:00:SSL_SWEEP:78660.0",
+          "decision_time": "2026-09-08T05:15:00+00:00",
+          "observed_value": 0.45714285714285713,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-08T05:15:00+00:00:SSL_SWEEP:78680.0",
+          "decision_time": "2026-09-08T05:15:00+00:00",
+          "observed_value": 0.224,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-08T06:15:00+00:00:SSL_SWEEP:78555.0",
+          "decision_time": "2026-09-08T06:15:00+00:00",
+          "observed_value": 0.34551199763013557,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-08T10:30:00+00:00:BSL_SWEEP:78882.0",
+          "decision_time": "2026-09-08T10:30:00+00:00",
+          "observed_value": 0.30284444444450653,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-08T11:00:00+00:00:BSL_SWEEP:78581.8",
+          "decision_time": "2026-09-08T11:00:00+00:00",
+          "observed_value": 0.1252268602541132,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-08T11:15:00+00:00:BEARISH:78317.03",
+          "decision_time": "2026-09-08T11:15:00+00:00",
+          "observed_value": 0.010316391234351172,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BREAK_EXTENSION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.1
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-08T15:00:00+00:00:BULLISH:78545.46",
+          "decision_time": "2026-09-08T15:00:00+00:00",
+          "observed_value": 0.08983913663203995,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BREAK_EXTENSION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.1
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-08T15:30:00+00:00:BSL_SWEEP:78545.46",
+          "decision_time": "2026-09-08T15:30:00+00:00",
+          "observed_value": 0.49477309064081115,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-08T17:30:00+00:00:SSL_SWEEP:78581.33",
+          "decision_time": "2026-09-08T17:30:00+00:00",
+          "observed_value": 0.43798200514160335,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-08T17:45:00+00:00:BEARISH:78581.33",
+          "decision_time": "2026-09-08T17:45:00+00:00",
+          "observed_value": 0.4483045087228987,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-09T00:30:00+00:00:BSL_SWEEP:78662.75",
+          "decision_time": "2026-09-09T00:30:00+00:00",
+          "observed_value": 0.3876657196969884,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-09T03:45:00+00:00:SSL_SWEEP:78633.53",
+          "decision_time": "2026-09-09T03:45:00+00:00",
+          "observed_value": 0.29523468290931854,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-09T05:45:00+00:00:BSL_SWEEP:78978.39",
+          "decision_time": "2026-09-09T05:45:00+00:00",
+          "observed_value": 0.3245481927710905,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-09T05:45:00+00:00:BSL_SWEEP:78994.5",
+          "decision_time": "2026-09-09T05:45:00+00:00",
+          "observed_value": 0.47350785340315354,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-09T07:15:00+00:00:BSL_SWEEP:79290.63",
+          "decision_time": "2026-09-09T07:15:00+00:00",
+          "observed_value": 0.3773429642498476,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-09T08:45:00+00:00:BSL_SWEEP:79643.5",
+          "decision_time": "2026-09-09T08:45:00+00:00",
+          "observed_value": 0.030042918454935622,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-09T11:15:00+00:00:BEARISH:78900.0",
+          "decision_time": "2026-09-09T11:15:00+00:00",
+          "observed_value": 0.21757900189947463,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-09T11:15:00+00:00:SSL_SWEEP:78840.59",
+          "decision_time": "2026-09-09T11:15:00+00:00",
+          "observed_value": 0.25169124024287376,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-09T14:00:00+00:00:BSL_SWEEP:79183.91",
+          "decision_time": "2026-09-09T14:00:00+00:00",
+          "observed_value": 0.2097142025328832,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-09T15:15:00+00:00:BEARISH:78877.36",
+          "decision_time": "2026-09-09T15:15:00+00:00",
+          "observed_value": 0.43049713450344645,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-09T15:45:00+00:00:SSL_SWEEP:78548.46",
+          "decision_time": "2026-09-09T15:45:00+00:00",
+          "observed_value": 0.4560434281321648,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-09T19:15:00+00:00:SSL_SWEEP:78460.34",
+          "decision_time": "2026-09-09T19:15:00+00:00",
+          "observed_value": 0.1973717042336462,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-09T20:30:00+00:00:SSL_SWEEP:78060.03",
+          "decision_time": "2026-09-09T20:30:00+00:00",
+          "observed_value": 0.33195746467046533,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-10T01:15:00+00:00:BSL_SWEEP:78382.35",
+          "decision_time": "2026-09-10T01:15:00+00:00",
+          "observed_value": 0.37696210559698057,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-10T08:30:00+00:00:SSL_SWEEP:78147.98",
+          "decision_time": "2026-09-10T08:30:00+00:00",
+          "observed_value": 0.21393643031785545,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-10T12:45:00+00:00:SSL_SWEEP:77101.01",
+          "decision_time": "2026-09-10T12:45:00+00:00",
+          "observed_value": 0.35930203981333,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-10T20:30:00+00:00:BSL_SWEEP:77298.48",
+          "decision_time": "2026-09-10T20:30:00+00:00",
+          "observed_value": 0.4222993669592102,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-10T22:30:00+00:00:BEARISH:77083.17",
+          "decision_time": "2026-09-10T22:30:00+00:00",
+          "observed_value": 0.49996621849876777,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-10T23:30:00+00:00:SSL_SWEEP:76676.07",
+          "decision_time": "2026-09-10T23:30:00+00:00",
+          "observed_value": 0.2745319941528019,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-11T00:15:00+00:00:SSL_SWEEP:76804.99",
+          "decision_time": "2026-09-11T00:15:00+00:00",
+          "observed_value": 0.054136705512813875,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-11T02:15:00+00:00:SSL_SWEEP:76982.6",
+          "decision_time": "2026-09-11T02:15:00+00:00",
+          "observed_value": 0.08958837772389416,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-11T08:15:00+00:00:BSL_SWEEP:77196.01",
+          "decision_time": "2026-09-11T08:15:00+00:00",
+          "observed_value": 0.1892987434129577,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-11T08:15:00+00:00:SSL_SWEEP:77182.0",
+          "decision_time": "2026-09-11T08:15:00+00:00",
+          "observed_value": 0.0,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-11T08:30:00+00:00:BSL_SWEEP:77403.19",
+          "decision_time": "2026-09-11T08:30:00+00:00",
+          "observed_value": 0.29339971093629164,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-11T09:45:00+00:00:BSL_SWEEP:77013.62",
+          "decision_time": "2026-09-11T09:45:00+00:00",
+          "observed_value": 0.3284792871866106,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-11T10:15:00+00:00:SSL_SWEEP:77069.06",
+          "decision_time": "2026-09-11T10:15:00+00:00",
+          "observed_value": 0.1286509040333463,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-11T12:45:00+00:00:BULLISH:77500.0",
+          "decision_time": "2026-09-11T12:45:00+00:00",
+          "observed_value": 0.2998972126488916,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-11T12:45:00+00:00:SSL_SWEEP:77144.59",
+          "decision_time": "2026-09-11T12:45:00+00:00",
+          "observed_value": 0.40566115062704383,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-11T12:45:00+00:00:SSL_SWEEP:77478.0",
+          "decision_time": "2026-09-11T12:45:00+00:00",
+          "observed_value": 0.07825096757066054,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-11T13:00:00+00:00:BSL_SWEEP:78054.84",
+          "decision_time": "2026-09-11T13:00:00+00:00",
+          "observed_value": 0.23269435569743596,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-11T13:30:00+00:00:BSL_SWEEP:77544.0",
+          "decision_time": "2026-09-11T13:30:00+00:00",
+          "observed_value": 0.061609589041113834,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-11T14:00:00+00:00:SSL_SWEEP:78877.36",
+          "decision_time": "2026-09-11T14:00:00+00:00",
+          "observed_value": 0.32625786163521736,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-11T15:15:00+00:00:BSL_SWEEP:78528.01",
+          "decision_time": "2026-09-11T15:15:00+00:00",
+          "observed_value": 0.049010777401617474,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-11T15:15:00+00:00:BSL_SWEEP:78564.39",
+          "decision_time": "2026-09-11T15:15:00+00:00",
+          "observed_value": 0.18263944815996405,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-11T15:15:00+00:00:BSL_SWEEP:78575.32",
+          "decision_time": "2026-09-11T15:15:00+00:00",
+          "observed_value": 0.2297021772373611,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-11T19:45:00+00:00:SSL_SWEEP:77303.0",
+          "decision_time": "2026-09-11T19:45:00+00:00",
+          "observed_value": 0.0362606795151406,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-12T09:45:00+00:00:BSL_SWEEP:77351.3",
+          "decision_time": "2026-09-12T09:45:00+00:00",
+          "observed_value": 0.31895093062606517,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-12T11:00:00+00:00:BEARISH:77335.14",
+          "decision_time": "2026-09-12T11:00:00+00:00",
+          "observed_value": 0.03317749962294023,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BREAK_EXTENSION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.1
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-12T11:45:00+00:00:SSL_SWEEP:77335.14",
+          "decision_time": "2026-09-12T11:45:00+00:00",
+          "observed_value": 0.16445066480064557,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-12T16:00:00+00:00:BSL_SWEEP:77397.27",
+          "decision_time": "2026-09-12T16:00:00+00:00",
+          "observed_value": 0.4148257241043838,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-12T18:00:00+00:00:SSL_SWEEP:77199.99",
+          "decision_time": "2026-09-12T18:00:00+00:00",
+          "observed_value": 0.3599592114207048,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-12T22:00:00+00:00:SSL_SWEEP:77255.19",
+          "decision_time": "2026-09-12T22:00:00+00:00",
+          "observed_value": 0.19780219780204358,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-13T05:15:00+00:00:SSL_SWEEP:77241.51",
+          "decision_time": "2026-09-13T05:15:00+00:00",
+          "observed_value": 0.1428118057759679,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-13T05:15:00+00:00:SSL_SWEEP:77244.78",
+          "decision_time": "2026-09-13T05:15:00+00:00",
+          "observed_value": 0.03536515238631301,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-13T06:15:00+00:00:BSL_SWEEP:77314.01",
+          "decision_time": "2026-09-13T06:15:00+00:00",
+          "observed_value": 0.3395427603717706,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-13T07:15:00+00:00:SSL_SWEEP:77148.5",
+          "decision_time": "2026-09-13T07:15:00+00:00",
+          "observed_value": 0.45835051546383354,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-13T07:15:00+00:00:SSL_SWEEP:77162.36",
+          "decision_time": "2026-09-13T07:15:00+00:00",
+          "observed_value": 0.1342206542654789,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-13T08:15:00+00:00:SSL_SWEEP:77058.42",
+          "decision_time": "2026-09-13T08:15:00+00:00",
+          "observed_value": 0.4470655926353275,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-13T14:00:00+00:00:BSL_SWEEP:76866.01",
+          "decision_time": "2026-09-13T14:00:00+00:00",
+          "observed_value": 0.2319642857141194,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-13T14:15:00+00:00:SSL_SWEEP:76967.13",
+          "decision_time": "2026-09-13T14:15:00+00:00",
+          "observed_value": 0.3636441623058838,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-13T14:15:00+00:00:SSL_SWEEP:76994.22",
+          "decision_time": "2026-09-13T14:15:00+00:00",
+          "observed_value": 0.10650146178478727,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-13T14:45:00+00:00:SSL_SWEEP:77184.01",
+          "decision_time": "2026-09-13T14:45:00+00:00",
+          "observed_value": 0.02174385736029668,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-13T16:45:00+00:00:BSL_SWEEP:77325.82",
+          "decision_time": "2026-09-13T16:45:00+00:00",
+          "observed_value": 0.35623869801113545,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-13T19:45:00+00:00:BEARISH:77249.35",
+          "decision_time": "2026-09-13T19:45:00+00:00",
+          "observed_value": 0.5672458938349135,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-14T02:00:00+00:00:BULLISH:77083.34",
+          "decision_time": "2026-09-14T02:00:00+00:00",
+          "observed_value": 0.0900156636855271,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BREAK_EXTENSION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.1
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-14T02:00:00+00:00:SSL_SWEEP:77011.33",
+          "decision_time": "2026-09-14T02:00:00+00:00",
+          "observed_value": 0.45534921104953546,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-14T02:45:00+00:00:BSL_SWEEP:77505.67",
+          "decision_time": "2026-09-14T02:45:00+00:00",
+          "observed_value": 0.05604719764007354,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-14T10:30:00+00:00:BSL_SWEEP:77999.99",
+          "decision_time": "2026-09-14T10:30:00+00:00",
+          "observed_value": 0.4222938333090108,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-14T13:00:00+00:00:SSL_SWEEP:77692.55",
+          "decision_time": "2026-09-14T13:00:00+00:00",
+          "observed_value": 0.07046070460693614,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-14T16:30:00+00:00:BSL_SWEEP:78712.29",
+          "decision_time": "2026-09-14T16:30:00+00:00",
+          "observed_value": 0.2952510016497775,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-14T21:15:00+00:00:BEARISH:78951.67",
+          "decision_time": "2026-09-14T21:15:00+00:00",
+          "observed_value": 0.5861044131666014,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-14T23:45:00+00:00:SSL_SWEEP:78301.41",
+          "decision_time": "2026-09-14T23:45:00+00:00",
+          "observed_value": 0.23593334943223132,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-15T05:15:00+00:00:BSL_SWEEP:77450.0",
+          "decision_time": "2026-09-15T05:15:00+00:00",
+          "observed_value": 0.2068261823376087,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-15T05:15:00+00:00:SSL_SWEEP:77379.41",
+          "decision_time": "2026-09-15T05:15:00+00:00",
+          "observed_value": 0.378463476070524,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-15T07:45:00+00:00:BSL_SWEEP:77083.34",
+          "decision_time": "2026-09-15T07:45:00+00:00",
+          "observed_value": 0.25003822435144013,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-15T10:00:00+00:00:BSL_SWEEP:77007.84",
+          "decision_time": "2026-09-15T10:00:00+00:00",
+          "observed_value": 0.4572362098788032,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-15T11:00:00+00:00:BSL_SWEEP:77059.87",
+          "decision_time": "2026-09-15T11:00:00+00:00",
+          "observed_value": 0.05223752151455959,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-15T13:45:00+00:00:SSL_SWEEP:76388.72",
+          "decision_time": "2026-09-15T13:45:00+00:00",
+          "observed_value": 0.12755371277797262,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-15T14:30:00+00:00:BSL_SWEEP:76357.51",
+          "decision_time": "2026-09-15T14:30:00+00:00",
+          "observed_value": 0.06568690095845901,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-15T14:45:00+00:00:SSL_SWEEP:75872.89",
+          "decision_time": "2026-09-15T14:45:00+00:00",
+          "observed_value": 0.22741541681196614,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-15T14:45:00+00:00:SSL_SWEEP:75907.82",
+          "decision_time": "2026-09-15T14:45:00+00:00",
+          "observed_value": 0.020246436337219332,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-15T17:45:00+00:00:BULLISH:76603.59",
+          "decision_time": "2026-09-15T17:45:00+00:00",
+          "observed_value": 0.30433141799766816,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-15T17:45:00+00:00:SSL_SWEEP:76703.59",
+          "decision_time": "2026-09-15T17:45:00+00:00",
+          "observed_value": 0.37672779338071927,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-15T18:45:00+00:00:BSL_SWEEP:75785.82",
+          "decision_time": "2026-09-15T18:45:00+00:00",
+          "observed_value": 0.010985804281033108,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-16T02:45:00+00:00:BULLISH:75964.01",
+          "decision_time": "2026-09-16T02:45:00+00:00",
+          "observed_value": 0.13545327754532127,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-16T05:15:00+00:00:SSL_SWEEP:75768.25",
+          "decision_time": "2026-09-16T05:15:00+00:00",
+          "observed_value": 0.3725858073059767,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-16T09:00:00+00:00:SSL_SWEEP:75677.64",
+          "decision_time": "2026-09-16T09:00:00+00:00",
+          "observed_value": 0.43468871015784816,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-16T10:15:00+00:00:BSL_SWEEP:75950.0",
+          "decision_time": "2026-09-16T10:15:00+00:00",
+          "observed_value": 0.058823529411702324,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-16T11:45:00+00:00:BSL_SWEEP:76245.98",
+          "decision_time": "2026-09-16T11:45:00+00:00",
+          "observed_value": 0.30557256582960374,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-16T11:45:00+00:00:SSL_SWEEP:76194.21",
+          "decision_time": "2026-09-16T11:45:00+00:00",
+          "observed_value": 0.1769188434020256,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-16T13:15:00+00:00:BEARISH:75874.0",
+          "decision_time": "2026-09-16T13:15:00+00:00",
+          "observed_value": 0.5940496333897126,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-16T16:00:00+00:00:BSL_SWEEP:75830.48",
+          "decision_time": "2026-09-16T16:00:00+00:00",
+          "observed_value": 0.35199129852736777,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-16T16:15:00+00:00:BULLISH:75830.48",
+          "decision_time": "2026-09-16T16:15:00+00:00",
+          "observed_value": 0.24581441218291727,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-16T17:45:00+00:00:BEARISH:75476.17",
+          "decision_time": "2026-09-16T17:45:00+00:00",
+          "observed_value": 0.04481145694983031,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BREAK_EXTENSION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.1
+        },
+        {
+          "candidate_ref": "sweep:BTCUSDT:15m:2026-09-16T18:15:00+00:00:BSL_SWEEP:75950.0",
+          "decision_time": "2026-09-16T18:15:00+00:00",
+          "observed_value": 0.24885388696051894,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "SWEEP_RECLAIM_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.5
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-16T18:30:00+00:00:BULLISH:75950.0",
+          "decision_time": "2026-09-16T18:30:00+00:00",
+          "observed_value": 0.4838407702937795,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        },
+        {
+          "candidate_ref": "mss:BTCUSDT:15m:2026-09-17T02:15:00+00:00:BEARISH:76222.0",
+          "decision_time": "2026-09-17T02:15:00+00:00",
+          "observed_value": 0.5527400451596862,
+          "policy_version": "alpha-quality-reclaim-displacement-v1",
+          "reason_code": "MSS_BODY_FRACTION_BELOW_MINIMUM",
+          "stage": "STRATEGY_ALPHA_QUALITY",
+          "threshold": 0.6
+        }
+      ],
+      "policy_version": "alpha-quality-reclaim-displacement-v1",
+      "rules": {
+        "require_mss_displacement": true,
+        "require_strong_sweep_reclaim": true
+      },
+      "versus_baseline": {
+        "expectancy_r_delta": -0.20000178699150933,
+        "max_drawdown_r_delta": -1.7661402531080492,
+        "trade_count_delta": -5
+      }
+    }
+  ]
+}

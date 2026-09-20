@@ -1,0 +1,159 @@
+{
+  "data_integrity": {
+    "development_1m_rows": 87822,
+    "parent_15m_exact_matches": 5759,
+    "parent_15m_rows": 5759,
+    "reference_reproduced": true
+  },
+  "experiment_id": "EXP-0009",
+  "generated_at": "2026-09-18T11:38:28.608941+03:00",
+  "interpretation": "Positive-expectancy sealed-forward nominees: none. The development OOS sample remains only 11 trades and cannot establish edge.",
+  "limitations": [
+    "Only 11 development-OOS trades; bootstrap intervals are descriptive and wide.",
+    "Fixed-entry counterfactual; capital release and overlapping-position changes are not simulated.",
+    "Single-symbol, short-window result; no regime or cross-market replication."
+  ],
+  "oos_window": {
+    "end": "2026-09-17T03:15:00+00:00",
+    "start": "2026-08-30T03:30:00+00:00"
+  },
+  "policies": [
+    {
+      "label": "STATIC_TARGETS_BE",
+      "name": "BASELINE",
+      "oos": {
+        "action_counts": {
+          "ARM_BREAKEVEN_NEXT_BAR": 7
+        },
+        "exit_reasons": {
+          "ALL_TARGETS_FILLED": 3,
+          "ENTRY_BAR_STOP_AMBIGUITY": 1,
+          "MANAGED_STOP": 4,
+          "STOP_LOSS": 3
+        },
+        "expectancy_r_bootstrap_95pct": [
+          -0.8610405922262236,
+          0.5159698999573835
+        ],
+        "fee_drag_r": 5.095124771648849,
+        "gross_expectancy_r": 0.293321188247835,
+        "max_drawdown_r": 4.764299828610685,
+        "net_expectancy_r": -0.16987197281115132,
+        "net_r": -1.8685917009226645,
+        "profit_factor": 0.723177906340132,
+        "trade_count": 11,
+        "win_rate": 0.45454545454545453
+      },
+      "rule": "50% fixed 1.5R and 50% frozen structural target, with next-bar breakeven after 1R",
+      "target_diagnostics": {
+        "external_expansions": 0,
+        "htf_runners": 0,
+        "max_final_target_r": 5.041011881946814,
+        "mean_final_target_r": 3.115041313058998,
+        "plans": 11
+      },
+      "versus_static": {
+        "expectancy_r_delta": 0.0,
+        "max_drawdown_r_delta": 0.0,
+        "positive_expectancy_gate": "FAIL",
+        "profit_factor_delta": 0.0
+      }
+    },
+    {
+      "label": "EXTERNAL_EXPANSION_BE",
+      "name": "DYNAMIC_RR_EXTERNAL",
+      "oos": {
+        "action_counts": {
+          "ARM_BREAKEVEN_NEXT_BAR": 7
+        },
+        "exit_reasons": {
+          "ALL_TARGETS_FILLED": 1,
+          "ENTRY_BAR_STOP_AMBIGUITY": 1,
+          "MANAGED_STOP": 6,
+          "STOP_LOSS": 3
+        },
+        "expectancy_r_bootstrap_95pct": [
+          -0.9199243159671426,
+          0.3412125787416171
+        ],
+        "fee_drag_r": 5.094297682690713,
+        "gross_expectancy_r": 0.1645818300295093,
+        "max_drawdown_r": 5.702102225414946,
+        "net_expectancy_r": -0.29853614112419186,
+        "net_r": -3.2838975523661107,
+        "profit_factor": 0.5135077420275207,
+        "trade_count": 11,
+        "win_rate": 0.45454545454545453
+      },
+      "rule": "Keep 1.5R TP1; replace structural TP2 only with the nearest active external EQH/EQL strictly beyond it",
+      "target_diagnostics": {
+        "external_expansions": 11,
+        "htf_runners": 0,
+        "max_final_target_r": 12.994399224806203,
+        "mean_final_target_r": 5.417651671512899,
+        "plans": 11
+      },
+      "versus_static": {
+        "expectancy_r_delta": -0.12866416831304053,
+        "max_drawdown_r_delta": 0.937802396804261,
+        "positive_expectancy_gate": "FAIL",
+        "profit_factor_delta": -0.20967016431261132
+      }
+    },
+    {
+      "label": "EXTERNAL_PLUS_HTF_RUNNER_BE",
+      "name": "DYNAMIC_RR_HTF",
+      "oos": {
+        "action_counts": {
+          "ARM_BREAKEVEN_NEXT_BAR": 7
+        },
+        "exit_reasons": {
+          "ENTRY_BAR_STOP_AMBIGUITY": 1,
+          "MANAGED_STOP": 7,
+          "STOP_LOSS": 3
+        },
+        "expectancy_r_bootstrap_95pct": [
+          -0.9642618436245116,
+          0.1688213370680324
+        ],
+        "fee_drag_r": 5.094162514701139,
+        "gross_expectancy_r": 0.058938191296334756,
+        "max_drawdown_r": 5.852042225414946,
+        "net_expectancy_r": -0.40416749185831424,
+        "net_r": -4.445842410441457,
+        "profit_factor": 0.3556837697458861,
+        "trade_count": 11,
+        "win_rate": 0.45454545454545453
+      },
+      "rule": "External expansion plus a confirmed HTF swing runner beyond TP2; allocate 40/40/20 when runner exists",
+      "target_diagnostics": {
+        "external_expansions": 11,
+        "htf_runners": 11,
+        "max_final_target_r": 13.087383720930227,
+        "mean_final_target_r": 6.815066573917897,
+        "plans": 11
+      },
+      "versus_static": {
+        "expectancy_r_delta": -0.23429551904716292,
+        "max_drawdown_r_delta": 1.087742396804261,
+        "positive_expectancy_gate": "FAIL",
+        "profit_factor_delta": -0.3674941365942459
+      }
+    }
+  ],
+  "reproducibility": {
+    "git_dirty": true,
+    "git_revision": "028b014ed11775a139a8e5a677f909abd92d40f1",
+    "htf_1h_sha256": "102b2b8cdf5faaa4d1d9602417bc68b81bffd6ea6d5134d79944bda446b69f3b",
+    "implementation_sha256": "260036ec0a359668c9779cadba021f1a6f880759f3fa8c1cbd4267a5f0a71b82",
+    "intrabar_1m_sha256": "8a5fd370da657ff23ff4f7c17e9c204575a1ca85eae7c9b694837e53a3d36ec9",
+    "parent_15m_sha256": "2aad659da25768e6a92cbc96b2d88d01d23ede47d3499ea18aa3f362e9153d8a",
+    "seed": 20260918
+  },
+  "sealed_forward_nominees": [],
+  "sealed_forward_oos": {
+    "reserved_1m_rows": 1457,
+    "start": "2026-09-17T03:30:00+00:00"
+  },
+  "status": "DIAGNOSTIC_ONLY"
+}

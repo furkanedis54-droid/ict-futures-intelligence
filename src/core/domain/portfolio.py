@@ -74,8 +74,8 @@ class Position:
             if self.closed_at is None or self.exit_price is None:
                 raise ValueError("a CLOSED position requires exit data")
             _require_utc(self.closed_at, "closed_at")
-            if self.closed_at <= self.opened_at:
-                raise ValueError("closed_at must be after opened_at")
+            if self.closed_at < self.opened_at:
+                raise ValueError("closed_at cannot precede opened_at")
             if not isfinite(self.exit_price) or self.exit_price <= 0:
                 raise ValueError("exit_price must be finite and positive")
 

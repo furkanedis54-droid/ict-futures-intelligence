@@ -1,0 +1,213 @@
+from __future__ import annotations
+
+import asyncio
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from adapters.database import SQLiteTradeJournal
+from adapters.web_api import create_app
+
+
+STATIC = Path(__file__).resolve().parents[2] / "src" / "web" / "static"
+T0 = "2026-09-19T10:00:00+00:00"
+
+
+def _insert_fixture(journal: SQLiteTradeJournal) -> None:
+    connection = journal.connection
+    events = [
+        ("e1", "b1", "BTCUSDT", "ARMED", None, T0, "p1", "BUY", T0, 100, 99, 102, 2, None, None, None, 1),
+        ("e2", "b2", "ETHUSDT", "ARMED", None, T0, "p1", "SELL", T0, 200, 202, 196, 2, None, None, None, 1),
+        ("e3", "b1", "BTCUSDT", "CONFIRMED", None, T0, "p1", "BUY", T0, 100, 99, 102, 2, "c1", 100, 2, 1),
+        ("e4", "b2", "ETHUSDT", "CONFIRMED", None, T0, "p1", "SELL", T0, 200, 202, 196, 2, "c2", 200, 2, 1),
+        ("e5", "b2", "ETHUSDT", "EXPIRED", "TTL", T0, "p1", "SELL", T0, 200, 202, 196, 2, None, None, None, 1),
+    ]
+    connection.executemany(
+        "INSERT INTO htf_shadow_events VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        events,
+    )
+    connection.execute(
+        "INSERT INTO htf_shadow_quote_assessments VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        ("q1", "b1", "c1", "BTCUSDT", "ACTIONABLE", "MARKET_ENTRY_ACTIONABLE", T0, T0, 100, 100.1, 0.1, 1.9, 10, 5, "p1", 1),
+    )
+    connection.execute(
+        "INSERT INTO htf_l1_execution_snapshots VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        ("l1", "c1", "BTCUSDT", "BINANCE_USD_M_FUTURES", T0, T0, T0, 100, 2, 100.1, 2, 100.05, 0.1, 9.995, 100.02, 100.01, 0.0001, T0, "p1", 1, 1),
+    )
+    connection.execute(
+        "INSERT INTO htf_depth_execution_snapshots VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        ("d1", "c1", "BTCUSDT", "BINANCE_USD_M_FUTURES", T0, T0, T0, 1, "[]", "[]", 20, "p1", 1, 1),
+    )
+    plans = [
+        ("t1", "b1", "c1", "BTCUSDT", "BUY", 100, 99, 102, "2026-09-19T10:01:00+00:00", 0.0004, "p1", 1),
+        ("t2", "b2", "c2", "ETHUSDT", "SELL", 200, 202, 196, "2026-09-19T10:02:00+00:00", 0.0004, "p1", 1),
+        ("t3", "b3", "c3", "BNBUSDT", "BUY", 300, 297, 306, "2026-09-19T10:03:00+00:00", 0.0004, "p1", 1),
+    ]
+    connection.executemany(
+        "INSERT INTO htf_shadow_trade_plans VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+        plans,
+    )
+    observations = [
+        ("o1", "t1", "2026-09-19T11:00:00+00:00", "TAKE_PROFIT", 2.1, 0.2, 1.1, 0.1, 1.0, 1),
+        ("o2", "t2", "2026-09-19T12:00:00+00:00", "STOP_LOSS", 0.3, 1.0, -1.0, 0.1, -0.5, 1),
+    ]
+    connection.executemany(
+        "INSERT INTO htf_shadow_trade_observations VALUES (?,?,?,?,?,?,?,?,?,?)",
+        observations,
+    )
+    paper = [
+        ("p11", "order1", 0, "t1", "c1", "BTCUSDT", "BUY", 10000, 100, 0, None, "NEW", "ORDER_ACCEPTED", T0, 1, "p1", 1),
+        ("p12", "order1", 1, "t1", "c1", "BTCUSDT", "BUY", 10000, 100, 100, 100.1, "FILLED", "FULL_VISIBLE_FILL", T0, 1, "p1", 1),
+        ("p21", "order2", 0, "t2", "c2", "ETHUSDT", "SELL", 10000, 50, 0, None, "NEW", "ORDER_ACCEPTED", T0, 1, "p1", 1),
+        ("p22", "order2", 1, "t2", "c2", "ETHUSDT", "SELL", 10000, 50, 25, 200, "PARTIALLY_FILLED", "PARTIAL_VISIBLE_FILL", T0, 1, "p1", 1),
+        ("p23", "order2", 2, "t2", "c2", "ETHUSDT", "SELL", 10000, 50, 25, 200, "CANCELED", "REMAINDER_CANCELED_IOC", T0, 1, "p1", 1),
+    ]
+    connection.executemany(
+        "INSERT INTO paper_order_events VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        paper,
+    )
+    portfolio = [
+        ("r1", "t1", "BTCUSDT", "BUY", "CRYPTO_BETA", T0, "APPROVE", "WITHIN_LIMITS", 1, 0, 0, 0, 0, 3, 2, 2, 1, "p1", 1),
+        ("r2", "t2", "ETHUSDT", "SELL", "CRYPTO_BETA", T0, "VETO", "TOTAL_OPEN_RISK_LIMIT", 1, 3, 1, 2, 0, 3, 2, 2, 1, "p1", 1),
+    ]
+    connection.executemany(
+        "INSERT INTO portfolio_risk_decisions VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        portfolio,
+    )
+    scheduling = [
+        ("s1", "t1", "c1", "BTCUSDT", "BUY", 10000, T0, "DIRECT_MARKET", "DIRECT_COST_WITHIN_LIMITS", 1, 1, 1, 1, 2, 3, 5, "p1", 1),
+        ("s2", "t2", "c2", "ETHUSDT", "SELL", 10000, T0, "TWAP_CANDIDATE", "MULTI_LEVEL_BOOK_WALK", 1, 3, 4, 3, 2, 3, 5, "p1", 1),
+    ]
+    connection.executemany(
+        "INSERT INTO execution_scheduling_decisions VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        scheduling,
+    )
+    stress = [
+        ("cs1", "t1", "2026-09-19T11:00:00+00:00", 10000, 1, "COMPLETE", 1, 0, 1, 0.1, 0.05, 0.05, 0, 0.8, "p1", 1),
+        ("cs2", "t2", "2026-09-19T12:00:00+00:00", 10000, 1, "COMPLETE", 1, 0, -0.2, 0.1, 0.05, 0.05, 0, -0.4, "p1", 1),
+        ("cs3", "t2", "2026-09-19T12:00:00+00:00", 10000, 2, "PARTIAL_VISIBLE_FILL", 0.5, 0, -0.2, 0.2, 0.1, None, 0, None, "p1", 1),
+        ("cs4", "t1", "2026-09-19T11:00:00+00:00", 100000, 1, "COMPLETE", 1, 0, 1, 0.1, 0.05, 0.05, 0, 0.8, "p1", 1),
+    ]
+    connection.executemany(
+        "INSERT INTO htf_cost_stress_results VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        stress,
+    )
+    connection.commit()
+
+
+def test_empty_forward_report_is_honest_and_deterministic() -> None:
+    journal = SQLiteTradeJournal(":memory:")
+    try:
+        report = journal.forward_shadow_report()
+        assert report == journal.forward_shadow_report()
+        assert report["mode"] == "OBSERVATION_ONLY"
+        assert report["data_as_of"] is None
+        assert report["capture"]["quote"] == {
+            "numerator": 0,
+            "denominator": 0,
+            "rate": None,
+        }
+        assert report["trades"]["performance"]["net_expectancy_r"] is None
+        assert report["checkpoints"]["operational_ready"] is False
+    finally:
+        journal.close()
+
+
+def test_forward_report_uses_explicit_denominators_and_chronological_returns() -> None:
+    journal = SQLiteTradeJournal(":memory:")
+    try:
+        _insert_fixture(journal)
+        report = journal.forward_shadow_report()
+
+        assert report["funnel"] == {
+            "ARMED": 2,
+            "CONFIRMED": 2,
+            "ACTIONABLE": 1,
+            "MISSED": 0,
+            "INVALIDATED": 0,
+            "EXPIRED": 1,
+        }
+        assert report["capture"]["quote"] == {
+            "numerator": 1,
+            "denominator": 2,
+            "rate": 0.5,
+        }
+        assert report["capture"]["l1"]["rate"] == 0.5
+        assert report["capture"]["depth"]["rate"] == 0.5
+        assert report["paper"]["FILLED"]["rate"] == 0.5
+        assert report["paper"]["PARTIALLY_FILLED"]["rate"] == 0.5
+        assert report["paper"]["CANCELED"]["rate"] == 0.5
+        assert report["portfolio"]["veto_reasons"] == {"TOTAL_OPEN_RISK_LIMIT": 1}
+        assert report["scheduling"][0]["verdicts"]["DIRECT_MARKET"]["rate"] == 0.5
+
+        performance = report["trades"]["performance"]
+        assert report["trades"]["open_count"] == 1
+        assert report["trades"]["closed_count"] == 2
+        assert performance["net_expectancy_r"] == pytest.approx(0.25)
+        assert performance["profit_factor"] == pytest.approx(2.0)
+        assert performance["max_drawdown_r"] == pytest.approx(0.5)
+        assert report["data_quality"]["issues"]["CONFIRMATION_WITHOUT_QUOTE"] == 1
+        assert report["data_quality"]["issues"]["PLAN_WITHOUT_PAPER_ORDER"] == 1
+        assert report["checkpoints"]["confirmation_progress"] == pytest.approx(2 / 30)
+        assert report["checkpoints"]["edge_sample_progress"] == pytest.approx(2 / 50)
+    finally:
+        journal.close()
+
+
+def test_cost_stress_never_mixes_notional_or_incomplete_visible_fills() -> None:
+    journal = SQLiteTradeJournal(":memory:")
+    try:
+        _insert_fixture(journal)
+        groups = {
+            (row["reference_notional"], row["multiplier"]): row
+            for row in journal.forward_shadow_report()["cost_stress"]
+        }
+
+        ten_k_1x = groups[(10000.0, 1)]
+        assert ten_k_1x["complete_count"] == 2
+        assert ten_k_1x["performance"]["net_expectancy_r"] == pytest.approx(0.2)
+        assert ten_k_1x["performance"]["profit_factor"] == pytest.approx(2.0)
+        assert groups[(10000.0, 2)]["complete_count"] == 0
+        assert groups[(10000.0, 2)]["incomplete_visible_fill_count"] == 1
+        assert groups[(10000.0, 2)]["performance"]["net_expectancy_r"] is None
+        assert groups[(100000.0, 1)]["complete_count"] == 1
+    finally:
+        journal.close()
+
+
+def test_forward_dashboard_contains_all_observational_sections() -> None:
+    html = (STATIC / "forward.html").read_text(encoding="utf-8")
+    script = (STATIC / "forward.js").read_text(encoding="utf-8")
+
+    for element_id in (
+        "funnel",
+        "capture",
+        "paper",
+        "portfolio",
+        "scheduling",
+        "trades",
+        "checkpoints",
+        "cost-stress",
+        "quality",
+    ):
+        assert f'id="{element_id}"' in html
+    assert "/api/forward-shadow" in script
+    assert "OBSERVATION ONLY" in html
+
+
+def test_forward_routes_serve_page_and_read_only_report_without_http_client() -> None:
+    journal = SQLiteTradeJournal(":memory:")
+    try:
+        app = create_app(SimpleNamespace(journal=journal))
+        routes = {route.path: route for route in app.routes if hasattr(route, "endpoint")}
+
+        page = asyncio.run(routes["/forward"].endpoint())
+        report = asyncio.run(routes["/api/forward-shadow"].endpoint())
+
+        assert page.status_code == 200
+        assert b"Forward Shadow Raporu" in page.body
+        assert report["mode"] == "OBSERVATION_ONLY"
+        assert report["schema_version"] == 1
+    finally:
+        journal.close()

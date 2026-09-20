@@ -29,6 +29,14 @@ class ExecutionEngine:
         self._slippage_pct = slippage_pct
         self._commission_rate = commission_rate
 
+    @property
+    def slippage_pct(self) -> float:
+        return self._slippage_pct
+
+    @property
+    def commission_rate(self) -> float:
+        return self._commission_rate
+
     def process_candle(
         self,
         order: Order,
@@ -82,7 +90,7 @@ class ExecutionEngine:
             order.side is SignalSide.SELL and candle.low <= order.take_profit
         )
         if stop_touched:
-            return filled, "STOP_LOSS"
+            return filled, "ENTRY_BAR_STOP_AMBIGUITY"
         if target_touched:
             return filled, "TAKE_PROFIT"
         return filled, "ORDER_FILLED"

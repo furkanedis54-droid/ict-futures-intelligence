@@ -1,0 +1,218 @@
+{
+  "data_integrity": {
+    "development_1m_rows": 87822,
+    "parent_15m_exact_matches": 5759,
+    "parent_15m_rows": 5759
+  },
+  "experiment_id": "EXP-0006",
+  "generated_at": "2026-09-18T10:04:44.463952+03:00",
+  "interpretation": "Sealed-forward nominees: none. Results use an already inspected window and cannot authorize production.",
+  "oos_window": {
+    "end": "2026-09-17T03:15:00+00:00",
+    "start": "2026-08-30T03:30:00+00:00"
+  },
+  "reproducibility": {
+    "git_dirty": true,
+    "git_revision": "028b014ed11775a139a8e5a677f909abd92d40f1",
+    "htf_1h_sha256": "102b2b8cdf5faaa4d1d9602417bc68b81bffd6ea6d5134d79944bda446b69f3b",
+    "implementation_sha256": "2495e75c8de76e520027bf07bb572772575b9b6912e279c78530af83d020a49c",
+    "intrabar_1m_sha256": "8a5fd370da657ff23ff4f7c17e9c204575a1ca85eae7c9b694837e53a3d36ec9",
+    "parent_15m_sha256": "2aad659da25768e6a92cbc96b2d88d01d23ede47d3499ea18aa3f362e9153d8a"
+  },
+  "sealed_forward_nominees": [],
+  "sealed_forward_oos": {
+    "reserved_1m_rows": 1457,
+    "start": "2026-09-17T03:30:00+00:00"
+  },
+  "status": "DIAGNOSTIC_ONLY",
+  "variants": [
+    {
+      "entry_policy": "PROXIMAL_EDGE",
+      "full_history": {
+        "cost_rejections": 66,
+        "diagnostics": {
+          "cost_filtered": 66,
+          "entry_bar_stop_ambiguities": 11,
+          "htf_filtered": 94,
+          "liquidity_sweeps": 1479,
+          "mss_events": 275,
+          "pending_order_expired": 0,
+          "pending_order_invalidated": 0,
+          "raw_po3_signals": 2059,
+          "rr_filtered": 1658,
+          "stop_filtered": 1,
+          "swing_highs": 783,
+          "swing_lows": 772
+        },
+        "filled_signals": 36,
+        "generated_signals": 50
+      },
+      "name": "PROXIMAL_TREND_BASELINE",
+      "oos": {
+        "htf_key_zone_aligned_fills": 1,
+        "max_drawdown_r": 6.888239386478664,
+        "max_minutes_to_entry": 3776,
+        "median_mae_r": 1.0274741955069482,
+        "median_mfe_r": 1.6121794871794872,
+        "median_minutes_to_entry": 320,
+        "median_stop_to_noise_ratio": 4.14607689526329,
+        "net_expectancy_r": -0.44026060467981737,
+        "net_r": -5.723387860837626,
+        "path_counts": {
+          "FAST_STOP_NO_MFE": 1,
+          "STOP_AFTER_LOW_MFE": 4,
+          "STOP_AFTER_USEFUL_MFE": 3,
+          "TARGET_REACHED": 4,
+          "UNRESOLVED_INTRAMINUTE": 1
+        },
+        "profit_factor": 0.48406862232816084,
+        "trade_count": 13
+      },
+      "require_htf_key_zone_alignment": false,
+      "versus_baseline": {
+        "expectancy_r_delta": 0.0,
+        "max_drawdown_r_delta": 0.0,
+        "trade_count_delta": 0
+      }
+    },
+    {
+      "entry_policy": "CONSEQUENT_ENCROACHMENT",
+      "full_history": {
+        "cost_rejections": 100,
+        "diagnostics": {
+          "cost_filtered": 100,
+          "entry_bar_stop_ambiguities": 12,
+          "htf_filtered": 132,
+          "liquidity_sweeps": 1479,
+          "mss_events": 275,
+          "pending_order_expired": 0,
+          "pending_order_invalidated": 0,
+          "raw_po3_signals": 1985,
+          "rr_filtered": 1437,
+          "stop_filtered": 0,
+          "swing_highs": 783,
+          "swing_lows": 772
+        },
+        "filled_signals": 43,
+        "generated_signals": 66
+      },
+      "name": "CE_TREND",
+      "oos": {
+        "htf_key_zone_aligned_fills": 0,
+        "max_drawdown_r": 8.210964245269018,
+        "max_minutes_to_entry": 3776,
+        "median_mae_r": 1.0737018364802826,
+        "median_mfe_r": 1.5387331699766376,
+        "median_minutes_to_entry": 140.5,
+        "median_stop_to_noise_ratio": 3.9348069715451635,
+        "net_expectancy_r": -0.5131852653293137,
+        "net_r": -8.21096424526902,
+        "path_counts": {
+          "FAST_STOP_NO_MFE": 2,
+          "STOP_AFTER_LOW_MFE": 3,
+          "STOP_AFTER_USEFUL_MFE": 5,
+          "TARGET_REACHED": 4,
+          "UNRESOLVED_INTRAMINUTE": 2
+        },
+        "profit_factor": 0.4453879071514589,
+        "trade_count": 16
+      },
+      "require_htf_key_zone_alignment": false,
+      "versus_baseline": {
+        "expectancy_r_delta": -0.07292466064949638,
+        "max_drawdown_r_delta": 1.3227248587903544,
+        "trade_count_delta": 3
+      }
+    },
+    {
+      "entry_policy": "PROXIMAL_EDGE",
+      "full_history": {
+        "cost_rejections": 12,
+        "diagnostics": {
+          "cost_filtered": 12,
+          "entry_bar_stop_ambiguities": 1,
+          "htf_filtered": 194,
+          "liquidity_sweeps": 1479,
+          "mss_events": 275,
+          "pending_order_expired": 0,
+          "pending_order_invalidated": 0,
+          "raw_po3_signals": 2059,
+          "rr_filtered": 1658,
+          "stop_filtered": 0,
+          "swing_highs": 783,
+          "swing_lows": 772
+        },
+        "filled_signals": 6,
+        "generated_signals": 7
+      },
+      "name": "PROXIMAL_TREND_KEY_ZONE",
+      "oos": {
+        "htf_key_zone_aligned_fills": 1,
+        "max_drawdown_r": 0.0,
+        "max_minutes_to_entry": 2331,
+        "median_mae_r": 0.05591600802171088,
+        "median_mfe_r": 1.9884786284456253,
+        "median_minutes_to_entry": 2331,
+        "median_stop_to_noise_ratio": 5.905259491466015,
+        "net_expectancy_r": 1.489395615587298,
+        "net_r": 1.489395615587298,
+        "path_counts": {
+          "TARGET_REACHED": 1
+        },
+        "profit_factor": 1000000000.0,
+        "trade_count": 1
+      },
+      "require_htf_key_zone_alignment": true,
+      "versus_baseline": {
+        "expectancy_r_delta": 1.9296562202671155,
+        "max_drawdown_r_delta": -6.888239386478664,
+        "trade_count_delta": -12
+      }
+    },
+    {
+      "entry_policy": "CONSEQUENT_ENCROACHMENT",
+      "full_history": {
+        "cost_rejections": 16,
+        "diagnostics": {
+          "cost_filtered": 16,
+          "entry_bar_stop_ambiguities": 1,
+          "htf_filtered": 276,
+          "liquidity_sweeps": 1479,
+          "mss_events": 275,
+          "pending_order_expired": 0,
+          "pending_order_invalidated": 0,
+          "raw_po3_signals": 1985,
+          "rr_filtered": 1437,
+          "stop_filtered": 0,
+          "swing_highs": 783,
+          "swing_lows": 772
+        },
+        "filled_signals": 5,
+        "generated_signals": 6
+      },
+      "name": "CE_TREND_KEY_ZONE",
+      "oos": {
+        "htf_key_zone_aligned_fills": 1,
+        "max_drawdown_r": 1.2809732481219793,
+        "max_minutes_to_entry": 2656,
+        "median_mae_r": 1.1010875658705819,
+        "median_mfe_r": 1.0356990694023618,
+        "median_minutes_to_entry": 2656,
+        "median_stop_to_noise_ratio": 5.177638453500378,
+        "net_expectancy_r": -1.2809732481219793,
+        "net_r": -1.2809732481219793,
+        "path_counts": {
+          "STOP_AFTER_USEFUL_MFE": 1
+        },
+        "profit_factor": 0.0,
+        "trade_count": 1
+      },
+      "require_htf_key_zone_alignment": true,
+      "versus_baseline": {
+        "expectancy_r_delta": -0.8407126434421619,
+        "max_drawdown_r_delta": -5.607266138356684,
+        "trade_count_delta": -12
+      }
+    }
+  ]
+}

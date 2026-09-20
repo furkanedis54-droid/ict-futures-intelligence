@@ -1,0 +1,64 @@
+{
+  "experiment_id": "EXP-0005",
+  "title": "Structural freshness and pending-order invalidation ablation",
+  "status": "REGISTERED",
+  "registered_at": "2026-09-18T00:00:00Z",
+  "hypothesis": "Causal structural invalidation can remove stale retracement orders more selectively than fixed TTL while preserving or improving descriptive expectancy and drawdown.",
+  "dataset": {
+    "symbol": "BTCUSDT",
+    "source": "Binance spot REST api/v3/klines",
+    "parent_15m_path": "data/btc_15m.csv",
+    "parent_15m_sha256": "2aad659da25768e6a92cbc96b2d88d01d23ede47d3499ea18aa3f362e9153d8a",
+    "htf_1h_path": "data/btc_1h.csv",
+    "htf_1h_sha256": "102b2b8cdf5faaa4d1d9602417bc68b81bffd6ea6d5134d79944bda446b69f3b",
+    "intrabar_1m_path": "data/btc_1m.csv",
+    "intrabar_1m_sha256": "8a5fd370da657ff23ff4f7c17e9c204575a1ca85eae7c9b694837e53a3d36ec9",
+    "reference_oos_start_available_at": "2026-08-30T03:30:00Z",
+    "development_cutoff_available_at": "2026-09-17T03:15:00Z",
+    "sealed_forward_oos_15m_start": "2026-09-17T03:30:00Z"
+  },
+  "strategy_config": {
+    "require_htf_alignment": true,
+    "swing_left": 2,
+    "swing_right": 2,
+    "liquidity_lookback": 50,
+    "po3_lookback": 20,
+    "min_rr": 1.5,
+    "min_stop_ticks": 3.0,
+    "price_step": "0.10"
+  },
+  "execution_config": {
+    "commission_rate": "0.0004",
+    "slippage_rate": "0",
+    "max_stop_cost_r": "1.0",
+    "min_net_reward_r": "1.0"
+  },
+  "variants": [
+    {
+      "name": "UNLIMITED_BASELINE",
+      "invalidate_on_opposing_mss": false,
+      "supersede_on_newer_same_side_signal": false,
+      "policy_version": "structural-freshness-disabled-v1"
+    },
+    {
+      "name": "OPPOSING_MSS",
+      "invalidate_on_opposing_mss": true,
+      "supersede_on_newer_same_side_signal": false,
+      "policy_version": "structural-freshness-opposing-mss-v1"
+    },
+    {
+      "name": "LATEST_SAME_SIDE",
+      "invalidate_on_opposing_mss": false,
+      "supersede_on_newer_same_side_signal": true,
+      "policy_version": "structural-freshness-latest-same-side-v1"
+    },
+    {
+      "name": "HYBRID",
+      "invalidate_on_opposing_mss": true,
+      "supersede_on_newer_same_side_signal": true,
+      "policy_version": "structural-freshness-hybrid-v1"
+    }
+  ],
+  "known_limitation": "TradeSignal does not persist source POI or dealing-range identity. POI mitigation/invalidation is intentionally excluded rather than inferred after the fact.",
+  "decision_rule": "DIAGNOSTIC_ONLY on an already inspected OOS window. A variant may only be nominated for sealed forward evaluation if expectancy and max drawdown both improve versus baseline without collapsing the trade population. No policy is promoted to production by this experiment."
+}

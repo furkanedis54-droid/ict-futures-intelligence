@@ -1,0 +1,28 @@
+{
+  "experiment_id": "EXP-0012",
+  "title": "Canonical 1H to 4H/Daily data lineage",
+  "status": "REGISTERED",
+  "registered_at": "2026-09-18T12:08:00+03:00",
+  "dataset": {
+    "symbol": "BTCUSDT",
+    "venue": "BINANCE_USD_M_FUTURES",
+    "canonical_timeframe": "1h",
+    "hourly_path": "data/btc_usdm_1h.csv",
+    "hourly_sha256": "e0dd964ecb4846c0cc21b23ca0b673b3030b328a36c9e439db39322e215960fd"
+  },
+  "aggregation_policy": {
+    "version": "utc-complete-buckets-v1",
+    "derived_timeframes": ["4h", "1d"],
+    "incomplete_bucket_policy": "DROP",
+    "availability_policy": "FINAL_SOURCE_CANDLE_AVAILABLE_AT"
+  },
+  "coverage_gate": {
+    "minimum_hourly_rows": 17520,
+    "minimum_4h_rows": 4380,
+    "minimum_daily_rows": 730,
+    "require_zero_duplicates": true,
+    "require_zero_hourly_gaps": true,
+    "require_prefix_invariance": true
+  },
+  "decision_rule": "FOUNDATION_READY only if the pinned USD-M 1H stream is continuous and unique, derived coverage passes, and future suffixes cannot revise prior closed 4H/Daily outputs. No profitability metric is produced."
+}

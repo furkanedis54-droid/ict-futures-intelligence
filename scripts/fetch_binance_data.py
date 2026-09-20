@@ -19,8 +19,12 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 
-API_URL = "https://api.binance.com/api/v3/klines"
+API_URLS = {
+    "spot": "https://api.binance.com/api/v3/klines",
+    "usdm": "https://fapi.binance.com/fapi/v1/klines",
+}
 INTERVALS = {
+    "1m": timedelta(minutes=1),
     "15m": timedelta(minutes=15),
     "1h": timedelta(hours=1),
     "4h": timedelta(hours=4),
@@ -42,6 +46,7 @@ def create_parser() -> argparse.ArgumentParser:
         description="Fetch closed historical Binance kline data."
     )
     parser.add_argument("--symbol", default="BTCUSDT")
+    parser.add_argument("--market", choices=tuple(API_URLS), default="spot")
     parser.add_argument("--interval", choices=tuple(INTERVALS), default="1h")
     parser.add_argument("--days", type=int, default=60)
     parser.add_argument("--output", default="data/btc_1h.csv")
@@ -53,6 +58,7 @@ def fetch_klines(
     interval: str,
     days: int,
     *,
+    market: str = "spot",
     now: datetime | None = None,
 ) -> list[list[Any]]:
     """Fetch closed klines in chronological order using REST pagination."""
@@ -60,6 +66,8 @@ def fetch_klines(
         raise ValueError("symbol must be a non-empty uppercase Binance symbol")
     if interval not in INTERVALS:
         raise ValueError(f"unsupported interval: {interval}")
+    if market not in API_URLS:
+        raise ValueError(f"unsupported market: {market}")
     if not isinstance(days, int) or isinstance(days, bool) or days <= 0:
         raise ValueError("days must be a positive integer")
     current = now or datetime.now(timezone.utc)
@@ -84,7 +92,7 @@ def fetch_klines(
             }
         )
         request = Request(
-            f"{API_URL}?{query}",
+            f"{API_URLS[market]}?{query}",
             headers={"User-Agent": "ict-futures-intelligence/1.0"},
         )
         with urlopen(request, timeout=30) as response:
@@ -157,7 +165,9 @@ def _iso(value: datetime) -> str:
 def main(argv: list[str] | None = None) -> int:
     args = create_parser().parse_args(argv)
     try:
-        rows = fetch_klines(args.symbol, args.interval, args.days)
+        rows = fetch_klines(
+            args.symbol, args.interval, args.days, market=args.market
+        )
         write_csv(rows, Path(args.output), args.interval)
     except (HTTPError, URLError, TimeoutError, OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"fetch failed: {exc}", file=sys.stderr)

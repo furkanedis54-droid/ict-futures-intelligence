@@ -1,0 +1,181 @@
+# Forward Research and Validation Plan
+
+Status: **active plan; execution steps remain evidence-gated**
+Last updated: **2026-09-20**
+
+This document is the durable continuation plan for the HTF swing strategy.
+It records both completed foundations and the agreed order of future work so a
+terminal or agent-session restart cannot silently change the research path.
+`docs/ROADMAP.md` remains authoritative for repository phases; this file gives
+the detailed ordered plan for the current HTF prospective-validation track.
+
+## Parallel execution policy
+
+From 2026-09-20 the plan runs in two isolated lanes defined in
+`docs/PARALLEL_VALIDATION_TRACKS.md`. Lane A continues forward collection and
+retains every operational and edge gate. Lane B may execute offline census,
+definition, registration, and ablation work while Lane A accumulates calendar
+evidence. Lane B has no authority to mutate the running collector or promote a
+challenger; promotion remains separately registered and forward-evidence-gated.
+
+## Frozen strategic position
+
+- The old 15-minute alpha-tuning branch is frozen for reproducibility.
+- The active research model uses Daily context, a 4H liquidity sweep and
+  structural thesis, and a closed 1H retracement/rejection confirmation.
+- Strong 4H reclaim and the 1H confirmation result are development evidence,
+  not proof of forward edge or production readiness.
+- ICT remains the primary framework. Additional measurements may contextualize,
+  rank, weaken, confirm, or veto an ICT candidate; they may not silently become
+  a second strategy.
+- No feature enters production without a registered hypothesis, causal
+  implementation, ablation, out-of-sample evaluation, and accept/reject record.
+- Backtest, paper, and live-shadow paths must share domain decisions. Strategy,
+  per-trade risk, portfolio risk, and execution vetoes remain ordered and no
+  later layer may override an earlier veto.
+- Current operation is observation-only shadow collection. Telegram delivery
+  and real orders are disabled in `HTF_SHADOW_ONLY` mode.
+
+## Completed foundation
+
+1. **Freeze the old 15m branch.** Retain EXP-0001 through EXP-0010 and their
+   negative/diagnostic outcomes without further threshold mining.
+2. **Build the Daily/4H/1H swing funnel.** Daily supplies context, 4H owns the
+   sweep/thesis/structural stop, and 1H owns execution timing.
+3. **Adopt the research base.** Use the registered strong-reclaim condition and
+   closed 1H rejection market confirmation from EXP-0020/EXP-0021.
+4. **Start prospective collection.** EXP-0022 journals causal HTF lifecycle
+   events without giving them live-order or Telegram authority.
+5. **Capture delivery facts.** Record fresh quote, confirmation age, adverse
+   drift, live RR, and delivery latency.
+6. **Track prospective outcomes.** Persist frozen shadow plans, MFE/MAE, fees,
+   conservative same-bar ambiguity, and restart-safe outcomes.
+7. **Harden collector reliability.** Use a singleton process lock, atomic fact
+   commits, idempotency, and explicit restart reconciliation.
+8. **Capture L1 execution telemetry.** Record bid/ask, spread, top quantity,
+   mark/index price, funding, and exchange timestamps.
+9. **Capture bounded depth.** Record 20 levels and book-walk estimates for the
+   registered reference notionals, including visible fill fraction and impact.
+10. **Stress execution costs.** Evaluate the same closed prospective trade under
+    1x/2x/3x commissions, spread, two-sided slippage, and adverse funding.
+11. **Model paper market IOC states.** Journal NEW, PARTIALLY_FILLED, FILLED,
+    CANCELED, REJECTED, and EXPIRED-capable immutable events without real orders.
+12. **Apply portfolio/inventory policy in shadow.** Serialize concurrent
+    decisions and enforce the registered per-symbol, directional, cluster, and
+    total risk caps while preserving vetoed candidates for study.
+13. **Classify large-order scheduling suitability.** Label reference notionals
+    as `DIRECT_MARKET`, `TWAP_CANDIDATE`, or `VETO_INSUFFICIENT_DEPTH`; do not
+    submit or simulate invented TWAP slices yet.
+
+## Ordered next steps
+
+14. **Forward Shadow Report / Dashboard — implemented.** The `/forward` page
+    and `/api/forward-shadow` endpoint build a read-only, deterministic report
+    from journaled SQLite facts. They show:
+
+    - the HTF candidate funnel and `ARMED`, `ACTIONABLE`, `MISSED`,
+      `INVALIDATED`, and `EXPIRED` counts;
+    - fresh-quote, L1, and depth capture rates with explicit denominators;
+    - paper full-fill, partial-fill, cancel, reject, and expiry rates;
+    - portfolio veto counts and attributable reason codes;
+    - direct-market, TWAP-candidate, and insufficient-depth distributions by
+      reference notional;
+    - open and closed prospective trades, MFE/MAE, net expectancy, profit
+      factor, and chronological max drawdown;
+    - separate 1x/2x/3x cost-stress results without mixing notionals or treating
+      incomplete visible fills as completed trades;
+    - reconciliation/data-quality issues and progress toward both checkpoints.
+
+    The report changes no strategy, risk, portfolio, execution, Telegram, or
+    order decision. Empty and small samples must be displayed honestly and
+    must not produce a profitability claim.
+
+15. **Forward operational-quality checkpoint — active.** Wait for at least 30 genuine
+    post-registration HTF confirmations and require at least 90% quote capture.
+    EXP-0022B expands the fixed cohort from seven core contracts to 60
+    preregistered active, liquid USDT perpetuals while preserving the frozen
+    strategy and the original seven-symbol core subset. Membership was fixed
+    while the checkpoint still contained zero confirmations, so no observed
+    outcome selected the expansion.
+    Diagnose missing, late, duplicated, or unreconciled observations before
+    interpreting strategy performance. Closed-bar reconnect gaps are persisted
+    and causally backfilled; recovered confirmations do not masquerade as live
+    quote captures. Cohort expansion shortens expected calendar collection time
+    but does not lower the gate or authorize Step 16 early.
+16. **EXP-0023 — Feature Census — completed offline audit.** Inventory the current causal availability and
+    information-family role of PD arrays, FVG, inverse FVG, order blocks,
+    breakers, CSD, trend alignment, and relative volume. This is an audit only;
+    none enters production at this step. The census found active HTF use of FVG,
+    Daily value/trend context and displaced 4H MSS; legacy-only OB use;
+    infrastructure-only breaker support; and no iFVG, CSD, or relative-volume
+    implementation. No feature was promoted.
+17. **EXP-0024 — Entry Route Ablation — completed offline; no challenger nominated.** On a preregistered dataset, compare the
+    frozen 1H rejection route against CSD, inverse-FVG confirmation, and an
+    explicitly defined union. The mechanical, closed-bar CSD and iFVG
+    definitions, conservative invalidation precedence and deterministic union
+    tie order are frozen in the experiment manifest before implementation.
+    Preserve the same 4H thesis, stop, cost model,
+    and evaluation population; reject routes that only mine trade count.
+    Baseline parity reproduced EXP-0021 exactly. CSD underperformed the H1
+    rejection baseline; iFVG retained only 30.4% of its closed trades; and the
+    controlled union marginally worsened max drawdown. All failed at least one
+    preregistered acceptance check, so H1 rejection remains the baseline and
+    EXP-0022B is unchanged.
+18. **EXP-0025 — PD Array Quality — completed offline; metadata labels only.** Test whether causally available ICT
+    location/PD-array context improves robust net expectancy and drawdown
+    without collapsing opportunity frequency or double-counting structure.
+    Daily value-location alignment and high source-FVG middle-body fraction met
+    the preregistered descriptive cohort checks and are nominated only for a
+    separately registered forward metadata study. They are not gates or an
+    additive score. The Daily second-half advantage was only about 0.001R and
+    is explicitly treated as fragile. FVG-width cohorts were under-populated;
+    aligned active OB and breaker overlap occurred zero times and remain
+    inconclusive rather than rejected.
+19. **EXP-0026 — Volume / Participation — completed offline; one metadata label nominated.** Test a simple, causal relative-volume
+    participation measurement as context or ranking evidence. It must not
+    replace ICT setup identity or become an arbitrary hard gate. Elevated 1H
+    rejection-candle volume relative to the preceding 20-bar median met the
+    preregistered descriptive checks (9 trades versus a 14-trade complement)
+    and is nominated only for separate forward metadata. The 4H MSS-volume
+    bands lacked the required second-half branch sizes. No absolute volume
+    threshold, score, strategy filter, or EXP-0022B change was made.
+20. **EXP-0027 — Playbook Separation.** Separate trend-continuation and HTF
+    liquidity-reversal hypotheses if the census shows they are distinct
+    populations. Give each explicit identity, lifecycle, and evaluation; do not
+    blend incompatible behavior into one score.
+21. **Evidence-based portfolio development.** Only after sufficient concurrent
+    observations, compare the conservative static cluster against measured,
+    causal rolling correlation/beta. Do not estimate unstable correlations from
+    a tiny sample or let portfolio logic manufacture alpha.
+22. **Two-stage Telegram delivery.** After operational validation, design
+    `WATCHLIST/ARMED` notice followed by `ACTIONABLE` confirmation. Explicitly
+    mark missed entries and avoid recurring blind limit-order signals. This
+    remains shadow/paper until separately approved.
+23. **TWAP decision.** Use accumulated forward depth and paper-fill evidence to
+    decide whether TWAP is necessary for realistic intended size. If warranted,
+    first implement deterministic paper slicing with duration, participation,
+    partial-fill, cancellation, and race-condition tests; otherwise keep direct
+    execution and document the rejection.
+24. **Venue/demo reconciliation.** Add actual acknowledgement, fill, cancel,
+    reject, timeout, duplicate-message, and out-of-order-event reconciliation
+    against a demo/test venue before any limited-live consideration.
+25. **Forward edge evaluation.** Do not evaluate edge before at least 50 forward
+    closed trades. Promotion additionally requires positive net expectancy,
+    profit factor above 1, acceptable max drawdown, robustness under registered
+    cost stress, and comparison with and without portfolio/execution vetoes.
+26. **Limited live — explicit approval only.** Consider minimal risk only after
+    all preceding gates pass, with a kill switch, exposure caps, reconciliation,
+    and explicit user approval. No earlier step grants production authority.
+
+## Restart checkpoint
+
+On the next session, resume at **Step 15: Forward operational-quality
+checkpoint**. Keep the Step 14 report read-only and use it to inspect progress;
+do not advance to feature research before the registered operational gate.
+Before changing or restarting the collector, verify the exact running process
+and command line; do not assume a remembered PID is still valid. Preserve all
+append-only prospective facts and do not reset or reinterpret the forward
+sample. The active collector profile is EXP-0022B's fixed 60-symbol cohort;
+the launcher PID may own a separate Python worker process on Windows, so health
+checks must inspect the process tree and the collector log rather than assuming
+the launcher's working-set value is the worker's.

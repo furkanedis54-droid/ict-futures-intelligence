@@ -1,0 +1,171 @@
+{
+  "aggregate_rejections": {
+    "DAILY_TREND_MISMATCH": 4317,
+    "INVALID_PRICE_GEOMETRY": 2,
+    "MSS_BODY_FRACTION_BELOW_MINIMUM": 109,
+    "MSS_BREAK_EXTENSION_BELOW_MINIMUM": 22,
+    "NO_1H_FVG": 2,
+    "NO_4H_MSS": 1344,
+    "NO_DAILY_TREND": 83,
+    "NO_DAILY_VALUE_RANGE": 11,
+    "OUTSIDE_DAILY_VALUE_ZONE": 1821,
+    "RR_BELOW_MINIMUM": 119
+  },
+  "common_window": {
+    "end": "2026-09-18T09:00:00+00:00",
+    "start": "2024-09-17T10:00:00+00:00"
+  },
+  "decision": "Candidate density remains operationally insufficient. Do not promote or threshold-mine; run a registered one-factor identity ablation next.",
+  "experiment_id": "EXP-0014",
+  "generated_at": "2026-09-18T12:37:56.887657+03:00",
+  "reproducibility": {
+    "dataset_hashes": {
+      "ADAUSDT": "362e09303b3199f2de4bf177347db427931ec4409dace118f17ddd633ad8fdd6",
+      "BNBUSDT": "2477c6bfaca06c53dc041acc62998e491f4773677ff78831e513cb932da70006",
+      "BTCUSDT": "e0dd964ecb4846c0cc21b23ca0b673b3030b328a36c9e439db39322e215960fd",
+      "DOGEUSDT": "5fd9912c1b75a63eec5d9cd298455c8e0fca2f2532a6b067a78721e8a8118b7b",
+      "ETHUSDT": "deae9d421257c704537280af18566f79d8b80e4e744bbb2e64677c25e8efe09f",
+      "SOLUSDT": "bd8277bb7acfb7e6a375e1e52b00a07a6b89f60abab57eb8e14a2571cd60fced",
+      "XRPUSDT": "19ec4117a0e7582f3ef648a453e1b01f5b048e487040a129018ae6ce2509f493"
+    },
+    "git_dirty": true,
+    "git_revision": "028b014ed11775a139a8e5a677f909abd92d40f1"
+  },
+  "status": "DENSITY_INSUFFICIENT",
+  "summary": {
+    "cost_approved": 9,
+    "max_stop_cost_r": 0.22451428571428572,
+    "mean_stop_cost_r": 0.06210717593981052,
+    "median_stop_cost_r": 0.027576296296296297,
+    "portfolio_candidates_per_year": 4.497178361739725,
+    "signals": 9,
+    "sweeps": 7839,
+    "symbol_count": 7
+  },
+  "symbols": [
+    {
+      "candidates_per_year": 0.9993729692754945,
+      "cost_approved": 2,
+      "mean_stop_cost_r": 0.04804183355217222,
+      "rejections": {
+        "DAILY_TREND_MISMATCH": 635,
+        "MSS_BODY_FRACTION_BELOW_MINIMUM": 15,
+        "MSS_BREAK_EXTENSION_BELOW_MINIMUM": 7,
+        "NO_4H_MSS": 211,
+        "NO_DAILY_TREND": 7,
+        "NO_DAILY_VALUE_RANGE": 2,
+        "OUTSIDE_DAILY_VALUE_ZONE": 261,
+        "RR_BELOW_MINIMUM": 15
+      },
+      "signals": 2,
+      "sweeps": 1155,
+      "symbol": "BTCUSDT"
+    },
+    {
+      "candidates_per_year": 0.49968648463774723,
+      "cost_approved": 1,
+      "mean_stop_cost_r": 0.01719731556871453,
+      "rejections": {
+        "DAILY_TREND_MISMATCH": 618,
+        "MSS_BODY_FRACTION_BELOW_MINIMUM": 16,
+        "MSS_BREAK_EXTENSION_BELOW_MINIMUM": 2,
+        "NO_4H_MSS": 160,
+        "NO_DAILY_TREND": 38,
+        "OUTSIDE_DAILY_VALUE_ZONE": 286,
+        "RR_BELOW_MINIMUM": 17
+      },
+      "signals": 1,
+      "sweeps": 1138,
+      "symbol": "ETHUSDT"
+    },
+    {
+      "candidates_per_year": 0.49968648463774723,
+      "cost_approved": 1,
+      "mean_stop_cost_r": 0.027576296296296297,
+      "rejections": {
+        "DAILY_TREND_MISMATCH": 606,
+        "MSS_BODY_FRACTION_BELOW_MINIMUM": 7,
+        "MSS_BREAK_EXTENSION_BELOW_MINIMUM": 7,
+        "NO_1H_FVG": 1,
+        "NO_4H_MSS": 215,
+        "NO_DAILY_TREND": 14,
+        "OUTSIDE_DAILY_VALUE_ZONE": 264,
+        "RR_BELOW_MINIMUM": 16
+      },
+      "signals": 1,
+      "sweeps": 1131,
+      "symbol": "BNBUSDT"
+    },
+    {
+      "candidates_per_year": 0.0,
+      "cost_approved": 0,
+      "mean_stop_cost_r": 0.0,
+      "rejections": {
+        "DAILY_TREND_MISMATCH": 607,
+        "INVALID_PRICE_GEOMETRY": 1,
+        "MSS_BODY_FRACTION_BELOW_MINIMUM": 22,
+        "NO_4H_MSS": 211,
+        "NO_DAILY_TREND": 2,
+        "OUTSIDE_DAILY_VALUE_ZONE": 250,
+        "RR_BELOW_MINIMUM": 24
+      },
+      "signals": 0,
+      "sweeps": 1117,
+      "symbol": "SOLUSDT"
+    },
+    {
+      "candidates_per_year": 0.49968648463774723,
+      "cost_approved": 1,
+      "mean_stop_cost_r": 0.0188,
+      "rejections": {
+        "DAILY_TREND_MISMATCH": 620,
+        "MSS_BODY_FRACTION_BELOW_MINIMUM": 16,
+        "MSS_BREAK_EXTENSION_BELOW_MINIMUM": 4,
+        "NO_4H_MSS": 187,
+        "NO_DAILY_TREND": 11,
+        "OUTSIDE_DAILY_VALUE_ZONE": 247,
+        "RR_BELOW_MINIMUM": 15
+      },
+      "signals": 1,
+      "sweeps": 1101,
+      "symbol": "XRPUSDT"
+    },
+    {
+      "candidates_per_year": 0.49968648463774723,
+      "cost_approved": 1,
+      "mean_stop_cost_r": 0.09728648648648648,
+      "rejections": {
+        "DAILY_TREND_MISMATCH": 627,
+        "MSS_BODY_FRACTION_BELOW_MINIMUM": 20,
+        "MSS_BREAK_EXTENSION_BELOW_MINIMUM": 1,
+        "NO_1H_FVG": 1,
+        "NO_4H_MSS": 157,
+        "NO_DAILY_TREND": 6,
+        "NO_DAILY_VALUE_RANGE": 9,
+        "OUTSIDE_DAILY_VALUE_ZONE": 270,
+        "RR_BELOW_MINIMUM": 17
+      },
+      "signals": 1,
+      "sweeps": 1109,
+      "symbol": "DOGEUSDT"
+    },
+    {
+      "candidates_per_year": 1.4990594539132416,
+      "cost_approved": 3,
+      "mean_stop_cost_r": 0.10067360600081765,
+      "rejections": {
+        "DAILY_TREND_MISMATCH": 604,
+        "INVALID_PRICE_GEOMETRY": 1,
+        "MSS_BODY_FRACTION_BELOW_MINIMUM": 13,
+        "MSS_BREAK_EXTENSION_BELOW_MINIMUM": 1,
+        "NO_4H_MSS": 203,
+        "NO_DAILY_TREND": 5,
+        "OUTSIDE_DAILY_VALUE_ZONE": 243,
+        "RR_BELOW_MINIMUM": 15
+      },
+      "signals": 3,
+      "sweeps": 1088,
+      "symbol": "ADAUSDT"
+    }
+  ]
+}

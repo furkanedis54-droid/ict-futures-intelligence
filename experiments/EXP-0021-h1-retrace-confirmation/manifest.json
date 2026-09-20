@@ -1,0 +1,59 @@
+{
+  "experiment_id": "EXP-0021",
+  "title": "Causal 1H retrace-rejection market confirmation ablation",
+  "status": "REGISTERED",
+  "registered_at": "2026-09-18T13:55:00+03:00",
+  "parent_experiment": "EXP-0020",
+  "datasets_manifest": "experiments/EXP-0014-htf-multi-asset-density/manifest.json",
+  "hypothesis": "After a strong 4H liquidity-sweep reclaim setup is armed, requiring a later closed 1H candle to touch the planned entry and reject it may avoid stale passive fills while preserving enough reward-to-risk to improve realized net outcomes.",
+  "variants": {
+    "PASSIVE_LIMIT_BASELINE": {
+      "entry": "frozen first aligned 1H FVG limit",
+      "fill_model": "LIMIT"
+    },
+    "MARKET_AFTER_CLOSED_REJECTION": {
+      "entry": "close of the first later 1H candle that touches the frozen entry and closes back in the trade direction",
+      "fill_model": "MARKET_AT_SIGNAL"
+    }
+  },
+  "confirmation": {
+    "validity_hours": 24,
+    "minimum_rr_after_confirmation": 1.5,
+    "same_bar_structural_stop_has_priority": true,
+    "confirmation_bar_must_be_available_after_base_signal": true
+  },
+  "execution": {
+    "commission_rate": "0.0004",
+    "slippage_rate": "0",
+    "cost_veto": {
+      "max_stop_cost_r": "0.50",
+      "min_net_reward_r": "1.0",
+      "min_gross_reward_r": "1.5"
+    }
+  },
+  "frozen": [
+    "STRONG_RECLAIM_0_50 setup population",
+    "Daily context as quality-only metadata",
+    "4H MSS displacement requirements",
+    "structural stop and Daily target",
+    "24-hour validity",
+    "commission and cost-veto assumptions"
+  ],
+  "acceptance": {
+    "minimum_closed_trade_retention": 0.4,
+    "minimum_net_expectancy_r": 0.0,
+    "minimum_profit_factor": 1.0,
+    "require_expectancy_improvement": true,
+    "require_profit_factor_improvement": true,
+    "require_drawdown_improvement": true,
+    "require_second_half_not_worse": true
+  },
+  "decision_rule": "Nominate the confirmation variant only if it is net-positive, profit factor is at least 1.0, expectancy and profit factor improve, drawdown falls, second-half expectancy does not worsen, and at least 40% of baseline closed trades remain. It cannot change production or Telegram behavior from this development result.",
+  "limitations": [
+    "The seven-symbol development universe and thresholds have already been observed.",
+    "OHLC replay cannot determine the intrabar path inside a confirmation candle; structural invalidation therefore has conservative priority.",
+    "Market fill is modeled at the closed confirmation price with commission but no additional latency or slippage.",
+    "Signals are evaluated independently without portfolio concurrency or capital constraints.",
+    "This is development evidence, not pristine OOS or production approval."
+  ]
+}

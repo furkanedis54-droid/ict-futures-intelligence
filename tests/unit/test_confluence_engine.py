@@ -154,6 +154,33 @@ def test_aligned_htf_key_zone_increases_confluence_score() -> None:
     assert with_zone.confluence_score - without_zone.confluence_score == pytest.approx(0.3)
 
 
+def test_required_htf_key_zone_filters_signal_outside_zone() -> None:
+    candles = [htf_candle(index) for index in range(4)]
+    signal = ltf_signal(SignalSide.BUY)
+    engine = MultiTimeframeConfluenceEngine()
+
+    rejected = engine.filter_and_score_signals(
+        [signal],
+        candles,
+        bullish_htf_swings(),
+        [],
+        [],
+        require_htf_key_zone_alignment=True,
+    )
+    accepted = engine.filter_and_score_signals(
+        [signal],
+        candles,
+        bullish_htf_swings(),
+        [aligned_fvg()],
+        [],
+        require_htf_key_zone_alignment=True,
+    )
+
+    assert rejected == []
+    assert len(accepted) == 1
+    assert accepted[0].htf_key_zone_aligned is True
+
+
 def test_future_htf_closes_do_not_change_historical_signal_score() -> None:
     closed_at_signal = [htf_candle(index) for index in range(4)]
     future_candles = [htf_candle(4, 95.0), htf_candle(5, 85.0)]

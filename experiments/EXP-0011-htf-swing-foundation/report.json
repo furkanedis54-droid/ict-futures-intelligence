@@ -1,0 +1,68 @@
+{
+  "checks": [
+    {
+      "details": "research=BINANCE_USD_M_FUTURES live=BINANCE_USD_M_FUTURES",
+      "name": "VENUE_MATCH",
+      "passed": true
+    },
+    {
+      "details": "observed=17543 required=17520",
+      "name": "MINIMUM_1H_COVERAGE",
+      "passed": true
+    },
+    {
+      "details": "observed=4385 required=4380",
+      "name": "MINIMUM_4H_COVERAGE",
+      "passed": true
+    },
+    {
+      "details": "observed=730 required=730",
+      "name": "MINIMUM_DAILY_COVERAGE",
+      "passed": true
+    },
+    {
+      "details": "exact=4384 common=4385",
+      "name": "EXACT_1H_TO_4H_OVERLAP",
+      "passed": false
+    }
+  ],
+  "coverage": {
+    "common_4h_rows": 4385,
+    "daily_rows": 730,
+    "exact_common_4h_rows": 4384,
+    "hourly_days": 730.9583333333334,
+    "hourly_rows": 17543,
+    "native_4h_mismatches": [
+      {
+        "derived_1h": {
+          "close": 69940.0,
+          "high": 70331.0,
+          "low": 69389.0,
+          "open": 69605.8,
+          "volume": 34481.841
+        },
+        "event_time": "2024-10-28T20:00:00+00:00",
+        "native_4h": {
+          "close": 69940.0,
+          "high": 70331.0,
+          "low": 69480.3,
+          "open": 69650.0,
+          "volume": 31542.185
+        }
+      }
+    ],
+    "native_4h_rows": 4385,
+    "reconstructed_4h_rows": 4385
+  },
+  "experiment_id": "EXP-0011",
+  "generated_at": "2026-09-18T12:09:37.292622+03:00",
+  "interpretation": "Coverage and venue checks pass, but the independently downloaded native 4H stream contradicts its constituent 1H bars. EXP-0011 remains failed; quarantine native HTF data and validate a separately preregistered canonical-1H policy.",
+  "reproducibility": {
+    "git_dirty": true,
+    "git_revision": "028b014ed11775a139a8e5a677f909abd92d40f1",
+    "hourly_sha256": "e0dd964ecb4846c0cc21b23ca0b673b3030b328a36c9e439db39322e215960fd",
+    "implementation_sha256": "6b1e24f005c69ee547d7ae4d55c541af1f6bb3e1e097fd1e3197db7fdebba6cc",
+    "native_4h_sha256": "8ccbad6fd0ed76334f691e6b8edb8a00c4cd7afd80c76f39ad5c8c9db44bc2c5"
+  },
+  "status": "DATA_NOT_READY"
+}

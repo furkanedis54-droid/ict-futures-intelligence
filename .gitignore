@@ -7,6 +7,10 @@ config.json
 .env
 .venv/
 venv/
+.python313/
+*.egg-info/
+python-*-amd64.exe
+.pytest-tmp/
 .vscode/
 .idea/
 *.csv
@@ -19,6 +23,7 @@ venv/
 archive-IDJA9u/
 *.log
 *.tmp
+*.lock
 data/raw/
 data/normalized/
 data/curated/

@@ -12,10 +12,113 @@ from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-from core.domain import Candlestick
+from core.domain import (
+    Candlestick,
+    DepthExecutionSnapshot,
+    DepthLevel,
+    L1ExecutionSnapshot,
+)
 
 
 _INTERVALS = {"15m", "1h", "4h", "1d"}
+
+
+def fetch_current_price(symbol: str, *, timeout: float = 5.0) -> float:
+    """Return the latest Binance USD-M Futures transaction price."""
+    symbol = symbol.strip().upper()
+    if not symbol:
+        raise ValueError("symbol must not be empty")
+    query = urlencode({"symbol": symbol})
+    payload = _read_json(
+        f"https://fapi.binance.com/fapi/v1/ticker/price?{query}",
+        timeout=timeout,
+    )
+    try:
+        price = float(payload["price"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError("invalid current-price response") from exc
+    if price <= 0:
+        raise ValueError("current price must be positive")
+    return price
+
+
+def fetch_l1_execution_snapshot(
+    symbol: str, *, timeout: float = 5.0
+) -> L1ExecutionSnapshot:
+    """Capture public top-of-book, mark/index and funding facts.
+
+    The two REST responses are retained with their exchange timestamps. This
+    is observation-only telemetry and is not an order acknowledgement.
+    """
+    symbol = symbol.strip().upper()
+    if not symbol:
+        raise ValueError("symbol must not be empty")
+    query = urlencode({"symbol": symbol})
+    book = _read_json(
+        f"https://fapi.binance.com/fapi/v1/ticker/bookTicker?{query}",
+        timeout=timeout,
+    )
+    premium = _read_json(
+        f"https://fapi.binance.com/fapi/v1/premiumIndex?{query}",
+        timeout=timeout,
+    )
+    try:
+        if book["symbol"] != symbol or premium["symbol"] != symbol:
+            raise ValueError("symbol mismatch")
+        return L1ExecutionSnapshot(
+            symbol=symbol,
+            venue="BINANCE_USDM",
+            captured_at=datetime.now(timezone.utc),
+            book_event_at=datetime.fromtimestamp(
+                int(book["time"]) / 1000, tz=timezone.utc
+            ),
+            mark_event_at=datetime.fromtimestamp(
+                int(premium["time"]) / 1000, tz=timezone.utc
+            ),
+            bid_price=float(book["bidPrice"]),
+            bid_quantity=float(book["bidQty"]),
+            ask_price=float(book["askPrice"]),
+            ask_quantity=float(book["askQty"]),
+            mark_price=float(premium["markPrice"]),
+            index_price=float(premium["indexPrice"]),
+            funding_rate=float(premium["lastFundingRate"]),
+            next_funding_at=datetime.fromtimestamp(
+                int(premium["nextFundingTime"]) / 1000, tz=timezone.utc
+            ),
+        )
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError("invalid L1 execution snapshot response") from exc
+
+
+def fetch_depth_execution_snapshot(
+    symbol: str, *, limit: int = 20, timeout: float = 5.0
+) -> DepthExecutionSnapshot:
+    """Capture a bounded Binance USD-M visible order-book snapshot."""
+    symbol = symbol.strip().upper()
+    if not symbol:
+        raise ValueError("symbol must not be empty")
+    if limit not in {5, 10, 20}:
+        raise ValueError("depth limit must be 5, 10, or 20")
+    query = urlencode({"symbol": symbol, "limit": limit})
+    payload = _read_json(
+        f"https://fapi.binance.com/fapi/v1/depth?{query}", timeout=timeout
+    )
+    try:
+        return DepthExecutionSnapshot(
+            symbol=symbol,
+            venue="BINANCE_USDM",
+            captured_at=datetime.now(timezone.utc),
+            event_at=datetime.fromtimestamp(int(payload["E"]) / 1000, tz=timezone.utc),
+            transaction_at=datetime.fromtimestamp(
+                int(payload["T"]) / 1000, tz=timezone.utc
+            ),
+            last_update_id=int(payload["lastUpdateId"]),
+            bids=tuple(DepthLevel(float(row[0]), float(row[1])) for row in payload["bids"]),
+            asks=tuple(DepthLevel(float(row[0]), float(row[1])) for row in payload["asks"]),
+            requested_limit=limit,
+        )
+    except (KeyError, TypeError, ValueError, IndexError) as exc:
+        raise ValueError("invalid depth execution snapshot response") from exc
 
 
 def _read_json(url: str, *, timeout: float) -> object:

@@ -1,0 +1,40 @@
+{
+  "experiment_id": "EXP-0014",
+  "title": "Frozen HTF alpha cross-sectional candidate-density audit",
+  "status": "REGISTERED_DESCRIPTIVE",
+  "registered_at": "2026-09-18T12:30:00+03:00",
+  "purpose": "Measure whether the frozen Daily/4H/1H playbook is operationally usable across a fixed liquid-major universe without weakening its identity rules.",
+  "venue": "BINANCE_USD_M_FUTURES",
+  "timeframe": "1h",
+  "aggregation_policy_version": "utc-complete-buckets-v1",
+  "universe_selection": {
+    "symbols": ["BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT", "DOGEUSDT", "ADAUSDT"],
+    "rationale": "Fixed set of longstanding liquid USD-M majors; identical rules and date window per symbol.",
+    "limitation": "Current fixed-universe selection is unsuitable for portfolio PnL claims because delisted contracts are absent. This run measures candidate density only."
+  },
+  "datasets": {
+    "BTCUSDT": {"path": "data/btc_usdm_1h.csv", "sha256": "e0dd964ecb4846c0cc21b23ca0b673b3030b328a36c9e439db39322e215960fd"},
+    "ETHUSDT": {"path": "data/eth_usdm_1h.csv", "sha256": "deae9d421257c704537280af18566f79d8b80e4e744bbb2e64677c25e8efe09f"},
+    "BNBUSDT": {"path": "data/bnb_usdm_1h.csv", "sha256": "2477c6bfaca06c53dc041acc62998e491f4773677ff78831e513cb932da70006"},
+    "SOLUSDT": {"path": "data/sol_usdm_1h.csv", "sha256": "bd8277bb7acfb7e6a375e1e52b00a07a6b89f60abab57eb8e14a2571cd60fced"},
+    "XRPUSDT": {"path": "data/xrp_usdm_1h.csv", "sha256": "19ec4117a0e7582f3ef648a453e1b01f5b048e487040a129018ae6ce2509f493"},
+    "DOGEUSDT": {"path": "data/doge_usdm_1h.csv", "sha256": "5fd9912c1b75a63eec5d9cd298455c8e0fca2f2532a6b067a78721e8a8118b7b"},
+    "ADAUSDT": {"path": "data/ada_usdm_1h.csv", "sha256": "362e09303b3199f2de4bf177347db427931ec4409dace118f17ddd633ad8fdd6"}
+  },
+  "strategy": {
+    "policy_version": "htf-swing-alpha-v1-frozen",
+    "min_rr": 1.5,
+    "min_displacement_body_fraction": 0.6,
+    "min_break_extension_fraction": 0.1,
+    "max_mss_delay_hours": 24,
+    "max_entry_delay_hours": 48
+  },
+  "execution": {
+    "commission_rate": "0.0004",
+    "slippage_rate": "0",
+    "max_stop_cost_r": "0.50",
+    "min_net_reward_r": "1.0",
+    "min_gross_reward_r": "1.5"
+  },
+  "decision_rule": "DESCRIPTIVE_ONLY. Do not change thresholds from EXP-0013. Report per-symbol and aggregate candidate density, rejection attribution and cost feasibility; do not report PnL or claim edge."
+}

@@ -146,7 +146,7 @@ def test_stop_loss_has_priority_when_stop_and_target_share_fill_bar() -> None:
     filled, event = ExecutionEngine().process_candle(pending, ambiguous_bar)
 
     assert filled.status is OrderStatus.FILLED
-    assert event == "STOP_LOSS"
+    assert event == "ENTRY_BAR_STOP_AMBIGUITY"
 
 
 def test_filled_order_snapshot_is_immutable() -> None:

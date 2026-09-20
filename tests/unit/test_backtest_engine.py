@@ -150,16 +150,66 @@ def test_backtest_runs_one_candle_at_a_time_and_executes_trade() -> None:
     assert result.executed_trades[0].status is PositionStatus.CLOSED
     assert result.metrics.net_profit == pytest.approx(200.0)
     assert result.equity_curve[-1].balance == pytest.approx(10_200.0)
+    assert set(engine.last_exit_policy_reports) == {
+        "BASELINE",
+        "VARIANT_A",
+        "VARIANT_B",
+    }
+    assert all(
+        len(report.trades) == len(result.executed_trades)
+        for report in engine.last_exit_policy_reports.values()
+    )
     assert engine.last_diagnostics == {
         "raw_po3_signals": 1,
         "htf_filtered": 0,
         "rr_filtered": 0,
         "stop_filtered": 0,
+        "cost_filtered": 0,
+        "entry_bar_stop_ambiguities": 0,
+        "pending_order_expired": 0,
+        "pending_order_invalidated": 0,
+        "alpha_filtered": 0,
         "swing_highs": 0,
         "swing_lows": 0,
         "liquidity_sweeps": 0,
         "mss_events": 0,
     }
+
+
+def test_pending_order_expires_before_a_late_limit_touch() -> None:
+    trigger = candle(0, open_price=101.0, high=104.0, low=101.0, close=103.0)
+    signal = TradeSignal(
+        symbol="BTCUSDT",
+        timeframe="1h",
+        side=SignalSide.BUY,
+        entry_price=100.0,
+        stop_loss=90.0,
+        take_profit=120.0,
+        risk_reward_ratio=2.0,
+        trigger_candle=trigger,
+        created_at=trigger.available_at,
+    )
+    engine = DeterministicBacktestEngine(
+        strategy_engine=OneShotStrategy(signal),
+        pending_order_max_age_bars=1,
+        pending_order_policy_version="test-ttl-1bar-v1",
+    )
+
+    result = engine.run_backtest(
+        [
+            trigger,
+            candle(1, open_price=104.0, high=106.0, low=102.0, close=105.0),
+            candle(2, open_price=103.0, high=104.0, low=99.0, close=101.0),
+        ]
+    )
+
+    assert result.executed_trades == ()
+    assert engine.last_diagnostics["pending_order_expired"] == 1
+    assert len(engine.last_order_expiries) == 1
+    expiry = engine.last_order_expiries[0]
+    assert expiry.reason_code == "MAX_PENDING_AGE_EXCEEDED"
+    assert expiry.stage == "EXECUTION_PENDING_ORDER_LIFECYCLE"
+    assert expiry.expires_at == trigger.available_at + timedelta(hours=1)
 
 
 def test_backtest_applies_same_tick_stop_guard_as_live() -> None:
@@ -187,6 +237,99 @@ def test_backtest_applies_same_tick_stop_guard_as_live() -> None:
 
     assert result.generated_signals == ()
     assert engine.last_diagnostics["stop_filtered"] == 1
+
+
+def test_backtest_applies_execution_cost_veto_before_order_creation() -> None:
+    trigger = candle(
+        0,
+        open_price=70_000.0,
+        high=70_030.0,
+        low=69_990.0,
+        close=70_010.0,
+    )
+    signal = TradeSignal(
+        symbol="BTCUSDT",
+        timeframe="1h",
+        side=SignalSide.BUY,
+        entry_price=70_000.0,
+        stop_loss=69_990.0,
+        take_profit=70_030.0,
+        risk_reward_ratio=3.0,
+        trigger_candle=trigger,
+        created_at=trigger.available_at,
+    )
+    engine = DeterministicBacktestEngine(strategy_engine=OneShotStrategy(signal))
+
+    result = engine.run_backtest(
+        [
+            trigger,
+            candle(
+                1,
+                open_price=70_010.0,
+                high=70_020.0,
+                low=69_995.0,
+                close=70_005.0,
+            ),
+        ]
+    )
+
+    assert result.generated_signals == ()
+    assert result.executed_trades == ()
+    assert engine.last_diagnostics["cost_filtered"] == 1
+    assert len(engine.last_cost_rejections) == 1
+    rejection = engine.last_cost_rejections[0]
+    assert rejection.stage == "EXECUTION_COST_FEASIBILITY"
+    assert rejection.reason_code == "EXECUTION_COST_R_EXCEEDS_LIMIT"
+    assert rejection.decision_time == signal.created_at
+
+
+def test_exit_policy_reports_exclude_signals_that_never_filled() -> None:
+    trigger = candle(0, open_price=101.0, high=103.0, low=99.0, close=102.0)
+    signal = TradeSignal(
+        symbol="BTCUSDT",
+        timeframe="1h",
+        side=SignalSide.BUY,
+        entry_price=90.0,
+        stop_loss=80.0,
+        take_profit=110.0,
+        risk_reward_ratio=2.0,
+        trigger_candle=trigger,
+        created_at=trigger.available_at,
+    )
+    engine = DeterministicBacktestEngine(strategy_engine=OneShotStrategy(signal))
+
+    result = engine.run_backtest([trigger])
+
+    assert len(result.generated_signals) == 1
+    assert result.executed_trades == ()
+    assert engine.last_exit_policy_reports == {}
+
+
+def test_backtest_books_entry_bar_stop_conservatively() -> None:
+    trigger = candle(0, open_price=101.0, high=103.0, low=99.0, close=102.0)
+    signal = TradeSignal(
+        symbol="BTCUSDT",
+        timeframe="1h",
+        side=SignalSide.BUY,
+        entry_price=100.0,
+        stop_loss=90.0,
+        take_profit=120.0,
+        risk_reward_ratio=2.0,
+        trigger_candle=trigger,
+        created_at=trigger.available_at,
+    )
+    engine = DeterministicBacktestEngine(strategy_engine=OneShotStrategy(signal))
+
+    result = engine.run_backtest(
+        [trigger, candle(1, open_price=100.0, high=121.0, low=89.0, close=105.0)]
+    )
+
+    assert len(result.executed_trades) == 1
+    assert result.executed_trades[0].status is PositionStatus.CLOSED
+    assert result.executed_trades[0].opened_at == result.executed_trades[0].closed_at
+    assert result.executed_trades[0].realized_pnl == pytest.approx(-100.0)
+    assert result.equity_curve[-1].balance == pytest.approx(9_900.0)
+    assert engine.last_diagnostics["entry_bar_stop_ambiguities"] == 1
 
 
 def test_backtest_rejects_non_chronological_candles_without_future_repair() -> None:

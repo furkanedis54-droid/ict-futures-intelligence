@@ -1,0 +1,110 @@
+{
+  "acceptance_checks": {
+    "all_base_signals_attributed": true,
+    "drawdown_improved": true,
+    "expectancy_improved": true,
+    "minimum_profit_factor": true,
+    "minimum_trade_retention": true,
+    "positive_net_expectancy": true,
+    "profit_factor_improved": true,
+    "second_half_not_worse": true
+  },
+  "closed_trade_retention": 0.6216216216216216,
+  "confirmation_cost_vetoes": 0,
+  "confirmation_path": {
+    "mean_entry_degradation_r": 0.19712049844800375,
+    "median_latency_hours": 4.0
+  },
+  "confirmation_statuses": {
+    "CONFIRMATION_RR_BELOW_MINIMUM": 7,
+    "CONFIRMED": 23,
+    "EXPIRED_UNTOUCHED": 7,
+    "STRUCTURALLY_INVALIDATED": 7
+  },
+  "decision": "Nominate MARKET_AFTER_CLOSED_REJECTION for a separately registered prospective replay; do not change production yet.",
+  "experiment_id": "EXP-0021",
+  "generated_at": "2026-09-18T14:25:39.877385+03:00",
+  "half_boundary": "2025-09-17T21:30:00+00:00",
+  "limitations": [
+    "The seven-symbol development universe and thresholds have already been observed.",
+    "OHLC replay cannot determine the intrabar path inside a confirmation candle; structural invalidation therefore has conservative priority.",
+    "Market fill is modeled at the closed confirmation price with commission but no additional latency or slippage.",
+    "Signals are evaluated independently without portfolio concurrency or capital constraints.",
+    "This is development evidence, not pristine OOS or production approval."
+  ],
+  "reproducibility": {
+    "data_manifest_sha256": "c94608d9e09ce01428e4188620432a14b6c0717ad4c5b8d769ab887989ea25e5",
+    "git_dirty": true,
+    "git_revision": "028b014ed11775a139a8e5a677f909abd92d40f1",
+    "manifest_sha256": "cdb0fc0fd649486dfae45f6c144ad2ba340ca212b1807b36c978dbaa58a27468"
+  },
+  "status": "NOMINATED_FOR_PROSPECTIVE_REPLAY",
+  "variants": {
+    "MARKET_AFTER_CLOSED_REJECTION": {
+      "cost_approved": 23,
+      "generated": 23,
+      "metrics": {
+        "closed_trades": 23,
+        "fee_drag_r": 0.6468288276938878,
+        "gross_expectancy_r": 0.2242930241136926,
+        "losses": 14,
+        "max_drawdown_r": 5.052624195184593,
+        "net_expectancy_r": 0.19617003160526264,
+        "net_r": 4.511910726921041,
+        "profit_factor": 1.3130828731678004,
+        "win_rate": 0.391304347826087,
+        "wins": 9
+      },
+      "outcomes": {
+        "STOP_LOSS": 14,
+        "TAKE_PROFIT": 9
+      },
+      "second_half": {
+        "closed_trades": 10,
+        "fee_drag_r": 0.3149500239784997,
+        "gross_expectancy_r": 0.3396194187239424,
+        "losses": 5,
+        "max_drawdown_r": 3.061377583909528,
+        "net_expectancy_r": 0.3081244163260924,
+        "net_r": 3.0812441632609238,
+        "profit_factor": 1.596751233048276,
+        "win_rate": 0.5,
+        "wins": 5
+      }
+    },
+    "PASSIVE_LIMIT_BASELINE": {
+      "cost_approved": 44,
+      "generated": 46,
+      "metrics": {
+        "closed_trades": 37,
+        "fee_drag_r": 1.9526026681606308,
+        "gross_expectancy_r": -0.1412072719186226,
+        "losses": 28,
+        "max_drawdown_r": 15.959916901608441,
+        "net_expectancy_r": -0.19398031700404503,
+        "net_r": -7.177271729149666,
+        "profit_factor": 0.7582136678300615,
+        "win_rate": 0.24324324324324326,
+        "wins": 9
+      },
+      "outcomes": {
+        "ENTRY_BAR_STOP_AMBIGUITY": 2,
+        "EXPIRED_UNFILLED": 7,
+        "STOP_LOSS": 26,
+        "TAKE_PROFIT": 9
+      },
+      "second_half": {
+        "closed_trades": 17,
+        "fee_drag_r": 0.9106409670213366,
+        "gross_expectancy_r": -0.08346959953335034,
+        "losses": 12,
+        "max_drawdown_r": 8.567565502015311,
+        "net_expectancy_r": -0.13703671524048777,
+        "net_r": -2.3296241590882922,
+        "profit_factor": 0.8170974312075621,
+        "win_rate": 0.29411764705882354,
+        "wins": 5
+      }
+    }
+  }
+}

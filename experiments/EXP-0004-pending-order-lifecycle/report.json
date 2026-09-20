@@ -1,0 +1,161 @@
+{
+  "data_integrity": {
+    "development_1m_rows": 87822,
+    "parent_15m_exact_matches": 5759,
+    "parent_15m_rows": 5759
+  },
+  "experiment_id": "EXP-0004",
+  "generated_at": "2026-09-18T07:50:08.189529+03:00",
+  "interpretation": "Policies improving both descriptive expectancy and drawdown on this known window: none. The sample is selection-sensitive and already inspected; no lifecycle policy is approved until sealed forward evaluation. Structural stops and targets are unchanged.",
+  "oos_window": {
+    "end": "2026-09-17T03:15:00+00:00",
+    "start": "2026-08-30T03:30:00+00:00"
+  },
+  "reproducibility": {
+    "git_dirty": true,
+    "git_revision": "028b014ed11775a139a8e5a677f909abd92d40f1",
+    "htf_1h_sha256": "102b2b8cdf5faaa4d1d9602417bc68b81bffd6ea6d5134d79944bda446b69f3b",
+    "implementation_sha256": "a4faaeb525c797d2b23d24b45d698af13a88e97a659882e3742b8a2b7148ec76",
+    "intrabar_1m_sha256": "8a5fd370da657ff23ff4f7c17e9c204575a1ca85eae7c9b694837e53a3d36ec9",
+    "parent_15m_sha256": "2aad659da25768e6a92cbc96b2d88d01d23ede47d3499ea18aa3f362e9153d8a"
+  },
+  "sealed_forward_oos": {
+    "reserved_1m_rows": 1457,
+    "start": "2026-09-17T03:30:00+00:00"
+  },
+  "status": "DIAGNOSTIC_ONLY",
+  "variants": [
+    {
+      "full_history": {
+        "cost_rejections": 66,
+        "expired_orders": 0,
+        "filled_signals": 36,
+        "generated_signals": 50
+      },
+      "max_pending_bars": null,
+      "name": "UNLIMITED_BASELINE",
+      "oos": {
+        "expired_orders": 0,
+        "expiry_reasons": {},
+        "max_drawdown_r": 6.888239386478664,
+        "max_minutes_to_entry": 3776,
+        "median_minutes_to_entry": 320,
+        "net_expectancy_r": -0.44026060467981737,
+        "net_r": -5.723387860837626,
+        "path_counts": {
+          "FAST_STOP_NO_MFE": 1,
+          "STOP_AFTER_LOW_MFE": 4,
+          "STOP_AFTER_USEFUL_MFE": 3,
+          "TARGET_REACHED": 4,
+          "UNRESOLVED_INTRAMINUTE": 1
+        },
+        "profit_factor": 0.48406862232816084,
+        "trade_count": 13
+      },
+      "policy_version": "pending-order-unlimited-v1",
+      "versus_baseline": {
+        "expectancy_r_delta": 0.0,
+        "max_drawdown_r_delta": 0.0,
+        "trade_count_delta": 0
+      }
+    },
+    {
+      "full_history": {
+        "cost_rejections": 66,
+        "expired_orders": 43,
+        "filled_signals": 8,
+        "generated_signals": 51
+      },
+      "max_pending_bars": 4,
+      "name": "TTL_4_BARS",
+      "oos": {
+        "expired_orders": 19,
+        "expiry_reasons": {
+          "MAX_PENDING_AGE_EXCEEDED": 19
+        },
+        "max_drawdown_r": 1.3310191455615297,
+        "max_minutes_to_entry": 47,
+        "median_minutes_to_entry": 47,
+        "net_expectancy_r": -1.3310191455615297,
+        "net_r": -1.3310191455615297,
+        "path_counts": {
+          "STOP_AFTER_LOW_MFE": 1
+        },
+        "profit_factor": 0.0,
+        "trade_count": 1
+      },
+      "policy_version": "pending-order-ttl-4x15m-v1",
+      "versus_baseline": {
+        "expectancy_r_delta": -0.8907585408817122,
+        "max_drawdown_r_delta": -5.557220240917134,
+        "trade_count_delta": -12
+      }
+    },
+    {
+      "full_history": {
+        "cost_rejections": 66,
+        "expired_orders": 41,
+        "filled_signals": 10,
+        "generated_signals": 51
+      },
+      "max_pending_bars": 8,
+      "name": "TTL_8_BARS",
+      "oos": {
+        "expired_orders": 19,
+        "expiry_reasons": {
+          "MAX_PENDING_AGE_EXCEEDED": 19
+        },
+        "max_drawdown_r": 1.3310191455615297,
+        "max_minutes_to_entry": 47,
+        "median_minutes_to_entry": 47,
+        "net_expectancy_r": -1.3310191455615297,
+        "net_r": -1.3310191455615297,
+        "path_counts": {
+          "STOP_AFTER_LOW_MFE": 1
+        },
+        "profit_factor": 0.0,
+        "trade_count": 1
+      },
+      "policy_version": "pending-order-ttl-8x15m-v1",
+      "versus_baseline": {
+        "expectancy_r_delta": -0.8907585408817122,
+        "max_drawdown_r_delta": -5.557220240917134,
+        "trade_count_delta": -12
+      }
+    },
+    {
+      "full_history": {
+        "cost_rejections": 66,
+        "expired_orders": 32,
+        "filled_signals": 18,
+        "generated_signals": 50
+      },
+      "max_pending_bars": 16,
+      "name": "TTL_16_BARS",
+      "oos": {
+        "expired_orders": 14,
+        "expiry_reasons": {
+          "MAX_PENDING_AGE_EXCEEDED": 14
+        },
+        "max_drawdown_r": 4.839518553137008,
+        "max_minutes_to_entry": 215,
+        "median_minutes_to_entry": 138,
+        "net_expectancy_r": -0.734933405499194,
+        "net_r": -3.6746670274959694,
+        "path_counts": {
+          "STOP_AFTER_LOW_MFE": 2,
+          "STOP_AFTER_USEFUL_MFE": 2,
+          "TARGET_REACHED": 1
+        },
+        "profit_factor": 0.2406957454240927,
+        "trade_count": 5
+      },
+      "policy_version": "pending-order-ttl-16x15m-v1",
+      "versus_baseline": {
+        "expectancy_r_delta": -0.2946728008193766,
+        "max_drawdown_r_delta": -2.0487208333416556,
+        "trade_count_delta": -8
+      }
+    }
+  ]
+}

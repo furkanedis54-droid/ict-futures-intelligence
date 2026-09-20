@@ -1,0 +1,129 @@
+{
+  "comparison_to_baseline": {
+    "VARIANT_A": {
+      "drawdown_improved": false,
+      "expectancy_delta_r": -0.1977550317478971,
+      "expectancy_improved": false,
+      "gate_outcome": "FAIL",
+      "max_drawdown_delta_r": 6.328161015932707,
+      "profit_factor_delta": -0.038231912703430335
+    },
+    "VARIANT_B": {
+      "drawdown_improved": false,
+      "expectancy_delta_r": -0.25491512260871785,
+      "expectancy_improved": false,
+      "gate_outcome": "FAIL",
+      "max_drawdown_delta_r": 8.157283923479,
+      "profit_factor_delta": -0.038231912703430335
+    }
+  },
+  "decision": "REJECT",
+  "experiment_id": "EXP-0001",
+  "funnel": {
+    "diagnostics_full_history": {
+      "htf_filtered": 94,
+      "liquidity_sweeps": 1479,
+      "mss_events": 275,
+      "raw_po3_signals": 2059,
+      "rr_filtered": 1658,
+      "stop_filtered": 1,
+      "swing_highs": 783,
+      "swing_lows": 772
+    },
+    "filled_signals_full_history": 78,
+    "generated_signals_full_history": 109,
+    "oos_filled_signals": 32
+  },
+  "generated_at": "2026-09-18T05:34:54.624564+03:00",
+  "interpretation": "Neither variant improved both OOS expectancy R and max drawdown R.",
+  "limitations": [
+    "Single symbol and one short chronological holdout; no cross-market or regime replication.",
+    "Spread, slippage, funding, partial fills, latency, and quantity/tick rounding beyond the stop guard are not modeled.",
+    "OHLC bars do not reveal intrabar path; stop-first handling is deliberately conservative.",
+    "Counterfactual exits reuse the production-filled signal population and do not alter subsequent entry selection or portfolio exposure.",
+    "Bootstrap intervals resample trades independently and do not model serial dependence."
+  ],
+  "oos_results": {
+    "BASELINE": {
+      "exit_reasons": {
+        "ALL_TARGETS_FILLED": 4,
+        "STOP_LOSS": 8,
+        "STOP_ON_ENTRY_BAR": 20
+      },
+      "expectancy_r_bootstrap_95pct": [
+        -4.981544042098875,
+        -1.9277398080858807
+      ],
+      "fee_drag_r": 88.73211883996406,
+      "gross_expectancy_r": -0.516657783510358,
+      "max_drawdown_r": 105.2651679122955,
+      "net_expectancy_r": -3.2895364972592347,
+      "net_r": -105.26516791229551,
+      "profit_factor": 0.038231912703430335,
+      "target_hits": {
+        "FIXED_R_FALLBACK": 7,
+        "LEGACY_TARGET_FALLBACK": 4
+      },
+      "trade_count": 32,
+      "win_rate": 0.125
+    },
+    "VARIANT_A": {
+      "exit_reasons": {
+        "ALL_TARGETS_FILLED": 1,
+        "STOP_LOSS": 11,
+        "STOP_ON_ENTRY_BAR": 20
+      },
+      "expectancy_r_bootstrap_95pct": [
+        -5.113473874487473,
+        -2.218849383969075
+      ],
+      "fee_drag_r": 88.73294499413527,
+      "gross_expectancy_r": -0.7143869979404046,
+      "max_drawdown_r": 111.5933289282282,
+      "net_expectancy_r": -3.487291529007132,
+      "net_r": -111.59332892822822,
+      "profit_factor": 0.0,
+      "target_hits": {
+        "EXTERNAL_LIQUIDITY": 1,
+        "INTERNAL_SWING": 7
+      },
+      "trade_count": 32,
+      "win_rate": 0.0
+    },
+    "VARIANT_B": {
+      "exit_reasons": {
+        "STOP_LOSS": 12,
+        "STOP_ON_ENTRY_BAR": 20
+      },
+      "expectancy_r_bootstrap_95pct": [
+        -5.162142481979059,
+        -2.293216118317213
+      ],
+      "fee_drag_r": 88.73414468850012,
+      "gross_expectancy_r": -0.7715095983523237,
+      "max_drawdown_r": 113.4224518357745,
+      "net_expectancy_r": -3.5444516198679525,
+      "net_r": -113.42245183577448,
+      "profit_factor": 0.0,
+      "target_hits": {
+        "EXTERNAL_LIQUIDITY": 1,
+        "INTERNAL_SWING": 7
+      },
+      "trade_count": 32,
+      "win_rate": 0.0
+    }
+  },
+  "oos_window": {
+    "end": "2026-09-17T03:15:00+00:00",
+    "start": "2026-08-30T03:30:00+00:00"
+  },
+  "reproducibility": {
+    "git_dirty": true,
+    "git_revision": "028b014ed11775a139a8e5a677f909abd92d40f1",
+    "htf_sha256": "102b2b8cdf5faaa4d1d9602417bc68b81bffd6ea6d5134d79944bda446b69f3b",
+    "implementation_sha256": "fc9c4f49944f256da920f8e6eb431a02a7a77b1ddd991dfc7e0c2223ee383d59",
+    "ltf_sha256": "2aad659da25768e6a92cbc96b2d88d01d23ede47d3499ea18aa3f362e9153d8a",
+    "manifest": "experiments/EXP-0001-exit-policy-oos/manifest.json",
+    "seed": 20260918
+  }
+}

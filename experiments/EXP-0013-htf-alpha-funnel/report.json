@@ -1,0 +1,78 @@
+{
+  "all_sweeps_attributed": true,
+  "candidates": [
+    {
+      "cost_approved": true,
+      "cost_reason": "APPROVED",
+      "created_at": "2025-01-10T19:00:00+00:00",
+      "delivery_reason": "ENTRY_ACTIONABLE",
+      "delivery_stage": "ACTIONABLE",
+      "entry": 94531.5,
+      "entry_distance_r": 0.10393248339019363,
+      "net_reward_r": 1.4740535392350511,
+      "rr": 1.5018136110612328,
+      "side": "BUY",
+      "signal_id": "BTCUSDT:1h:2025-01-10T19:00:00+00:00:BUY:94531.5:91747.0:98713.3:HTF_D1_4H_SWEEP_MSS_1H_FVG",
+      "stop": 91747.0,
+      "stop_cost_r": 0.02675934638175615,
+      "target": 98713.3
+    },
+    {
+      "cost_approved": true,
+      "cost_reason": "APPROVED",
+      "created_at": "2025-07-22T08:00:00+00:00",
+      "delivery_reason": "ENTRY_ACTIONABLE",
+      "delivery_stage": "ACTIONABLE",
+      "entry": 117720.8,
+      "entry_distance_r": 0.17672318057303443,
+      "net_reward_r": 2.3211898126897164,
+      "rr": 2.391870881765014,
+      "side": "BUY",
+      "signal_id": "BTCUSDT:1h:2025-07-22T08:00:00+00:00:BUY:117720.8:116370.1:120951.5:HTF_D1_4H_SWEEP_MSS_1H_FVG",
+      "stop": 116370.1,
+      "stop_cost_r": 0.06932432072258829,
+      "target": 120951.5
+    }
+  ],
+  "cost_diagnostics": {
+    "approved": 2,
+    "max_stop_cost_r": 0.06932432072258829,
+    "mean_stop_cost_r": 0.04804183355217222,
+    "median_stop_cost_r": 0.04804183355217222
+  },
+  "data_window": {
+    "end": "2026-09-18T09:00:00+00:00",
+    "start": "2024-09-17T10:00:00+00:00"
+  },
+  "delivery_counts": {
+    "ACTIONABLE": 2
+  },
+  "experiment_id": "EXP-0013",
+  "funnel": {
+    "daily_location_aligned": 250,
+    "daily_trend_aligned": 513,
+    "four_hour_displacement": 17,
+    "four_hour_sweeps": 1155,
+    "signals": 2
+  },
+  "generated_at": "2026-09-18T12:37:38.248368+03:00",
+  "interpretation": "The strict baseline produced 2 candidates from 1155 4H sweeps. This is too sparse for performance inference; it is an explainable starting point for prospective shadow lifecycle observation, not an edge result.",
+  "prospective_start": "2026-09-18T09:00:00+00:00",
+  "rejections_by_reason": {
+    "DAILY_TREND_MISMATCH": 635,
+    "MSS_BODY_FRACTION_BELOW_MINIMUM": 15,
+    "MSS_BREAK_EXTENSION_BELOW_MINIMUM": 7,
+    "NO_4H_MSS": 211,
+    "NO_DAILY_TREND": 7,
+    "NO_DAILY_VALUE_RANGE": 2,
+    "OUTSIDE_DAILY_VALUE_ZONE": 261,
+    "RR_BELOW_MINIMUM": 15
+  },
+  "reproducibility": {
+    "git_dirty": true,
+    "git_revision": "028b014ed11775a139a8e5a677f909abd92d40f1",
+    "hourly_sha256": "e0dd964ecb4846c0cc21b23ca0b673b3030b328a36c9e439db39322e215960fd",
+    "implementation_sha256": "aae8cba00a273f20326986530b2fc684b4795d24fcae4d8207f66fe8f31bcca3"
+  },
+  "status": "DESCRIPTIVE_ONLY"
+}

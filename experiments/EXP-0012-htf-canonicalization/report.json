@@ -1,0 +1,58 @@
+{
+  "checks": [
+    {
+      "details": "observed=17543 required=17520",
+      "name": "MINIMUM_1H_COVERAGE",
+      "passed": true
+    },
+    {
+      "details": "observed=4385 required=4380",
+      "name": "MINIMUM_4H_COVERAGE",
+      "passed": true
+    },
+    {
+      "details": "observed=730 required=730",
+      "name": "MINIMUM_DAILY_COVERAGE",
+      "passed": true
+    },
+    {
+      "details": "duplicates=0",
+      "name": "ZERO_DUPLICATES",
+      "passed": true
+    },
+    {
+      "details": "gaps=0",
+      "name": "ZERO_HOURLY_GAPS",
+      "passed": true
+    },
+    {
+      "details": "passed=True",
+      "name": "PREFIX_INVARIANCE_4H",
+      "passed": true
+    },
+    {
+      "details": "passed=True",
+      "name": "PREFIX_INVARIANCE_DAILY",
+      "passed": true
+    }
+  ],
+  "coverage": {
+    "daily_rows": 730,
+    "end": "2026-09-18T09:00:00+00:00",
+    "four_hour_rows": 4385,
+    "hourly_rows": 17543,
+    "start": "2024-09-17T10:00:00+00:00"
+  },
+  "experiment_id": "EXP-0012",
+  "gap_records": [],
+  "generated_at": "2026-09-18T12:09:04.490077+03:00",
+  "interpretation": "The pinned USD-M 1H stream is admissible as the sole causal source for Daily/4H/1H swing research.",
+  "reproducibility": {
+    "aggregation_policy_version": "utc-complete-buckets-v1",
+    "git_dirty": true,
+    "git_revision": "028b014ed11775a139a8e5a677f909abd92d40f1",
+    "hourly_sha256": "e0dd964ecb4846c0cc21b23ca0b673b3030b328a36c9e439db39322e215960fd",
+    "implementation_sha256": "77ce5843cf95a16b967e3f5cad5ac097c575803a9cd9dc5ae7e6cf7bc64a7570"
+  },
+  "status": "FOUNDATION_READY"
+}

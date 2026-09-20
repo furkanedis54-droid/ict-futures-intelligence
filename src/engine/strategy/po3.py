@@ -5,7 +5,11 @@ from math import isfinite
 from typing import List, Optional, Union
 
 from core.domain import (
+    AlphaQualityPolicy,
+    AlphaQualityRejection,
+    AlphaReason,
     Candlestick,
+    EntryPolicy,
     FVGStatus,
     FVGType,
     FairValueGap,
@@ -35,18 +39,29 @@ class PO3StrategyEngine:
         *,
         min_rr: float = MIN_RISK_REWARD,
         po3_lookback: int = 20,
+        entry_policy: EntryPolicy = EntryPolicy.PROXIMAL_EDGE,
+        alpha_quality_policy: AlphaQualityPolicy | None = None,
     ) -> None:
         if not isfinite(min_rr) or min_rr < MIN_RISK_REWARD:
             raise ValueError(f"min_rr must be at least {MIN_RISK_REWARD}")
         if not isinstance(po3_lookback, int) or isinstance(po3_lookback, bool) or po3_lookback <= 0:
             raise ValueError("po3_lookback must be a positive integer")
+        if not isinstance(entry_policy, EntryPolicy):
+            raise TypeError("entry_policy must be an EntryPolicy")
+        if alpha_quality_policy is not None and not isinstance(
+            alpha_quality_policy, AlphaQualityPolicy
+        ):
+            raise TypeError("alpha_quality_policy must be an AlphaQualityPolicy")
         self._min_rr = min_rr
         self._po3_lookback = po3_lookback
+        self._entry_policy = entry_policy
+        self._alpha_quality_policy = alpha_quality_policy or AlphaQualityPolicy()
         self._last_raw_candidates = 0
         self._last_rr_rejected = 0
         self._last_duplicate_suppressed = 0
         self._last_raw_candidate_keys: tuple[tuple, ...] = ()
         self._last_rr_rejected_keys: tuple[tuple, ...] = ()
+        self._last_alpha_rejections: tuple[AlphaQualityRejection, ...] = ()
 
     @property
     def last_raw_candidates(self) -> int:
@@ -68,6 +83,10 @@ class PO3StrategyEngine:
     def last_duplicate_suppressed(self) -> int:
         return self._last_duplicate_suppressed
 
+    @property
+    def last_alpha_rejections(self) -> tuple[AlphaQualityRejection, ...]:
+        return self._last_alpha_rejections
+
     def generate_signals(
         self,
         candles: List[Candlestick],
@@ -83,6 +102,8 @@ class PO3StrategyEngine:
         self._last_duplicate_suppressed = 0
         self._last_raw_candidate_keys = ()
         self._last_rr_rejected_keys = ()
+        self._last_alpha_rejections = ()
+        alpha_rejections: dict[tuple[str, str], AlphaQualityRejection] = {}
         raw_keys: set[tuple] = set()
         rr_keys: set[tuple] = set()
         effective_min_rr = self._min_rr if min_rr is None else min_rr
@@ -142,6 +163,12 @@ class PO3StrategyEngine:
             eligible_sweeps,
             key=lambda event: (event.confirmed_at, event.event_time),
         ):
+            sweep_rejection = self._evaluate_sweep_quality(sweep)
+            if sweep_rejection is not None:
+                alpha_rejections[
+                    (sweep_rejection.candidate_ref, sweep_rejection.reason_code)
+                ] = sweep_rejection
+                continue
             side = (
                 SignalSide.BUY
                 if sweep.sweep_type is SweepType.SSL_SWEEP
@@ -164,6 +191,12 @@ class PO3StrategyEngine:
                 matching_breaks,
                 key=lambda event: (event.confirmed_at, event.event_time),
             ):
+                break_rejection = self._evaluate_mss_quality(structure_break)
+                if break_rejection is not None:
+                    alpha_rejections[
+                        (break_rejection.candidate_ref, break_rejection.reason_code)
+                    ] = break_rejection
+                    continue
                 candidates = self._compatible_pois(
                     side,
                     sweep,
@@ -208,6 +241,12 @@ class PO3StrategyEngine:
         self._last_rr_rejected_keys = tuple(sorted(rr_keys, key=repr))
         self._last_raw_candidates = len(self._last_raw_candidate_keys)
         self._last_rr_rejected = len(self._last_rr_rejected_keys)
+        self._last_alpha_rejections = tuple(
+            sorted(
+                alpha_rejections.values(),
+                key=lambda item: (item.decision_time, item.candidate_ref, item.reason_code),
+            )
+        )
         deduplicated: dict[tuple, TradeSignal] = {}
         for signal in signals:
             key = self._setup_key(signal)
@@ -216,6 +255,81 @@ class PO3StrategyEngine:
                 deduplicated[key] = signal
         self._last_duplicate_suppressed = len(signals) - len(deduplicated)
         return sorted(deduplicated.values(), key=lambda item: item.created_at)
+
+    def _evaluate_sweep_quality(
+        self, sweep: LiquiditySweep
+    ) -> AlphaQualityRejection | None:
+        policy = self._alpha_quality_policy
+        if not policy.require_strong_sweep_reclaim:
+            return None
+        candle = sweep.sweeping_candle
+        if sweep.sweep_type is SweepType.SSL_SWEEP:
+            penetration = sweep.swept_level_price - candle.low
+            reclaim = candle.close - sweep.swept_level_price
+        else:
+            penetration = candle.high - sweep.swept_level_price
+            reclaim = sweep.swept_level_price - candle.close
+        ratio = max(0.0, reclaim) / penetration
+        if ratio >= policy.min_sweep_reclaim_ratio:
+            return None
+        return AlphaQualityRejection(
+            candidate_ref=(
+                f"sweep:{sweep.symbol}:{sweep.timeframe}:"
+                f"{sweep.confirmed_at.isoformat()}:{sweep.sweep_type.value}:"
+                f"{sweep.swept_level_price!r}"
+            ),
+            decision_time=sweep.confirmed_at,
+            reason_code=AlphaReason.SWEEP_RECLAIM_BELOW_MINIMUM,
+            observed_value=ratio,
+            threshold=policy.min_sweep_reclaim_ratio,
+            policy_version=policy.policy_version,
+        )
+
+    def _evaluate_mss_quality(
+        self, structure_break: StructureBreak
+    ) -> AlphaQualityRejection | None:
+        policy = self._alpha_quality_policy
+        if not policy.require_mss_displacement:
+            return None
+        candle = structure_break.breaking_candle
+        candle_range = candle.high - candle.low
+        body_fraction = (
+            abs(candle.close - candle.open) / candle_range
+            if candle_range > 0 else 0.0
+        )
+        reference = (
+            f"mss:{structure_break.symbol}:{structure_break.timeframe}:"
+            f"{structure_break.confirmed_at.isoformat()}:"
+            f"{structure_break.direction.value}:"
+            f"{structure_break.broken_swing.price!r}"
+        )
+        if body_fraction < policy.min_mss_body_fraction:
+            return AlphaQualityRejection(
+                candidate_ref=reference,
+                decision_time=structure_break.confirmed_at,
+                reason_code=AlphaReason.MSS_BODY_FRACTION_BELOW_MINIMUM,
+                observed_value=body_fraction,
+                threshold=policy.min_mss_body_fraction,
+                policy_version=policy.policy_version,
+            )
+        extension = (
+            structure_break.breaking_candle.close
+            - structure_break.broken_swing.price
+            if structure_break.direction is MarketTrend.BULLISH
+            else structure_break.broken_swing.price
+            - structure_break.breaking_candle.close
+        )
+        extension_fraction = extension / candle_range if candle_range > 0 else 0.0
+        if extension_fraction >= policy.min_mss_break_extension_fraction:
+            return None
+        return AlphaQualityRejection(
+            candidate_ref=reference,
+            decision_time=structure_break.confirmed_at,
+            reason_code=AlphaReason.MSS_BREAK_EXTENSION_BELOW_MINIMUM,
+            observed_value=extension_fraction,
+            threshold=policy.min_mss_break_extension_fraction,
+            policy_version=policy.policy_version,
+        )
 
     @staticmethod
     def _setup_key(signal: TradeSignal) -> tuple:
@@ -303,8 +417,8 @@ class PO3StrategyEngine:
         )
         return poi_index is not None and 0 <= poi_index - sweep_index <= self._po3_lookback
 
-    @staticmethod
     def _build_proposal(
+        self,
         side: SignalSide,
         sweep: LiquiditySweep,
         structure_break: StructureBreak,
@@ -316,7 +430,13 @@ class PO3StrategyEngine:
         if trigger_candle is None:
             raise ValueError("latest confluence candle must exist in candle stream")
 
-        if isinstance(poi, FairValueGap):
+        if self._entry_policy is EntryPolicy.CONSEQUENT_ENCROACHMENT:
+            entry = (
+                (poi.bottom_price + poi.top_price) / 2
+                if isinstance(poi, FairValueGap)
+                else (poi.low_price + poi.high_price) / 2
+            )
+        elif isinstance(poi, FairValueGap):
             entry = poi.top_price if side is SignalSide.BUY else poi.bottom_price
         else:
             entry = poi.high_price if side is SignalSide.BUY else poi.low_price
@@ -342,6 +462,7 @@ class PO3StrategyEngine:
             risk_reward_ratio=rr,
             trigger_candle=trigger_candle,
             created_at=created_at,
+            entry_policy=self._entry_policy,
         )
 
     @staticmethod

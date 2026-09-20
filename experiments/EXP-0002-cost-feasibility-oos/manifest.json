@@ -1,0 +1,36 @@
+{
+  "experiment_id": "EXP-0002",
+  "title": "Execution-cost feasibility safety veto on BTCUSDT 15m",
+  "status": "REGISTERED",
+  "registered_at": "2026-09-18T00:00:00Z",
+  "hypothesis": "A safety-based cost veto removes structurally valid but economically infeasible candidates without changing their stops or targets.",
+  "dataset": {
+    "symbol": "BTCUSDT",
+    "ltf_path": "data/btc_15m.csv",
+    "ltf_timeframe": "15m",
+    "ltf_sha256": "2aad659da25768e6a92cbc96b2d88d01d23ede47d3499ea18aa3f362e9153d8a",
+    "htf_path": "data/btc_1h.csv",
+    "htf_timeframe": "1h",
+    "htf_sha256": "102b2b8cdf5faaa4d1d9602417bc68b81bffd6ea6d5134d79944bda446b69f3b",
+    "oos_start_available_at": "2026-08-30T03:30:00Z"
+  },
+  "strategy_config": {
+    "require_htf_alignment": true,
+    "swing_left": 2,
+    "swing_right": 2,
+    "liquidity_lookback": 50,
+    "po3_lookback": 20,
+    "min_rr": 1.5,
+    "min_stop_ticks": 3.0,
+    "price_step": "0.10"
+  },
+  "cost_policy": {
+    "policy_version": "execution-cost-feasibility-v1",
+    "commission_rate": "0.0004",
+    "slippage_rate": "0",
+    "max_stop_cost_r": "1.0",
+    "min_net_reward_r": "1.0"
+  },
+  "ambiguity_policy": "ENTRY_BAR_STOP_AMBIGUITY",
+  "decision_rule": "Safety invariant audit only; survivor performance is descriptive and cannot establish edge."
+}

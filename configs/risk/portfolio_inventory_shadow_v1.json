@@ -1,0 +1,21 @@
+{
+  "enabled": true,
+  "policy_version": "portfolio-inventory-shadow-v1",
+  "authority": "SHADOW_PORTFOLIO_VETO",
+  "proposed_risk_r": 1.0,
+  "max_total_open_risk_r": 3.0,
+  "max_same_direction_open_risk_r": 2.0,
+  "max_cluster_open_risk_r": 2.0,
+  "max_symbol_open_risk_r": 1.0,
+  "symbol_clusters": {
+    "BTCUSDT": "CRYPTO_USDM_MAJOR_BETA",
+    "ETHUSDT": "CRYPTO_USDM_MAJOR_BETA",
+    "BNBUSDT": "CRYPTO_USDM_MAJOR_BETA",
+    "SOLUSDT": "CRYPTO_USDM_MAJOR_BETA",
+    "XRPUSDT": "CRYPTO_USDM_MAJOR_BETA",
+    "DOGEUSDT": "CRYPTO_USDM_MAJOR_BETA",
+    "ADAUSDT": "CRYPTO_USDM_MAJOR_BETA"
+  },
+  "production_authority": false,
+  "notes": "Static shared-beta grouping is a conservative safety hypothesis, not an empirically estimated correlation model."
+}

@@ -1,0 +1,759 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0022B",
+  "cohort_id": "EXP-0022B-FORWARD-60-V1",
+  "status": "REGISTERED_FORWARD_COLLECTION",
+  "registered_at": "2026-09-20T05:21:16Z",
+  "materialized_at": "2026-09-20T05:23:55.713094Z",
+  "authority": "OBSERVATION_ONLY",
+  "venue": "BINANCE_USD_M_FUTURES",
+  "timeframe": "1h",
+  "selection": {
+    "method": "Top 60 current 24h quote-volume contracts among TRADING USDT PERPETUAL contracts listed at least 730 days; stablecoin base assets excluded.",
+    "ranking_snapshot_at": "2026-09-20T05:21:16Z",
+    "membership_is_fixed": true,
+    "core_symbols_preserved": [
+      "BTCUSDT",
+      "ETHUSDT",
+      "BNBUSDT",
+      "SOLUSDT",
+      "XRPUSDT",
+      "DOGEUSDT",
+      "ADAUSDT"
+    ],
+    "symbols_in_registration_rank_order": [
+      "ETHUSDT",
+      "BTCUSDT",
+      "ZECUSDT",
+      "SOLUSDT",
+      "XRPUSDT",
+      "ONEUSDT",
+      "ENAUSDT",
+      "DOGEUSDT",
+      "UNIUSDT",
+      "NEARUSDT",
+      "SUIUSDT",
+      "AVAXUSDT",
+      "1000PEPEUSDT",
+      "GUSDT",
+      "BNBUSDT",
+      "FILUSDT",
+      "ADAUSDT",
+      "ARUSDT",
+      "TAOUSDT",
+      "INJUSDT",
+      "ARBUSDT",
+      "ONDOUSDT",
+      "WLDUSDT",
+      "LINKUSDT",
+      "CELRUSDT",
+      "LSKUSDT",
+      "AAVEUSDT",
+      "LTCUSDT",
+      "XLMUSDT",
+      "BCHUSDT",
+      "APTUSDT",
+      "STRKUSDT",
+      "XTZUSDT",
+      "SYNUSDT",
+      "DASHUSDT",
+      "XMRUSDT",
+      "DOTUSDT",
+      "HBARUSDT",
+      "1000SHIBUSDT",
+      "OPUSDT",
+      "FETUSDT",
+      "ETCUSDT",
+      "TRXUSDT",
+      "JTOUSDT",
+      "COTIUSDT",
+      "CRVUSDT",
+      "TIAUSDT",
+      "ICPUSDT",
+      "JUPUSDT",
+      "ETHFIUSDT",
+      "STXUSDT",
+      "SAGAUSDT",
+      "SKLUSDT",
+      "ATOMUSDT",
+      "ZENUSDT",
+      "PENDLEUSDT",
+      "ZILUSDT",
+      "WIFUSDT",
+      "1000BONKUSDT",
+      "LDOUSDT"
+    ],
+    "limitation": "A current-contract cohort has survivorship and one-day liquidity-ranking limitations; it supports forward operational collection, not historical portfolio edge claims.",
+    "snapshot": {
+      "ETHUSDT": {
+        "registration_rank": 1,
+        "base_asset": "ETH",
+        "onboard_date_ms": 1574840700000,
+        "registration_24h_quote_volume": "7071985989.80"
+      },
+      "BTCUSDT": {
+        "registration_rank": 2,
+        "base_asset": "BTC",
+        "onboard_date_ms": 1567965300000,
+        "registration_24h_quote_volume": "6711056470.12"
+      },
+      "ZECUSDT": {
+        "registration_rank": 3,
+        "base_asset": "ZEC",
+        "onboard_date_ms": 1580889600000,
+        "registration_24h_quote_volume": "2324633307.59"
+      },
+      "SOLUSDT": {
+        "registration_rank": 4,
+        "base_asset": "SOL",
+        "onboard_date_ms": 1600066800000,
+        "registration_24h_quote_volume": "1727875136.4599"
+      },
+      "XRPUSDT": {
+        "registration_rank": 5,
+        "base_asset": "XRP",
+        "onboard_date_ms": 1578298800000,
+        "registration_24h_quote_volume": "1285641161.4605"
+      },
+      "ONEUSDT": {
+        "registration_rank": 6,
+        "base_asset": "ONE",
+        "onboard_date_ms": 1615964400000,
+        "registration_24h_quote_volume": "723297559.4004577"
+      },
+      "ENAUSDT": {
+        "registration_rank": 7,
+        "base_asset": "ENA",
+        "onboard_date_ms": 1712061000000,
+        "registration_24h_quote_volume": "655074524.1118500"
+      },
+      "DOGEUSDT": {
+        "registration_rank": 8,
+        "base_asset": "DOGE",
+        "onboard_date_ms": 1594371600000,
+        "registration_24h_quote_volume": "585652046.411800"
+      },
+      "UNIUSDT": {
+        "registration_rank": 9,
+        "base_asset": "UNI",
+        "onboard_date_ms": 1600412400000,
+        "registration_24h_quote_volume": "569028276.9530"
+      },
+      "NEARUSDT": {
+        "registration_rank": 10,
+        "base_asset": "NEAR",
+        "onboard_date_ms": 1602748800000,
+        "registration_24h_quote_volume": "523543228.4100"
+      },
+      "SUIUSDT": {
+        "registration_rank": 11,
+        "base_asset": "SUI",
+        "onboard_date_ms": 1683072000000,
+        "registration_24h_quote_volume": "504983003.316500"
+      },
+      "AVAXUSDT": {
+        "registration_rank": 12,
+        "base_asset": "AVAX",
+        "onboard_date_ms": 1600844400000,
+        "registration_24h_quote_volume": "499969752.5460"
+      },
+      "1000PEPEUSDT": {
+        "registration_rank": 13,
+        "base_asset": "1000PEPE",
+        "onboard_date_ms": 1683244800000,
+        "registration_24h_quote_volume": "475137686.3775783"
+      },
+      "GUSDT": {
+        "registration_rank": 14,
+        "base_asset": "G",
+        "onboard_date_ms": 1723725000000,
+        "registration_24h_quote_volume": "451249654.3714330"
+      },
+      "BNBUSDT": {
+        "registration_rank": 15,
+        "base_asset": "BNB",
+        "onboard_date_ms": 1581321600000,
+        "registration_24h_quote_volume": "373793723.879"
+      },
+      "FILUSDT": {
+        "registration_rank": 16,
+        "base_asset": "FIL",
+        "onboard_date_ms": 1602828000000,
+        "registration_24h_quote_volume": "338050759.045770"
+      },
+      "ADAUSDT": {
+        "registration_rank": 17,
+        "base_asset": "ADA",
+        "onboard_date_ms": 1580457600000,
+        "registration_24h_quote_volume": "243176838.80960"
+      },
+      "ARUSDT": {
+        "registration_rank": 18,
+        "base_asset": "AR",
+        "onboard_date_ms": 1632812400000,
+        "registration_24h_quote_volume": "233212395.567"
+      },
+      "TAOUSDT": {
+        "registration_rank": 19,
+        "base_asset": "TAO",
+        "onboard_date_ms": 1712845800000,
+        "registration_24h_quote_volume": "223113132.93"
+      },
+      "INJUSDT": {
+        "registration_rank": 20,
+        "base_asset": "INJ",
+        "onboard_date_ms": 1660633200000,
+        "registration_24h_quote_volume": "217182571.571500"
+      },
+      "ARBUSDT": {
+        "registration_rank": 21,
+        "base_asset": "ARB",
+        "onboard_date_ms": 1679554800000,
+        "registration_24h_quote_volume": "203753612.240730"
+      },
+      "ONDOUSDT": {
+        "registration_rank": 22,
+        "base_asset": "ONDO",
+        "onboard_date_ms": 1705755600000,
+        "registration_24h_quote_volume": "185273861.6149300"
+      },
+      "WLDUSDT": {
+        "registration_rank": 23,
+        "base_asset": "WLD",
+        "onboard_date_ms": 1690200000000,
+        "registration_24h_quote_volume": "178559460.9688000"
+      },
+      "LINKUSDT": {
+        "registration_rank": 24,
+        "base_asset": "LINK",
+        "onboard_date_ms": 1579248000000,
+        "registration_24h_quote_volume": "178011759.914"
+      },
+      "CELRUSDT": {
+        "registration_rank": 25,
+        "base_asset": "CELR",
+        "onboard_date_ms": 1617001200000,
+        "registration_24h_quote_volume": "143743302.6203960"
+      },
+      "LSKUSDT": {
+        "registration_rank": 26,
+        "base_asset": "LSK",
+        "onboard_date_ms": 1706192100000,
+        "registration_24h_quote_volume": "131680842.197960"
+      },
+      "AAVEUSDT": {
+        "registration_rank": 27,
+        "base_asset": "AAVE",
+        "onboard_date_ms": 1602831600000,
+        "registration_24h_quote_volume": "130464606.411"
+      },
+      "LTCUSDT": {
+        "registration_rank": 28,
+        "base_asset": "LTC",
+        "onboard_date_ms": 1578557100000,
+        "registration_24h_quote_volume": "113956213.81"
+      },
+      "XLMUSDT": {
+        "registration_rank": 29,
+        "base_asset": "XLM",
+        "onboard_date_ms": 1579507200000,
+        "registration_24h_quote_volume": "111793362.76594"
+      },
+      "BCHUSDT": {
+        "registration_rank": 30,
+        "base_asset": "BCH",
+        "onboard_date_ms": 1576745700000,
+        "registration_24h_quote_volume": "109317959.73"
+      },
+      "APTUSDT": {
+        "registration_rank": 31,
+        "base_asset": "APT",
+        "onboard_date_ms": 1666076400000,
+        "registration_24h_quote_volume": "104527572.41405"
+      },
+      "STRKUSDT": {
+        "registration_rank": 32,
+        "base_asset": "STRK",
+        "onboard_date_ms": 1708448400000,
+        "registration_24h_quote_volume": "96723929.4983960"
+      },
+      "XTZUSDT": {
+        "registration_rank": 33,
+        "base_asset": "XTZ",
+        "onboard_date_ms": 1580976000000,
+        "registration_24h_quote_volume": "94408596.102300"
+      },
+      "SYNUSDT": {
+        "registration_rank": 34,
+        "base_asset": "SYN",
+        "onboard_date_ms": 1723811400000,
+        "registration_24h_quote_volume": "90105774.6489400"
+      },
+      "DASHUSDT": {
+        "registration_rank": 35,
+        "base_asset": "DASH",
+        "onboard_date_ms": 1580803500000,
+        "registration_24h_quote_volume": "77262867.13"
+      },
+      "XMRUSDT": {
+        "registration_rank": 36,
+        "base_asset": "XMR",
+        "onboard_date_ms": 1580716800000,
+        "registration_24h_quote_volume": "72109963.76"
+      },
+      "DOTUSDT": {
+        "registration_rank": 37,
+        "base_asset": "DOT",
+        "onboard_date_ms": 1598079600000,
+        "registration_24h_quote_volume": "68634433.042900"
+      },
+      "HBARUSDT": {
+        "registration_rank": 38,
+        "base_asset": "HBAR",
+        "onboard_date_ms": 1615964400000,
+        "registration_24h_quote_volume": "58688552.62768"
+      },
+      "1000SHIBUSDT": {
+        "registration_rank": 39,
+        "base_asset": "1000SHIB",
+        "onboard_date_ms": 1620630000000,
+        "registration_24h_quote_volume": "55920884.779674"
+      },
+      "OPUSDT": {
+        "registration_rank": 40,
+        "base_asset": "OP",
+        "onboard_date_ms": 1654066800000,
+        "registration_24h_quote_volume": "51856773.5533380"
+      },
+      "FETUSDT": {
+        "registration_rank": 41,
+        "base_asset": "FET",
+        "onboard_date_ms": 1673766000000,
+        "registration_24h_quote_volume": "49533578.2772000"
+      },
+      "ETCUSDT": {
+        "registration_rank": 42,
+        "base_asset": "ETC",
+        "onboard_date_ms": 1579161600000,
+        "registration_24h_quote_volume": "48274606.286"
+      },
+      "TRXUSDT": {
+        "registration_rank": 43,
+        "base_asset": "TRX",
+        "onboard_date_ms": 1579075500000,
+        "registration_24h_quote_volume": "41101187.65898"
+      },
+      "JTOUSDT": {
+        "registration_rank": 44,
+        "base_asset": "JTO",
+        "onboard_date_ms": 1702029600000,
+        "registration_24h_quote_volume": "35973007.302100"
+      },
+      "COTIUSDT": {
+        "registration_rank": 45,
+        "base_asset": "COTI",
+        "onboard_date_ms": 1615273200000,
+        "registration_24h_quote_volume": "35487585.3024310"
+      },
+      "CRVUSDT": {
+        "registration_rank": 46,
+        "base_asset": "CRV",
+        "onboard_date_ms": 1598943600000,
+        "registration_24h_quote_volume": "35380803.794040"
+      },
+      "TIAUSDT": {
+        "registration_rank": 47,
+        "base_asset": "TIA",
+        "onboard_date_ms": 1698769800000,
+        "registration_24h_quote_volume": "33572432.0269000"
+      },
+      "ICPUSDT": {
+        "registration_rank": 48,
+        "base_asset": "ICP",
+        "onboard_date_ms": 1627628400000,
+        "registration_24h_quote_volume": "31544167.040000"
+      },
+      "JUPUSDT": {
+        "registration_rank": 49,
+        "base_asset": "JUP",
+        "onboard_date_ms": 1706725800000,
+        "registration_24h_quote_volume": "31315364.3730000"
+      },
+      "ETHFIUSDT": {
+        "registration_rank": 50,
+        "base_asset": "ETHFI",
+        "onboard_date_ms": 1710775800000,
+        "registration_24h_quote_volume": "31202768.6121400"
+      },
+      "STXUSDT": {
+        "registration_rank": 51,
+        "base_asset": "STX",
+        "onboard_date_ms": 1676876400000,
+        "registration_24h_quote_volume": "31265645.8098000"
+      },
+      "SAGAUSDT": {
+        "registration_rank": 52,
+        "base_asset": "SAGA",
+        "onboard_date_ms": 1712658600000,
+        "registration_24h_quote_volume": "30925460.4911560"
+      },
+      "SKLUSDT": {
+        "registration_rank": 53,
+        "base_asset": "SKL",
+        "onboard_date_ms": 1598252400000,
+        "registration_24h_quote_volume": "29463894.3294840"
+      },
+      "ATOMUSDT": {
+        "registration_rank": 54,
+        "base_asset": "ATOM",
+        "onboard_date_ms": 1581077400000,
+        "registration_24h_quote_volume": "28097105.191"
+      },
+      "ZENUSDT": {
+        "registration_rank": 55,
+        "base_asset": "ZEN",
+        "onboard_date_ms": 1606201200000,
+        "registration_24h_quote_volume": "27917143.844"
+      },
+      "PENDLEUSDT": {
+        "registration_rank": 56,
+        "base_asset": "PENDLE",
+        "onboard_date_ms": 1690511400000,
+        "registration_24h_quote_volume": "26750355.6306000"
+      },
+      "ZILUSDT": {
+        "registration_rank": 57,
+        "base_asset": "ZIL",
+        "onboard_date_ms": 1592470800000,
+        "registration_24h_quote_volume": "26236664.9056470"
+      },
+      "WIFUSDT": {
+        "registration_rank": 58,
+        "base_asset": "WIF",
+        "onboard_date_ms": 1705587300000,
+        "registration_24h_quote_volume": "25697932.6212900"
+      },
+      "1000BONKUSDT": {
+        "registration_rank": 59,
+        "base_asset": "1000BONK",
+        "onboard_date_ms": 1700661600000,
+        "registration_24h_quote_volume": "25374211.2897590"
+      },
+      "LDOUSDT": {
+        "registration_rank": 60,
+        "base_asset": "LDO",
+        "onboard_date_ms": 1663743600000,
+        "registration_24h_quote_volume": "24188879.236000"
+      }
+    }
+  },
+  "seed_window": {
+    "requested_days": 731,
+    "download_now_utc": "2026-09-20T05:23:55.713094Z",
+    "closed_bars_only": true
+  },
+  "datasets": {
+    "ETHUSDT": {
+      "path": "data/exp0022b_forward_60/ethusdt_usdm_1h.csv",
+      "sha256": "1d445e61629c8bb48d77a2d645218c78f331873c2edd71034e90e10fd0c964c5",
+      "closed_bars": 17543
+    },
+    "BTCUSDT": {
+      "path": "data/exp0022b_forward_60/btcusdt_usdm_1h.csv",
+      "sha256": "c640c0849079f4729df256f347ac6071669c444197acbb7629fd57dfa6f25923",
+      "closed_bars": 17543
+    },
+    "ZECUSDT": {
+      "path": "data/exp0022b_forward_60/zecusdt_usdm_1h.csv",
+      "sha256": "31793ec42c83820950da657321d60685ddd8a20a25237545364435cdf3b842a0",
+      "closed_bars": 17543
+    },
+    "SOLUSDT": {
+      "path": "data/exp0022b_forward_60/solusdt_usdm_1h.csv",
+      "sha256": "e8d342ddcb0c631421b4c86fb588778cf4b5c49dc6164112421d9bfbc47f0dfa",
+      "closed_bars": 17543
+    },
+    "XRPUSDT": {
+      "path": "data/exp0022b_forward_60/xrpusdt_usdm_1h.csv",
+      "sha256": "dec6586589a83e20a38d3f59c735872a68063e8b5368ecafff554f29c16d2bf0",
+      "closed_bars": 17543
+    },
+    "ONEUSDT": {
+      "path": "data/exp0022b_forward_60/oneusdt_usdm_1h.csv",
+      "sha256": "38115cf8190259c34f11638757688db98bb6533350d3ce525567b78166546eaa",
+      "closed_bars": 17543
+    },
+    "ENAUSDT": {
+      "path": "data/exp0022b_forward_60/enausdt_usdm_1h.csv",
+      "sha256": "bb894bfa3be677534648e190991cdc8494804b9e5cfda870b1f4735fd4abef3c",
+      "closed_bars": 17543
+    },
+    "DOGEUSDT": {
+      "path": "data/exp0022b_forward_60/dogeusdt_usdm_1h.csv",
+      "sha256": "58f7e6ff1beeb73b8eef8c13efc12d4abee034ce22769447e541aaf65baca957",
+      "closed_bars": 17543
+    },
+    "UNIUSDT": {
+      "path": "data/exp0022b_forward_60/uniusdt_usdm_1h.csv",
+      "sha256": "2481afc88befbe2e1108fd6d05e25692774af1e3045d9dfc11bfe226d234562c",
+      "closed_bars": 17543
+    },
+    "NEARUSDT": {
+      "path": "data/exp0022b_forward_60/nearusdt_usdm_1h.csv",
+      "sha256": "9d12016263f3681eb808bc505a76aedb87cfab9d113f58ac4c028aec67490d51",
+      "closed_bars": 17543
+    },
+    "SUIUSDT": {
+      "path": "data/exp0022b_forward_60/suiusdt_usdm_1h.csv",
+      "sha256": "9a798feedf6a352d2acf40222f48a547824338c25be00efd32071a5e473b8ba0",
+      "closed_bars": 17543
+    },
+    "AVAXUSDT": {
+      "path": "data/exp0022b_forward_60/avaxusdt_usdm_1h.csv",
+      "sha256": "1b2a4a8ba13bf5ccbc2e12e3a9834f385ed0b0f08f6ee4e503563ca7c285a3a6",
+      "closed_bars": 17543
+    },
+    "1000PEPEUSDT": {
+      "path": "data/exp0022b_forward_60/1000pepeusdt_usdm_1h.csv",
+      "sha256": "3088249e230c4092ede6dc1632e4743a53a6ba6d18f838c91d5bc44fcdc25479",
+      "closed_bars": 17543
+    },
+    "GUSDT": {
+      "path": "data/exp0022b_forward_60/gusdt_usdm_1h.csv",
+      "sha256": "e394adc694c89d82e7727b6a8eb5b2e733bdf80a05cbb1ef9fa74c0271f9b92c",
+      "closed_bars": 17543
+    },
+    "BNBUSDT": {
+      "path": "data/exp0022b_forward_60/bnbusdt_usdm_1h.csv",
+      "sha256": "d32cd9211c86dfb564ae80fe44746a241f315e08e7af829376d2fa516eb41fd4",
+      "closed_bars": 17543
+    },
+    "FILUSDT": {
+      "path": "data/exp0022b_forward_60/filusdt_usdm_1h.csv",
+      "sha256": "118e04501fc762d6a9b566fb6060c70ea2f0dcfb0b2f0d9e78374884c8b5e84e",
+      "closed_bars": 17543
+    },
+    "ADAUSDT": {
+      "path": "data/exp0022b_forward_60/adausdt_usdm_1h.csv",
+      "sha256": "73d1a6b2f2cb23f2b34597a2a8827f7a0e3388641af8bb842ace55b8a3d25464",
+      "closed_bars": 17543
+    },
+    "ARUSDT": {
+      "path": "data/exp0022b_forward_60/arusdt_usdm_1h.csv",
+      "sha256": "4dc7784f2274213f2f154bc1dca89894c90740f1645a7e95d77b8a8ec7b34fff",
+      "closed_bars": 17543
+    },
+    "TAOUSDT": {
+      "path": "data/exp0022b_forward_60/taousdt_usdm_1h.csv",
+      "sha256": "4bcba4ebc0416a38ffe2e968d2aca4f1dbfd047caabeae1023e5b75fad04f75f",
+      "closed_bars": 17543
+    },
+    "INJUSDT": {
+      "path": "data/exp0022b_forward_60/injusdt_usdm_1h.csv",
+      "sha256": "cdd812778c05a93943740ad214be7a77e9fc9bb256452a089441034de1c55339",
+      "closed_bars": 17543
+    },
+    "ARBUSDT": {
+      "path": "data/exp0022b_forward_60/arbusdt_usdm_1h.csv",
+      "sha256": "96f5580a0f48ce396ce6532ba4d0f843193756c6b8be3c5509d7e8aa396c2264",
+      "closed_bars": 17543
+    },
+    "ONDOUSDT": {
+      "path": "data/exp0022b_forward_60/ondousdt_usdm_1h.csv",
+      "sha256": "3d5949b57436fbc320e125e8f2ee1ac3ef6c604d7b4d9ae77c6fccb9eb5d6374",
+      "closed_bars": 17543
+    },
+    "WLDUSDT": {
+      "path": "data/exp0022b_forward_60/wldusdt_usdm_1h.csv",
+      "sha256": "0a232f56c532decb99ebbd5e3cb0ca77cc679c250e5273871395ff83eef6a672",
+      "closed_bars": 17543
+    },
+    "LINKUSDT": {
+      "path": "data/exp0022b_forward_60/linkusdt_usdm_1h.csv",
+      "sha256": "8281df308610da865ced5623d352af91b4a73025f36906f917a6c9d1a170ba91",
+      "closed_bars": 17543
+    },
+    "CELRUSDT": {
+      "path": "data/exp0022b_forward_60/celrusdt_usdm_1h.csv",
+      "sha256": "f1771e2a8ede25d43987f0af5711298a49f16074139091dd74a255f9b163f3b6",
+      "closed_bars": 17543
+    },
+    "LSKUSDT": {
+      "path": "data/exp0022b_forward_60/lskusdt_usdm_1h.csv",
+      "sha256": "f837678a4530135c918f4ff0b97ff4ad6932ca727f28905aa036130f97449b9b",
+      "closed_bars": 17543
+    },
+    "AAVEUSDT": {
+      "path": "data/exp0022b_forward_60/aaveusdt_usdm_1h.csv",
+      "sha256": "2e1ec407549a08de0883ae076e668780a0ebcc99c905e23c2363ee7da22c8bce",
+      "closed_bars": 17543
+    },
+    "LTCUSDT": {
+      "path": "data/exp0022b_forward_60/ltcusdt_usdm_1h.csv",
+      "sha256": "44d4551e0a9dfbb4de8bad3e19e7b829d2a05ff6c07faca6cb8fb90a89dfcf8f",
+      "closed_bars": 17543
+    },
+    "XLMUSDT": {
+      "path": "data/exp0022b_forward_60/xlmusdt_usdm_1h.csv",
+      "sha256": "dd7ac53013c5eac96f48c0ee5ab0331b468551727bce0112e46f08d4859616a7",
+      "closed_bars": 17543
+    },
+    "BCHUSDT": {
+      "path": "data/exp0022b_forward_60/bchusdt_usdm_1h.csv",
+      "sha256": "bcfc1cbf2c907f7669bd727d38340f5ce4f5b39446686432fe184116fe2e6c16",
+      "closed_bars": 17543
+    },
+    "APTUSDT": {
+      "path": "data/exp0022b_forward_60/aptusdt_usdm_1h.csv",
+      "sha256": "e1725da666f58a5b5b89b17d523c124d709e1acb97637f09ee0891e685b0665f",
+      "closed_bars": 17543
+    },
+    "STRKUSDT": {
+      "path": "data/exp0022b_forward_60/strkusdt_usdm_1h.csv",
+      "sha256": "7f43b17cf9ae0fc3fdf2c0af92be5f8502eab6385557f518acf693eb5f7dc25b",
+      "closed_bars": 17543
+    },
+    "XTZUSDT": {
+      "path": "data/exp0022b_forward_60/xtzusdt_usdm_1h.csv",
+      "sha256": "dd4f0af5e133ba65f687f906762822ca4086abb7283b8fb3898135b6d2ae6148",
+      "closed_bars": 17543
+    },
+    "SYNUSDT": {
+      "path": "data/exp0022b_forward_60/synusdt_usdm_1h.csv",
+      "sha256": "635c2f494f1af0d5457cca1e1be834d52f245b5043b541a286e2701e047add7d",
+      "closed_bars": 17543
+    },
+    "DASHUSDT": {
+      "path": "data/exp0022b_forward_60/dashusdt_usdm_1h.csv",
+      "sha256": "a78d4341a4629d93e38d3efa8a36ebf9bcb7853b92df51b1162882bddfd5e152",
+      "closed_bars": 17543
+    },
+    "XMRUSDT": {
+      "path": "data/exp0022b_forward_60/xmrusdt_usdm_1h.csv",
+      "sha256": "13929bed139576831a8606b70e867c23e73c7e530cbecb9ca683c4f81ac3e28f",
+      "closed_bars": 17543
+    },
+    "DOTUSDT": {
+      "path": "data/exp0022b_forward_60/dotusdt_usdm_1h.csv",
+      "sha256": "76d0e3f7b29d372ea108fbc7fb57b0a8d8bd0c92479f6e18c6a645a66baed89c",
+      "closed_bars": 17543
+    },
+    "HBARUSDT": {
+      "path": "data/exp0022b_forward_60/hbarusdt_usdm_1h.csv",
+      "sha256": "96741f7ad54984d09e444af6e7e3a5cd825b864c0257c3c579b6b237399f1f5c",
+      "closed_bars": 17543
+    },
+    "1000SHIBUSDT": {
+      "path": "data/exp0022b_forward_60/1000shibusdt_usdm_1h.csv",
+      "sha256": "49e6737aff081fc1ad22ba613da00f2a189e4bf67ac623df7eedc5824cafd2b3",
+      "closed_bars": 17543
+    },
+    "OPUSDT": {
+      "path": "data/exp0022b_forward_60/opusdt_usdm_1h.csv",
+      "sha256": "d5741e80fe58c45406300402785d78d07363d77e137e9a79024f9b402e28e28b",
+      "closed_bars": 17543
+    },
+    "FETUSDT": {
+      "path": "data/exp0022b_forward_60/fetusdt_usdm_1h.csv",
+      "sha256": "c3946dc8a906a25885d8169754e277fd4d201659ef59bc48c9dc6df0ff65d3fd",
+      "closed_bars": 17543
+    },
+    "ETCUSDT": {
+      "path": "data/exp0022b_forward_60/etcusdt_usdm_1h.csv",
+      "sha256": "b8b5ae4e5f205d98ba72d0a75d512552702f77d41b9a52b0dcfb29f1e3fc95d5",
+      "closed_bars": 17543
+    },
+    "TRXUSDT": {
+      "path": "data/exp0022b_forward_60/trxusdt_usdm_1h.csv",
+      "sha256": "bf9fb0597dd60adecf8f978d6ab15bb051af84a866cce05e35d98d47cfe517e0",
+      "closed_bars": 17543
+    },
+    "JTOUSDT": {
+      "path": "data/exp0022b_forward_60/jtousdt_usdm_1h.csv",
+      "sha256": "1e931ba962edbdcac16433861381b90145ac87c64dcfb3ace42aca94643fb69e",
+      "closed_bars": 17543
+    },
+    "COTIUSDT": {
+      "path": "data/exp0022b_forward_60/cotiusdt_usdm_1h.csv",
+      "sha256": "48887cf845de50102fbf3d3b58538553044f09cf3427806a6ef37af90531d754",
+      "closed_bars": 17543
+    },
+    "CRVUSDT": {
+      "path": "data/exp0022b_forward_60/crvusdt_usdm_1h.csv",
+      "sha256": "c83ad0952b8257e411c8efd48c8978fd4ed4985b7834fd99e5858b9f7269eb6d",
+      "closed_bars": 17543
+    },
+    "TIAUSDT": {
+      "path": "data/exp0022b_forward_60/tiausdt_usdm_1h.csv",
+      "sha256": "054bd11e3ee1cb6213158a3212ed91a4b4870fb3f3adbb92f79be7525890a4c6",
+      "closed_bars": 17543
+    },
+    "ICPUSDT": {
+      "path": "data/exp0022b_forward_60/icpusdt_usdm_1h.csv",
+      "sha256": "9d2631e145d82747d6284d00a20a65150a30cd5bf2d003172012636f008ad211",
+      "closed_bars": 17543
+    },
+    "JUPUSDT": {
+      "path": "data/exp0022b_forward_60/jupusdt_usdm_1h.csv",
+      "sha256": "313b3209988b4fbb2cbaca051d48448fe2f7b7b37f58e232106b4cfc03b79513",
+      "closed_bars": 17543
+    },
+    "ETHFIUSDT": {
+      "path": "data/exp0022b_forward_60/ethfiusdt_usdm_1h.csv",
+      "sha256": "168672a829ce0bae7f8480522e28711fe6ef4872126fdc524e5be6bf901f1659",
+      "closed_bars": 17543
+    },
+    "STXUSDT": {
+      "path": "data/exp0022b_forward_60/stxusdt_usdm_1h.csv",
+      "sha256": "089a2a6dcd8d1e02f098bf5a1c8f7456039e520254351517c7625e90499f4e29",
+      "closed_bars": 17543
+    },
+    "SAGAUSDT": {
+      "path": "data/exp0022b_forward_60/sagausdt_usdm_1h.csv",
+      "sha256": "5e5c403570ab4db7b948df8f7c7ef7302d1cdfdba869ba3b842439d6d1287b69",
+      "closed_bars": 17543
+    },
+    "SKLUSDT": {
+      "path": "data/exp0022b_forward_60/sklusdt_usdm_1h.csv",
+      "sha256": "5574c5b709dff1e0571c885ac7ea545a0bfff999cc9a17208203eeea3378ffcf",
+      "closed_bars": 17543
+    },
+    "ATOMUSDT": {
+      "path": "data/exp0022b_forward_60/atomusdt_usdm_1h.csv",
+      "sha256": "accf03d0b1ad6290fdd8f5c0c424f6ff4284de1b6144af6dc710020b613305f4",
+      "closed_bars": 17543
+    },
+    "ZENUSDT": {
+      "path": "data/exp0022b_forward_60/zenusdt_usdm_1h.csv",
+      "sha256": "5f9414267768aa04826100456be52d5dad1b6081e98e1fdf6da06e1d3bdcadaf",
+      "closed_bars": 17543
+    },
+    "PENDLEUSDT": {
+      "path": "data/exp0022b_forward_60/pendleusdt_usdm_1h.csv",
+      "sha256": "7b24b2632e6e7262c2092a34caffc4d590d2532377731f8f46c360d984cca541",
+      "closed_bars": 17543
+    },
+    "ZILUSDT": {
+      "path": "data/exp0022b_forward_60/zilusdt_usdm_1h.csv",
+      "sha256": "08e6346251d38216b43853fee3ad75681865ec081cf25d3e1c3580158e01ab38",
+      "closed_bars": 17543
+    },
+    "WIFUSDT": {
+      "path": "data/exp0022b_forward_60/wifusdt_usdm_1h.csv",
+      "sha256": "dfb0cdb61f5ff12d2c5bbfea7250159324bc2bd0c49e1fd7fcba7051cafaedd2",
+      "closed_bars": 17543
+    },
+    "1000BONKUSDT": {
+      "path": "data/exp0022b_forward_60/1000bonkusdt_usdm_1h.csv",
+      "sha256": "0eba330d837ebe338bd1b3c4e96f1904aa6229c12fff943a8da8a69f87d41530",
+      "closed_bars": 17543
+    },
+    "LDOUSDT": {
+      "path": "data/exp0022b_forward_60/ldousdt_usdm_1h.csv",
+      "sha256": "fd3f5d7ebdfc4618538afd3b453a01a96fe502a9f8160f4b5bf30c8b2893decb",
+      "closed_bars": 17543
+    }
+  },
+  "strategy_policy": "unchanged-exp0022-frozen-htf-model",
+  "decision_rule": "No membership or threshold changes after forward outcomes are observed. Step 16 remains gated by Step 15."
+}

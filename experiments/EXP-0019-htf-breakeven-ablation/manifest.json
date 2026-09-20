@@ -1,0 +1,22 @@
+{
+  "experiment_id": "EXP-0019",
+  "title": "HTF breakeven-after-1R causal management ablation",
+  "status": "REGISTERED",
+  "registered_at": "2026-09-18T13:38:00+03:00",
+  "parent_experiment": "EXP-0018",
+  "datasets_manifest": "experiments/EXP-0014-htf-multi-asset-density/manifest.json",
+  "variants": {
+    "BASELINE": {"breakeven_activation_r": null},
+    "BREAKEVEN_AFTER_1R": {"breakeven_activation_r": 1.0}
+  },
+  "causality": "The 1R threshold must be observed on a fully closed post-fill 1H candle. The breakeven stop becomes active only for the next candle. If breakeven and target are both touched later in one candle, breakeven wins conservatively.",
+  "frozen": [
+    "candidate population",
+    "24-hour entry validity",
+    "entry price",
+    "structural initial stop",
+    "Daily target",
+    "commission and cost veto"
+  ],
+  "decision_rule": "Nominate BREAKEVEN_AFTER_1R for prospective portfolio replay only if it improves net expectancy, profit factor, and max drawdown versus baseline, preserves the closed-trade population, and does not reduce second-half expectancy. No production promotion is permitted on this development history."
+}

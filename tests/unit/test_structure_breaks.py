@@ -144,3 +144,26 @@ def test_structure_break_is_immutable() -> None:
 
     with pytest.raises(FrozenInstanceError):
         detected.direction = MarketTrend.BEARISH  # type: ignore[misc]
+
+
+def test_overlap_resolution_uses_closed_candle_direction_when_enabled() -> None:
+    candles = [
+        candle(0, 100.0),
+        Candlestick(
+            symbol="BTCUSDT", timeframe="1h",
+            event_time=START + timedelta(hours=1),
+            available_at=START + timedelta(hours=2),
+            open=90.0, high=110.0, low=80.0, close=100.0, volume=100.0,
+        ),
+    ]
+    swings = [
+        swing(SwingType.SWING_HIGH, 95.0, 0, 1),
+        swing(SwingType.SWING_LOW, 105.0, 0, 1),
+    ]
+
+    breaks = StructureBreakDetector().detect_breaks(
+        candles, swings, resolve_overlaps=True
+    )
+
+    assert len(breaks) == 1
+    assert breaks[0].direction is MarketTrend.BULLISH

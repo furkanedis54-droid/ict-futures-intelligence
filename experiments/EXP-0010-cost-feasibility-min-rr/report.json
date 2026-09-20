@@ -1,0 +1,758 @@
+{
+  "data_integrity": {
+    "attributed_population": 11,
+    "development_1m_rows": 87822,
+    "parent_15m_exact_matches": 5759,
+    "parent_15m_rows": 5759,
+    "reference_reproduced": true
+  },
+  "experiment_id": "EXP-0010",
+  "generated_at": "2026-09-18T11:47:04.835428+03:00",
+  "interpretation": "Positive-expectancy sealed-forward nominees: COST_CAP_0_50R. This fixed 11-trade development sample cannot establish edge.",
+  "limitations": [
+    "Only 11 development-OOS filled trades; threshold comparisons are fragile.",
+    "Fixed-candidate ablation does not simulate later opportunities unlocked by vetoed orders.",
+    "Single symbol and fee schedule; spread, funding, latency and partial fills remain unmodeled."
+  ],
+  "oos_window": {
+    "end": "2026-09-17T03:15:00+00:00",
+    "start": "2026-08-30T03:30:00+00:00"
+  },
+  "policies": [
+    {
+      "gate_outcome": "FAIL",
+      "name": "CURRENT_BASELINE",
+      "oos": {
+        "expectancy_r_bootstrap_95pct": [
+          -0.8610405922262236,
+          0.5159698999573835
+        ],
+        "fee_drag_r": 5.095124771648849,
+        "fee_drag_r_per_trade": 0.4631931610589863,
+        "gross_expectancy_r": 0.293321188247835,
+        "max_drawdown_r": 4.764299828610685,
+        "net_expectancy_r": -0.16987197281115132,
+        "net_r": -1.8685917009226645,
+        "profit_factor": 0.723177906340132,
+        "trade_count": 11,
+        "win_rate": 0.45454545454545453
+      },
+      "rejected_count": 0,
+      "rejection_records": [],
+      "rejections_by_reason": {},
+      "survivor_stop_cost_r": {
+        "max": 0.8009897995432631,
+        "mean": 0.46294744024934814,
+        "median": 0.41470615975625913
+      },
+      "thresholds": {
+        "max_stop_cost_r": "1.0",
+        "min_gross_reward_r": "1.5",
+        "min_net_reward_r": "1.0",
+        "name": "CURRENT_BASELINE"
+      },
+      "versus_baseline": {
+        "fee_drag_r_per_trade_delta": 0.0,
+        "max_drawdown_r_delta": 0.0,
+        "net_expectancy_r_delta": 0.0,
+        "profit_factor_delta": 0.0
+      }
+    },
+    {
+      "gate_outcome": "PASS",
+      "name": "COST_CAP_0_50R",
+      "oos": {
+        "expectancy_r_bootstrap_95pct": [
+          -0.7862579890966809,
+          0.897626870629176
+        ],
+        "fee_drag_r": 2.95873586776734,
+        "fee_drag_r_per_trade": 0.3698419834709175,
+        "gross_expectancy_r": 0.43456663384077887,
+        "max_drawdown_r": 2.9715041725483786,
+        "net_expectancy_r": 0.06472465036986136,
+        "net_r": 0.5177972029588909,
+        "profit_factor": 1.1186583645269244,
+        "trade_count": 8,
+        "win_rate": 0.625
+      },
+      "rejected_count": 3,
+      "rejection_records": [
+        {
+          "decision_time": "2026-08-31T05:30:00+00:00",
+          "max_stop_cost_r": 0.5,
+          "min_gross_reward_r": 1.5,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 5.041011881947107,
+          "observed_net_reward_r": 4.245799821131979,
+          "observed_stop_cost_r": 0.7927956560623483,
+          "policy_version": "exp-0010-cost_cap_0_50r",
+          "reason_code": "EXECUTION_COST_R_EXCEEDS_LIMIT",
+          "signal_id": "BTCUSDT:15m:2026-08-31T05:30:00+00:00:BUY:77604.28:77526.01:77998.84:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        },
+        {
+          "decision_time": "2026-09-08T11:15:00+00:00",
+          "max_stop_cost_r": 0.5,
+          "min_gross_reward_r": 1.5,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 2.2595689655172415,
+          "observed_net_reward_r": 1.7185693448275863,
+          "observed_stop_cost_r": 0.5423034482758621,
+          "policy_version": "exp-0010-cost_cap_0_50r",
+          "reason_code": "EXECUTION_COST_R_EXCEEDS_LIMIT",
+          "signal_id": "BTCUSDT:15m:2026-09-08T11:15:00+00:00:SELL:78576.0:78692.0:78313.89:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        },
+        {
+          "decision_time": "2026-09-09T12:00:00+00:00",
+          "max_stop_cost_r": 0.5,
+          "min_gross_reward_r": 1.5,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 4.666582085765034,
+          "observed_net_reward_r": 3.863325653387465,
+          "observed_stop_cost_r": 0.8009897995432631,
+          "policy_version": "exp-0010-cost_cap_0_50r",
+          "reason_code": "EXECUTION_COST_R_EXCEEDS_LIMIT",
+          "signal_id": "BTCUSDT:15m:2026-09-09T12:00:00+00:00:BUY:78956.93:78878.11:79324.75:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        }
+      ],
+      "rejections_by_reason": {
+        "EXECUTION_COST_R_EXCEEDS_LIMIT": 3
+      },
+      "survivor_stop_cost_r": {
+        "max": 0.48145185185185185,
+        "mean": 0.36954161735766955,
+        "median": 0.3778594174120453
+      },
+      "thresholds": {
+        "max_stop_cost_r": "0.50",
+        "min_gross_reward_r": "1.5",
+        "min_net_reward_r": "1.0",
+        "name": "COST_CAP_0_50R"
+      },
+      "versus_baseline": {
+        "fee_drag_r_per_trade_delta": -0.09335117758806877,
+        "max_drawdown_r_delta": -1.7927956560623066,
+        "net_expectancy_r_delta": 0.23459662318101268,
+        "profit_factor_delta": 0.39548045818679234
+      }
+    },
+    {
+      "gate_outcome": "FAIL",
+      "name": "COST_CAP_0_35R",
+      "oos": {
+        "expectancy_r_bootstrap_95pct": [
+          0.45359609474404894,
+          1.489395615587298
+        ],
+        "fee_drag_r": 0.8375306603758503,
+        "fee_drag_r_per_trade": 0.27917688679195013,
+        "gross_expectancy_r": 1.3909276902420726,
+        "max_drawdown_r": 0.0,
+        "net_expectancy_r": 1.1117508034501224,
+        "net_r": 3.3352524103503676,
+        "profit_factor": 1000000000.0,
+        "trade_count": 3,
+        "win_rate": 1.0
+      },
+      "rejected_count": 8,
+      "rejection_records": [
+        {
+          "decision_time": "2026-08-31T05:30:00+00:00",
+          "max_stop_cost_r": 0.35,
+          "min_gross_reward_r": 1.5,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 5.041011881947107,
+          "observed_net_reward_r": 4.245799821131979,
+          "observed_stop_cost_r": 0.7927956560623483,
+          "policy_version": "exp-0010-cost_cap_0_35r",
+          "reason_code": "EXECUTION_COST_R_EXCEEDS_LIMIT",
+          "signal_id": "BTCUSDT:15m:2026-08-31T05:30:00+00:00:BUY:77604.28:77526.01:77998.84:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        },
+        {
+          "decision_time": "2026-08-31T14:45:00+00:00",
+          "max_stop_cost_r": 0.35,
+          "min_gross_reward_r": 1.5,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 3.5277006172839505,
+          "observed_net_reward_r": 3.0444376851851853,
+          "observed_stop_cost_r": 0.48145185185185185,
+          "policy_version": "exp-0010-cost_cap_0_35r",
+          "reason_code": "EXECUTION_COST_R_EXCEEDS_LIMIT",
+          "signal_id": "BTCUSDT:15m:2026-08-31T14:45:00+00:00:BUY:78060.0:77930.4:78517.19:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        },
+        {
+          "decision_time": "2026-09-01T05:30:00+00:00",
+          "max_stop_cost_r": 0.35,
+          "min_gross_reward_r": 1.5,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 4.320307325473573,
+          "observed_net_reward_r": 3.903473042787124,
+          "observed_stop_cost_r": 0.41470615975625913,
+          "policy_version": "exp-0010-cost_cap_0_35r",
+          "reason_code": "EXECUTION_COST_R_EXCEEDS_LIMIT",
+          "signal_id": "BTCUSDT:15m:2026-09-01T05:30:00+00:00:BUY:78340.91:78189.93:78993.19:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        },
+        {
+          "decision_time": "2026-09-02T03:15:00+00:00",
+          "max_stop_cost_r": 0.35,
+          "min_gross_reward_r": 1.5,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 3.2731481481481484,
+          "observed_net_reward_r": 2.8038320279295688,
+          "observed_stop_cost_r": 0.46760686095931997,
+          "policy_version": "exp-0010-cost_cap_0_35r",
+          "reason_code": "EXECUTION_COST_R_EXCEEDS_LIMIT",
+          "signal_id": "BTCUSDT:15m:2026-09-02T03:15:00+00:00:BUY:77080.73:76948.97:77512.0:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        },
+        {
+          "decision_time": "2026-09-04T16:45:00+00:00",
+          "max_stop_cost_r": 0.35,
+          "min_gross_reward_r": 1.5,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 3.9590697674418607,
+          "observed_net_reward_r": 3.5892442790697676,
+          "observed_stop_cost_r": 0.3678418604651163,
+          "policy_version": "exp-0010-cost_cap_0_35r",
+          "reason_code": "EXECUTION_COST_R_EXCEEDS_LIMIT",
+          "signal_id": "BTCUSDT:15m:2026-09-04T16:45:00+00:00:BUY:79172.0:79000.0:79852.96:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        },
+        {
+          "decision_time": "2026-09-08T11:15:00+00:00",
+          "max_stop_cost_r": 0.35,
+          "min_gross_reward_r": 1.5,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 2.2595689655172415,
+          "observed_net_reward_r": 1.7185693448275863,
+          "observed_stop_cost_r": 0.5423034482758621,
+          "policy_version": "exp-0010-cost_cap_0_35r",
+          "reason_code": "EXECUTION_COST_R_EXCEEDS_LIMIT",
+          "signal_id": "BTCUSDT:15m:2026-09-08T11:15:00+00:00:SELL:78576.0:78692.0:78313.89:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        },
+        {
+          "decision_time": "2026-09-09T12:00:00+00:00",
+          "max_stop_cost_r": 0.35,
+          "min_gross_reward_r": 1.5,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 4.666582085765034,
+          "observed_net_reward_r": 3.863325653387465,
+          "observed_stop_cost_r": 0.8009897995432631,
+          "policy_version": "exp-0010-cost_cap_0_35r",
+          "reason_code": "EXECUTION_COST_R_EXCEEDS_LIMIT",
+          "signal_id": "BTCUSDT:15m:2026-09-09T12:00:00+00:00:BUY:78956.93:78878.11:79324.75:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        },
+        {
+          "decision_time": "2026-09-16T02:45:00+00:00",
+          "max_stop_cost_r": 0.35,
+          "min_gross_reward_r": 1.5,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 1.6075,
+          "observed_net_reward_r": 1.2185800256410257,
+          "observed_stop_cost_r": 0.38787697435897434,
+          "policy_version": "exp-0010-cost_cap_0_35r",
+          "reason_code": "EXECUTION_COST_R_EXCEEDS_LIMIT",
+          "signal_id": "BTCUSDT:15m:2026-09-16T02:45:00+00:00:BUY:75714.01:75558.01:75964.78:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        }
+      ],
+      "rejections_by_reason": {
+        "EXECUTION_COST_R_EXCEEDS_LIMIT": 8
+      },
+      "survivor_stop_cost_r": {
+        "max": 0.295703905255946,
+        "mean": 0.27894974382327825,
+        "median": 0.29484169678523875
+      },
+      "thresholds": {
+        "max_stop_cost_r": "0.35",
+        "min_gross_reward_r": "1.5",
+        "min_net_reward_r": "1.0",
+        "name": "COST_CAP_0_35R"
+      },
+      "versus_baseline": {
+        "fee_drag_r_per_trade_delta": -0.18401627426703615,
+        "max_drawdown_r_delta": -4.764299828610685,
+        "net_expectancy_r_delta": 1.2816227762612737,
+        "profit_factor_delta": 999999999.2768221
+      }
+    },
+    {
+      "gate_outcome": "FAIL",
+      "name": "COST_CAP_0_25R",
+      "oos": {
+        "expectancy_r_bootstrap_95pct": [
+          1.489395615587298,
+          1.489395615587298
+        ],
+        "fee_drag_r": 0.24520978726751042,
+        "fee_drag_r_per_trade": 0.24520978726751042,
+        "gross_expectancy_r": 1.7346054028548086,
+        "max_drawdown_r": 0.0,
+        "net_expectancy_r": 1.489395615587298,
+        "net_r": 1.489395615587298,
+        "profit_factor": 1000000000.0,
+        "trade_count": 1,
+        "win_rate": 1.0
+      },
+      "rejected_count": 10,
+      "rejection_records": [
+        {
+          "decision_time": "2026-08-31T05:30:00+00:00",
+          "max_stop_cost_r": 0.25,
+          "min_gross_reward_r": 1.5,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 5.041011881947107,
+          "observed_net_reward_r": 4.245799821131979,
+          "observed_stop_cost_r": 0.7927956560623483,
+          "policy_version": "exp-0010-cost_cap_0_25r",
+          "reason_code": "EXECUTION_COST_R_EXCEEDS_LIMIT",
+          "signal_id": "BTCUSDT:15m:2026-08-31T05:30:00+00:00:BUY:77604.28:77526.01:77998.84:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        },
+        {
+          "decision_time": "2026-08-31T14:45:00+00:00",
+          "max_stop_cost_r": 0.25,
+          "min_gross_reward_r": 1.5,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 3.5277006172839505,
+          "observed_net_reward_r": 3.0444376851851853,
+          "observed_stop_cost_r": 0.48145185185185185,
+          "policy_version": "exp-0010-cost_cap_0_25r",
+          "reason_code": "EXECUTION_COST_R_EXCEEDS_LIMIT",
+          "signal_id": "BTCUSDT:15m:2026-08-31T14:45:00+00:00:BUY:78060.0:77930.4:78517.19:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        },
+        {
+          "decision_time": "2026-08-31T05:30:00+00:00",
+          "max_stop_cost_r": 0.25,
+          "min_gross_reward_r": 1.5,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 1.876355335742819,
+          "observed_net_reward_r": 1.5803630968232831,
+          "observed_stop_cost_r": 0.29484169678523875,
+          "policy_version": "exp-0010-cost_cap_0_25r",
+          "reason_code": "EXECUTION_COST_R_EXCEEDS_LIMIT",
+          "signal_id": "BTCUSDT:15m:2026-08-31T05:30:00+00:00:BUY:77604.28:77394.0:77998.84:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        },
+        {
+          "decision_time": "2026-09-01T05:30:00+00:00",
+          "max_stop_cost_r": 0.25,
+          "min_gross_reward_r": 1.5,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 4.320307325473573,
+          "observed_net_reward_r": 3.903473042787124,
+          "observed_stop_cost_r": 0.41470615975625913,
+          "policy_version": "exp-0010-cost_cap_0_25r",
+          "reason_code": "EXECUTION_COST_R_EXCEEDS_LIMIT",
+          "signal_id": "BTCUSDT:15m:2026-09-01T05:30:00+00:00:BUY:78340.91:78189.93:78993.19:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        },
+        {
+          "decision_time": "2026-09-02T03:15:00+00:00",
+          "max_stop_cost_r": 0.25,
+          "min_gross_reward_r": 1.5,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 3.2731481481481484,
+          "observed_net_reward_r": 2.8038320279295688,
+          "observed_stop_cost_r": 0.46760686095931997,
+          "policy_version": "exp-0010-cost_cap_0_25r",
+          "reason_code": "EXECUTION_COST_R_EXCEEDS_LIMIT",
+          "signal_id": "BTCUSDT:15m:2026-09-02T03:15:00+00:00:BUY:77080.73:76948.97:77512.0:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        },
+        {
+          "decision_time": "2026-09-04T16:45:00+00:00",
+          "max_stop_cost_r": 0.25,
+          "min_gross_reward_r": 1.5,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 3.9590697674418607,
+          "observed_net_reward_r": 3.5892442790697676,
+          "observed_stop_cost_r": 0.3678418604651163,
+          "policy_version": "exp-0010-cost_cap_0_25r",
+          "reason_code": "EXECUTION_COST_R_EXCEEDS_LIMIT",
+          "signal_id": "BTCUSDT:15m:2026-09-04T16:45:00+00:00:BUY:79172.0:79000.0:79852.96:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        },
+        {
+          "decision_time": "2026-09-08T11:15:00+00:00",
+          "max_stop_cost_r": 0.25,
+          "min_gross_reward_r": 1.5,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 2.2595689655172415,
+          "observed_net_reward_r": 1.7185693448275863,
+          "observed_stop_cost_r": 0.5423034482758621,
+          "policy_version": "exp-0010-cost_cap_0_25r",
+          "reason_code": "EXECUTION_COST_R_EXCEEDS_LIMIT",
+          "signal_id": "BTCUSDT:15m:2026-09-08T11:15:00+00:00:SELL:78576.0:78692.0:78313.89:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        },
+        {
+          "decision_time": "2026-09-09T12:00:00+00:00",
+          "max_stop_cost_r": 0.25,
+          "min_gross_reward_r": 1.5,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 4.666582085765034,
+          "observed_net_reward_r": 3.863325653387465,
+          "observed_stop_cost_r": 0.8009897995432631,
+          "policy_version": "exp-0010-cost_cap_0_25r",
+          "reason_code": "EXECUTION_COST_R_EXCEEDS_LIMIT",
+          "signal_id": "BTCUSDT:15m:2026-09-09T12:00:00+00:00:BUY:78956.93:78878.11:79324.75:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        },
+        {
+          "decision_time": "2026-09-16T02:45:00+00:00",
+          "max_stop_cost_r": 0.25,
+          "min_gross_reward_r": 1.5,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 1.6075,
+          "observed_net_reward_r": 1.2185800256410257,
+          "observed_stop_cost_r": 0.38787697435897434,
+          "policy_version": "exp-0010-cost_cap_0_25r",
+          "reason_code": "EXECUTION_COST_R_EXCEEDS_LIMIT",
+          "signal_id": "BTCUSDT:15m:2026-09-16T02:45:00+00:00:BUY:75714.01:75558.01:75964.78:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        },
+        {
+          "decision_time": "2026-09-16T10:00:00+00:00",
+          "max_stop_cost_r": 0.25,
+          "min_gross_reward_r": 1.5,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 1.7649995106195557,
+          "observed_net_reward_r": 1.468189605559362,
+          "observed_stop_cost_r": 0.295703905255946,
+          "policy_version": "exp-0010-cost_cap_0_25r",
+          "reason_code": "EXECUTION_COST_R_EXCEEDS_LIMIT",
+          "signal_id": "BTCUSDT:15m:2026-09-16T10:00:00+00:00:BUY:75632.34:75428.0:75993.0:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        }
+      ],
+      "rejections_by_reason": {
+        "EXECUTION_COST_R_EXCEEDS_LIMIT": 10
+      },
+      "survivor_stop_cost_r": {
+        "max": 0.24630362942865008,
+        "mean": 0.24630362942865008,
+        "median": 0.24630362942865008
+      },
+      "thresholds": {
+        "max_stop_cost_r": "0.25",
+        "min_gross_reward_r": "1.5",
+        "min_net_reward_r": "1.0",
+        "name": "COST_CAP_0_25R"
+      },
+      "versus_baseline": {
+        "fee_drag_r_per_trade_delta": -0.21798337379147587,
+        "max_drawdown_r_delta": -4.764299828610685,
+        "net_expectancy_r_delta": 1.6592675883984493,
+        "profit_factor_delta": 999999999.2768221
+      }
+    },
+    {
+      "gate_outcome": "FAIL",
+      "name": "MIN_GROSS_RR_2_0",
+      "oos": {
+        "expectancy_r_bootstrap_95pct": [
+          -1.4671728997339557,
+          -0.3176532437078378
+        ],
+        "fee_drag_r": 3.8686956369140244,
+        "fee_drag_r_per_trade": 0.552670805273432,
+        "gross_expectancy_r": -0.35714285714286376,
+        "max_drawdown_r": 6.368695636914071,
+        "net_expectancy_r": -0.9098136624162958,
+        "net_r": -6.368695636914071,
+        "profit_factor": 0.056511029551027055,
+        "trade_count": 7,
+        "win_rate": 0.14285714285714285
+      },
+      "rejected_count": 4,
+      "rejection_records": [
+        {
+          "decision_time": "2026-08-31T05:30:00+00:00",
+          "max_stop_cost_r": 1.0,
+          "min_gross_reward_r": 2.0,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 1.876355335742819,
+          "observed_net_reward_r": 1.5803630968232831,
+          "observed_stop_cost_r": 0.29484169678523875,
+          "policy_version": "exp-0010-min_gross_rr_2_0",
+          "reason_code": "GROSS_REWARD_R_BELOW_MINIMUM",
+          "signal_id": "BTCUSDT:15m:2026-08-31T05:30:00+00:00:BUY:77604.28:77394.0:77998.84:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        },
+        {
+          "decision_time": "2026-09-01T16:15:00+00:00",
+          "max_stop_cost_r": 1.0,
+          "min_gross_reward_r": 2.0,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 1.969210805709567,
+          "observed_net_reward_r": 1.7240948606032007,
+          "observed_stop_cost_r": 0.24630362942865008,
+          "policy_version": "exp-0010-min_gross_rr_2_0",
+          "reason_code": "GROSS_REWARD_R_BELOW_MINIMUM",
+          "signal_id": "BTCUSDT:15m:2026-09-01T16:15:00+00:00:SELL:78169.69:78424.0:77668.9:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        },
+        {
+          "decision_time": "2026-09-16T02:45:00+00:00",
+          "max_stop_cost_r": 1.0,
+          "min_gross_reward_r": 2.0,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 1.6075,
+          "observed_net_reward_r": 1.2185800256410257,
+          "observed_stop_cost_r": 0.38787697435897434,
+          "policy_version": "exp-0010-min_gross_rr_2_0",
+          "reason_code": "GROSS_REWARD_R_BELOW_MINIMUM",
+          "signal_id": "BTCUSDT:15m:2026-09-16T02:45:00+00:00:BUY:75714.01:75558.01:75964.78:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        },
+        {
+          "decision_time": "2026-09-16T10:00:00+00:00",
+          "max_stop_cost_r": 1.0,
+          "min_gross_reward_r": 2.0,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 1.7649995106195557,
+          "observed_net_reward_r": 1.468189605559362,
+          "observed_stop_cost_r": 0.295703905255946,
+          "policy_version": "exp-0010-min_gross_rr_2_0",
+          "reason_code": "GROSS_REWARD_R_BELOW_MINIMUM",
+          "signal_id": "BTCUSDT:15m:2026-09-16T10:00:00+00:00:BUY:75632.34:75428.0:75993.0:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        }
+      ],
+      "rejections_by_reason": {
+        "GROSS_REWARD_R_BELOW_MINIMUM": 4
+      },
+      "survivor_stop_cost_r": {
+        "max": 0.8009897995432631,
+        "mean": 0.5525279481305744,
+        "median": 0.48145185185185185
+      },
+      "thresholds": {
+        "max_stop_cost_r": "1.0",
+        "min_gross_reward_r": "2.0",
+        "min_net_reward_r": "1.0",
+        "name": "MIN_GROSS_RR_2_0"
+      },
+      "versus_baseline": {
+        "fee_drag_r_per_trade_delta": 0.08947764421444576,
+        "max_drawdown_r_delta": 1.6043958083033854,
+        "net_expectancy_r_delta": -0.7399416896051445,
+        "profit_factor_delta": -0.666666876789105
+      }
+    },
+    {
+      "gate_outcome": "FAIL",
+      "name": "COST_0_35R_AND_MIN_RR_2_0",
+      "oos": {
+        "expectancy_r_bootstrap_95pct": [
+          0.0,
+          0.0
+        ],
+        "fee_drag_r": 0,
+        "fee_drag_r_per_trade": 0.0,
+        "gross_expectancy_r": 0.0,
+        "max_drawdown_r": 0.0,
+        "net_expectancy_r": 0.0,
+        "net_r": 0,
+        "profit_factor": 0.0,
+        "trade_count": 0,
+        "win_rate": 0.0
+      },
+      "rejected_count": 11,
+      "rejection_records": [
+        {
+          "decision_time": "2026-08-31T05:30:00+00:00",
+          "max_stop_cost_r": 0.35,
+          "min_gross_reward_r": 2.0,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 5.041011881947107,
+          "observed_net_reward_r": 4.245799821131979,
+          "observed_stop_cost_r": 0.7927956560623483,
+          "policy_version": "exp-0010-cost_0_35r_and_min_rr_2_0",
+          "reason_code": "EXECUTION_COST_R_EXCEEDS_LIMIT",
+          "signal_id": "BTCUSDT:15m:2026-08-31T05:30:00+00:00:BUY:77604.28:77526.01:77998.84:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        },
+        {
+          "decision_time": "2026-08-31T14:45:00+00:00",
+          "max_stop_cost_r": 0.35,
+          "min_gross_reward_r": 2.0,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 3.5277006172839505,
+          "observed_net_reward_r": 3.0444376851851853,
+          "observed_stop_cost_r": 0.48145185185185185,
+          "policy_version": "exp-0010-cost_0_35r_and_min_rr_2_0",
+          "reason_code": "EXECUTION_COST_R_EXCEEDS_LIMIT",
+          "signal_id": "BTCUSDT:15m:2026-08-31T14:45:00+00:00:BUY:78060.0:77930.4:78517.19:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        },
+        {
+          "decision_time": "2026-08-31T05:30:00+00:00",
+          "max_stop_cost_r": 0.35,
+          "min_gross_reward_r": 2.0,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 1.876355335742819,
+          "observed_net_reward_r": 1.5803630968232831,
+          "observed_stop_cost_r": 0.29484169678523875,
+          "policy_version": "exp-0010-cost_0_35r_and_min_rr_2_0",
+          "reason_code": "GROSS_REWARD_R_BELOW_MINIMUM",
+          "signal_id": "BTCUSDT:15m:2026-08-31T05:30:00+00:00:BUY:77604.28:77394.0:77998.84:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        },
+        {
+          "decision_time": "2026-09-01T05:30:00+00:00",
+          "max_stop_cost_r": 0.35,
+          "min_gross_reward_r": 2.0,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 4.320307325473573,
+          "observed_net_reward_r": 3.903473042787124,
+          "observed_stop_cost_r": 0.41470615975625913,
+          "policy_version": "exp-0010-cost_0_35r_and_min_rr_2_0",
+          "reason_code": "EXECUTION_COST_R_EXCEEDS_LIMIT",
+          "signal_id": "BTCUSDT:15m:2026-09-01T05:30:00+00:00:BUY:78340.91:78189.93:78993.19:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        },
+        {
+          "decision_time": "2026-09-01T16:15:00+00:00",
+          "max_stop_cost_r": 0.35,
+          "min_gross_reward_r": 2.0,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 1.969210805709567,
+          "observed_net_reward_r": 1.7240948606032007,
+          "observed_stop_cost_r": 0.24630362942865008,
+          "policy_version": "exp-0010-cost_0_35r_and_min_rr_2_0",
+          "reason_code": "GROSS_REWARD_R_BELOW_MINIMUM",
+          "signal_id": "BTCUSDT:15m:2026-09-01T16:15:00+00:00:SELL:78169.69:78424.0:77668.9:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        },
+        {
+          "decision_time": "2026-09-02T03:15:00+00:00",
+          "max_stop_cost_r": 0.35,
+          "min_gross_reward_r": 2.0,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 3.2731481481481484,
+          "observed_net_reward_r": 2.8038320279295688,
+          "observed_stop_cost_r": 0.46760686095931997,
+          "policy_version": "exp-0010-cost_0_35r_and_min_rr_2_0",
+          "reason_code": "EXECUTION_COST_R_EXCEEDS_LIMIT",
+          "signal_id": "BTCUSDT:15m:2026-09-02T03:15:00+00:00:BUY:77080.73:76948.97:77512.0:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        },
+        {
+          "decision_time": "2026-09-04T16:45:00+00:00",
+          "max_stop_cost_r": 0.35,
+          "min_gross_reward_r": 2.0,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 3.9590697674418607,
+          "observed_net_reward_r": 3.5892442790697676,
+          "observed_stop_cost_r": 0.3678418604651163,
+          "policy_version": "exp-0010-cost_0_35r_and_min_rr_2_0",
+          "reason_code": "EXECUTION_COST_R_EXCEEDS_LIMIT",
+          "signal_id": "BTCUSDT:15m:2026-09-04T16:45:00+00:00:BUY:79172.0:79000.0:79852.96:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        },
+        {
+          "decision_time": "2026-09-08T11:15:00+00:00",
+          "max_stop_cost_r": 0.35,
+          "min_gross_reward_r": 2.0,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 2.2595689655172415,
+          "observed_net_reward_r": 1.7185693448275863,
+          "observed_stop_cost_r": 0.5423034482758621,
+          "policy_version": "exp-0010-cost_0_35r_and_min_rr_2_0",
+          "reason_code": "EXECUTION_COST_R_EXCEEDS_LIMIT",
+          "signal_id": "BTCUSDT:15m:2026-09-08T11:15:00+00:00:SELL:78576.0:78692.0:78313.89:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        },
+        {
+          "decision_time": "2026-09-09T12:00:00+00:00",
+          "max_stop_cost_r": 0.35,
+          "min_gross_reward_r": 2.0,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 4.666582085765034,
+          "observed_net_reward_r": 3.863325653387465,
+          "observed_stop_cost_r": 0.8009897995432631,
+          "policy_version": "exp-0010-cost_0_35r_and_min_rr_2_0",
+          "reason_code": "EXECUTION_COST_R_EXCEEDS_LIMIT",
+          "signal_id": "BTCUSDT:15m:2026-09-09T12:00:00+00:00:BUY:78956.93:78878.11:79324.75:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        },
+        {
+          "decision_time": "2026-09-16T02:45:00+00:00",
+          "max_stop_cost_r": 0.35,
+          "min_gross_reward_r": 2.0,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 1.6075,
+          "observed_net_reward_r": 1.2185800256410257,
+          "observed_stop_cost_r": 0.38787697435897434,
+          "policy_version": "exp-0010-cost_0_35r_and_min_rr_2_0",
+          "reason_code": "GROSS_REWARD_R_BELOW_MINIMUM",
+          "signal_id": "BTCUSDT:15m:2026-09-16T02:45:00+00:00:BUY:75714.01:75558.01:75964.78:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        },
+        {
+          "decision_time": "2026-09-16T10:00:00+00:00",
+          "max_stop_cost_r": 0.35,
+          "min_gross_reward_r": 2.0,
+          "min_net_reward_r": 1.0,
+          "observed_gross_reward_r": 1.7649995106195557,
+          "observed_net_reward_r": 1.468189605559362,
+          "observed_stop_cost_r": 0.295703905255946,
+          "policy_version": "exp-0010-cost_0_35r_and_min_rr_2_0",
+          "reason_code": "GROSS_REWARD_R_BELOW_MINIMUM",
+          "signal_id": "BTCUSDT:15m:2026-09-16T10:00:00+00:00:BUY:75632.34:75428.0:75993.0:ICT_PO3_SWEEP_MSS",
+          "stage": "RISK_ENTRY_ECONOMICS"
+        }
+      ],
+      "rejections_by_reason": {
+        "EXECUTION_COST_R_EXCEEDS_LIMIT": 7,
+        "GROSS_REWARD_R_BELOW_MINIMUM": 4
+      },
+      "survivor_stop_cost_r": {
+        "max": 0.0,
+        "mean": 0.0,
+        "median": 0.0
+      },
+      "thresholds": {
+        "max_stop_cost_r": "0.35",
+        "min_gross_reward_r": "2.0",
+        "min_net_reward_r": "1.0",
+        "name": "COST_0_35R_AND_MIN_RR_2_0"
+      },
+      "versus_baseline": {
+        "fee_drag_r_per_trade_delta": -0.4631931610589863,
+        "max_drawdown_r_delta": -4.764299828610685,
+        "net_expectancy_r_delta": 0.16987197281115132,
+        "profit_factor_delta": -0.723177906340132
+      }
+    }
+  ],
+  "reproducibility": {
+    "git_dirty": true,
+    "git_revision": "028b014ed11775a139a8e5a677f909abd92d40f1",
+    "htf_1h_sha256": "102b2b8cdf5faaa4d1d9602417bc68b81bffd6ea6d5134d79944bda446b69f3b",
+    "implementation_sha256": "cbb1d33534068436ab4f952c1cdaae647b46ff8e6d90cc026a6e71e966b05419",
+    "intrabar_1m_sha256": "8a5fd370da657ff23ff4f7c17e9c204575a1ca85eae7c9b694837e53a3d36ec9",
+    "parent_15m_sha256": "2aad659da25768e6a92cbc96b2d88d01d23ede47d3499ea18aa3f362e9153d8a",
+    "seed": 20260918
+  },
+  "sealed_forward_nominees": [
+    "COST_CAP_0_50R"
+  ],
+  "sealed_forward_oos": {
+    "reserved_1m_rows": 1457,
+    "start": "2026-09-17T03:30:00+00:00"
+  },
+  "status": "DIAGNOSTIC_ONLY"
+}

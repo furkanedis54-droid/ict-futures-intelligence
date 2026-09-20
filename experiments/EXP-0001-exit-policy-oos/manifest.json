@@ -1,0 +1,72 @@
+{
+  "experiment_id": "EXP-0001",
+  "title": "Liquidity-aware partial exit policies on BTCUSDT 15m",
+  "status": "REGISTERED",
+  "registered_at": "2026-09-18T00:00:00Z",
+  "hypothesis": "Liquidity-aware scale-outs improve net expectancy R and reduce max drawdown R versus the fixed-1.5R plus structural-target baseline on a chronological holdout.",
+  "decision_rule": {
+    "admit_to_production": false,
+    "research_candidate_requires": [
+      "oos_expectancy_r > baseline_oos_expectancy_r",
+      "oos_max_drawdown_r < baseline_oos_max_drawdown_r"
+    ],
+    "minimum_oos_trades_for_directional_conclusion": 30,
+    "insufficient_sample_outcome": "MORE_DATA"
+  },
+  "dataset": {
+    "symbol": "BTCUSDT",
+    "ltf_path": "data/btc_15m.csv",
+    "ltf_timeframe": "15m",
+    "ltf_rows": 5759,
+    "ltf_sha256": "2aad659da25768e6a92cbc96b2d88d01d23ede47d3499ea18aa3f362e9153d8a",
+    "htf_path": "data/btc_1h.csv",
+    "htf_timeframe": "1h",
+    "htf_rows": 2159,
+    "htf_sha256": "102b2b8cdf5faaa4d1d9602417bc68b81bffd6ea6d5134d79944bda446b69f3b",
+    "split_method": "chronological_70_30_by_ltf_row",
+    "oos_start_available_at": "2026-08-30T03:30:00Z",
+    "oos_rows": 1728
+  },
+  "policies": {
+    "BASELINE": "50% fixed 1.5R, 50% existing structural target; collapse to 100% if prices coincide",
+    "VARIANT_A": "50% nearest eligible internal swing or counter-FVG, 50% nearest eligible active external EQH/EQL; causal fallbacks apply",
+    "VARIANT_B": "40% Variant-A TP1, 40% Variant-A TP2, 20% confirmed HTF swing runner when eligible; otherwise normalized fallback allocation"
+  },
+  "selector": {
+    "policy_version": "liquidity-targets-v1",
+    "min_internal_r": 1.0,
+    "min_external_r": 1.5,
+    "min_runner_r": 3.0
+  },
+  "strategy_config": {
+    "enable_cost_feasibility_guard": false,
+    "require_htf_alignment": true,
+    "swing_left": 2,
+    "swing_right": 2,
+    "liquidity_lookback": 50,
+    "po3_lookback": 20,
+    "min_rr": 1.5,
+    "min_stop_ticks": 3.0,
+    "price_step": "0.10"
+  },
+  "execution_assumptions": {
+    "order_type": "limit",
+    "entry_slippage_pct": 0.0,
+    "commission_rate_per_side": 0.0004,
+    "spread": "not modeled",
+    "funding": "not modeled",
+    "partial_fills": "not modeled",
+    "same_bar_ambiguity": "stop first; no target credit on entry bar",
+    "end_of_data": "remaining quantity marked out at final close"
+  },
+  "metrics": [
+    "net_expectancy_r",
+    "profit_factor",
+    "max_drawdown_r",
+    "gross_expectancy_r",
+    "fee_drag_r",
+    "trade_count",
+    "win_rate"
+  ],
+  "seed": 20260918
+}

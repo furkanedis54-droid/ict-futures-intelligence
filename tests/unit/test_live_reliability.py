@@ -215,6 +215,74 @@ def test_ambiguous_delivery_is_attempted_once_and_never_retried() -> None:
     assert "AMBIGUOUS_RESPONSE_NO_RETRY" in runner.scan_logs[-1]["message"]
 
 
+def test_delivery_shadow_records_fresh_quote_without_vetoing_telegram(monkeypatch) -> None:
+    class FrozenDateTime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            value = START + timedelta(minutes=1)
+            return value if tz is not None else value.replace(tzinfo=None)
+
+    monkeypatch.setattr("cli.live_runner.datetime", FrozenDateTime)
+
+    class SentNotifier:
+        last_error = None
+        last_outcome = "SENT"
+
+        def send_signal(self, item) -> bool:
+            return True
+
+    journal = SQLiteTradeJournal(":memory:")
+    item = signal()
+    signal_id = journal.save_signal(item)
+    runner = LiveRunner(
+        streamer=type("Streamer", (), {"symbols": ["BTCUSDT"]})(),
+        notifier=SentNotifier(),
+        journal=journal,
+        quote_fetcher=lambda _symbol: 102.0,
+    )
+    runner.candles_by_symbol[item.symbol] = [item.trigger_candle]
+
+    import asyncio
+
+    assert asyncio.run(runner._deliver_notification(item, signal_id)) is True
+    rows = journal.all_shadow_delivery_assessments()
+    assert len(rows) == 1
+    assert rows[0]["stage"] == "ACTIONABLE"
+    assert rows[0]["reason_code"] == "ENTRY_ACTIONABLE"
+    assert rows[0]["entry_policy"] == "PROXIMAL_EDGE"
+    assert rows[0]["shadow"] == 1
+    assert journal.all_signals()[0]["notification_status"] == "SENT"
+
+
+def test_delivery_shadow_failure_does_not_block_telegram() -> None:
+    class SentNotifier:
+        last_error = None
+        last_outcome = "SENT"
+
+        def send_signal(self, item) -> bool:
+            return True
+
+    def failed_quote(_symbol):
+        raise OSError("quote unavailable")
+
+    journal = SQLiteTradeJournal(":memory:")
+    item = signal()
+    signal_id = journal.save_signal(item)
+    runner = LiveRunner(
+        streamer=type("Streamer", (), {"symbols": ["BTCUSDT"]})(),
+        notifier=SentNotifier(),
+        journal=journal,
+        quote_fetcher=failed_quote,
+    )
+
+    import asyncio
+
+    assert asyncio.run(runner._deliver_notification(item, signal_id)) is True
+    assert journal.all_shadow_delivery_assessments() == []
+    assert runner.diagnostics["shadow_delivery_failures"] == 1
+    assert journal.all_signals()[0]["notification_status"] == "SENT"
+
+
 def test_unicode_exchange_symbol_uses_display_alias_without_changing_identity() -> None:
     canonical = "龙虾USDT"
     item = signal(symbol=canonical)

@@ -1,0 +1,43 @@
+{
+  "experiment_id": "EXP-0016",
+  "title": "HTF quality-context causal outcome replay",
+  "status": "REGISTERED",
+  "registered_at": "2026-09-18T12:35:00+03:00",
+  "parent_experiment": "EXP-0015",
+  "variant": "DAILY_CONTEXT_QUALITY_ONLY",
+  "datasets_manifest": "experiments/EXP-0014-htf-multi-asset-density/manifest.json",
+  "execution": {
+    "order_type": "LIMIT",
+    "validity_hours": 24,
+    "commission_rate": 0.0004,
+    "slippage_rate": 0,
+    "same_bar_policy": "STOP_FIRST_CONSERVATIVE",
+    "cost_veto": {
+      "max_stop_cost_r": "0.50",
+      "min_net_reward_r": "1.0",
+      "min_gross_reward_r": "1.5"
+    }
+  },
+  "strategy": {
+    "daily_context_is_hard_gate": false,
+    "min_rr": 1.5,
+    "min_displacement_body_fraction": 0.6,
+    "min_break_extension_fraction": 0.1,
+    "max_mss_delay_hours": 24,
+    "max_entry_delay_hours": 48
+  },
+  "acceptance": {
+    "minimum_closed_trades": 30,
+    "minimum_net_expectancy_r": 0.0,
+    "minimum_profit_factor": 1.2,
+    "maximum_signal_level_drawdown_r": 10.0,
+    "require_positive_second_half_expectancy": true
+  },
+  "limitations": [
+    "Strategy density and Daily-context role were selected on this same history; this is development evidence, not pristine OOS.",
+    "One-hour OHLC cannot resolve intrabar paths; entry-bar stop and stop/target collisions are charged conservatively.",
+    "Signal-level R metrics do not enforce portfolio capital, correlation, or concurrent-position limits.",
+    "Current-major universe omits delisted contracts and carries survivorship bias."
+  ],
+  "decision_rule": "No production promotion. Outcome evidence passes the research gate only when every acceptance condition holds; otherwise diagnose loss clusters and register one-factor improvements."
+}

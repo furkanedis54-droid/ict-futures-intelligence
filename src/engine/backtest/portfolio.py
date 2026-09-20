@@ -152,6 +152,39 @@ class PortfolioTracker:
         self._history.append(state)
         return state
 
+    def close_position_on_entry_bar(
+        self,
+        position: Position,
+        candle: Candlestick,
+    ) -> Position:
+        """Conservatively realize a stop touched on the ambiguous fill bar."""
+        if position not in self._open_positions:
+            raise ValueError("position must be open")
+        if position.opened_at != candle.available_at:
+            raise ValueError("entry-bar close must use the fill candle")
+        pnl = -abs(position.entry_price - position.stop_loss) * position.size
+        closed = replace(
+            position,
+            status=PositionStatus.CLOSED,
+            closed_at=candle.available_at,
+            exit_price=position.stop_loss,
+            realized_pnl=pnl,
+        )
+        self._balance += pnl
+        self._open_positions.remove(position)
+        position_index = self._all_positions.index(position)
+        self._all_positions[position_index] = closed
+        if self._history and self._history[-1].timestamp == candle.available_at:
+            prior = self._history[-1]
+            self._history[-1] = replace(
+                prior,
+                balance=self._balance,
+                equity=self._balance,
+                free_margin=max(0.0, self._balance),
+                open_positions=tuple(self._open_positions),
+            )
+        return closed
+
     @property
     def history(self) -> Tuple[PortfolioState, ...]:
         return tuple(self._history)

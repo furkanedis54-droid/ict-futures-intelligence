@@ -1,0 +1,47 @@
+{
+  "experiment_id": "EXP-0003",
+  "title": "One-minute entry path and structural stop audit",
+  "status": "REGISTERED",
+  "registered_at": "2026-09-18T00:00:00Z",
+  "purpose": "Diagnose fill ordering, MFE/MAE, rapid stops, useful excursion before stop, and stop distance versus causal one-minute noise. No production decision is changed.",
+  "dataset": {
+    "symbol": "BTCUSDT",
+    "source": "Binance spot REST api/v3/klines",
+    "parent_reconstruction_required": true,
+    "parent_15m_path": "data/btc_15m.csv",
+    "parent_15m_sha256": "2aad659da25768e6a92cbc96b2d88d01d23ede47d3499ea18aa3f362e9153d8a",
+    "htf_1h_path": "data/btc_1h.csv",
+    "htf_1h_sha256": "102b2b8cdf5faaa4d1d9602417bc68b81bffd6ea6d5134d79944bda446b69f3b",
+    "intrabar_1m_path": "data/btc_1m.csv",
+    "intrabar_1m_sha256": "8a5fd370da657ff23ff4f7c17e9c204575a1ca85eae7c9b694837e53a3d36ec9",
+    "intrabar_rows": 89279,
+    "reference_exp0002_oos_start_available_at": "2026-08-30T03:30:00Z",
+    "development_cutoff_available_at": "2026-09-17T03:15:00Z",
+    "pristine_forward_oos_15m_start": "2026-09-17T03:30:00Z"
+  },
+  "strategy_config": {
+    "require_htf_alignment": true,
+    "swing_left": 2,
+    "swing_right": 2,
+    "liquidity_lookback": 50,
+    "po3_lookback": 20,
+    "min_rr": 1.5,
+    "min_stop_ticks": 3.0,
+    "price_step": "0.10",
+    "enable_cost_feasibility_guard": false
+  },
+  "audit_policy": {
+    "noise_lookback_1m_bars": 60,
+    "fast_stop_minutes": 15,
+    "minimum_mfe_r": 0.5,
+    "useful_mfe_r": 1.0,
+    "same_1m_stop_policy": "UNRESOLVED_INTRAMINUTE"
+  },
+  "cost_context": {
+    "commission_rate": "0.0004",
+    "slippage_rate": "0",
+    "max_stop_cost_r": "1.0",
+    "min_net_reward_r": "1.0"
+  },
+  "decision_rule": "DIAGNOSTIC_ONLY. No entry, stop, target, or production gate may be admitted from this audit."
+}

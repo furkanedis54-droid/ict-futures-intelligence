@@ -4,7 +4,9 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from core.domain import (
+    AlphaQualityPolicy,
     Candlestick,
+    EntryPolicy,
     FVGType,
     FairValueGap,
     LiquiditySweep,
@@ -188,6 +190,78 @@ def test_generates_bearish_po3_signal_with_active_order_block() -> None:
     assert signals[0].stop_loss == sweep_event.sweeping_candle.high
     assert signals[0].take_profit == shift.breaking_candle.close
     assert signals[0].risk_reward_ratio == pytest.approx(24.0 / 7.0)
+
+
+def test_consequent_encroachment_uses_causal_poi_midpoint() -> None:
+    candles, sweep_event, shift, gap = bullish_setup()
+
+    signal = PO3StrategyEngine(
+        entry_policy=EntryPolicy.CONSEQUENT_ENCROACHMENT
+    ).generate_signals(candles, [sweep_event], [shift], [gap], [])[0]
+
+    assert signal.entry_price == pytest.approx(97.0)
+    assert signal.entry_policy is EntryPolicy.CONSEQUENT_ENCROACHMENT
+    assert signal.stop_loss == sweep_event.sweeping_candle.low
+    assert signal.take_profit == shift.breaking_candle.close
+
+
+def test_strong_reclaim_policy_rejects_marginal_sweep_close() -> None:
+    candles, _, shift, gap = bullish_setup()
+    weak_sweep_candle = candle(
+        2, open_price=94.0, high=95.0, low=89.0, close=90.1
+    )
+    candles[2] = weak_sweep_candle
+    weak_sweep = liquidity_sweep(
+        weak_sweep_candle, SweepType.SSL_SWEEP, 90.0
+    )
+    engine = PO3StrategyEngine(
+        alpha_quality_policy=AlphaQualityPolicy(
+            require_strong_sweep_reclaim=True,
+            policy_version="test-reclaim-v1",
+        )
+    )
+
+    signals = engine.generate_signals(
+        candles, [weak_sweep], [shift], [gap], []
+    )
+
+    assert signals == []
+    assert engine.last_alpha_rejections[0].reason_code == (
+        "SWEEP_RECLAIM_BELOW_MINIMUM"
+    )
+    assert engine.last_alpha_rejections[0].observed_value == pytest.approx(0.1)
+
+
+def test_mss_displacement_policy_rejects_small_body_break() -> None:
+    candles, sweep_event, _, _ = bullish_setup()
+    weak_break_candle = candle(
+        4, open_price=119.0, high=122.0, low=99.0, close=120.0
+    )
+    candles[4] = weak_break_candle
+    weak_shift = mss(weak_break_candle, MarketTrend.BULLISH, 110.0)
+    gap = FairValueGap(
+        symbol="BTCUSDT",
+        timeframe="1h",
+        fvg_type=FVGType.BULLISH,
+        top_price=99.0,
+        bottom_price=95.0,
+        created_at=weak_break_candle.available_at,
+    )
+    engine = PO3StrategyEngine(
+        alpha_quality_policy=AlphaQualityPolicy(
+            require_mss_displacement=True,
+            policy_version="test-displacement-v1",
+        )
+    )
+
+    signals = engine.generate_signals(
+        candles, [sweep_event], [weak_shift], [gap], []
+    )
+
+    assert signals == []
+    assert engine.last_alpha_rejections[0].reason_code == (
+        "MSS_BODY_FRACTION_BELOW_MINIMUM"
+    )
 
 
 def test_missing_mss_does_not_generate_signal() -> None:

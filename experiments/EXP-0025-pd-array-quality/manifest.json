@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0025",
+  "title": "Causal PD-array and value-location quality audit",
+  "status": "PREREGISTERED_NOT_RUN",
+  "registered_at": "2026-09-20T06:45:00Z",
+  "authority": "OFFLINE_RESEARCH_ONLY",
+  "parent_experiments": ["EXP-0021", "EXP-0023", "EXP-0024"],
+  "datasets_manifest": "experiments/EXP-0014-htf-multi-asset-density/manifest.json",
+  "baseline_reference_report": "experiments/EXP-0024-entry-route-ablation/report.json",
+  "baseline_route": "H1_REJECTION",
+  "hypothesis": "Causally available value location and PD-array attributes may separate stronger and weaker H1-rejection outcomes without changing the frozen setup identity or stacking correlated ICT labels into a score.",
+  "observations": {
+    "DAILY_VALUE_LOCATION": {
+      "values": ["ALIGNED", "MISALIGNED", "UNAVAILABLE"],
+      "definition": "At confirmed entry time, BUY is aligned at or below the midpoint of the latest confirmed Daily swing high/low; SELL is aligned at or above it."
+    },
+    "FVG_WIDTH_ATR20": {
+      "values": ["NARROW", "BALANCED", "WIDE", "UNAVAILABLE"],
+      "definition": "Source 1H FVG width divided by arithmetic mean true range of the 20 closed 1H candles immediately preceding FVG publication; NARROW <0.25, BALANCED 0.25..0.75, WIDE >0.75."
+    },
+    "FVG_MIDDLE_BODY_FRACTION": {
+      "values": ["LOW", "MODERATE", "HIGH", "UNAVAILABLE"],
+      "definition": "Absolute body divided by high-low range of the middle candle in the source three-candle FVG; LOW <0.50, MODERATE 0.50..0.75, HIGH >0.75."
+    },
+    "ALIGNED_ACTIVE_OB_OVERLAP": {
+      "values": ["YES", "NO"],
+      "definition": "Confirmed entry price lies inside a direction-aligned 1H order block that was created and unresolved at confirmed entry time."
+    },
+    "ALIGNED_ACTIVE_BREAKER_OVERLAP": {
+      "values": ["YES", "NO"],
+      "definition": "Confirmed entry price lies inside a direction-aligned 1H breaker that was created and unresolved at confirmed entry time."
+    }
+  },
+  "analysis_rules": {
+    "no_composite_score": true,
+    "no_hard_gate": true,
+    "minimum_closed_trades_per_compared_branch": 8,
+    "minimum_second_half_trades_per_compared_branch": 4,
+    "required_for_descriptive_nomination": [
+      "higher net expectancy than complement",
+      "higher profit factor than complement",
+      "max drawdown no worse than complement",
+      "second-half expectancy no worse than complement"
+    ],
+    "multiple_comparison_policy": "Each label is descriptive and reported separately. Passing may nominate shadow metadata only, never an eligibility gate."
+  },
+  "frozen": [
+    "EXP-0020 strong-reclaim base population",
+    "EXP-0021 H1 rejection route",
+    "structural stop and Daily target",
+    "24-hour validity and conservative stop precedence",
+    "commission and cost policy",
+    "dataset and cohort thresholds"
+  ],
+  "decision_rule": "A sufficiently populated label may be nominated only for separate forward shadow metadata. Sparse or unstable branches are inconclusive, not negative proof. No result may modify EXP-0022B decisions.",
+  "limitations": [
+    "The seven-symbol development data and baseline outcomes have already been observed.",
+    "PD-array concepts overlap in information content and are not independent votes.",
+    "Small cohorts can look extreme; minimum branch sizes are mandatory.",
+    "This audit cannot establish edge or production readiness."
+  ]
+}

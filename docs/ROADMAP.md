@@ -54,3 +54,163 @@ Goal: timestamp-safe, deterministic, inspectable minimum data foundation for lat
 16. Limited Live, only after explicit readiness approval
 
 Each phase receives acceptance criteria before implementation. SaaS is not on this roadmap.
+
+## Exit-target research safety sequence
+
+This narrow research track is explicitly gated from production trade
+management:
+
+1. **Shadow selector — implemented:** create immutable, causal liquidity-aware
+   `ExitPlan` values and journal them after the live notification task has
+   started. Selection failures are observable and have no strategy, risk,
+   execution, or Telegram authority.
+2. **Partial-exit simulation — research infrastructure implemented:** evaluate
+   frozen entries with conservative OHLC ambiguity handling and explicit fees.
+   This does not change production orders or live position management.
+3. **Variant A/B decision — pending evidence:** compare the baseline and
+   variants out of sample. Production adoption requires improved expectancy R
+   and drawdown profile under the same production-filled signal population and
+   identical entry assumptions; otherwise the baseline remains authoritative.
+
+## HTF swing redesign track
+
+Status: **strict alpha funnel implemented and measured descriptively; no production authority**.
+
+- The 15m alpha-tuning branch is frozen after EXP-0010 and retained for
+  reproducibility only.
+- Daily owns context, 4H owns the sweep/thesis/structural invalidation, and 1H
+  owns retracement execution. 15m may later refine execution but cannot define
+  the trade thesis.
+- The signal-delivery lifecycle is specified as `WATCHLIST`, `ARMED`,
+  `ACTIONABLE`, `MISSED`, `INVALIDATED`, and `EXPIRED`.
+- Before strategy implementation, EXP-0011 must verify venue consistency,
+  causal Daily/4H/1H construction and sufficient chronological coverage.
+- EXP-0011 exposed one native-4H/source-1H contradiction. EXP-0012 accepted a
+  pinned USD-M 1H stream as the sole source for causal 4H/Daily aggregation;
+  the native 4H file is quarantined from decisions.
+- EXP-0013 implemented the first causal Daily/4H/1H funnel. It produced only
+  two structurally and economically feasible candidates from 1,155 4H sweeps
+  in the development dataset. That population is insufficient for a PnL or
+  edge claim and must not be loosened by threshold mining on the same history.
+- EXP-0014 kept those rules frozen across seven USD-M majors and still found
+  only nine candidates, confirming that strict Daily gates, not BTC alone,
+  were the primary operational bottleneck.
+- EXP-0015 corrected the role of Daily evidence from eligibility veto to
+  observable quality context while preserving the 4H setup identity, 1H
+  execution, structural stop, Daily target, RR, and cost rules. After removing
+  duplicate ownership of the same 1H entry, it produced 63 candidates (about
+  31.5/year), of which 60 passed the unchanged cost veto.
+  This variant is nominated for causal outcome replay only; it has no live or
+  profitability authority.
+- EXP-0016 replayed those candidates with 24-hour limit validity and
+  conservative 1H ambiguity rules. Fifty trades closed at -0.2052R expectancy,
+  0.753 profit factor, and 23.10R signal-level max drawdown. The research gate
+  failed; the result is diagnostic and cannot enter production.
+- EXP-0017 verified the Daily-bias label against its exact break provenance and
+  timestamp prefixes: zero label mismatches, zero prefix failures, 4.67-day
+  median age, and no context older than 30 days. The adverse aligned-trade
+  outcome is therefore not explained by leakage or staleness. Daily direction
+  remains descriptive while entry-path MFE/MAE is audited next.
+- EXP-0018 found that 11 of 39 stopped trades had already reached a causally
+  observed +1R and four had exceeded +1.5R before stopping. This nominated a
+  single-factor breakeven test; the share never reaching +0.5R was 48.7%, just
+  below the registered entry-redesign threshold.
+- EXP-0019 rejected breakeven-after-1R. It reduced max drawdown from 23.10R to
+  17.89R and rescued 11 losses, but cut four target winners, reduced profit
+  factor from 0.753 to 0.671, and worsened second-half expectancy. Research now
+  returns to 4H reclaim and 1H entry-quality alpha rather than exit tuning.
+- EXP-0020 applied the previously registered 0.50 sweep-reclaim ratio without
+  threshold search. It retained 74% of closed trades, improved signal-level max
+  drawdown from 23.10R to 15.96R, and improved second-half expectancy, but net
+  expectancy remained negative at -0.1940R. Strong reclaim is nominated only
+  as the research base for causal 1H entry-confirmation work.
+- EXP-0021 compared that frozen strong-reclaim base as a passive limit with a
+  later closed 1H retrace-and-rejection market confirmation. The confirmation
+  variant retained 23 closed trades (62.2%), improved net expectancy from
+  -0.1940R to +0.1962R, profit factor from 0.758 to 1.313, and signal-level max
+  drawdown from 15.96R to 5.05R. It is nominated for a separately registered
+  prospective replay only: the sample is small, the history is already
+  observed, and modeled market fills exclude latency/slippage.
+- Telegram integration follows the pure lifecycle contract and begins in
+  shadow mode; the current live decision path remains unchanged until explicit
+  validation and approval.
+- EXP-0022 registered the prospective protocol and installed an append-only
+  delivery collector. Binance quote capture starts concurrently with Telegram,
+  records lifecycle/reason and timing facts, and has no veto authority. Legacy
+  live rows test the plumbing but cannot count as evidence for the frozen HTF
+  model; the first matching checkpoint requires 30 forward confirmations.
+- The frozen strong-reclaim plus 1H rejection model is now connected as a
+  Telegram-isolated live shadow pipeline. It consumes only complete hourly
+  bars, records idempotent lifecycle events, admits no warm-up candidate as a
+  new forward signal, and restores only journal-proven active candidates after
+  restart. Its context buffer is seeded from hash-verified EXP-0014 histories
+  and is independent of the shorter production/dashboard buffer.
+- An explicit `HTF_SHADOW_ONLY` runtime mode now isolates this collector from
+  legacy strategy scans, legacy outcome mutation, Telegram, and execution-side
+  metadata calls. This completes the first operational-isolation step; it does
+  not yet provide real-quote HTF fills or forward outcome tracking.
+- Fresh-quote capture is now attached to new HTF confirmations. It records
+  adverse entry drift, live RR, confirmation age, quote latency, and attributed
+  lifecycle status asynchronously with no decision authority. Prospective
+  outcome tracking is now attached to `ACTIONABLE` observations: immutable
+  shadow plans use the observed quote, append 1H MFE/MAE, apply explicit fees,
+  restore safely after restart, and close conservatively on same-bar ambiguity.
+  Human-readable aggregate reporting remains the next incomplete step.
+
+## Execution realism and operational reliability track
+
+This track is part of the validation path and does not grant live-order
+authority. It precedes any production-readiness decision:
+
+1. **Reliability hardening — implemented:** singleton process locking prevents
+   two collectors from writing the same live journal; fresh-quote assessment
+   and an actionable shadow trade plan commit atomically; restart reconciliation
+   reports legacy/incomplete confirmation facts with explicit reason codes.
+2. **L1 telemetry — implemented:** capture best bid/ask, spread, mark/index
+   price, funding and top-of-book quantity at every HTF confirmation delivery
+   attempt. The facts remain observation-only and do not alter the frozen
+   market-delivery classification.
+3. **Lightweight depth — implemented:** capture a bounded 20-level book
+   snapshot and estimate visible fill fraction, order-size/top-level ratio and
+   book-walk slippage for registered 1k/10k/50k USDT reference notionals on
+   both sides. L2 is execution context, not a competing alpha strategy.
+4. **Cost stress — implemented:** project each identical closed prospective
+   trade under 1x/2x/3x spread, two-sided book-walk slippage, commissions and
+   holding-period funding. Incomplete visible depth produces no invented net R.
+5. **Paper execution state machine — implemented for market IOC shadow:**
+   journal immutable NEW, PARTIALLY_FILLED, FILLED, CANCELED, REJECTED and
+   EXPIRED-capable transitions against a post-decision visible-depth snapshot.
+   Partial visible execution cancels the unknown remainder rather than assuming
+   a full fill. Venue acknowledgement reconciliation remains for demo/live API.
+6. **Portfolio/inventory risk — implemented in shadow:** after strategy and
+   per-trade approval, serialize concurrent decisions and cap normalized open
+   thesis risk at 1R per symbol, 2R per direction/shared-beta cluster and 3R
+   total. Vetoed candidates remain journaled but cannot enter paper execution.
+   Static cluster membership is a safety hypothesis, not measured correlation.
+7. **Large-order scheduling — suitability implemented:** classify each
+   candidate-side reference notional as `DIRECT_MARKET`, `TWAP_CANDIDATE`, or
+   `VETO_INSUFFICIENT_DEPTH` from the post-decision book walk. TWAP is nominated
+   only when direct impact is material; no TWAP order or slicing is submitted.
+
+## Current HTF continuation plan
+
+The complete, ordered, and restart-safe continuation plan is recorded in
+[`docs/FORWARD_RESEARCH_PLAN.md`](FORWARD_RESEARCH_PLAN.md). Step 14's
+observation-only Forward Shadow Report / Dashboard is implemented. The active
+forward gate is **Step 15: Forward operational-quality checkpoint**. Under the
+two-lane contract in [`docs/PARALLEL_VALIDATION_TRACKS.md`](PARALLEL_VALIDATION_TRACKS.md),
+offline feature census and preregistered ablation engineering may proceed in
+parallel, but cannot modify or replace the running forward baseline. Telegram,
+TWAP, venue-reconciliation, forward-edge, challenger promotion, and limited-live
+steps remain evidence-gated. EXP-0023 is complete as an audit with no feature
+promotion. EXP-0024 is also complete offline: all CSD, iFVG, and controlled-union
+challengers failed at least one preregistered acceptance check, so the H1
+rejection baseline remains unchanged. EXP-0022B forward collection continues
+independently. EXP-0025 subsequently nominated only two descriptive metadata
+labels—Daily value-location alignment and high source-FVG middle-body
+fraction—for a future registered forward observation. Neither is a gate,
+score, or production change; OB/breaker overlap and FVG-width results were
+insufficiently populated. EXP-0026 then nominated elevated 1H confirmation
+relative volume only as forward metadata; 4H MSS-volume cohorts were
+under-populated. No absolute-volume rule, eligibility filter, or collector
+decision change was introduced.

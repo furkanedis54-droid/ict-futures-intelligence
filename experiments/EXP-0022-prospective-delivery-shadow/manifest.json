@@ -1,0 +1,62 @@
+{
+  "experiment_id": "EXP-0022",
+  "title": "Prospective delivery latency and quote-freshness shadow protocol",
+  "status": "COLLECTING",
+  "registered_at": "2026-09-18T14:45:00+03:00",
+  "parent_experiment": "EXP-0021",
+  "hypothesis": "The nominated strong-reclaim plus closed-1H-rejection model remains operationally executable after real detection, quote, and dispatch latency without relying on stale limit entries.",
+  "frozen_model": {
+    "four_hour_sweep_reclaim_ratio": 0.5,
+    "confirmation": "first later closed 1H candle that touches the frozen entry and closes back in the thesis direction",
+    "confirmation_validity_hours": 24,
+    "minimum_rr_after_confirmation": 1.5,
+    "commission_rate": 0.0004,
+    "entry_policy": "MARKET_CONFIRMATION"
+  },
+  "delivery_shadow_policy": {
+    "config": "configs/execution/exp0022_delivery_shadow_v1.json",
+    "fresh_quote_source": "Binance USD-M ticker price plus observation-only bookTicker and premiumIndex L1 context",
+    "telegram_and_quote_requests": "started concurrently",
+    "authority": "observation only; failures and lifecycle labels cannot suppress or rewrite Telegram"
+  },
+  "market_confirmation_quote_policy": {
+    "max_adverse_entry_drift_r": 0.1,
+    "max_confirmation_age_seconds": 60.0,
+    "minimum_live_rr": 1.5,
+    "classification_only": true,
+    "threshold_provenance": "Operational tolerances registered before forward HTF quote observations; no production or Telegram authority."
+  },
+  "required_facts": [
+    "signal and setup identity",
+    "entry policy and policy version",
+    "signal creation, quote evaluation, and dispatch timestamps",
+    "fresh quote and signed entry distance in R",
+    "ACTIONABLE, ARMED, MISSED, INVALIDATED, or EXPIRED attribution",
+    "detection and quote latency",
+    "best bid/ask, top quantities, spread, mark/index and funding snapshot",
+    "bounded visible depth and two-sided reference-notional book-walk estimates",
+    "1x/2x/3x commission, spread, slippage and adverse funding cost projections",
+    "paper MARKET_IOC lifecycle events with post-decision visible-depth provenance",
+    "serialized normalized-R portfolio decisions with symbol, direction, cluster and total attribution",
+    "direct-market, TWAP-candidate, or insufficient-depth scheduling suitability per reference notional",
+    "Telegram delivery outcome",
+    "later hypothetical fill and outcome for the frozen HTF model"
+  ],
+  "checkpoints": {
+    "operational_report_after_htf_confirmations": 30,
+    "minimum_quote_capture_rate": 0.9,
+    "edge_review_minimum_closed_trades": 50
+  },
+  "decision_rule": "No production promotion from elapsed time alone. First report after 30 genuinely forward HTF confirmations; edge review requires at least 50 closed trades, positive net expectancy, profit factor above 1, acceptable drawdown versus EXP-0021, and complete attribution. Parameter changes reset the prospective sample.",
+  "current_scope_note": "The delivery collector is installed on the existing live dispatch path. The frozen HTF model also runs in a Telegram-isolated shadow pipeline over closed hourly data. Only newly created or journal-restored active HTF candidates whose model and entry policy match this manifest count toward the checkpoints.",
+  "limitations": [
+    "The current production runner still generates the legacy strategy; its rows diagnose delivery plumbing but do not validate the nominated HTF alpha.",
+    "Ticker, L1 and depth REST snapshots are not an exchange execution acknowledgement or an atomic multi-endpoint venue snapshot.",
+    "Visible 20-level depth cannot prove hidden liquidity, queue position, or eventual fill; partial visible fill remains explicit.",
+    "Funding stress holds the absolute entry-time rate constant across assumed eight-hour payment boundaries; it is a conservative sensitivity scenario, not a funding forecast.",
+    "Paper fills are bounded by the captured 20-level book; no exchange order is submitted and no venue acknowledgement or queue priority is implied.",
+    "The shared crypto-beta cluster is a conservative static risk grouping, not a fitted correlation estimate; portfolio veto affects only the paper branch during shadow collection.",
+    "TWAP suitability is an observation label only; no duration, slicing schedule, participation algorithm, or order submission is implemented.",
+    "No live order is placed and no production decision is changed."
+  ]
+}

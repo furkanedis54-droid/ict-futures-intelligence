@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0023",
+  "features": [
+    {
+      "feature": "PD_ARRAY_VALUE_LOCATION",
+      "implementation_status": "PARTIAL",
+      "active_forward_role": "CONTEXT_LABEL",
+      "information_family": "VALUE_LOCATION",
+      "availability": "Latest confirmed Daily swing high/low known at the 4H sweep confirmation; equilibrium is their midpoint.",
+      "consumers": ["src/engine/strategy/htf_swing.py", "src/engine/structure/hierarchy.py", "src/engine/strategy/confluence.py"],
+      "notes": "The active profile sets daily_context_is_hard_gate=false. There is no unified PD-array registry or quality model."
+    },
+    {
+      "feature": "FVG",
+      "implementation_status": "IMPLEMENTED",
+      "active_forward_role": "SETUP_IDENTITY_AND_ENTRY_LOCATION",
+      "information_family": "IMBALANCE_LOCATION",
+      "availability": "Published only at the third candle's available_at; mitigation uses later closed candles.",
+      "consumers": ["src/engine/strategy/htf_swing.py", "src/engine/strategy/po3.py", "src/engine/strategy/confluence.py", "src/engine/strategy/targets.py"],
+      "notes": "The frozen HTF model requires the first direction-compatible 1H FVG after the 4H MSS. It is not an independent additive confidence score there."
+    },
+    {
+      "feature": "INVERSE_FVG",
+      "implementation_status": "ABSENT",
+      "active_forward_role": "NONE",
+      "information_family": "IMBALANCE_STATE_TRANSITION",
+      "availability": "Not defined.",
+      "consumers": [],
+      "notes": "FVG mitigation is implemented, but mitigation is not equivalent to a causally confirmed iFVG flip."
+    },
+    {
+      "feature": "ORDER_BLOCK",
+      "implementation_status": "IMPLEMENTED",
+      "active_forward_role": "NONE_LEGACY_ONLY",
+      "information_family": "STRUCTURE_DERIVED_LOCATION",
+      "availability": "Created from the last opposing candle only when the related BOS/MSS is confirmed; lifecycle uses later closed candles.",
+      "consumers": ["src/engine/strategy/po3.py", "src/engine/strategy/confluence.py", "src/engine/backtest/engine.py", "src/cli/live_runner.py"],
+      "notes": "Used by the frozen legacy 15m/PO3 branch, not the EXP-0022B HTF forward model."
+    },
+    {
+      "feature": "BREAKER_BLOCK",
+      "implementation_status": "INFRASTRUCTURE_ONLY",
+      "active_forward_role": "NONE",
+      "information_family": "STRUCTURE_DERIVED_LOCATION",
+      "availability": "Created only after an order block is invalidated by a confirmed opposing structure break.",
+      "consumers": ["src/engine/imbalance/breaker.py"],
+      "notes": "Domain and detector exist, but no live, HTF forward, legacy strategy, or main backtest consumer is wired."
+    },
+    {
+      "feature": "CSD",
+      "implementation_status": "ABSENT",
+      "active_forward_role": "NONE",
+      "information_family": "DELIVERY_STRUCTURE_TRANSITION",
+      "availability": "Not defined.",
+      "consumers": [],
+      "notes": "The current close-direction rejection rule and 4H MSS displacement rule must not be relabeled as CSD."
+    },
+    {
+      "feature": "TREND_RELATIONSHIP",
+      "implementation_status": "IMPLEMENTED_MULTIPLE_SEMANTICS",
+      "active_forward_role": "DAILY_CONTEXT_LABEL_AND_4H_IDENTITY",
+      "information_family": "DIRECTIONAL_STRUCTURE",
+      "availability": "Only from confirmed swings and closed-bar BOS/MSS events available by the decision timestamp.",
+      "consumers": ["src/engine/strategy/htf_swing.py", "src/engine/strategy/confluence.py", "src/engine/structure/breaks.py"],
+      "notes": "Daily direction is descriptive in the active profile; same-direction 4H MSS is setup identity. Legacy swing-trend scoring has different semantics."
+    },
+    {
+      "feature": "RELATIVE_VOLUME",
+      "implementation_status": "ABSENT_RAW_VOLUME_ONLY",
+      "active_forward_role": "NONE",
+      "information_family": "PARTICIPATION",
+      "availability": "Raw closed-candle volume is available, but no causal normalization window, venue policy, or relative-volume feature exists.",
+      "consumers": [],
+      "notes": "Raw volume ingestion must not be mistaken for a participation feature."
+    },
+    {
+      "feature": "DISPLACEMENT_BODY_AND_EXTENSION",
+      "implementation_status": "IMPLEMENTED",
+      "active_forward_role": "SETUP_IDENTITY_GATE",
+      "information_family": "DELIVERY_STRUCTURE_TRANSITION",
+      "availability": "At the confirming 4H MSS candle close.",
+      "consumers": ["src/engine/strategy/htf_swing.py"],
+      "notes": "Body fraction and break extension are correlated sub-measures of one displacement event and are not participation/volume evidence."
+    }
+  ],
+  "overlap_groups": [
+    {
+      "group": "DIRECTIONAL_STRUCTURE",
+      "members": ["Daily trend relationship", "4H MSS direction", "legacy HTF swing trend"],
+      "rule": "Do not sum them as independent votes; retain timeframe and semantic role."
+    },
+    {
+      "group": "PD_ARRAY_AND_LOCATION",
+      "members": ["FVG", "iFVG", "Order Block", "Breaker", "premium/discount location"],
+      "rule": "Represent type, state, timeframe, freshness, and location as attributes; avoid one point per ICT name."
+    },
+    {
+      "group": "DELIVERY_TRANSITION",
+      "members": ["MSS displacement", "CSD", "rejection candle"],
+      "rule": "Entry-route ablation must compare definitions on the same setup population instead of stacking them."
+    },
+    {
+      "group": "PARTICIPATION",
+      "members": ["Relative volume"],
+      "rule": "This is currently distinct and absent; any implementation requires venue-aware causal normalization."
+    }
+  ]
+}

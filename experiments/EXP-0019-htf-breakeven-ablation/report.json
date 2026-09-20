@@ -1,0 +1,92 @@
+{
+  "acceptance_checks": {
+    "drawdown_improved": true,
+    "expectancy_improved": true,
+    "profit_factor_improved": false,
+    "same_closed_population": true,
+    "second_half_not_worse": false
+  },
+  "decision": "Reject BREAKEVEN_AFTER_1R. Keep baseline management and return to 4H reclaim/1H entry-quality research.",
+  "experiment_id": "EXP-0019",
+  "generated_at": "2026-09-18T13:39:33.445618+03:00",
+  "half_boundary": "2025-09-17T21:30:00+00:00",
+  "reproducibility": {
+    "data_manifest_sha256": "c94608d9e09ce01428e4188620432a14b6c0717ad4c5b8d769ab887989ea25e5",
+    "git_dirty": true,
+    "git_revision": "028b014ed11775a139a8e5a677f909abd92d40f1",
+    "manifest_sha256": "429292517d47457e446e02a25dd4032c770ca18067cbcf24934a015a51718318"
+  },
+  "status": "REJECTED",
+  "transitions": {
+    "loss_to_breakeven": 11,
+    "target_to_breakeven": 4,
+    "target_to_loss": 0
+  },
+  "variants": {
+    "BASELINE": {
+      "metrics": {
+        "closed_trades": 50,
+        "fee_drag_r": 2.80147947552747,
+        "gross_expectancy_r": -0.1491337131101128,
+        "losses": 39,
+        "max_drawdown_r": 23.09548036752649,
+        "net_expectancy_r": -0.20516330262066218,
+        "net_r": -10.25816513103311,
+        "profit_factor": 0.7527709317371746,
+        "win_rate": 0.22,
+        "wins": 11
+      },
+      "outcomes": {
+        "ENTRY_BAR_STOP_AMBIGUITY": 2,
+        "EXPIRED_UNFILLED": 10,
+        "STOP_LOSS": 37,
+        "TAKE_PROFIT": 11
+      },
+      "second_half": {
+        "closed_trades": 25,
+        "fee_drag_r": 1.626975191503008,
+        "gross_expectancy_r": -0.24248443590778654,
+        "losses": 19,
+        "max_drawdown_r": 14.238169902774743,
+        "net_expectancy_r": -0.3075634435679068,
+        "net_r": -7.689086089197671,
+        "profit_factor": 0.6239252100700484,
+        "win_rate": 0.24,
+        "wins": 6
+      }
+    },
+    "BREAKEVEN_AFTER_1R": {
+      "metrics": {
+        "closed_trades": 50,
+        "fee_drag_r": 2.7990803567909444,
+        "gross_expectancy_r": -0.14556023817167946,
+        "losses": 43,
+        "max_drawdown_r": 17.88507149004841,
+        "net_expectancy_r": -0.20154184530749833,
+        "net_r": -10.077092265374915,
+        "profit_factor": 0.6710362598828935,
+        "win_rate": 0.14,
+        "wins": 7
+      },
+      "outcomes": {
+        "BREAKEVEN_STOP": 15,
+        "ENTRY_BAR_STOP_AMBIGUITY": 2,
+        "EXPIRED_UNFILLED": 10,
+        "STOP_LOSS": 26,
+        "TAKE_PROFIT": 7
+      },
+      "second_half": {
+        "closed_trades": 25,
+        "fee_drag_r": 1.6273392801014104,
+        "gross_expectancy_r": -0.27901675253814184,
+        "losses": 21,
+        "max_drawdown_r": 12.603489964203408,
+        "net_expectancy_r": -0.34411032374219824,
+        "net_r": -8.602758093554955,
+        "profit_factor": 0.509857518152648,
+        "win_rate": 0.16,
+        "wins": 4
+      }
+    }
+  }
+}

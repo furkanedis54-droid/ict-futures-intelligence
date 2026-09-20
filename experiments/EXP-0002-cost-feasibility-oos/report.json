@@ -1,0 +1,52 @@
+{
+  "experiment_id": "EXP-0002",
+  "full_history": {
+    "cost_rejections": 66,
+    "diagnostics": {
+      "cost_filtered": 66,
+      "entry_bar_stop_ambiguities": 11,
+      "htf_filtered": 94,
+      "liquidity_sweeps": 1479,
+      "mss_events": 275,
+      "raw_po3_signals": 2059,
+      "rr_filtered": 1658,
+      "stop_filtered": 1,
+      "swing_highs": 783,
+      "swing_lows": 772
+    },
+    "entry_bar_stop_ambiguities": 11,
+    "filled_signals": 36,
+    "generated_signals": 50
+  },
+  "generated_at": "2026-09-18T05:59:49.946890+03:00",
+  "limitation": "Safety-filter survivor metrics use a different trade population and cannot establish incremental edge versus EXP-0001.",
+  "oos_cost_rejections": {
+    "by_reason": {
+      "EXECUTION_COST_R_EXCEEDS_LIMIT": 24,
+      "NET_REWARD_R_BELOW_MINIMUM": 1
+    },
+    "count": 25,
+    "max_stop_cost_r": 19.714249681528663,
+    "median_stop_cost_r": 2.1197745552198723,
+    "min_stop_cost_r": 0.8005370055082623
+  },
+  "oos_survivor_baseline": {
+    "entry_bar_stop_ambiguities": 4,
+    "max_drawdown_r": 8.137968607408839,
+    "net_expectancy_r": -0.5363936216744462,
+    "profit_factor": 0.4350568204353878,
+    "trade_count": 13
+  },
+  "oos_window": {
+    "end": "2026-09-17T03:15:00+00:00",
+    "start": "2026-08-30T03:30:00+00:00"
+  },
+  "reproducibility": {
+    "git_dirty": true,
+    "git_revision": "028b014ed11775a139a8e5a677f909abd92d40f1",
+    "htf_sha256": "102b2b8cdf5faaa4d1d9602417bc68b81bffd6ea6d5134d79944bda446b69f3b",
+    "implementation_sha256": "f52cb1f0a2d43cac31757a0b1ec6c14e154936d0641bda4b8ce65e3dbc6d852c",
+    "ltf_sha256": "2aad659da25768e6a92cbc96b2d88d01d23ede47d3499ea18aa3f362e9153d8a"
+  },
+  "status": "SAFETY_FILTER_ACTIVE"
+}

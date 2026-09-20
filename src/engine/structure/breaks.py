@@ -20,7 +20,11 @@ class StructureBreakDetector:
         self,
         candles: List[Candlestick],
         swings: List[SwingPoint],
+        *,
+        resolve_overlaps: bool = False,
     ) -> List[StructureBreak]:
+        if not isinstance(resolve_overlaps, bool):
+            raise TypeError("resolve_overlaps must be a bool")
         if not candles or not swings:
             return []
 
@@ -71,7 +75,14 @@ class StructureBreakDetector:
             )
 
             if bullish_break and bearish_break:
-                raise ValueError("candle cannot break both active swing directions")
+                if not resolve_overlaps:
+                    raise ValueError("candle cannot break both active swing directions")
+                if candle.close > candle.open:
+                    bearish_break = False
+                elif candle.close < candle.open:
+                    bullish_break = False
+                else:
+                    continue
             if not bullish_break and not bearish_break:
                 continue
 

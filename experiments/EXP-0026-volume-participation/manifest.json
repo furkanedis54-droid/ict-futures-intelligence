@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0026",
+  "title": "Causal relative-volume and displacement-participation audit",
+  "status": "PREREGISTERED_NOT_RUN",
+  "registered_at": "2026-09-20T07:10:00Z",
+  "authority": "OFFLINE_RESEARCH_ONLY",
+  "parent_experiments": ["EXP-0021", "EXP-0023", "EXP-0025"],
+  "datasets_manifest": "experiments/EXP-0014-htf-multi-asset-density/manifest.json",
+  "baseline_reference_report": "experiments/EXP-0025-pd-array-quality/report.json",
+  "baseline_route": "H1_REJECTION",
+  "hypothesis": "Relative participation at the confirming 4H MSS or closed 1H rejection may separate stronger and weaker outcomes without using absolute volume thresholds or replacing ICT setup identity.",
+  "observations": {
+    "MSS_4H_RELATIVE_VOLUME": {
+      "definition": "4H MSS candle volume divided by the median volume of the 20 complete 4H candles immediately preceding it."
+    },
+    "CONFIRMATION_1H_RELATIVE_VOLUME": {
+      "definition": "H1 rejection candle volume divided by the median volume of the 20 complete 1H candles immediately preceding it."
+    }
+  },
+  "bands": {
+    "BELOW_CONTEXT": "ratio < 0.75",
+    "TYPICAL": "0.75 <= ratio <= 1.50",
+    "ELEVATED": "ratio > 1.50",
+    "UNAVAILABLE": "fewer than 20 preceding bars or non-positive context median"
+  },
+  "analysis_rules": {
+    "absolute_volume_threshold_forbidden": true,
+    "no_composite_score": true,
+    "no_hard_gate": true,
+    "minimum_closed_trades_per_compared_branch": 8,
+    "minimum_second_half_trades_per_compared_branch": 4,
+    "required_for_descriptive_nomination": [
+      "higher net expectancy than complement",
+      "higher profit factor than complement",
+      "max drawdown no worse than complement",
+      "second-half expectancy no worse than complement"
+    ]
+  },
+  "frozen": [
+    "EXP-0020 strong-reclaim base population",
+    "EXP-0021 H1 rejection entry route",
+    "structural stop and Daily target",
+    "24-hour validity and conservative stop precedence",
+    "commission and cost policy",
+    "dataset, ratio windows and bands"
+  ],
+  "decision_rule": "A sufficiently populated relative-volume band may be nominated only for separate forward metadata. No band can become an eligibility filter, score, or production change from this audit.",
+  "limitations": [
+    "Binance contract volume is venue-specific and is not global participation.",
+    "The seven-symbol development data and outcomes have already been observed.",
+    "Small cohorts and multiple comparisons can create unstable apparent separation.",
+    "This audit cannot establish edge or production readiness."
+  ]
+}

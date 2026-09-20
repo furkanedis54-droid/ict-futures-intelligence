@@ -1,0 +1,491 @@
+{
+  "data_integrity": {
+    "development_1m_rows": 87822,
+    "parent_15m_exact_matches": 5759,
+    "parent_15m_rows": 5759
+  },
+  "experiment_id": "EXP-0005",
+  "generated_at": "2026-09-18T09:31:37.965718+03:00",
+  "interpretation": "Sealed-forward nominees: LATEST_SAME_SIDE. This known window is diagnostic only; nomination is not production approval.",
+  "known_limitation": "TradeSignal does not persist source POI or dealing-range identity. POI mitigation/invalidation is intentionally excluded rather than inferred after the fact.",
+  "oos_window": {
+    "end": "2026-09-17T03:15:00+00:00",
+    "start": "2026-08-30T03:30:00+00:00"
+  },
+  "reproducibility": {
+    "git_dirty": true,
+    "git_revision": "028b014ed11775a139a8e5a677f909abd92d40f1",
+    "htf_1h_sha256": "102b2b8cdf5faaa4d1d9602417bc68b81bffd6ea6d5134d79944bda446b69f3b",
+    "implementation_sha256": "9e0cbfb44cede6ef924a827ffbd0ccb9e650da7737631fcd5acaadfb8a8636bd",
+    "intrabar_1m_sha256": "8a5fd370da657ff23ff4f7c17e9c204575a1ca85eae7c9b694837e53a3d36ec9",
+    "parent_15m_sha256": "2aad659da25768e6a92cbc96b2d88d01d23ede47d3499ea18aa3f362e9153d8a"
+  },
+  "sealed_forward_nominees": [
+    "LATEST_SAME_SIDE"
+  ],
+  "sealed_forward_oos": {
+    "reserved_1m_rows": 1457,
+    "start": "2026-09-17T03:30:00+00:00"
+  },
+  "status": "DIAGNOSTIC_ONLY",
+  "variants": [
+    {
+      "full_history": {
+        "cost_rejections": 66,
+        "filled_signals": 36,
+        "generated_signals": 50,
+        "structural_invalidations": 0
+      },
+      "invalidation_records": [],
+      "name": "UNLIMITED_BASELINE",
+      "oos": {
+        "invalidations_by_reason": {},
+        "max_drawdown_r": 6.888239386478664,
+        "max_minutes_to_entry": 3776,
+        "median_minutes_to_entry": 320,
+        "net_expectancy_r": -0.44026060467981737,
+        "net_r": -5.723387860837626,
+        "path_counts": {
+          "FAST_STOP_NO_MFE": 1,
+          "STOP_AFTER_LOW_MFE": 4,
+          "STOP_AFTER_USEFUL_MFE": 3,
+          "TARGET_REACHED": 4,
+          "UNRESOLVED_INTRAMINUTE": 1
+        },
+        "profit_factor": 0.48406862232816084,
+        "structural_invalidations": 0,
+        "trade_count": 13
+      },
+      "policy_version": "structural-freshness-disabled-v1",
+      "rules": {
+        "invalidate_on_opposing_mss": false,
+        "supersede_on_newer_same_side_signal": false
+      },
+      "versus_baseline": {
+        "expectancy_r_delta": 0.0,
+        "max_drawdown_r_delta": 0.0,
+        "trade_count_delta": 0
+      }
+    },
+    {
+      "full_history": {
+        "cost_rejections": 66,
+        "filled_signals": 18,
+        "generated_signals": 50,
+        "structural_invalidations": 32
+      },
+      "invalidation_records": [
+        {
+          "decision_time": "2026-08-31T05:30:00+00:00",
+          "evidence_ref": "mss:BTCUSDT:15m:2026-08-31T12:00:00+00:00:BEARISH",
+          "invalidated_at": "2026-08-31T12:00:00+00:00",
+          "order_id": "BT-00000032",
+          "policy_version": "structural-freshness-opposing-mss-v1",
+          "reason_code": "OPPOSING_MSS_CONFIRMED",
+          "signal_id": "BTCUSDT:15m:2026-08-31T05:30:00+00:00:BUY:77604.28:77526.01:77998.84:ICT_PO3_SWEEP_MSS",
+          "stage": "EXECUTION_PENDING_ORDER_LIFECYCLE"
+        },
+        {
+          "decision_time": "2026-08-31T05:30:00+00:00",
+          "evidence_ref": "mss:BTCUSDT:15m:2026-08-31T12:00:00+00:00:BEARISH",
+          "invalidated_at": "2026-08-31T12:00:00+00:00",
+          "order_id": "BT-00000034",
+          "policy_version": "structural-freshness-opposing-mss-v1",
+          "reason_code": "OPPOSING_MSS_CONFIRMED",
+          "signal_id": "BTCUSDT:15m:2026-08-31T05:30:00+00:00:BUY:77604.28:77394.0:77998.84:ICT_PO3_SWEEP_MSS",
+          "stage": "EXECUTION_PENDING_ORDER_LIFECYCLE"
+        },
+        {
+          "decision_time": "2026-08-31T14:45:00+00:00",
+          "evidence_ref": "mss:BTCUSDT:15m:2026-08-31T21:15:00+00:00:BEARISH",
+          "invalidated_at": "2026-08-31T21:15:00+00:00",
+          "order_id": "BT-00000033",
+          "policy_version": "structural-freshness-opposing-mss-v1",
+          "reason_code": "OPPOSING_MSS_CONFIRMED",
+          "signal_id": "BTCUSDT:15m:2026-08-31T14:45:00+00:00:BUY:78060.0:77930.4:78517.19:ICT_PO3_SWEEP_MSS",
+          "stage": "EXECUTION_PENDING_ORDER_LIFECYCLE"
+        },
+        {
+          "decision_time": "2026-09-01T16:15:00+00:00",
+          "evidence_ref": "mss:BTCUSDT:15m:2026-09-01T23:30:00+00:00:BULLISH",
+          "invalidated_at": "2026-09-01T23:30:00+00:00",
+          "order_id": "BT-00000036",
+          "policy_version": "structural-freshness-opposing-mss-v1",
+          "reason_code": "OPPOSING_MSS_CONFIRMED",
+          "signal_id": "BTCUSDT:15m:2026-09-01T16:15:00+00:00:SELL:78169.69:78424.0:77668.9:ICT_PO3_SWEEP_MSS",
+          "stage": "EXECUTION_PENDING_ORDER_LIFECYCLE"
+        },
+        {
+          "decision_time": "2026-09-02T03:15:00+00:00",
+          "evidence_ref": "mss:BTCUSDT:15m:2026-09-02T08:15:00+00:00:BEARISH",
+          "invalidated_at": "2026-09-02T08:15:00+00:00",
+          "order_id": "BT-00000037",
+          "policy_version": "structural-freshness-opposing-mss-v1",
+          "reason_code": "OPPOSING_MSS_CONFIRMED",
+          "signal_id": "BTCUSDT:15m:2026-09-02T03:15:00+00:00:BUY:77080.73:76948.97:77512.0:ICT_PO3_SWEEP_MSS",
+          "stage": "EXECUTION_PENDING_ORDER_LIFECYCLE"
+        },
+        {
+          "decision_time": "2026-09-03T12:45:00+00:00",
+          "evidence_ref": "mss:BTCUSDT:15m:2026-09-03T22:30:00+00:00:BEARISH",
+          "invalidated_at": "2026-09-03T22:30:00+00:00",
+          "order_id": "BT-00000038",
+          "policy_version": "structural-freshness-opposing-mss-v1",
+          "reason_code": "OPPOSING_MSS_CONFIRMED",
+          "signal_id": "BTCUSDT:15m:2026-09-03T12:45:00+00:00:BUY:77709.52:77528.73:78308.0:ICT_PO3_SWEEP_MSS",
+          "stage": "EXECUTION_PENDING_ORDER_LIFECYCLE"
+        },
+        {
+          "decision_time": "2026-09-04T12:45:00+00:00",
+          "evidence_ref": "mss:BTCUSDT:15m:2026-09-04T16:45:00+00:00:BULLISH",
+          "invalidated_at": "2026-09-04T16:45:00+00:00",
+          "order_id": "BT-00000041",
+          "policy_version": "structural-freshness-opposing-mss-v1",
+          "reason_code": "OPPOSING_MSS_CONFIRMED",
+          "signal_id": "BTCUSDT:15m:2026-09-04T12:45:00+00:00:SELL:81130.0:81310.0:79686.0:ICT_PO3_SWEEP_MSS",
+          "stage": "EXECUTION_PENDING_ORDER_LIFECYCLE"
+        },
+        {
+          "decision_time": "2026-09-04T16:45:00+00:00",
+          "evidence_ref": "mss:BTCUSDT:15m:2026-09-04T22:00:00+00:00:BEARISH",
+          "invalidated_at": "2026-09-04T22:00:00+00:00",
+          "order_id": "BT-00000040",
+          "policy_version": "structural-freshness-opposing-mss-v1",
+          "reason_code": "OPPOSING_MSS_CONFIRMED",
+          "signal_id": "BTCUSDT:15m:2026-09-04T16:45:00+00:00:BUY:79172.0:79000.0:79852.96:ICT_PO3_SWEEP_MSS",
+          "stage": "EXECUTION_PENDING_ORDER_LIFECYCLE"
+        },
+        {
+          "decision_time": "2026-09-04T12:45:00+00:00",
+          "evidence_ref": "mss:BTCUSDT:15m:2026-09-04T16:45:00+00:00:BULLISH",
+          "invalidated_at": "2026-09-04T16:45:00+00:00",
+          "order_id": "BT-00000042",
+          "policy_version": "structural-freshness-opposing-mss-v1",
+          "reason_code": "OPPOSING_MSS_CONFIRMED",
+          "signal_id": "BTCUSDT:15m:2026-09-04T12:45:00+00:00:SELL:81130.0:81336.2:79686.0:ICT_PO3_SWEEP_MSS",
+          "stage": "EXECUTION_PENDING_ORDER_LIFECYCLE"
+        },
+        {
+          "decision_time": "2026-09-04T16:45:00+00:00",
+          "evidence_ref": "mss:BTCUSDT:15m:2026-09-04T22:00:00+00:00:BEARISH",
+          "invalidated_at": "2026-09-04T22:00:00+00:00",
+          "order_id": "BT-00000043",
+          "policy_version": "structural-freshness-opposing-mss-v1",
+          "reason_code": "OPPOSING_MSS_CONFIRMED",
+          "signal_id": "BTCUSDT:15m:2026-09-04T16:45:00+00:00:BUY:79172.0:78868.58:79852.96:ICT_PO3_SWEEP_MSS",
+          "stage": "EXECUTION_PENDING_ORDER_LIFECYCLE"
+        },
+        {
+          "decision_time": "2026-09-08T03:00:00+00:00",
+          "evidence_ref": "mss:BTCUSDT:15m:2026-09-08T09:45:00+00:00:BULLISH",
+          "invalidated_at": "2026-09-08T09:45:00+00:00",
+          "order_id": "BT-00000045",
+          "policy_version": "structural-freshness-opposing-mss-v1",
+          "reason_code": "OPPOSING_MSS_CONFIRMED",
+          "signal_id": "BTCUSDT:15m:2026-09-08T03:00:00+00:00:SELL:79302.07:79463.06:78930.01:ICT_PO3_SWEEP_MSS",
+          "stage": "EXECUTION_PENDING_ORDER_LIFECYCLE"
+        },
+        {
+          "decision_time": "2026-09-08T03:00:00+00:00",
+          "evidence_ref": "mss:BTCUSDT:15m:2026-09-08T09:45:00+00:00:BULLISH",
+          "invalidated_at": "2026-09-08T09:45:00+00:00",
+          "order_id": "BT-00000046",
+          "policy_version": "structural-freshness-opposing-mss-v1",
+          "reason_code": "OPPOSING_MSS_CONFIRMED",
+          "signal_id": "BTCUSDT:15m:2026-09-08T03:00:00+00:00:SELL:79302.07:79485.0:78930.01:ICT_PO3_SWEEP_MSS",
+          "stage": "EXECUTION_PENDING_ORDER_LIFECYCLE"
+        },
+        {
+          "decision_time": "2026-09-08T11:15:00+00:00",
+          "evidence_ref": "mss:BTCUSDT:15m:2026-09-08T15:00:00+00:00:BULLISH",
+          "invalidated_at": "2026-09-08T15:00:00+00:00",
+          "order_id": "BT-00000047",
+          "policy_version": "structural-freshness-opposing-mss-v1",
+          "reason_code": "OPPOSING_MSS_CONFIRMED",
+          "signal_id": "BTCUSDT:15m:2026-09-08T11:15:00+00:00:SELL:78736.0:78994.5:78313.89:ICT_PO3_SWEEP_MSS",
+          "stage": "EXECUTION_PENDING_ORDER_LIFECYCLE"
+        }
+      ],
+      "name": "OPPOSING_MSS",
+      "oos": {
+        "invalidations_by_reason": {
+          "OPPOSING_MSS_CONFIRMED": 13
+        },
+        "max_drawdown_r": 6.233115998858577,
+        "max_minutes_to_entry": 320,
+        "median_minutes_to_entry": 148.5,
+        "net_expectancy_r": -0.8447107455362564,
+        "net_r": -5.068264473217538,
+        "path_counts": {
+          "FAST_STOP_NO_MFE": 1,
+          "STOP_AFTER_LOW_MFE": 2,
+          "STOP_AFTER_USEFUL_MFE": 2,
+          "TARGET_REACHED": 1
+        },
+        "profit_factor": 0.1868810921943935,
+        "structural_invalidations": 13,
+        "trade_count": 6
+      },
+      "policy_version": "structural-freshness-opposing-mss-v1",
+      "rules": {
+        "invalidate_on_opposing_mss": true,
+        "supersede_on_newer_same_side_signal": false
+      },
+      "versus_baseline": {
+        "expectancy_r_delta": -0.404450140856439,
+        "max_drawdown_r_delta": -0.6551233876200868,
+        "trade_count_delta": -7
+      }
+    },
+    {
+      "full_history": {
+        "cost_rejections": 66,
+        "filled_signals": 31,
+        "generated_signals": 50,
+        "structural_invalidations": 12
+      },
+      "invalidation_records": [
+        {
+          "decision_time": "2026-08-31T05:30:00+00:00",
+          "evidence_ref": "signal:BTCUSDT:15m:2026-08-31T14:45:00+00:00:BUY",
+          "invalidated_at": "2026-08-31T14:45:00+00:00",
+          "order_id": "BT-00000032",
+          "policy_version": "structural-freshness-latest-same-side-v1",
+          "reason_code": "NEWER_SAME_SIDE_SIGNAL",
+          "signal_id": "BTCUSDT:15m:2026-08-31T05:30:00+00:00:BUY:77604.28:77526.01:77998.84:ICT_PO3_SWEEP_MSS",
+          "stage": "EXECUTION_PENDING_ORDER_LIFECYCLE"
+        },
+        {
+          "decision_time": "2026-08-31T14:45:00+00:00",
+          "evidence_ref": "signal:BTCUSDT:15m:2026-09-01T05:30:00+00:00:BUY",
+          "invalidated_at": "2026-09-01T05:30:00+00:00",
+          "order_id": "BT-00000033",
+          "policy_version": "structural-freshness-latest-same-side-v1",
+          "reason_code": "NEWER_SAME_SIDE_SIGNAL",
+          "signal_id": "BTCUSDT:15m:2026-08-31T14:45:00+00:00:BUY:78060.0:77930.4:78517.19:ICT_PO3_SWEEP_MSS",
+          "stage": "EXECUTION_PENDING_ORDER_LIFECYCLE"
+        },
+        {
+          "decision_time": "2026-08-31T05:30:00+00:00",
+          "evidence_ref": "signal:BTCUSDT:15m:2026-09-01T05:30:00+00:00:BUY",
+          "invalidated_at": "2026-09-01T05:30:00+00:00",
+          "order_id": "BT-00000034",
+          "policy_version": "structural-freshness-latest-same-side-v1",
+          "reason_code": "NEWER_SAME_SIDE_SIGNAL",
+          "signal_id": "BTCUSDT:15m:2026-08-31T05:30:00+00:00:BUY:77604.28:77394.0:77998.84:ICT_PO3_SWEEP_MSS",
+          "stage": "EXECUTION_PENDING_ORDER_LIFECYCLE"
+        },
+        {
+          "decision_time": "2026-09-03T12:45:00+00:00",
+          "evidence_ref": "signal:BTCUSDT:15m:2026-09-04T04:30:00+00:00:BUY",
+          "invalidated_at": "2026-09-04T04:30:00+00:00",
+          "order_id": "BT-00000038",
+          "policy_version": "structural-freshness-latest-same-side-v1",
+          "reason_code": "NEWER_SAME_SIDE_SIGNAL",
+          "signal_id": "BTCUSDT:15m:2026-09-03T12:45:00+00:00:BUY:77709.52:77528.73:78308.0:ICT_PO3_SWEEP_MSS",
+          "stage": "EXECUTION_PENDING_ORDER_LIFECYCLE"
+        }
+      ],
+      "name": "LATEST_SAME_SIDE",
+      "oos": {
+        "invalidations_by_reason": {
+          "NEWER_SAME_SIDE_SIGNAL": 4
+        },
+        "max_drawdown_r": 5.006252578583547,
+        "max_minutes_to_entry": 3776,
+        "median_minutes_to_entry": 242.5,
+        "net_expectancy_r": -0.38414010529425086,
+        "net_r": -3.8414010529425084,
+        "path_counts": {
+          "FAST_STOP_NO_MFE": 1,
+          "STOP_AFTER_LOW_MFE": 3,
+          "STOP_AFTER_USEFUL_MFE": 3,
+          "TARGET_REACHED": 3
+        },
+        "profit_factor": 0.5087134855172987,
+        "structural_invalidations": 4,
+        "trade_count": 10
+      },
+      "policy_version": "structural-freshness-latest-same-side-v1",
+      "rules": {
+        "invalidate_on_opposing_mss": false,
+        "supersede_on_newer_same_side_signal": true
+      },
+      "versus_baseline": {
+        "expectancy_r_delta": 0.056120499385566514,
+        "max_drawdown_r_delta": -1.8819868078951165,
+        "trade_count_delta": -3
+      }
+    },
+    {
+      "full_history": {
+        "cost_rejections": 66,
+        "filled_signals": 18,
+        "generated_signals": 50,
+        "structural_invalidations": 32
+      },
+      "invalidation_records": [
+        {
+          "decision_time": "2026-08-31T05:30:00+00:00",
+          "evidence_ref": "mss:BTCUSDT:15m:2026-08-31T12:00:00+00:00:BEARISH",
+          "invalidated_at": "2026-08-31T12:00:00+00:00",
+          "order_id": "BT-00000032",
+          "policy_version": "structural-freshness-hybrid-v1",
+          "reason_code": "OPPOSING_MSS_CONFIRMED",
+          "signal_id": "BTCUSDT:15m:2026-08-31T05:30:00+00:00:BUY:77604.28:77526.01:77998.84:ICT_PO3_SWEEP_MSS",
+          "stage": "EXECUTION_PENDING_ORDER_LIFECYCLE"
+        },
+        {
+          "decision_time": "2026-08-31T05:30:00+00:00",
+          "evidence_ref": "mss:BTCUSDT:15m:2026-08-31T12:00:00+00:00:BEARISH",
+          "invalidated_at": "2026-08-31T12:00:00+00:00",
+          "order_id": "BT-00000034",
+          "policy_version": "structural-freshness-hybrid-v1",
+          "reason_code": "OPPOSING_MSS_CONFIRMED",
+          "signal_id": "BTCUSDT:15m:2026-08-31T05:30:00+00:00:BUY:77604.28:77394.0:77998.84:ICT_PO3_SWEEP_MSS",
+          "stage": "EXECUTION_PENDING_ORDER_LIFECYCLE"
+        },
+        {
+          "decision_time": "2026-08-31T14:45:00+00:00",
+          "evidence_ref": "mss:BTCUSDT:15m:2026-08-31T21:15:00+00:00:BEARISH",
+          "invalidated_at": "2026-08-31T21:15:00+00:00",
+          "order_id": "BT-00000033",
+          "policy_version": "structural-freshness-hybrid-v1",
+          "reason_code": "OPPOSING_MSS_CONFIRMED",
+          "signal_id": "BTCUSDT:15m:2026-08-31T14:45:00+00:00:BUY:78060.0:77930.4:78517.19:ICT_PO3_SWEEP_MSS",
+          "stage": "EXECUTION_PENDING_ORDER_LIFECYCLE"
+        },
+        {
+          "decision_time": "2026-09-01T16:15:00+00:00",
+          "evidence_ref": "mss:BTCUSDT:15m:2026-09-01T23:30:00+00:00:BULLISH",
+          "invalidated_at": "2026-09-01T23:30:00+00:00",
+          "order_id": "BT-00000036",
+          "policy_version": "structural-freshness-hybrid-v1",
+          "reason_code": "OPPOSING_MSS_CONFIRMED",
+          "signal_id": "BTCUSDT:15m:2026-09-01T16:15:00+00:00:SELL:78169.69:78424.0:77668.9:ICT_PO3_SWEEP_MSS",
+          "stage": "EXECUTION_PENDING_ORDER_LIFECYCLE"
+        },
+        {
+          "decision_time": "2026-09-02T03:15:00+00:00",
+          "evidence_ref": "mss:BTCUSDT:15m:2026-09-02T08:15:00+00:00:BEARISH",
+          "invalidated_at": "2026-09-02T08:15:00+00:00",
+          "order_id": "BT-00000037",
+          "policy_version": "structural-freshness-hybrid-v1",
+          "reason_code": "OPPOSING_MSS_CONFIRMED",
+          "signal_id": "BTCUSDT:15m:2026-09-02T03:15:00+00:00:BUY:77080.73:76948.97:77512.0:ICT_PO3_SWEEP_MSS",
+          "stage": "EXECUTION_PENDING_ORDER_LIFECYCLE"
+        },
+        {
+          "decision_time": "2026-09-03T12:45:00+00:00",
+          "evidence_ref": "mss:BTCUSDT:15m:2026-09-03T22:30:00+00:00:BEARISH",
+          "invalidated_at": "2026-09-03T22:30:00+00:00",
+          "order_id": "BT-00000038",
+          "policy_version": "structural-freshness-hybrid-v1",
+          "reason_code": "OPPOSING_MSS_CONFIRMED",
+          "signal_id": "BTCUSDT:15m:2026-09-03T12:45:00+00:00:BUY:77709.52:77528.73:78308.0:ICT_PO3_SWEEP_MSS",
+          "stage": "EXECUTION_PENDING_ORDER_LIFECYCLE"
+        },
+        {
+          "decision_time": "2026-09-04T12:45:00+00:00",
+          "evidence_ref": "mss:BTCUSDT:15m:2026-09-04T16:45:00+00:00:BULLISH",
+          "invalidated_at": "2026-09-04T16:45:00+00:00",
+          "order_id": "BT-00000041",
+          "policy_version": "structural-freshness-hybrid-v1",
+          "reason_code": "OPPOSING_MSS_CONFIRMED",
+          "signal_id": "BTCUSDT:15m:2026-09-04T12:45:00+00:00:SELL:81130.0:81310.0:79686.0:ICT_PO3_SWEEP_MSS",
+          "stage": "EXECUTION_PENDING_ORDER_LIFECYCLE"
+        },
+        {
+          "decision_time": "2026-09-04T16:45:00+00:00",
+          "evidence_ref": "mss:BTCUSDT:15m:2026-09-04T22:00:00+00:00:BEARISH",
+          "invalidated_at": "2026-09-04T22:00:00+00:00",
+          "order_id": "BT-00000040",
+          "policy_version": "structural-freshness-hybrid-v1",
+          "reason_code": "OPPOSING_MSS_CONFIRMED",
+          "signal_id": "BTCUSDT:15m:2026-09-04T16:45:00+00:00:BUY:79172.0:79000.0:79852.96:ICT_PO3_SWEEP_MSS",
+          "stage": "EXECUTION_PENDING_ORDER_LIFECYCLE"
+        },
+        {
+          "decision_time": "2026-09-04T12:45:00+00:00",
+          "evidence_ref": "mss:BTCUSDT:15m:2026-09-04T16:45:00+00:00:BULLISH",
+          "invalidated_at": "2026-09-04T16:45:00+00:00",
+          "order_id": "BT-00000042",
+          "policy_version": "structural-freshness-hybrid-v1",
+          "reason_code": "OPPOSING_MSS_CONFIRMED",
+          "signal_id": "BTCUSDT:15m:2026-09-04T12:45:00+00:00:SELL:81130.0:81336.2:79686.0:ICT_PO3_SWEEP_MSS",
+          "stage": "EXECUTION_PENDING_ORDER_LIFECYCLE"
+        },
+        {
+          "decision_time": "2026-09-04T16:45:00+00:00",
+          "evidence_ref": "mss:BTCUSDT:15m:2026-09-04T22:00:00+00:00:BEARISH",
+          "invalidated_at": "2026-09-04T22:00:00+00:00",
+          "order_id": "BT-00000043",
+          "policy_version": "structural-freshness-hybrid-v1",
+          "reason_code": "OPPOSING_MSS_CONFIRMED",
+          "signal_id": "BTCUSDT:15m:2026-09-04T16:45:00+00:00:BUY:79172.0:78868.58:79852.96:ICT_PO3_SWEEP_MSS",
+          "stage": "EXECUTION_PENDING_ORDER_LIFECYCLE"
+        },
+        {
+          "decision_time": "2026-09-08T03:00:00+00:00",
+          "evidence_ref": "mss:BTCUSDT:15m:2026-09-08T09:45:00+00:00:BULLISH",
+          "invalidated_at": "2026-09-08T09:45:00+00:00",
+          "order_id": "BT-00000045",
+          "policy_version": "structural-freshness-hybrid-v1",
+          "reason_code": "OPPOSING_MSS_CONFIRMED",
+          "signal_id": "BTCUSDT:15m:2026-09-08T03:00:00+00:00:SELL:79302.07:79463.06:78930.01:ICT_PO3_SWEEP_MSS",
+          "stage": "EXECUTION_PENDING_ORDER_LIFECYCLE"
+        },
+        {
+          "decision_time": "2026-09-08T03:00:00+00:00",
+          "evidence_ref": "mss:BTCUSDT:15m:2026-09-08T09:45:00+00:00:BULLISH",
+          "invalidated_at": "2026-09-08T09:45:00+00:00",
+          "order_id": "BT-00000046",
+          "policy_version": "structural-freshness-hybrid-v1",
+          "reason_code": "OPPOSING_MSS_CONFIRMED",
+          "signal_id": "BTCUSDT:15m:2026-09-08T03:00:00+00:00:SELL:79302.07:79485.0:78930.01:ICT_PO3_SWEEP_MSS",
+          "stage": "EXECUTION_PENDING_ORDER_LIFECYCLE"
+        },
+        {
+          "decision_time": "2026-09-08T11:15:00+00:00",
+          "evidence_ref": "mss:BTCUSDT:15m:2026-09-08T15:00:00+00:00:BULLISH",
+          "invalidated_at": "2026-09-08T15:00:00+00:00",
+          "order_id": "BT-00000047",
+          "policy_version": "structural-freshness-hybrid-v1",
+          "reason_code": "OPPOSING_MSS_CONFIRMED",
+          "signal_id": "BTCUSDT:15m:2026-09-08T11:15:00+00:00:SELL:78736.0:78994.5:78313.89:ICT_PO3_SWEEP_MSS",
+          "stage": "EXECUTION_PENDING_ORDER_LIFECYCLE"
+        }
+      ],
+      "name": "HYBRID",
+      "oos": {
+        "invalidations_by_reason": {
+          "OPPOSING_MSS_CONFIRMED": 13
+        },
+        "max_drawdown_r": 6.233115998858577,
+        "max_minutes_to_entry": 320,
+        "median_minutes_to_entry": 148.5,
+        "net_expectancy_r": -0.8447107455362564,
+        "net_r": -5.068264473217538,
+        "path_counts": {
+          "FAST_STOP_NO_MFE": 1,
+          "STOP_AFTER_LOW_MFE": 2,
+          "STOP_AFTER_USEFUL_MFE": 2,
+          "TARGET_REACHED": 1
+        },
+        "profit_factor": 0.1868810921943935,
+        "structural_invalidations": 13,
+        "trade_count": 6
+      },
+      "policy_version": "structural-freshness-hybrid-v1",
+      "rules": {
+        "invalidate_on_opposing_mss": true,
+        "supersede_on_newer_same_side_signal": true
+      },
+      "versus_baseline": {
+        "expectancy_r_delta": -0.404450140856439,
+        "max_drawdown_r_delta": -0.6551233876200868,
+        "trade_count_delta": -7
+      }
+    }
+  ]
+}

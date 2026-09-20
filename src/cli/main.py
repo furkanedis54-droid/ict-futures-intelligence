@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from core.domain import Candlestick, BacktestResult
-from engine.backtest import DeterministicBacktestEngine
+from engine.backtest import DeterministicBacktestEngine, ExecutionEngine
 
 try:
     from .formatter import print_result, result_to_json
@@ -58,6 +58,10 @@ def create_parser() -> argparse.ArgumentParser:
     parser.add_argument("--po3-lookback", type=int, default=20)
     parser.add_argument("--min-rr", type=float, default=1.5)
     parser.add_argument("--min-stop-ticks", type=float, default=3.0)
+    parser.add_argument("--commission-rate", type=float, default=0.0004)
+    parser.add_argument("--slippage-pct", type=float, default=0.0)
+    parser.add_argument("--max-stop-cost-r", type=float, default=1.0)
+    parser.add_argument("--min-net-reward-r", type=float, default=1.0)
     parser.add_argument("--price-step", help="Optional venue tick size for stop guard")
     parser.add_argument("--output-json", help="Optional JSON report output path")
     return parser
@@ -81,6 +85,10 @@ def run_from_args(args: argparse.Namespace) -> BacktestResult:
             timeframe=args.htf_timeframe,
         )
     engine = DeterministicBacktestEngine(
+        execution_engine=ExecutionEngine(
+            commission_rate=args.commission_rate,
+            slippage_pct=args.slippage_pct,
+        ),
         initial_balance=args.initial_balance,
         risk_per_trade_pct=args.risk_pct,
         require_htf_alignment=args.require_htf,
@@ -90,6 +98,8 @@ def run_from_args(args: argparse.Namespace) -> BacktestResult:
         po3_lookback=args.po3_lookback,
         min_rr=args.min_rr,
         min_stop_ticks=args.min_stop_ticks,
+        max_stop_cost_r=args.max_stop_cost_r,
+        min_net_reward_r=args.min_net_reward_r,
         price_step=args.price_step,
     )
     result = engine.run_backtest(candles, htf_candles)
@@ -102,11 +112,28 @@ def run_from_args(args: argparse.Namespace) -> BacktestResult:
         f"HTF Filtered    : {diagnostics['htf_filtered']}\n"
         f"R:R Filtered    : {diagnostics['rr_filtered']}\n"
         f"Stop Guard      : {diagnostics['stop_filtered']}\n"
+        f"Cost Guard      : {diagnostics['cost_filtered']}\n"
+        f"Entry-bar Stops : {diagnostics['entry_bar_stop_ambiguities']}\n"
         f"Swing Highs     : {diagnostics['swing_highs']}\n"
         f"Swing Lows      : {diagnostics['swing_lows']}\n"
         f"Liquidity Sweeps: {diagnostics['liquidity_sweeps']}\n"
         f"MSS Events      : {diagnostics['mss_events']}"
     )
+    reports = engine.last_exit_policy_reports
+    if reports:
+        print("\nCounterfactual Exit Policies (same filled signals, fees included)")
+        for name in ("BASELINE", "VARIANT_A", "VARIANT_B"):
+            report = reports[name]
+            print(
+                f"{name:10} trades={len(report.trades):3d} "
+                f"gross_exp={report.gross_expectancy_r:8.4f}R "
+                f"net_exp={report.expectancy_r:8.4f}R "
+                f"fees={report.fee_drag_r:9.4f}R "
+                f"net={report.net_r:9.4f}R "
+                f"max_dd={report.max_drawdown_r:8.4f}R "
+                f"win_rate={report.win_rate:7.2%} "
+                f"pf={report.profit_factor:8.3f}"
+            )
     if args.output_json:
         Path(args.output_json).write_text(
             result_to_json(result), encoding="utf-8"

@@ -1,0 +1,8 @@
+{
+  "policy_version": "execution-cost-feasibility-v1",
+  "commission_rate": "0.0004",
+  "slippage_rate": "0",
+  "max_stop_cost_r": "1.0",
+  "min_net_reward_r": "1.0",
+  "same_bar_ambiguity_policy": "ENTRY_BAR_STOP_AMBIGUITY"
+}

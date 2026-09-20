@@ -1,0 +1,22 @@
+{
+  "experiment_id": "EXP-0017",
+  "title": "Daily bias semantic, staleness, and causality audit",
+  "status": "REGISTERED",
+  "registered_at": "2026-09-18T12:39:00+03:00",
+  "parent_experiment": "EXP-0016",
+  "datasets_manifest": "experiments/EXP-0014-htf-multi-asset-density/manifest.json",
+  "outcomes_report": "experiments/EXP-0016-htf-causal-outcome-replay/report.json",
+  "audited_definition": "Direction of the latest causally confirmed Daily swing break available when the 4H sweep is confirmed.",
+  "checks": [
+    "Signal label equals the recorded Daily break direction at sweep time.",
+    "The same latest Daily break is reproduced from the data prefix ending at the audit timestamp.",
+    "Daily context changes between 4H sweep and 1H entry are observable.",
+    "Break age and BOS/MSS provenance are reported for every candidate."
+  ],
+  "staleness_policy_for_diagnosis": {
+    "fresh_days_inclusive": 7,
+    "aging_days_inclusive": 30,
+    "maximum_stale_fraction": 0.25
+  },
+  "decision_rule": "Any label mismatch or prefix-invariance failure is an implementation fault. Otherwise, if more than 25% of contexts are older than 30 days, reject the current latest-break definition as too stale for quality scoring. Do not invert the label or promote an outcome-derived filter in this audit."
+}

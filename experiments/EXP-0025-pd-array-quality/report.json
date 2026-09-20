@@ -1,0 +1,735 @@
+{
+  "base_population": {
+    "confirmed": 23,
+    "cost_approved": 44,
+    "generated": 46
+  },
+  "baseline_metrics": {
+    "closed_trades": 23,
+    "fee_drag_r": 0.6468288276938878,
+    "gross_expectancy_r": 0.2242930241136926,
+    "losses": 14,
+    "max_drawdown_r": 5.052624195184593,
+    "net_expectancy_r": 0.19617003160526264,
+    "net_r": 4.511910726921041,
+    "profit_factor": 1.3130828731678004,
+    "win_rate": 0.391304347826087,
+    "wins": 9
+  },
+  "baseline_parity": {
+    "closed_trades": true,
+    "confirmed_count": true,
+    "max_drawdown_r": true,
+    "net_expectancy_r": true,
+    "profit_factor": true
+  },
+  "baseline_second_half": {
+    "closed_trades": 10,
+    "fee_drag_r": 0.3149500239784997,
+    "gross_expectancy_r": 0.3396194187239424,
+    "losses": 5,
+    "max_drawdown_r": 3.061377583909528,
+    "net_expectancy_r": 0.3081244163260924,
+    "net_r": 3.0812441632609238,
+    "profit_factor": 1.596751233048276,
+    "win_rate": 0.5,
+    "wins": 5
+  },
+  "cohorts": {
+    "ALIGNED_ACTIVE_BREAKER_OVERLAP": {
+      "available": 23,
+      "unavailable": 0,
+      "values": {
+        "NO": {
+          "checks": {
+            "drawdown_no_worse": false,
+            "expectancy_higher": false,
+            "profit_factor_higher": false,
+            "second_half_not_worse": false
+          },
+          "complement_count": 0,
+          "complement_metrics": {
+            "closed_trades": 0,
+            "fee_drag_r": 0,
+            "gross_expectancy_r": 0.0,
+            "losses": 0,
+            "max_drawdown_r": 0.0,
+            "net_expectancy_r": 0.0,
+            "net_r": 0,
+            "profit_factor": 0.0,
+            "win_rate": 0.0,
+            "wins": 0
+          },
+          "complement_second_half": {
+            "closed_trades": 0,
+            "fee_drag_r": 0,
+            "gross_expectancy_r": 0.0,
+            "losses": 0,
+            "max_drawdown_r": 0.0,
+            "net_expectancy_r": 0.0,
+            "net_r": 0,
+            "profit_factor": 0.0,
+            "win_rate": 0.0,
+            "wins": 0
+          },
+          "complement_second_half_count": 0,
+          "count": 23,
+          "enough_sample": false,
+          "metrics": {
+            "closed_trades": 23,
+            "fee_drag_r": 0.6468288276938878,
+            "gross_expectancy_r": 0.2242930241136926,
+            "losses": 14,
+            "max_drawdown_r": 5.052624195184593,
+            "net_expectancy_r": 0.19617003160526264,
+            "net_r": 4.511910726921041,
+            "profit_factor": 1.3130828731678004,
+            "win_rate": 0.391304347826087,
+            "wins": 9
+          },
+          "nominated_for_shadow_metadata": false,
+          "second_half": {
+            "closed_trades": 10,
+            "fee_drag_r": 0.3149500239784997,
+            "gross_expectancy_r": 0.3396194187239424,
+            "losses": 5,
+            "max_drawdown_r": 3.061377583909528,
+            "net_expectancy_r": 0.3081244163260924,
+            "net_r": 3.0812441632609238,
+            "profit_factor": 1.596751233048276,
+            "win_rate": 0.5,
+            "wins": 5
+          },
+          "second_half_count": 10
+        }
+      }
+    },
+    "ALIGNED_ACTIVE_OB_OVERLAP": {
+      "available": 23,
+      "unavailable": 0,
+      "values": {
+        "NO": {
+          "checks": {
+            "drawdown_no_worse": false,
+            "expectancy_higher": false,
+            "profit_factor_higher": false,
+            "second_half_not_worse": false
+          },
+          "complement_count": 0,
+          "complement_metrics": {
+            "closed_trades": 0,
+            "fee_drag_r": 0,
+            "gross_expectancy_r": 0.0,
+            "losses": 0,
+            "max_drawdown_r": 0.0,
+            "net_expectancy_r": 0.0,
+            "net_r": 0,
+            "profit_factor": 0.0,
+            "win_rate": 0.0,
+            "wins": 0
+          },
+          "complement_second_half": {
+            "closed_trades": 0,
+            "fee_drag_r": 0,
+            "gross_expectancy_r": 0.0,
+            "losses": 0,
+            "max_drawdown_r": 0.0,
+            "net_expectancy_r": 0.0,
+            "net_r": 0,
+            "profit_factor": 0.0,
+            "win_rate": 0.0,
+            "wins": 0
+          },
+          "complement_second_half_count": 0,
+          "count": 23,
+          "enough_sample": false,
+          "metrics": {
+            "closed_trades": 23,
+            "fee_drag_r": 0.6468288276938878,
+            "gross_expectancy_r": 0.2242930241136926,
+            "losses": 14,
+            "max_drawdown_r": 5.052624195184593,
+            "net_expectancy_r": 0.19617003160526264,
+            "net_r": 4.511910726921041,
+            "profit_factor": 1.3130828731678004,
+            "win_rate": 0.391304347826087,
+            "wins": 9
+          },
+          "nominated_for_shadow_metadata": false,
+          "second_half": {
+            "closed_trades": 10,
+            "fee_drag_r": 0.3149500239784997,
+            "gross_expectancy_r": 0.3396194187239424,
+            "losses": 5,
+            "max_drawdown_r": 3.061377583909528,
+            "net_expectancy_r": 0.3081244163260924,
+            "net_r": 3.0812441632609238,
+            "profit_factor": 1.596751233048276,
+            "win_rate": 0.5,
+            "wins": 5
+          },
+          "second_half_count": 10
+        }
+      }
+    },
+    "DAILY_VALUE_LOCATION": {
+      "available": 23,
+      "unavailable": 0,
+      "values": {
+        "ALIGNED": {
+          "checks": {
+            "drawdown_no_worse": true,
+            "expectancy_higher": true,
+            "profit_factor_higher": true,
+            "second_half_not_worse": true
+          },
+          "complement_count": 8,
+          "complement_metrics": {
+            "closed_trades": 8,
+            "fee_drag_r": 0.28474778922598354,
+            "gross_expectancy_r": -0.3224183461399134,
+            "losses": 6,
+            "max_drawdown_r": 6.188315279454214,
+            "net_expectancy_r": -0.3580118197931613,
+            "net_r": -2.8640945583452906,
+            "profit_factor": 0.5371770136123555,
+            "win_rate": 0.25,
+            "wins": 2
+          },
+          "complement_second_half": {
+            "closed_trades": 4,
+            "fee_drag_r": 0.1906325730423807,
+            "gross_expectancy_r": 0.3551633077201733,
+            "losses": 2,
+            "max_drawdown_r": 2.0942000632706113,
+            "net_expectancy_r": 0.3075051644595781,
+            "net_r": 1.2300206578383124,
+            "profit_factor": 1.5873462996258967,
+            "win_rate": 0.5,
+            "wins": 2
+          },
+          "complement_second_half_count": 4,
+          "count": 15,
+          "enough_sample": true,
+          "metrics": {
+            "closed_trades": 15,
+            "fee_drag_r": 0.3620810384679043,
+            "gross_expectancy_r": 0.5158724215822824,
+            "losses": 8,
+            "max_drawdown_r": 4.0416976645723475,
+            "net_expectancy_r": 0.4917336856844221,
+            "net_r": 7.376005285266332,
+            "profit_factor": 1.897005676371594,
+            "win_rate": 0.4666666666666667,
+            "wins": 7
+          },
+          "nominated_for_shadow_metadata": true,
+          "second_half": {
+            "closed_trades": 6,
+            "fee_drag_r": 0.12431745093611898,
+            "gross_expectancy_r": 0.32925682605978845,
+            "losses": 3,
+            "max_drawdown_r": 2.0518333414852856,
+            "net_expectancy_r": 0.3085372509037686,
+            "net_r": 1.8512235054226116,
+            "profit_factor": 1.6031685535400988,
+            "win_rate": 0.5,
+            "wins": 3
+          },
+          "second_half_count": 6
+        },
+        "MISALIGNED": {
+          "checks": {
+            "drawdown_no_worse": false,
+            "expectancy_higher": false,
+            "profit_factor_higher": false,
+            "second_half_not_worse": false
+          },
+          "complement_count": 15,
+          "complement_metrics": {
+            "closed_trades": 15,
+            "fee_drag_r": 0.3620810384679043,
+            "gross_expectancy_r": 0.5158724215822824,
+            "losses": 8,
+            "max_drawdown_r": 4.0416976645723475,
+            "net_expectancy_r": 0.4917336856844221,
+            "net_r": 7.376005285266332,
+            "profit_factor": 1.897005676371594,
+            "win_rate": 0.4666666666666667,
+            "wins": 7
+          },
+          "complement_second_half": {
+            "closed_trades": 6,
+            "fee_drag_r": 0.12431745093611898,
+            "gross_expectancy_r": 0.32925682605978845,
+            "losses": 3,
+            "max_drawdown_r": 2.0518333414852856,
+            "net_expectancy_r": 0.3085372509037686,
+            "net_r": 1.8512235054226116,
+            "profit_factor": 1.6031685535400988,
+            "win_rate": 0.5,
+            "wins": 3
+          },
+          "complement_second_half_count": 6,
+          "count": 8,
+          "enough_sample": true,
+          "metrics": {
+            "closed_trades": 8,
+            "fee_drag_r": 0.28474778922598354,
+            "gross_expectancy_r": -0.3224183461399134,
+            "losses": 6,
+            "max_drawdown_r": 6.188315279454214,
+            "net_expectancy_r": -0.3580118197931613,
+            "net_r": -2.8640945583452906,
+            "profit_factor": 0.5371770136123555,
+            "win_rate": 0.25,
+            "wins": 2
+          },
+          "nominated_for_shadow_metadata": false,
+          "second_half": {
+            "closed_trades": 4,
+            "fee_drag_r": 0.1906325730423807,
+            "gross_expectancy_r": 0.3551633077201733,
+            "losses": 2,
+            "max_drawdown_r": 2.0942000632706113,
+            "net_expectancy_r": 0.3075051644595781,
+            "net_r": 1.2300206578383124,
+            "profit_factor": 1.5873462996258967,
+            "win_rate": 0.5,
+            "wins": 2
+          },
+          "second_half_count": 4
+        }
+      }
+    },
+    "FVG_MIDDLE_BODY_FRACTION": {
+      "available": 23,
+      "unavailable": 0,
+      "values": {
+        "HIGH": {
+          "checks": {
+            "drawdown_no_worse": true,
+            "expectancy_higher": true,
+            "profit_factor_higher": true,
+            "second_half_not_worse": true
+          },
+          "complement_count": 13,
+          "complement_metrics": {
+            "closed_trades": 13,
+            "fee_drag_r": 0.3878964493713946,
+            "gross_expectancy_r": 0.11220981612847947,
+            "losses": 8,
+            "max_drawdown_r": 4.456318284214337,
+            "net_expectancy_r": 0.08237162771529524,
+            "net_r": 1.070831160298838,
+            "profit_factor": 1.1301912562799303,
+            "win_rate": 0.38461538461538464,
+            "wins": 5
+          },
+          "complement_second_half": {
+            "closed_trades": 6,
+            "fee_drag_r": 0.24683101349041486,
+            "gross_expectancy_r": 0.3377858871975614,
+            "losses": 3,
+            "max_drawdown_r": 3.1334061254754753,
+            "net_expectancy_r": 0.29664738494915893,
+            "net_r": 1.7798843096949535,
+            "profit_factor": 1.5680349876206572,
+            "win_rate": 0.5,
+            "wins": 3
+          },
+          "complement_second_half_count": 6,
+          "count": 10,
+          "enough_sample": true,
+          "metrics": {
+            "closed_trades": 10,
+            "fee_drag_r": 0.2589323783224932,
+            "gross_expectancy_r": 0.3700011944944696,
+            "losses": 6,
+            "max_drawdown_r": 2.131476732834364,
+            "net_expectancy_r": 0.34410795666222027,
+            "net_r": 3.4410795666222027,
+            "profit_factor": 1.5562534100141632,
+            "win_rate": 0.4,
+            "wins": 4
+          },
+          "nominated_for_shadow_metadata": true,
+          "second_half": {
+            "closed_trades": 4,
+            "fee_drag_r": 0.06811901048808484,
+            "gross_expectancy_r": 0.34236971601351385,
+            "losses": 2,
+            "max_drawdown_r": 2.0299584268214055,
+            "net_expectancy_r": 0.3253399633914926,
+            "net_r": 1.3013598535659705,
+            "profit_factor": 1.6410770961470844,
+            "win_rate": 0.5,
+            "wins": 2
+          },
+          "second_half_count": 4
+        },
+        "LOW": {
+          "checks": {
+            "drawdown_no_worse": false,
+            "expectancy_higher": false,
+            "profit_factor_higher": false,
+            "second_half_not_worse": false
+          },
+          "complement_count": 20,
+          "complement_metrics": {
+            "closed_trades": 20,
+            "fee_drag_r": 0.58749076175035,
+            "gross_expectancy_r": 0.2776338731155127,
+            "losses": 12,
+            "max_drawdown_r": 5.212576975969484,
+            "net_expectancy_r": 0.2482593350279952,
+            "net_r": 4.9651867005599035,
+            "profit_factor": 1.4014254429347222,
+            "win_rate": 0.4,
+            "wins": 8
+          },
+          "complement_second_half": {
+            "closed_trades": 8,
+            "fee_drag_r": 0.26653848864720675,
+            "gross_expectancy_r": 0.3487665118668436,
+            "losses": 4,
+            "max_drawdown_r": 2.0299584268214055,
+            "net_expectancy_r": 0.31544920078594274,
+            "net_r": 2.523593606287542,
+            "profit_factor": 1.6107519255249116,
+            "win_rate": 0.5,
+            "wins": 4
+          },
+          "complement_second_half_count": 8,
+          "count": 3,
+          "enough_sample": false,
+          "metrics": {
+            "closed_trades": 3,
+            "fee_drag_r": 0.05933806594353784,
+            "gross_expectancy_r": -0.13131263589844155,
+            "losses": 2,
+            "max_drawdown_r": 1.0314191570881226,
+            "net_expectancy_r": -0.15109199121295416,
+            "net_r": -0.4532759736388625,
+            "profit_factor": 0.7780610910441706,
+            "win_rate": 0.3333333333333333,
+            "wins": 1
+          },
+          "nominated_for_shadow_metadata": false,
+          "second_half": {
+            "closed_trades": 2,
+            "fee_drag_r": 0.04841153533129294,
+            "gross_expectancy_r": 0.30303104615233767,
+            "losses": 1,
+            "max_drawdown_r": 1.0314191570881226,
+            "net_expectancy_r": 0.27882527848669114,
+            "net_r": 0.5576505569733823,
+            "profit_factor": 1.5406633696311476,
+            "win_rate": 0.5,
+            "wins": 1
+          },
+          "second_half_count": 2
+        },
+        "MODERATE": {
+          "checks": {
+            "drawdown_no_worse": false,
+            "expectancy_higher": false,
+            "profit_factor_higher": false,
+            "second_half_not_worse": false
+          },
+          "complement_count": 13,
+          "complement_metrics": {
+            "closed_trades": 13,
+            "fee_drag_r": 0.318270444266031,
+            "gross_expectancy_r": 0.2543133874807209,
+            "losses": 8,
+            "max_drawdown_r": 3.061377583909528,
+            "net_expectancy_r": 0.2298310456141031,
+            "net_r": 2.98780359298334,
+            "profit_factor": 1.3631034789876442,
+            "win_rate": 0.38461538461538464,
+            "wins": 5
+          },
+          "complement_second_half": {
+            "closed_trades": 6,
+            "fee_drag_r": 0.11653054581937779,
+            "gross_expectancy_r": 0.32925682605978845,
+            "losses": 3,
+            "max_drawdown_r": 3.061377583909528,
+            "net_expectancy_r": 0.30983506842322545,
+            "net_r": 1.8590104105393528,
+            "profit_factor": 1.6072463652671376,
+            "win_rate": 0.5,
+            "wins": 3
+          },
+          "complement_second_half_count": 6,
+          "count": 10,
+          "enough_sample": true,
+          "metrics": {
+            "closed_trades": 10,
+            "fee_drag_r": 0.32855838342785676,
+            "gross_expectancy_r": 0.18526655173655576,
+            "losses": 6,
+            "max_drawdown_r": 4.1657560639814895,
+            "net_expectancy_r": 0.15241071339377005,
+            "net_r": 1.5241071339377006,
+            "profit_factor": 1.24651092601787,
+            "win_rate": 0.4,
+            "wins": 4
+          },
+          "nominated_for_shadow_metadata": false,
+          "second_half": {
+            "closed_trades": 4,
+            "fee_drag_r": 0.19841947815912192,
+            "gross_expectancy_r": 0.3551633077201733,
+            "losses": 2,
+            "max_drawdown_r": 2.1019869683873527,
+            "net_expectancy_r": 0.3055584381803928,
+            "net_r": 1.2222337527215712,
+            "profit_factor": 1.5814659039771641,
+            "win_rate": 0.5,
+            "wins": 2
+          },
+          "second_half_count": 4
+        }
+      }
+    },
+    "FVG_WIDTH_ATR20": {
+      "available": 23,
+      "unavailable": 0,
+      "values": {
+        "BALANCED": {
+          "checks": {
+            "drawdown_no_worse": false,
+            "expectancy_higher": false,
+            "profit_factor_higher": false,
+            "second_half_not_worse": false
+          },
+          "complement_count": 18,
+          "complement_metrics": {
+            "closed_trades": 18,
+            "fee_drag_r": 0.3975201212870755,
+            "gross_expectancy_r": 0.38544415965354833,
+            "losses": 10,
+            "max_drawdown_r": 4.038357095265828,
+            "net_expectancy_r": 0.363359708470933,
+            "net_r": 6.540474752476794,
+            "profit_factor": 1.6424990794129437,
+            "win_rate": 0.4444444444444444,
+            "wins": 8
+          },
+          "complement_second_half": {
+            "closed_trades": 9,
+            "fee_drag_r": 0.23029420313213092,
+            "gross_expectancy_r": 0.48846602080438045,
+            "losses": 4,
+            "max_drawdown_r": 3.061377583909528,
+            "net_expectancy_r": 0.4628777760119214,
+            "net_r": 4.165899984107293,
+            "profit_factor": 2.021377170667878,
+            "win_rate": 0.5555555555555556,
+            "wins": 5
+          },
+          "complement_second_half_count": 9,
+          "count": 5,
+          "enough_sample": false,
+          "metrics": {
+            "closed_trades": 5,
+            "fee_drag_r": 0.24930870640681232,
+            "gross_expectancy_r": -0.35585106382978815,
+            "losses": 4,
+            "max_drawdown_r": 4.2314927489600045,
+            "net_expectancy_r": -0.4057128051111506,
+            "net_r": -2.0285640255557533,
+            "profit_factor": 0.5206032135930462,
+            "win_rate": 0.2,
+            "wins": 1
+          },
+          "nominated_for_shadow_metadata": false,
+          "second_half": {
+            "closed_trades": 1,
+            "fee_drag_r": 0.08465582084636877,
+            "gross_expectancy_r": -1.0,
+            "losses": 1,
+            "max_drawdown_r": 1.0846558208463688,
+            "net_expectancy_r": -1.0846558208463688,
+            "net_r": -1.0846558208463688,
+            "profit_factor": 0.0,
+            "win_rate": 0.0,
+            "wins": 0
+          },
+          "second_half_count": 1
+        },
+        "NARROW": {
+          "checks": {
+            "drawdown_no_worse": false,
+            "expectancy_higher": false,
+            "profit_factor_higher": false,
+            "second_half_not_worse": false
+          },
+          "complement_count": 7,
+          "complement_metrics": {
+            "closed_trades": 7,
+            "fee_drag_r": 0.2801083116395634,
+            "gross_expectancy_r": 0.05997562129189671,
+            "losses": 5,
+            "max_drawdown_r": 4.2366452390184595,
+            "net_expectancy_r": 0.019960148200530492,
+            "net_r": 0.13972103740371344,
+            "profit_factor": 1.0266089068689335,
+            "win_rate": 0.2857142857142857,
+            "wins": 2
+          },
+          "complement_second_half": {
+            "closed_trades": 1,
+            "fee_drag_r": 0.08465582084636877,
+            "gross_expectancy_r": -1.0,
+            "losses": 1,
+            "max_drawdown_r": 1.0846558208463688,
+            "net_expectancy_r": -1.0846558208463688,
+            "net_r": -1.0846558208463688,
+            "profit_factor": 0.0,
+            "win_rate": 0.0,
+            "wins": 0
+          },
+          "complement_second_half_count": 1,
+          "count": 16,
+          "enough_sample": false,
+          "metrics": {
+            "closed_trades": 16,
+            "fee_drag_r": 0.3667205160543244,
+            "gross_expectancy_r": 0.2961818878482283,
+            "losses": 9,
+            "max_drawdown_r": 4.038357095265828,
+            "net_expectancy_r": 0.27326185559483296,
+            "net_r": 4.372189689517327,
+            "profit_factor": 1.4772964942074158,
+            "win_rate": 0.4375,
+            "wins": 7
+          },
+          "nominated_for_shadow_metadata": false,
+          "second_half": {
+            "closed_trades": 9,
+            "fee_drag_r": 0.23029420313213092,
+            "gross_expectancy_r": 0.48846602080438045,
+            "losses": 4,
+            "max_drawdown_r": 3.061377583909528,
+            "net_expectancy_r": 0.4628777760119214,
+            "net_r": 4.165899984107293,
+            "profit_factor": 2.021377170667878,
+            "win_rate": 0.5555555555555556,
+            "wins": 5
+          },
+          "second_half_count": 9
+        },
+        "WIDE": {
+          "checks": {
+            "drawdown_no_worse": false,
+            "expectancy_higher": false,
+            "profit_factor_higher": false,
+            "second_half_not_worse": false
+          },
+          "complement_count": 21,
+          "complement_metrics": {
+            "closed_trades": 21,
+            "fee_drag_r": 0.6160292224611367,
+            "gross_expectancy_r": 0.14093594697251008,
+            "losses": 13,
+            "max_drawdown_r": 6.291752947218277,
+            "net_expectancy_r": 0.11160122209340831,
+            "net_r": 2.3436256639615745,
+            "profit_factor": 1.1750043340968648,
+            "win_rate": 0.38095238095238093,
+            "wins": 8
+          },
+          "complement_second_half": {
+            "closed_trades": 10,
+            "fee_drag_r": 0.3149500239784997,
+            "gross_expectancy_r": 0.3396194187239424,
+            "losses": 5,
+            "max_drawdown_r": 3.061377583909528,
+            "net_expectancy_r": 0.3081244163260924,
+            "net_r": 3.0812441632609238,
+            "profit_factor": 1.596751233048276,
+            "win_rate": 0.5,
+            "wins": 5
+          },
+          "complement_second_half_count": 10,
+          "count": 2,
+          "enough_sample": false,
+          "metrics": {
+            "closed_trades": 2,
+            "fee_drag_r": 0.030799605232751083,
+            "gross_expectancy_r": 1.0995423340961088,
+            "losses": 1,
+            "max_drawdown_r": 1.019419589977221,
+            "net_expectancy_r": 1.0841425314797333,
+            "net_r": 2.1682850629594665,
+            "profit_factor": 3.1269799837846133,
+            "win_rate": 0.5,
+            "wins": 1
+          },
+          "nominated_for_shadow_metadata": false,
+          "second_half": {
+            "closed_trades": 0,
+            "fee_drag_r": 0,
+            "gross_expectancy_r": 0.0,
+            "losses": 0,
+            "max_drawdown_r": 0.0,
+            "net_expectancy_r": 0.0,
+            "net_r": 0,
+            "profit_factor": 0.0,
+            "win_rate": 0.0,
+            "wins": 0
+          },
+          "second_half_count": 0
+        }
+      }
+    }
+  },
+  "confirmation_statuses": {
+    "CONFIRMATION_RR_BELOW_MINIMUM": 7,
+    "CONFIRMED": 23,
+    "EXPIRED_UNTOUCHED": 7,
+    "STRUCTURALLY_INVALIDATED": 7
+  },
+  "continuous_summary": {
+    "daily_range_position": {
+      "count": 23,
+      "mean": 0.5212209536440947,
+      "median": 0.42490842490842484
+    },
+    "fvg_middle_body_fraction": {
+      "count": 23,
+      "mean": 0.694678451239057,
+      "median": 0.7054161162483443
+    },
+    "fvg_width_atr20": {
+      "count": 23,
+      "mean": 0.31965831559035457,
+      "median": 0.1652892561983472
+    }
+  },
+  "decision": "Nominate the listed labels only for a separately registered forward metadata study; do not use them as gates or scores: DAILY_VALUE_LOCATION=ALIGNED, FVG_MIDDLE_BODY_FRACTION=HIGH",
+  "experiment_id": "EXP-0025",
+  "generated_at": "2026-09-20T09:20:34.902909+03:00",
+  "half_boundary": "2025-09-17T21:30:00+00:00",
+  "limitations": [
+    "The seven-symbol development data and baseline outcomes have already been observed.",
+    "PD-array concepts overlap in information content and are not independent votes.",
+    "Small cohorts can look extreme; minimum branch sizes are mandatory.",
+    "This audit cannot establish edge or production readiness."
+  ],
+  "nominations": [
+    "DAILY_VALUE_LOCATION=ALIGNED",
+    "FVG_MIDDLE_BODY_FRACTION=HIGH"
+  ],
+  "reproducibility": {
+    "baseline_report_sha256": "1bbe9a4a53bc585333e0f4c5ffe03fb1e49f9e9917d0ceaca73f68c58e3ad5fb",
+    "data_manifest_sha256": "c94608d9e09ce01428e4188620432a14b6c0717ad4c5b8d769ab887989ea25e5",
+    "git_dirty": true,
+    "git_revision": "028b014ed11775a139a8e5a677f909abd92d40f1",
+    "manifest_sha256": "a4990cdbd9b810ef2ba28e9bc9ef1571afd958c79e335f234ac6846e65dd98e1"
+  },
+  "status": "SHADOW_METADATA_LABEL_NOMINATED"
+}

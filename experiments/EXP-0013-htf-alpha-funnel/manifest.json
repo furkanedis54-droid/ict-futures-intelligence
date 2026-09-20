@@ -1,0 +1,38 @@
+{
+  "experiment_id": "EXP-0013",
+  "title": "Daily context, 4H sweep/displacement, 1H retracement alpha funnel",
+  "status": "DESCRIPTIVE_BASELINE",
+  "registered_at": "2026-09-18T12:15:00+03:00",
+  "hypothesis": "A strict Daily/4H/1H authority chain produces infrequent, structurally coherent swing candidates with materially lower execution-cost R than the frozen 15m branch.",
+  "data": {
+    "symbol": "BTCUSDT",
+    "venue": "BINANCE_USD_M_FUTURES",
+    "canonical_1h_path": "data/btc_usdm_1h.csv",
+    "canonical_1h_sha256": "e0dd964ecb4846c0cc21b23ca0b673b3030b328a36c9e439db39322e215960fd",
+    "aggregation_policy_version": "utc-complete-buckets-v1"
+  },
+  "strategy": {
+    "policy_version": "htf-swing-alpha-v1",
+    "daily_context": "latest closed Daily structure-break direction plus latest confirmed swing range premium/discount",
+    "four_hour_setup": "aligned liquidity sweep followed within 24h by aligned MSS",
+    "min_displacement_body_fraction": 0.6,
+    "min_break_extension_fraction": 0.1,
+    "one_hour_entry": "first aligned 1H FVG created within 48h after 4H MSS; proximal edge",
+    "stop": "4H sweeping-candle extreme",
+    "target": "nearest confirmed Daily opposite-side swing ahead of entry",
+    "min_rr": 1.5
+  },
+  "delivery": {
+    "policy_version": "htf-delivery-v1",
+    "max_entry_distance_r": 0.25,
+    "validity_hours": 24
+  },
+  "execution": {
+    "commission_rate": "0.0004",
+    "slippage_rate": "0",
+    "max_stop_cost_r": "0.50",
+    "min_net_reward_r": "1.0",
+    "min_gross_reward_r": "1.5"
+  },
+  "decision_rule": "DESCRIPTIVE_ONLY. Report candidate funnel, attributed rejects, signal-time delivery state and execution-cost feasibility. Produce no PnL or edge claim. Existing history is development data; a pristine prospective window begins after the pinned dataset end."
+}

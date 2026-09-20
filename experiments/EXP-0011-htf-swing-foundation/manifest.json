@@ -1,0 +1,25 @@
+{
+  "experiment_id": "EXP-0011",
+  "title": "HTF swing foundation and data-readiness audit",
+  "status": "REGISTERED",
+  "registered_at": "2026-09-18T00:00:00Z",
+  "purpose": "Verify that the local dataset can support a venue-consistent, causal Daily/4H/1H swing research program before implementing or backtesting a new alpha model.",
+  "dataset": {
+    "symbol": "BTCUSDT",
+    "declared_research_venue": "BINANCE_USD_M_FUTURES",
+    "declared_live_venue": "BINANCE_USD_M_FUTURES",
+    "retrieved_at": "2026-09-18T12:06:48+03:00",
+    "hourly_path": "data/btc_usdm_1h.csv",
+    "hourly_sha256": "e0dd964ecb4846c0cc21b23ca0b673b3030b328a36c9e439db39322e215960fd",
+    "native_4h_path": "data/btc_usdm_4h.csv",
+    "native_4h_sha256": "8ccbad6fd0ed76334f691e6b8edb8a00c4cd7afd80c76f39ad5c8c9db44bc2c5"
+  },
+  "coverage_gate": {
+    "minimum_hourly_rows": 17520,
+    "minimum_4h_rows": 4380,
+    "minimum_daily_rows": 730,
+    "require_research_live_venue_match": true,
+    "require_exact_1h_to_4h_overlap": true
+  },
+  "decision_rule": "FOUNDATION_READY only when every coverage, venue and causal reconstruction check passes. Failure blocks performance backtesting but does not imply the HTF playbook lacks edge. No PnL metric is produced by EXP-0011."
+}

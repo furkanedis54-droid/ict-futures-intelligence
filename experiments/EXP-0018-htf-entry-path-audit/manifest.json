@@ -1,0 +1,20 @@
+{
+  "experiment_id": "EXP-0018",
+  "title": "HTF post-fill MFE/MAE and stop-path audit",
+  "status": "REGISTERED",
+  "registered_at": "2026-09-18T13:05:00+03:00",
+  "parent_experiment": "EXP-0016",
+  "datasets_manifest": "experiments/EXP-0014-htf-multi-asset-density/manifest.json",
+  "measurement": {
+    "timeframe": "1h",
+    "entry_validity_hours": 24,
+    "mfe_mae_policy": "Use only complete 1H bars strictly after the fill bar and strictly before the exit bar. Never credit ambiguous entry/exit-bar favorable movement.",
+    "thresholds_r": [0.5, 1.0, 1.5]
+  },
+  "classification": {
+    "management_candidate": "A stopped trade reached at least +1R on a fully observed pre-exit candle.",
+    "entry_quality_failure": "A stopped trade never reached +0.5R on a fully observed pre-exit candle.",
+    "rapid_failure_hours": 4
+  },
+  "decision_rule": "If at least 25% of stopped trades reached +1R before stopping, nominate a separately registered active-management ablation. If at least 50% never reached +0.5R, prioritize 4H reclaim/1H entry-quality redesign. Both may be nominated when both conditions hold. This audit itself changes no production rule."
+}

@@ -1,3 +1,79 @@
 # Experiments
 
 Versioned manifests and reports will live here after a baseline exists. Phase 0 contains no fabricated experiments or performance claims.
+
+## Completed
+
+- [`EXP-0001-exit-policy-oos`](EXP-0001-exit-policy-oos/report.md) — BTCUSDT
+  15m chronological OOS comparison of baseline, Variant A, and Variant B.
+  Decision: **REJECT**; neither liquidity-aware variant improved both net
+  expectancy R and max drawdown R versus baseline.
+- [`EXP-0002-cost-feasibility-oos`](EXP-0002-cost-feasibility-oos/report.md)
+  — safety audit of the versioned execution-cost veto on the same BTCUSDT OOS
+  window. Status: **SAFETY_FILTER_ACTIVE**; infeasible candidates and entry-bar
+  ambiguity were reduced, but survivor expectancy remained negative.
+- [`EXP-0003-entry-path-audit`](EXP-0003-entry-path-audit/report.md) — causal
+  BTCUSDT 1m replay of coarse fills and the 13 EXP-0002 OOS survivors. Status:
+  **DIAGNOSTIC_ONLY**; the main follow-up candidate is pending-order lifecycle
+  expiry, while stop-path evidence remains too small for a stop-policy change.
+- [`EXP-0004-pending-order-lifecycle`](EXP-0004-pending-order-lifecycle/report.md)
+  — unlimited pending orders versus 4/8/16 parent-bar TTL policies with 1m
+  execution replay. Decision: **REJECT fixed TTL for production**; drawdown fell
+  with trade count, but no TTL improved both expectancy and drawdown.
+- [`EXP-0005-structural-freshness`](EXP-0005-structural-freshness/report.md) —
+  opposing-MSS, newest-same-side, and hybrid pending-order invalidation
+  ablations with 1m execution replay. Status: **DIAGNOSTIC_ONLY**;
+  `LATEST_SAME_SIDE` is nominated for sealed-forward evaluation, not production.
+- [`EXP-0006-entry-mtf-alignment`](EXP-0006-entry-mtf-alignment/report.md) —
+  2×2 proximal/CE entry and HTF trend/key-zone factorial with 1m execution
+  replay. Decision: **REJECT**; CE worsened expectancy and drawdown, while HTF
+  key-zone gates collapsed the OOS population to one trade per gated variant.
+- [`EXP-0007-liquidity-sweep-alpha`](EXP-0007-liquidity-sweep-alpha/report.md)
+  — 2×2 sweep-reclaim and MSS-displacement alpha redesign with attributable
+  strategy rejects and 1m execution replay. Status: **DIAGNOSTIC_ONLY**;
+  `STRONG_RECLAIM` is nominated for sealed-forward evaluation, while both
+  displacement variants are rejected.
+- [`EXP-0011-htf-swing-foundation`](EXP-0011-htf-swing-foundation/report.md) -
+  data-readiness audit that exposed a native-4H/source-1H contradiction.
+- [`EXP-0012-htf-canonicalization`](EXP-0012-htf-canonicalization/report.md) -
+  accepted the pinned USD-M 1H stream as the sole causal source for 4H and
+  Daily bars; status: **FOUNDATION_READY**.
+- [`EXP-0013-htf-alpha-funnel`](EXP-0013-htf-alpha-funnel/report.md) - strict
+  Daily context, 4H sweep/MSS/displacement and 1H FVG entry funnel. Status:
+  **DESCRIPTIVE_ONLY**; two candidates are far too few for an edge claim.
+- [`EXP-0014-htf-multi-asset-density`](EXP-0014-htf-multi-asset-density/report.md)
+  - frozen EXP-0013 rules across seven USD-M majors. Status:
+  **DENSITY_INSUFFICIENT**; nine candidates in two years.
+- [`EXP-0015-daily-context-role-ablation`](EXP-0015-daily-context-role-ablation/report.md)
+  - one-factor test of Daily evidence as a hard gate versus quality context.
+  Status: **NOMINATED_FOR_OUTCOME_REPLAY**; 63 unique candidates, 60 cost-approved,
+  with no PnL or production claim.
+- [`EXP-0016-htf-causal-outcome-replay`](EXP-0016-htf-causal-outcome-replay/report.md)
+  - causal 24-hour limit-order replay with conservative 1H ambiguity handling.
+  Status: **RESEARCH_GATE_FAILED**; negative net expectancy and excessive
+  signal-level drawdown require entry-path and context-semantic audits.
+- [`EXP-0017-daily-bias-semantic-audit`](EXP-0017-daily-bias-semantic-audit/report.md)
+  - exact Daily break provenance, freshness, sweep-to-entry drift, and prefix
+  invariance audit. Status: **SEMANTICS_VERIFIED**; the label is causal and
+  fresh, but its adverse outcome has no production or inversion authority.
+- [`EXP-0018-htf-entry-path-audit`](EXP-0018-htf-entry-path-audit/report.md) -
+  conservative post-fill MFE/MAE using only complete candles between fill and
+  exit. Status: **DIAGNOSTIC_COMPLETE**; 11 of 39 stops first reached +1R.
+- [`EXP-0019-htf-breakeven-ablation`](EXP-0019-htf-breakeven-ablation/report.md)
+  - baseline versus next-candle-effective breakeven after a closed +1R candle.
+  Decision: **REJECT**; drawdown improved, but profit factor and second-half
+  expectancy deteriorated.
+- [`EXP-0020-htf-sweep-reclaim-ablation`](EXP-0020-htf-sweep-reclaim-ablation/report.md)
+  - frozen baseline versus the previously registered 0.50 4H reclaim-strength
+  gate. Status: **NOMINATED_FOR_PROSPECTIVE_REPLAY**; every relative gate
+  improved, but expectancy remains negative and there is no production claim.
+- [`EXP-0021-h1-retrace-confirmation`](EXP-0021-h1-retrace-confirmation/report.md)
+  - passive first-FVG limit versus a causal, later closed 1H retrace-rejection
+  market confirmation on the frozen strong-reclaim population. Status:
+  **NOMINATED_FOR_PROSPECTIVE_REPLAY**; 23 closed confirmations produced
+  +0.1962R net expectancy, 1.313 profit factor, and 5.05R max drawdown, but no
+  live or production authority is granted.
+- [`EXP-0022-prospective-delivery-shadow`](EXP-0022-prospective-delivery-shadow/report.md)
+  - append-only, fresh-quote delivery audit started in shadow mode. Status:
+  **COLLECTING**; current legacy rows validate plumbing only, while HTF evidence
+  begins only when a frozen EXP-0021 market-confirmation signal is observed.

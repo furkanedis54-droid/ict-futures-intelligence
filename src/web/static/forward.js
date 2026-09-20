@@ -1,0 +1,41 @@
+const byId=(id)=>document.getElementById(id);
+const esc=(value)=>String(value??"").replace(/[&<>'"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[c]));
+const number=(value,digits=2)=>value==null?"—":Number(value).toLocaleString("tr-TR",{maximumFractionDigits:digits,minimumFractionDigits:digits});
+const integer=(value)=>Number(value||0).toLocaleString("tr-TR");
+const percent=(value)=>value==null?"—":`${number(Number(value)*100,1)}%`;
+const money=(value)=>`$${Number(value).toLocaleString("en-US",{maximumFractionDigits:0})}`;
+const date=(value)=>value?new Date(value).toLocaleString("tr-TR",{timeZone:"UTC"})+" UTC":"—";
+const metric=(label,value)=>`<div class="metric"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`;
+const barRow=(label,item)=>`<div class="row"><span>${esc(label)}</span><b>${integer(item.numerator)} / ${integer(item.denominator)} · ${percent(item.rate)}</b><div class="bar"><i style="width:${Math.min(100,Number(item.rate||0)*100)}%"></i></div></div>`;
+const empty=(message)=>`<div class="empty">${esc(message)}</div>`;
+
+function checkpoint(label,value,target,progress,ready){return `<div class="checkpoint ${ready?'ready':''}"><div class="checkpoint-head"><b>${esc(label)}</b><span>${esc(value)} / ${esc(target)}${ready?' · GATE OK':''}</span></div><div class="progress"><i style="width:${Math.min(100,Number(progress||0)*100)}%"></i></div></div>`;}
+
+function render(report){
+  byId("mode").textContent=report.mode||"OBSERVATION_ONLY";
+  byId("as-of").textContent=report.data_as_of?`Veri: ${date(report.data_as_of)}`:"Henüz forward veri yok";
+  byId("sample-warning").textContent=report.sample_warning||"";
+  const funnel=report.funnel||{};
+  byId("funnel").innerHTML=["ARMED","CONFIRMED","ACTIONABLE","MISSED","INVALIDATED","EXPIRED"].map((stage)=>`<div class="funnel-card"><span>${stage}</span><strong>${integer(funnel[stage])}</strong></div>`).join("");
+  byId("capture").innerHTML=[["Fresh quote",report.capture?.quote],["L1",report.capture?.l1],["20-level depth",report.capture?.depth]].map(([label,item])=>barRow(label,item||{numerator:0,denominator:0,rate:null})).join("");
+  const paper=report.paper||{};
+  byId("paper").innerHTML=["FILLED","PARTIALLY_FILLED","CANCELED","REJECTED","EXPIRED"].map((status)=>barRow(status,paper[status]||{numerator:0,denominator:0,rate:null})).join("");
+  const portfolio=report.portfolio||{};
+  const reasons=Object.entries(portfolio.veto_reasons||{});
+  byId("portfolio").innerHTML=`<div class="row"><span>Kararlar</span><b>${integer(portfolio.decisions)}</b></div><div class="row"><span>Onay</span><b>${integer(portfolio.approved)}</b></div><div class="row"><span>Veto</span><b>${integer(portfolio.vetoed)}</b></div>${reasons.map(([reason,count])=>`<div class="row"><span>${esc(reason)}</span><b>${integer(count)}</b></div>`).join("")}`;
+  const scheduling=report.scheduling||[];
+  byId("scheduling").innerHTML=scheduling.length?`<table><thead><tr><th>Notional</th><th>Toplam</th><th>Direct market</th><th>TWAP adayı</th><th>Depth veto</th></tr></thead><tbody>${scheduling.map((row)=>`<tr><td>${money(row.reference_notional)}</td><td>${integer(row.total)}</td><td>${integer(row.verdicts.DIRECT_MARKET.numerator)} · ${percent(row.verdicts.DIRECT_MARKET.rate)}</td><td>${integer(row.verdicts.TWAP_CANDIDATE.numerator)} · ${percent(row.verdicts.TWAP_CANDIDATE.rate)}</td><td>${integer(row.verdicts.VETO_INSUFFICIENT_DEPTH.numerator)} · ${percent(row.verdicts.VETO_INSUFFICIENT_DEPTH.rate)}</td></tr>`).join("")}</tbody></table>`:empty("Henüz scheduling kararı yok.");
+  const trades=report.trades||{},performance=trades.performance||{};
+  byId("trade-metrics").innerHTML=metric("Açık",integer(trades.open_count))+metric("Kapalı",integer(trades.closed_count))+metric("Net expectancy",performance.net_expectancy_r==null?"—":`${number(performance.net_expectancy_r,4)}R`)+metric("Profit factor",number(performance.profit_factor,3))+metric("Max drawdown",performance.max_drawdown_r==null?"—":`${number(performance.max_drawdown_r,3)}R`);
+  const allTrades=[...(trades.open||[]),...(trades.closed||[])];
+  byId("trades").innerHTML=allTrades.length?`<table><thead><tr><th>Sembol</th><th>Taraf</th><th>Durum</th><th>Açılış</th><th>MFE</th><th>MAE</th><th>Net</th></tr></thead><tbody>${allTrades.map((row)=>`<tr><td>${esc(row.symbol)}</td><td>${esc(row.side)}</td><td>${esc(row.outcome)}</td><td>${date(row.opened_at)}</td><td>${number(row.mfe_r,3)}R</td><td>${number(row.mae_r,3)}R</td><td class="${Number(row.net_r)>0?'positive':Number(row.net_r)<0?'negative':''}">${row.net_r==null?'—':number(row.net_r,3)+'R'}</td></tr>`).join("")}</tbody></table>`:empty("Henüz prospective trade planı yok.");
+  const cp=report.checkpoints||{};
+  byId("checkpoints").innerHTML=checkpoint("Operasyonel confirmation",cp.confirmations,cp.operational_confirmation_target,cp.confirmation_progress,cp.operational_ready)+checkpoint("Quote capture",percent(cp.quote_capture_rate),percent(cp.minimum_quote_capture_rate),cp.quote_capture_rate==null?0:Math.min(cp.quote_capture_rate/cp.minimum_quote_capture_rate,1),cp.quote_capture_rate>=cp.minimum_quote_capture_rate)+checkpoint("Edge örneklemi",cp.closed_trades,cp.edge_closed_trade_target,cp.edge_sample_progress,cp.edge_sample_ready);
+  const stress=report.cost_stress||[];
+  byId("cost-stress").innerHTML=stress.length?`<table><thead><tr><th>Notional</th><th>Stres</th><th>Tamam</th><th>Eksik fill</th><th>Net expectancy</th><th>Profit factor</th><th>Max DD</th></tr></thead><tbody>${stress.map((row)=>`<tr><td>${money(row.reference_notional)}</td><td>${row.multiplier}x</td><td>${integer(row.complete_count)}</td><td>${integer(row.incomplete_visible_fill_count)}</td><td>${row.performance.net_expectancy_r==null?'—':number(row.performance.net_expectancy_r,4)+'R'}</td><td>${number(row.performance.profit_factor,3)}</td><td>${row.performance.max_drawdown_r==null?'—':number(row.performance.max_drawdown_r,3)+'R'}</td></tr>`).join("")}</tbody></table>`:empty("Henüz terminal cost-stress sonucu yok.");
+  const quality=report.data_quality||{},issues=Object.entries(quality.issues||{});
+  byId("quality").innerHTML=issues.length?`<div class="issue-list">${issues.map(([reason,count])=>`<span class="issue">${esc(reason)} · ${integer(count)}</span>`).join("")}</div>`:`<span class="ok">Kayıtlı reconciliation sorunu yok.</span>`;
+}
+
+async function refresh(){try{const response=await fetch("/api/forward-shadow",{cache:"no-store"});if(!response.ok)throw new Error(`HTTP ${response.status}`);render(await response.json());}catch(error){byId("sample-warning").textContent=`Rapor yüklenemedi: ${error.message}`;}}
+document.addEventListener("DOMContentLoaded",()=>{refresh();window.setInterval(refresh,30000);});

@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0023",
+  "title": "Causal feature census and information-family overlap audit",
+  "status": "COMPLETED_AUDIT_ONLY",
+  "registered_at": "2026-09-20T06:00:00Z",
+  "authority": "OFFLINE_RESEARCH_ONLY",
+  "baseline_policy": "exp0022-htf-strong-reclaim-v1 + exp0022-h1-retrace-rejection-v1",
+  "code_revision": "028b014ed11775a139a8e5a677f909abd92d40f1",
+  "working_tree_note": "Audit performed on the active uncommitted research worktree; source paths and policy versions are the durable provenance.",
+  "questions": [
+    "Which requested feature families already exist?",
+    "Where are they consumed and with what decision authority?",
+    "When does each fact become causally available?",
+    "Which differently named features repeat the same information family?"
+  ],
+  "prohibitions": [
+    "No production or forward-collector feature changes",
+    "No threshold optimization",
+    "No profitability claim",
+    "No additive scoring of correlated feature names"
+  ],
+  "artifacts": {
+    "machine_readable_census": "experiments/EXP-0023-feature-census/feature_census.json",
+    "decision_report": "experiments/EXP-0023-feature-census/report.md",
+    "parallel_lane_contract": "docs/PARALLEL_VALIDATION_TRACKS.md"
+  },
+  "decision": "ACCEPT_CENSUS_AS_BASELINE; NO_FEATURE_PROMOTED"
+}

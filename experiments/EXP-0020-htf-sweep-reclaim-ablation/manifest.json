@@ -1,0 +1,24 @@
+{
+  "experiment_id": "EXP-0020",
+  "title": "HTF 4H liquidity-sweep reclaim quality ablation",
+  "status": "REGISTERED",
+  "registered_at": "2026-09-18T13:42:00+03:00",
+  "parent_experiment": "EXP-0019",
+  "datasets_manifest": "experiments/EXP-0014-htf-multi-asset-density/manifest.json",
+  "hypothesis": "A 4H raid that closes materially back through the swept level is a higher-quality rejection than a minimal wick reclaim and should reduce non-progressing stop paths without changing the ICT setup identity.",
+  "variants": {
+    "BASELINE_ANY_RECLAIM": {"min_sweep_reclaim_ratio": null},
+    "STRONG_RECLAIM_0_50": {"min_sweep_reclaim_ratio": 0.5}
+  },
+  "ratio_definition": "reclaim distance from swept level to close divided by wick penetration beyond the swept level",
+  "threshold_provenance": "0.50 was registered previously in EXP-0007; no HTF threshold search is performed.",
+  "frozen": [
+    "Daily context as quality-only metadata",
+    "4H MSS displacement requirements",
+    "1H first aligned FVG entry",
+    "structural stop and Daily target",
+    "24-hour order validity",
+    "commission, cost veto, and baseline trade management"
+  ],
+  "decision_rule": "Nominate STRONG_RECLAIM_0_50 for prospective portfolio replay only if net expectancy, profit factor, and max drawdown all improve, second-half expectancy does not worsen, at least 50% of baseline closed trades remain, and every rejected sweep is attributable. No production promotion is permitted."
+}

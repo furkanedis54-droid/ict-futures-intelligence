@@ -1,0 +1,151 @@
+{
+  "data_integrity": {
+    "development_1m_rows": 87822,
+    "parent_15m_exact_matches": 5759,
+    "parent_15m_rows": 5759,
+    "reference_reproduced": true
+  },
+  "experiment_id": "EXP-0008",
+  "generated_at": "2026-09-18T11:36:08.055427+03:00",
+  "interpretation": "Sealed-forward management nominees: BREAKEVEN_AFTER_1R, SCALE_50_AT_1R_THEN_BREAKEVEN, LOCK_1R_AFTER_1_5R. All metrics come from the already inspected development OOS window; the sealed-forward suffix remains untouched.",
+  "limitations": [
+    "Fixed-entry counterfactual; capital release and overlapping-position changes are not simulated.",
+    "The 1.5R ratchet threshold was selected after observing median MFE and is exploratory.",
+    "Eleven OOS trades are insufficient for an edge or production-readiness claim."
+  ],
+  "oos_window": {
+    "end": "2026-09-17T03:15:00+00:00",
+    "start": "2026-08-30T03:30:00+00:00"
+  },
+  "policies": [
+    {
+      "name": "STATIC_BASELINE",
+      "oos": {
+        "action_counts": {},
+        "exit_reasons": {
+          "ALL_TARGETS_FILLED": 3,
+          "ENTRY_BAR_STOP_AMBIGUITY": 1,
+          "STOP_LOSS": 7
+        },
+        "fee_drag_r": 5.0949247716488495,
+        "gross_expectancy_r": 0.0660484609751077,
+        "max_drawdown_r": 5.487039321307752,
+        "net_expectancy_r": -0.3971265182656968,
+        "net_r": -4.368391700922665,
+        "profit_factor": 0.48087417098313334,
+        "trade_count": 11,
+        "win_rate": 0.2727272727272727
+      },
+      "rule": "Frozen 50% at 1.5R plus 50% at structural target",
+      "versus_static": {
+        "expectancy_r_delta": 0.0,
+        "max_drawdown_r_delta": 0.0,
+        "profit_factor_delta": 0.0
+      }
+    },
+    {
+      "name": "BREAKEVEN_AFTER_1R",
+      "oos": {
+        "action_counts": {
+          "ARM_BREAKEVEN_NEXT_BAR": 7
+        },
+        "exit_reasons": {
+          "ALL_TARGETS_FILLED": 3,
+          "ENTRY_BAR_STOP_AMBIGUITY": 1,
+          "MANAGED_STOP": 4,
+          "STOP_LOSS": 3
+        },
+        "fee_drag_r": 5.095124771648849,
+        "gross_expectancy_r": 0.293321188247835,
+        "max_drawdown_r": 4.764299828610685,
+        "net_expectancy_r": -0.16987197281115132,
+        "net_r": -1.8685917009226645,
+        "profit_factor": 0.723177906340132,
+        "trade_count": 11,
+        "win_rate": 0.45454545454545453
+      },
+      "rule": "After a completed 1m bar reaches 1R MFE, entry-price stop becomes active on the next 1m bar",
+      "versus_static": {
+        "expectancy_r_delta": 0.22725454545454546,
+        "max_drawdown_r_delta": -0.7227394926970669,
+        "profit_factor_delta": 0.24230373535699867
+      }
+    },
+    {
+      "name": "SCALE_50_AT_1R_THEN_BREAKEVEN",
+      "oos": {
+        "action_counts": {
+          "ARM_BREAKEVEN_NEXT_BAR": 7,
+          "SCALE_OUT_1R": 7
+        },
+        "exit_reasons": {
+          "ALL_TARGETS_FILLED": 3,
+          "ENTRY_BAR_STOP_AMBIGUITY": 1,
+          "MANAGED_STOP": 4,
+          "STOP_LOSS": 3
+        },
+        "fee_drag_r": 5.0945247716488495,
+        "gross_expectancy_r": 0.20241209733874826,
+        "max_drawdown_r": 5.0141998286106855,
+        "net_expectancy_r": -0.26072651826569254,
+        "net_r": -2.867991700922618,
+        "profit_factor": 0.5587605814588801,
+        "trade_count": 11,
+        "win_rate": 0.45454545454545453
+      },
+      "rule": "Predeclared 50% limit at 1R; entry-price stop for the structural-target remainder activates on the next 1m bar",
+      "versus_static": {
+        "expectancy_r_delta": 0.13640000000000424,
+        "max_drawdown_r_delta": -0.4728394926970667,
+        "profit_factor_delta": 0.07788641047574674
+      }
+    },
+    {
+      "name": "LOCK_1R_AFTER_1_5R",
+      "oos": {
+        "action_counts": {
+          "ARM_BREAKEVEN_NEXT_BAR": 6,
+          "ARM_LOCKED_1R_NEXT_BAR": 5
+        },
+        "exit_reasons": {
+          "ALL_TARGETS_FILLED": 3,
+          "ENTRY_BAR_STOP_AMBIGUITY": 1,
+          "MANAGED_STOP": 4,
+          "STOP_LOSS": 3
+        },
+        "fee_drag_r": 5.095724771648849,
+        "gross_expectancy_r": 0.42968482461147134,
+        "max_drawdown_r": 4.764299828610685,
+        "net_expectancy_r": -0.03356288190206041,
+        "net_r": -0.3691917009226645,
+        "profit_factor": 0.9448841253464175,
+        "trade_count": 11,
+        "win_rate": 0.5454545454545454
+      },
+      "rule": "Retain frozen targets; after a completed 1m bar reaches 1.5R MFE, a +1R stop becomes active on the next 1m bar",
+      "versus_static": {
+        "expectancy_r_delta": 0.36356363636363637,
+        "max_drawdown_r_delta": -0.7227394926970669,
+        "profit_factor_delta": 0.4640099543632842
+      }
+    }
+  ],
+  "reproducibility": {
+    "git_dirty": true,
+    "git_revision": "028b014ed11775a139a8e5a677f909abd92d40f1",
+    "htf_1h_sha256": "102b2b8cdf5faaa4d1d9602417bc68b81bffd6ea6d5134d79944bda446b69f3b",
+    "implementation_sha256": "ecc99be8c6d81098ef7eb50eef1556da4ecf644948e0a26f43b9313648b43df0",
+    "intrabar_1m_sha256": "8a5fd370da657ff23ff4f7c17e9c204575a1ca85eae7c9b694837e53a3d36ec9",
+    "parent_15m_sha256": "2aad659da25768e6a92cbc96b2d88d01d23ede47d3499ea18aa3f362e9153d8a"
+  },
+  "sealed_forward_nominees": [
+    "BREAKEVEN_AFTER_1R",
+    "SCALE_50_AT_1R_THEN_BREAKEVEN",
+    "LOCK_1R_AFTER_1_5R"
+  ],
+  "sealed_forward_oos": {
+    "reserved_1m_rows": 1457,
+    "start": "2026-09-17T03:30:00+00:00"
+  },
+  "status": "DIAGNOSTIC_ONLY"
+}

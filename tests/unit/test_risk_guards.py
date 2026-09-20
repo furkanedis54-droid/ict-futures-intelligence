@@ -2,7 +2,11 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 from core.domain import Candlestick, SignalSide, TradeSignal
-from risk import StructuralStopGuard
+from risk import (
+    CostAwareEntryThresholdPolicy,
+    ExecutionCostFeasibilityGuard,
+    StructuralStopGuard,
+)
 
 
 NOW = datetime(2026, 9, 18, 0, 15, tzinfo=timezone.utc)
@@ -71,3 +75,60 @@ def test_missing_venue_precision_fails_closed() -> None:
 
     assert decision.approved is False
     assert decision.reason_code == "MISSING_PRICE_STEP"
+
+
+def test_execution_cost_guard_vetoes_cost_larger_than_structural_risk() -> None:
+    signal = _signal("BTCUSDT", SignalSide.BUY, 70_000.0, 69_990.0, 70_030.0)
+
+    decision = ExecutionCostFeasibilityGuard().evaluate(signal)
+
+    assert decision.approved is False
+    assert decision.reason_code == "EXECUTION_COST_R_EXCEEDS_LIMIT"
+    assert decision.estimated_stop_cost_r == Decimal("5.5996")
+    assert decision.net_reward_r < 0
+
+
+def test_execution_cost_guard_approves_wide_stop_with_net_reward() -> None:
+    signal = _signal("BTCUSDT", SignalSide.BUY, 70_000.0, 69_000.0, 72_000.0)
+
+    decision = ExecutionCostFeasibilityGuard().evaluate(signal)
+
+    assert decision.approved is True
+    assert decision.reason_code == "APPROVED"
+    assert decision.estimated_stop_cost_r == Decimal("0.0556")
+    assert decision.net_reward_r == Decimal("1.9432")
+
+
+def test_execution_cost_guard_has_separate_net_reward_veto() -> None:
+    signal = _signal("BTCUSDT", SignalSide.BUY, 100.0, 90.0, 110.0)
+
+    decision = ExecutionCostFeasibilityGuard(min_net_reward_r="1.0").evaluate(signal)
+
+    assert decision.approved is False
+    assert decision.reason_code == "NET_REWARD_R_BELOW_MINIMUM"
+    assert decision.estimated_stop_cost_r < decision.max_stop_cost_r
+
+
+def test_entry_economics_policy_attributes_gross_rr_before_cost_veto() -> None:
+    item = _signal("BTCUSDT", SignalSide.BUY, 100.0, 90.0, 118.0)
+    decision = CostAwareEntryThresholdPolicy(
+        min_gross_reward_r="2.0",
+        max_stop_cost_r="0.001",
+        policy_version="entry-economics-test-v1",
+    ).evaluate(item)
+
+    assert decision.approved is False
+    assert decision.reason_code == "GROSS_REWARD_R_BELOW_MINIMUM"
+    assert decision.stage == "RISK_ENTRY_ECONOMICS"
+
+
+def test_entry_economics_policy_approves_only_when_both_gates_pass() -> None:
+    item = _signal("BTCUSDT", SignalSide.BUY, 100.0, 90.0, 120.0)
+    decision = CostAwareEntryThresholdPolicy(
+        min_gross_reward_r="2.0",
+        max_stop_cost_r="0.1",
+        policy_version="entry-economics-test-v1",
+    ).evaluate(item)
+
+    assert decision.approved is True
+    assert decision.reason_code == "APPROVED"

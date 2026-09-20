@@ -14,11 +14,26 @@ class SignalSide(str, Enum):
     SELL = "SELL"
 
 
+class EntryPolicy(str, Enum):
+    PROXIMAL_EDGE = "PROXIMAL_EDGE"
+    CONSEQUENT_ENCROACHMENT = "CONSEQUENT_ENCROACHMENT"
+    MARKET_CONFIRMATION = "MARKET_CONFIRMATION"
+
+
 class SignalStatus(str, Enum):
     PENDING = "PENDING"
     TRIGGERED = "TRIGGERED"
     CANCELLED = "CANCELLED"
     EXPIRED = "EXPIRED"
+
+
+def trade_signal_id(signal: "TradeSignal") -> str:
+    """Return the canonical identity of a frozen signal proposal."""
+    return (
+        f"{signal.symbol}:{signal.timeframe}:{signal.created_at.isoformat()}:"
+        f"{signal.side.value}:{signal.entry_price!r}:{signal.stop_loss!r}:"
+        f"{signal.take_profit!r}:{signal.setup_type}"
+    )
 
 
 def _require_utc(value: datetime, field_name: str) -> None:
@@ -44,6 +59,7 @@ class TradeSignal:
     trigger_candle: Candlestick
     created_at: datetime
     setup_type: str = "ICT_PO3_SWEEP_MSS"
+    entry_policy: EntryPolicy = EntryPolicy.PROXIMAL_EDGE
     status: SignalStatus = SignalStatus.PENDING
     confluence_score: float = 0.0
     htf_trend_aligned: bool = False
@@ -73,6 +89,8 @@ class TradeSignal:
             raise ValueError("timeframe must not be empty")
         if not isinstance(self.side, SignalSide):
             raise TypeError("side must be a SignalSide")
+        if not isinstance(self.entry_policy, EntryPolicy):
+            raise TypeError("entry_policy must be an EntryPolicy")
         if not isinstance(self.status, SignalStatus):
             raise TypeError("status must be a SignalStatus")
         if not self.setup_type:

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#05070d">
+  <title>ICT Kings — Forward Shadow</title>
+  <link rel="stylesheet" href="/static/forward.css?v=1">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar panel">
+      <div><p class="eyebrow">OBSERVATION ONLY · EXP-0022</p><h1>Forward Shadow Raporu</h1><p class="subtitle">Journaled SQLite gerçeklerinden deterministik, salt-okunur görünüm.</p></div>
+      <div class="header-actions"><span id="mode" class="badge">OBSERVATION_ONLY</span><span id="as-of" class="badge muted">Veri bekleniyor</span><a href="/" class="button">Canlı terminal</a></div>
+    </header>
+    <aside id="sample-warning" class="warning"></aside>
+    <section class="panel"><div class="section-head"><div><p class="eyebrow">HTF CANDIDATE FUNNEL</p><h2>Yaşam döngüsü</h2></div></div><div id="funnel" class="funnel"></div></section>
+    <section class="grid three">
+      <article class="panel"><p class="eyebrow">CAPTURE QUALITY</p><h2>Quote · L1 · Depth</h2><div id="capture" class="stack"></div></article>
+      <article class="panel"><p class="eyebrow">PAPER IOC</p><h2>Dolum yaşam döngüsü</h2><div id="paper" class="stack"></div><p class="footnote">Oranlar sipariş bazlı olay görülme oranıdır; partial ve cancel çakışabilir.</p></article>
+      <article class="panel"><p class="eyebrow">PORTFOLIO</p><h2>Veto atfı</h2><div id="portfolio" class="stack"></div></article>
+    </section>
+    <section class="panel"><div class="section-head"><div><p class="eyebrow">EXECUTION SCHEDULING</p><h2>Direct · TWAP · Depth veto</h2></div></div><div id="scheduling" class="table-wrap"></div></section>
+    <section class="grid two">
+      <article class="panel"><p class="eyebrow">PROSPECTIVE TRADES</p><h2>Açık ve kapanmış işlemler</h2><div id="trade-metrics" class="metric-grid"></div><div id="trades" class="table-wrap"></div></article>
+      <article class="panel"><p class="eyebrow">FORWARD CHECKPOINTS</p><h2>Kanıt kapıları</h2><div id="checkpoints" class="checkpoints"></div></article>
+    </section>
+    <section class="panel"><div class="section-head"><div><p class="eyebrow">COST STRESS</p><h2>Notional bazında 1x · 2x · 3x</h2></div><span class="hint">Eksik görünür dolumlar performansa dahil edilmez.</span></div><div id="cost-stress" class="table-wrap"></div></section>
+    <section class="panel quality"><div><p class="eyebrow">DATA QUALITY & RECONCILIATION</p><h2>Eksikler ve tutarsızlıklar</h2></div><div id="quality"></div></section>
+  </main>
+  <script src="/static/forward.js?v=1"></script>
+</body>
+</html>

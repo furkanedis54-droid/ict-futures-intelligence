@@ -42,10 +42,13 @@ class MultiTimeframeConfluenceEngine:
         htf_fvgs: List[FairValueGap],
         htf_obs: List[OrderBlock],
         require_htf_alignment: bool = True,
+        require_htf_key_zone_alignment: bool = False,
         as_of: Optional[datetime] = None,
     ) -> List[TradeSignal]:
         if not isinstance(require_htf_alignment, bool):
             raise TypeError("require_htf_alignment must be a bool")
+        if not isinstance(require_htf_key_zone_alignment, bool):
+            raise TypeError("require_htf_key_zone_alignment must be a bool")
         if as_of is not None:
             self._require_utc(as_of, "as_of")
 
@@ -61,7 +64,7 @@ class MultiTimeframeConfluenceEngine:
                 and candle.available_at <= signal.created_at
             ]
             if not closed_candles:
-                if require_htf_alignment:
+                if require_htf_alignment or require_htf_key_zone_alignment:
                     continue
                 scored.append(self._score(signal, False, False))
                 continue
@@ -108,6 +111,8 @@ class MultiTimeframeConfluenceEngine:
                 and self._ob_active_at(block, signal.created_at)
             ]
             key_zone_aligned = self._entry_in_aligned_zone(signal, fvgs, obs)
+            if require_htf_key_zone_alignment and not key_zone_aligned:
+                continue
             scored.append(self._score(signal, trend_aligned, key_zone_aligned))
         return scored
 

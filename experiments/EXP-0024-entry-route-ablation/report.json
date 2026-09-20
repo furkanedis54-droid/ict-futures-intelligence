@@ -1,0 +1,246 @@
+{
+  "acceptance_checks": {
+    "CONTROLLED_UNION": {
+      "all_base_signals_attributed": true,
+      "drawdown_improved": false,
+      "expectancy_improved": true,
+      "minimum_profit_factor": true,
+      "minimum_trade_retention": true,
+      "passed": false,
+      "positive_net_expectancy": true,
+      "profit_factor_improved": true,
+      "retention": 1.0,
+      "second_half_not_worse": true
+    },
+    "CSD": {
+      "all_base_signals_attributed": true,
+      "drawdown_improved": false,
+      "expectancy_improved": false,
+      "minimum_profit_factor": true,
+      "minimum_trade_retention": true,
+      "passed": false,
+      "positive_net_expectancy": true,
+      "profit_factor_improved": false,
+      "retention": 0.9565217391304348,
+      "second_half_not_worse": true
+    },
+    "IFVG": {
+      "all_base_signals_attributed": true,
+      "drawdown_improved": true,
+      "expectancy_improved": true,
+      "minimum_profit_factor": true,
+      "minimum_trade_retention": false,
+      "passed": false,
+      "positive_net_expectancy": true,
+      "profit_factor_improved": true,
+      "retention": 0.30434782608695654,
+      "second_half_not_worse": true
+    }
+  },
+  "base_population": {
+    "cost_approved": 44,
+    "generated": 46
+  },
+  "baseline_parity": {
+    "closed_trades": true,
+    "confirmed_count": true,
+    "max_drawdown_r": true,
+    "net_expectancy_r": true,
+    "profit_factor": true
+  },
+  "controlled_union_winners": {
+    "CSD": 5,
+    "H1_REJECTION": 18
+  },
+  "decision": "Reject all challenger routes under the registered acceptance rule; retain H1_REJECTION as the research baseline and keep EXP-0022B unchanged.",
+  "experiment_id": "EXP-0024",
+  "generated_at": "2026-09-20T09:11:09.239624+03:00",
+  "half_boundary": "2025-09-17T21:30:00+00:00",
+  "limitations": [
+    "The seven-symbol historical dataset and parent setup have already been observed; results are development evidence, not pristine OOS proof.",
+    "Closed 1H OHLC cannot reveal intrabar event order; structural invalidation receives conservative priority.",
+    "CSD and iFVG are explicit machine-operational definitions and may be narrower than discretionary chart interpretation.",
+    "No route parameter or lookback may be tuned after results are viewed."
+  ],
+  "nomination": null,
+  "reproducibility": {
+    "baseline_report_sha256": "80b2e399d2dae09d8df5f3e99e9c025969abe1298d38e9b69b9e9072b33bba90",
+    "data_manifest_sha256": "c94608d9e09ce01428e4188620432a14b6c0717ad4c5b8d769ab887989ea25e5",
+    "git_dirty": true,
+    "git_revision": "028b014ed11775a139a8e5a677f909abd92d40f1",
+    "manifest_sha256": "b360e5c1a151101630831e6344367e4c31cb5f3176a08d2eef3339b455c3c245"
+  },
+  "route_overlap": {
+    "H1_REJECTION": 1,
+    "H1_REJECTION+CSD": 15,
+    "H1_REJECTION+CSD+IFVG": 7,
+    "NONE": 21
+  },
+  "status": "NO_CHALLENGER_NOMINATED",
+  "variants": {
+    "CONTROLLED_UNION": {
+      "confirmed": 23,
+      "cost_approved": 23,
+      "cost_vetoes": 0,
+      "mean_latency_hours": 4.260869565217392,
+      "median_latency_hours": 3.0,
+      "metrics": {
+        "closed_trades": 23,
+        "fee_drag_r": 0.6802913765643959,
+        "gross_expectancy_r": 0.2688153060170584,
+        "losses": 14,
+        "max_drawdown_r": 5.0624034790956305,
+        "net_expectancy_r": 0.23923742007947593,
+        "net_r": 5.502460661827946,
+        "profit_factor": 1.3813037173867189,
+        "win_rate": 0.391304347826087,
+        "wins": 9
+      },
+      "outcomes": {
+        "STOP_LOSS": 14,
+        "TAKE_PROFIT": 9
+      },
+      "second_half": {
+        "closed_trades": 10,
+        "fee_drag_r": 0.3401864541607562,
+        "gross_expectancy_r": 0.5014183284199233,
+        "losses": 5,
+        "max_drawdown_r": 3.071014176539621,
+        "net_expectancy_r": 0.4673996830038476,
+        "net_r": 4.673996830038476,
+        "profit_factor": 1.903536786304821,
+        "win_rate": 0.5,
+        "wins": 5
+      },
+      "statuses": {
+        "CONFIRMED": 23,
+        "NO_ROUTE_CONFIRMED": 13,
+        "STRUCTURALLY_INVALIDATED": 8
+      }
+    },
+    "CSD": {
+      "confirmed": 22,
+      "cost_approved": 22,
+      "cost_vetoes": 0,
+      "mean_latency_hours": 5.7272727272727275,
+      "median_latency_hours": 5.0,
+      "metrics": {
+        "closed_trades": 22,
+        "fee_drag_r": 0.6583674082724934,
+        "gross_expectancy_r": 0.2117486633923794,
+        "losses": 13,
+        "max_drawdown_r": 5.072981759673988,
+        "net_expectancy_r": 0.18182287210726603,
+        "net_r": 4.000103186359853,
+        "profit_factor": 1.2979578339624762,
+        "win_rate": 0.4090909090909091,
+        "wins": 9
+      },
+      "outcomes": {
+        "STOP_LOSS": 13,
+        "TAKE_PROFIT": 9
+      },
+      "second_half": {
+        "closed_trades": 10,
+        "fee_drag_r": 0.3393683113029285,
+        "gross_expectancy_r": 0.5014183284199233,
+        "losses": 5,
+        "max_drawdown_r": 3.0713592422914795,
+        "net_expectancy_r": 0.46748149728963034,
+        "net_r": 4.6748149728963035,
+        "profit_factor": 1.903837890311718,
+        "win_rate": 0.5,
+        "wins": 5
+      },
+      "statuses": {
+        "CONFIRMATION_RR_BELOW_MINIMUM": 8,
+        "CONFIRMED": 22,
+        "EXPIRED_UNTOUCHED": 7,
+        "STRUCTURALLY_INVALIDATED": 7
+      }
+    },
+    "H1_REJECTION": {
+      "confirmed": 23,
+      "cost_approved": 23,
+      "cost_vetoes": 0,
+      "mean_latency_hours": 5.391304347826087,
+      "median_latency_hours": 4.0,
+      "metrics": {
+        "closed_trades": 23,
+        "fee_drag_r": 0.6468288276938878,
+        "gross_expectancy_r": 0.2242930241136926,
+        "losses": 14,
+        "max_drawdown_r": 5.052624195184593,
+        "net_expectancy_r": 0.19617003160526264,
+        "net_r": 4.511910726921041,
+        "profit_factor": 1.3130828731678004,
+        "win_rate": 0.391304347826087,
+        "wins": 9
+      },
+      "outcomes": {
+        "STOP_LOSS": 14,
+        "TAKE_PROFIT": 9
+      },
+      "second_half": {
+        "closed_trades": 10,
+        "fee_drag_r": 0.3149500239784997,
+        "gross_expectancy_r": 0.3396194187239424,
+        "losses": 5,
+        "max_drawdown_r": 3.061377583909528,
+        "net_expectancy_r": 0.3081244163260924,
+        "net_r": 3.0812441632609238,
+        "profit_factor": 1.596751233048276,
+        "win_rate": 0.5,
+        "wins": 5
+      },
+      "statuses": {
+        "CONFIRMATION_RR_BELOW_MINIMUM": 7,
+        "CONFIRMED": 23,
+        "EXPIRED_UNTOUCHED": 7,
+        "STRUCTURALLY_INVALIDATED": 7
+      }
+    },
+    "IFVG": {
+      "confirmed": 7,
+      "cost_approved": 7,
+      "cost_vetoes": 0,
+      "mean_latency_hours": 14.0,
+      "median_latency_hours": 15.0,
+      "metrics": {
+        "closed_trades": 7,
+        "fee_drag_r": 0.16939645174005952,
+        "gross_expectancy_r": 0.7305580187427916,
+        "losses": 3,
+        "max_drawdown_r": 1.0238512232889438,
+        "net_expectancy_r": 0.7063585256370688,
+        "net_r": 4.944509679459482,
+        "profit_factor": 2.612945709257327,
+        "win_rate": 0.5714285714285714,
+        "wins": 4
+      },
+      "outcomes": {
+        "STOP_LOSS": 3,
+        "TAKE_PROFIT": 4
+      },
+      "second_half": {
+        "closed_trades": 4,
+        "fee_drag_r": 0.1169097566541841,
+        "gross_expectancy_r": 1.098263623033072,
+        "losses": 1,
+        "max_drawdown_r": 1.023158064516129,
+        "net_expectancy_r": 1.069036183869526,
+        "net_r": 4.276144735478104,
+        "profit_factor": 5.17935887305973,
+        "win_rate": 0.75,
+        "wins": 3
+      },
+      "statuses": {
+        "CONFIRMATION_RR_BELOW_MINIMUM": 5,
+        "CONFIRMED": 7,
+        "EXPIRED_WITHOUT_INVERSION": 10,
+        "INVERTED_WITHOUT_RETEST": 10,
+        "STRUCTURALLY_INVALIDATED": 12
+      }
+    }
+  }
+}

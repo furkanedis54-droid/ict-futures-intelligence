@@ -4,13 +4,17 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
+from functools import partial
+import json
 import logging
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from math import isfinite
 import os
 import sys
 from time import perf_counter
+from pathlib import Path
 from typing import List
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")))
@@ -19,18 +23,54 @@ if _SRC_ROOT not in sys.path:
     sys.path.insert(0, _SRC_ROOT)
 
 from adapters.live_streamer import BinanceKlineStreamer
-from adapters.binance_client import fetch_historical_candles, fetch_price_steps
+from adapters.binance_client import (
+    fetch_current_price,
+    fetch_historical_candles,
+    fetch_depth_execution_snapshot,
+    fetch_l1_execution_snapshot,
+    fetch_price_steps,
+)
 from adapters.telegram_notifier import TelegramNotifier
 from data.aggregation import TimeframeAggregator
 from engine.imbalance import FVGDetector, OrderBlockDetector
 from engine.liquidity import LiquiditySweepDetector
-from engine.strategy import PO3StrategyEngine
+from engine.liquidity import LiquidityLifecycleManager, LiquidityPoolDetector
+from engine.strategy import (
+    HTFSwingStrategyEngine,
+    MarketConfirmationDeliveryPolicy,
+    OpportunityDeliveryPolicy,
+    PO3StrategyEngine,
+    RetraceRejectionConfirmer,
+)
 from engine.strategy import MultiTimeframeConfluenceEngine
+from engine.strategy import LiquidityTargetSelector
 from engine.structure import StructureBreakDetector, SwingDetector
-from core.domain import Candlestick
+from core.domain import (
+    Candlestick,
+    CollectionDataGap,
+    CollectionGapStatus,
+    CostStressContext,
+    EntryConfirmationStatus,
+    HTFShadowTradePlan,
+    HTFShadowTradeObservation,
+    OpportunityStage,
+    PortfolioRiskVerdict,
+    ShadowTradeOutcome,
+    SignalSide,
+    trade_signal_id,
+)
+from engine.backtest import ExecutionCostStressEngine, ProspectiveShadowTradeObserver
 from adapters.database import SQLiteTradeJournal
+from adapters.process_lock import SingleInstanceLock
 from engine.journal import OutcomeChecker
-from risk import StructuralStopGuard
+from execution import LargeOrderSchedulingPolicy, PaperMarketOrderSimulator
+from risk import (
+    CostAwareEntryThresholdPolicy,
+    ExecutionCostFeasibilityGuard,
+    StructuralStopGuard,
+    PortfolioRiskPolicy,
+)
+from cli.main import load_candles
 
 logger = logging.getLogger(__name__)
 
@@ -44,10 +84,30 @@ class LiveRunner:
         require_htf_alignment: bool = False,
         min_rr: float = 1.5,
         min_stop_ticks: float = 3.0,
+        assumed_commission_rate: float = 0.0004,
+        assumed_slippage_pct: float = 0.0,
+        max_stop_cost_r: float = 1.0,
+        min_net_reward_r: float = 1.0,
         price_steps: dict[str, Decimal] | None = None,
         risk_pct: float = 0.005,
         htf_interval: str = "1h",
         journal=None,
+        quote_fetcher=fetch_current_price,
+        l1_snapshot_fetcher=None,
+        depth_snapshot_fetcher=None,
+        depth_reference_notionals: tuple[float, ...] = (),
+        cost_stress_multipliers: tuple[int, ...] = (1, 2, 3),
+        cost_stress_funding_interval_hours: float = 8.0,
+        cost_stress_policy_version: str = "exp0022-cost-stress-v1",
+        paper_execution_policy_version: str = "exp0022-paper-market-ioc-v1",
+        paper_execution_enabled: bool = True,
+        portfolio_risk_config: dict | None = None,
+        scheduling_config: dict | None = None,
+        delivery_shadow_max_entry_distance_r: float = 0.25,
+        delivery_shadow_validity_hours: float = 24.0,
+        htf_shadow_config: dict | None = None,
+        market_delivery_config: dict | None = None,
+        htf_shadow_only: bool = False,
     ) -> None:
         if not isfinite(min_rr) or min_rr < 1.5:
             raise ValueError("min_rr must be at least 1.5")
@@ -62,17 +122,150 @@ class LiveRunner:
         self.min_stop_ticks = min_stop_ticks
         self.price_steps = {str(key).upper(): Decimal(str(value)) for key, value in (price_steps or {}).items()}
         self.stop_guard = StructuralStopGuard(str(min_stop_ticks))
+        self.cost_guard = ExecutionCostFeasibilityGuard(
+            commission_rate=assumed_commission_rate,
+            slippage_rate=assumed_slippage_pct,
+            max_stop_cost_r=max_stop_cost_r,
+            min_net_reward_r=min_net_reward_r,
+        )
         self.risk_pct = risk_pct
         self.htf_interval = htf_interval
         self.journal = journal
+        if not isinstance(htf_shadow_only, bool):
+            raise TypeError("htf_shadow_only must be a bool")
+        self.htf_shadow_only = htf_shadow_only
+        self.quote_fetcher = quote_fetcher
+        self.l1_snapshot_fetcher = l1_snapshot_fetcher
+        self.depth_snapshot_fetcher = depth_snapshot_fetcher
+        self.depth_reference_notionals = tuple(depth_reference_notionals)
+        self.delivery_shadow_policy = OpportunityDeliveryPolicy(
+            max_entry_distance_r=delivery_shadow_max_entry_distance_r,
+            validity_window=timedelta(hours=delivery_shadow_validity_hours),
+            policy_version="exp0022-delivery-shadow-v1",
+        )
+        htf = htf_shadow_config or {
+            "min_rr": 1.5,
+            "min_displacement_body_fraction": 0.6,
+            "min_break_extension_fraction": 0.1,
+            "max_mss_delay_hours": 24,
+            "max_entry_delay_hours": 48,
+            "daily_context_is_hard_gate": False,
+            "min_sweep_reclaim_ratio": 0.5,
+            "confirmation_validity_hours": 24,
+            "confirmation_min_rr": 1.5,
+            "commission_rate": "0.0004",
+            "slippage_rate": "0",
+            "max_stop_cost_r": "0.50",
+            "min_net_reward_r": "1.0",
+            "min_gross_reward_r": "1.5",
+            "universe_symbols": list(self.streamer.symbols),
+        }
+        self.htf_shadow_strategy = HTFSwingStrategyEngine(
+            min_rr=htf["min_rr"],
+            min_displacement_body_fraction=htf["min_displacement_body_fraction"],
+            min_break_extension_fraction=htf["min_break_extension_fraction"],
+            max_mss_delay=timedelta(hours=htf["max_mss_delay_hours"]),
+            max_entry_delay=timedelta(hours=htf["max_entry_delay_hours"]),
+            daily_context_is_hard_gate=htf["daily_context_is_hard_gate"],
+            min_sweep_reclaim_ratio=htf["min_sweep_reclaim_ratio"],
+            policy_version="exp0022-htf-strong-reclaim-v1",
+        )
+        self.htf_shadow_confirmer = RetraceRejectionConfirmer(
+            validity_window=timedelta(hours=htf["confirmation_validity_hours"]),
+            min_rr=htf["confirmation_min_rr"],
+            policy_version="exp0022-h1-retrace-rejection-v1",
+        )
+        self.htf_shadow_economics = CostAwareEntryThresholdPolicy(
+            commission_rate=htf["commission_rate"],
+            slippage_rate=htf["slippage_rate"],
+            max_stop_cost_r=htf["max_stop_cost_r"],
+            min_net_reward_r=htf["min_net_reward_r"],
+            min_gross_reward_r=htf["min_gross_reward_r"],
+            policy_version="exp0022-entry-economics-v1",
+        )
+        self.htf_shadow_commission_rate = float(htf["commission_rate"])
+        self.htf_shadow_armed: dict[str, object] = {}
+        self._htf_shadow_seen: set[str] = set()
+        self.htf_shadow_symbols = {
+            str(symbol).upper() for symbol in htf["universe_symbols"]
+        }
+        self.htf_shadow_hourly_by_symbol: dict[str, list[Candlestick]] = {}
+        market_delivery = market_delivery_config or {
+            "max_adverse_entry_drift_r": 0.1,
+            "max_confirmation_age_seconds": 60.0,
+            "min_live_rr": 1.5,
+            "policy_version": "exp0022-market-delivery-v1",
+        }
+        self.htf_market_delivery_policy = MarketConfirmationDeliveryPolicy(
+            max_adverse_entry_drift_r=market_delivery["max_adverse_entry_drift_r"],
+            max_confirmation_age=timedelta(
+                seconds=market_delivery["max_confirmation_age_seconds"]
+            ),
+            min_live_rr=market_delivery["min_live_rr"],
+            policy_version=market_delivery["policy_version"],
+        )
+        self.htf_quote_assessments: dict[str, object] = {}
+        self._htf_quote_tasks: set[asyncio.Task] = set()
+        self.htf_shadow_trade_observer = ProspectiveShadowTradeObserver()
+        self.htf_cost_stress_multipliers = tuple(cost_stress_multipliers)
+        if self.htf_cost_stress_multipliers != (1, 2, 3):
+            raise ValueError("cost stress multipliers must be (1, 2, 3)")
+        self.htf_cost_stress_engine = ExecutionCostStressEngine(
+            cost_stress_policy_version,
+            timedelta(hours=cost_stress_funding_interval_hours),
+        )
+        self.paper_execution = PaperMarketOrderSimulator(
+            paper_execution_policy_version
+        )
+        self.paper_execution_enabled = bool(paper_execution_enabled)
+        portfolio = portfolio_risk_config or {
+            "policy_version": "portfolio-inventory-shadow-v1",
+            "proposed_risk_r": 1.0,
+            "max_total_open_risk_r": 3.0,
+            "max_same_direction_open_risk_r": 2.0,
+            "max_cluster_open_risk_r": 2.0,
+            "max_symbol_open_risk_r": 1.0,
+            "symbol_clusters": {
+                symbol: "CRYPTO_USDM_MAJOR_BETA" for symbol in self.streamer.symbols
+            },
+        }
+        self.portfolio_risk_policy = PortfolioRiskPolicy(
+            symbol_clusters=portfolio["symbol_clusters"],
+            proposed_risk_r=portfolio["proposed_risk_r"],
+            max_total_risk_r=portfolio["max_total_open_risk_r"],
+            max_directional_risk_r=portfolio["max_same_direction_open_risk_r"],
+            max_cluster_risk_r=portfolio["max_cluster_open_risk_r"],
+            max_symbol_risk_r=portfolio["max_symbol_open_risk_r"],
+            policy_version=portfolio["policy_version"],
+        )
+        self._portfolio_decision_lock = asyncio.Lock()
+        scheduling = scheduling_config or {
+            "enabled": True,
+            "policy_version": "large-order-scheduling-shadow-v1",
+            "max_direct_top_level_ratio": 0.25,
+            "max_direct_levels": 2,
+            "max_direct_slippage_bps": 2.0,
+        }
+        self.scheduling_enabled = bool(scheduling.get("enabled", False))
+        self.scheduling_policy = LargeOrderSchedulingPolicy(
+            max_direct_top_ratio=scheduling["max_direct_top_level_ratio"],
+            max_direct_levels=scheduling["max_direct_levels"],
+            max_direct_slippage_bps=scheduling["max_direct_slippage_bps"],
+            policy_version=scheduling["policy_version"],
+        )
+        self.htf_shadow_positions: dict[str, tuple[HTFShadowTradePlan, float, float]] = {}
+        self._htf_shadow_positions_restored = False
         self.outcome_checker = OutcomeChecker(journal) if journal is not None else None
         self.candles_by_symbol: dict[str, List[Candlestick]] = {}
         self.swing_detector = SwingDetector()
         self.break_detector = StructureBreakDetector()
         self.sweep_detector = LiquiditySweepDetector()
+        self.pool_detector = LiquidityPoolDetector()
+        self.pool_lifecycle = LiquidityLifecycleManager()
         self.fvg_detector = FVGDetector()
         self.ob_detector = OrderBlockDetector()
         self.strategy_by_symbol: dict[str, PO3StrategyEngine] = {}
+        self.target_selector = LiquidityTargetSelector()
         self.confluence = MultiTimeframeConfluenceEngine(self.htf_interval)
         self.confluence_engine = self.confluence
         self.aggregator = TimeframeAggregator()
@@ -80,12 +273,15 @@ class LiveRunner:
         self.signal_history = []
         self.signal_contexts: dict[tuple, dict] = {}
         self.notification_statuses: dict[tuple, dict] = {}
+        self.shadow_exit_plans: dict[tuple, object] = {}
+        self.shadow_delivery_assessments: dict[tuple, object] = {}
         self.startup_notifications: list[tuple[object, str]] = []
         self._notification_tasks: set[asyncio.Task] = set()
         self.scan_logs: list[dict] = []
         self.active_positions_by_symbol: dict[str, int] = {}
         self.metrics: dict = {}
         self.diagnostics: dict = {
+            "runner_mode": "HTF_SHADOW_ONLY" if htf_shadow_only else "LIVE_LEGACY_WITH_HTF_SHADOW",
             "closed_candles": 0,
             "symbols_with_data": 0,
             "swings": 0,
@@ -98,12 +294,48 @@ class LiveRunner:
             "raw_candidates": 0,
             "rr_rejected": 0,
             "stop_rejected": 0,
+            "cost_rejected": 0,
             "duplicate_suppressed": 0,
             "stale_suppressed": 0,
             "htf_filtered": 0,
             "telegram_sent": 0,
             "telegram_failed": 0,
             "telegram_uncertain": 0,
+            "shadow_exit_plans": 0,
+            "shadow_exit_plan_failures": 0,
+            "shadow_delivery_assessments": 0,
+            "shadow_delivery_failures": 0,
+            "htf_shadow_armed": 0,
+            "htf_shadow_confirmed": 0,
+            "htf_shadow_terminal": 0,
+            "htf_shadow_failures": 0,
+            "htf_quote_actionable": 0,
+            "htf_quote_missed": 0,
+            "htf_quote_invalidated": 0,
+            "htf_quote_expired": 0,
+            "htf_quote_failures": 0,
+            "htf_l1_snapshots": 0,
+            "htf_l1_failures": 0,
+            "htf_depth_snapshots": 0,
+            "htf_depth_failures": 0,
+            "htf_cost_stress_rows": 0,
+            "htf_cost_stress_failures": 0,
+            "paper_order_events": 0,
+            "paper_order_failures": 0,
+            "portfolio_risk_approved": 0,
+            "portfolio_risk_vetoed": 0,
+            "portfolio_risk_failures": 0,
+            "scheduling_direct_market": 0,
+            "scheduling_twap_candidate": 0,
+            "scheduling_depth_veto": 0,
+            "scheduling_failures": 0,
+            "htf_shadow_trades_opened": 0,
+            "htf_shadow_trades_closed": 0,
+            "htf_shadow_trade_ambiguities": 0,
+            "htf_shadow_trade_failures": 0,
+            "collector_gaps": 0,
+            "collector_gap_expected_bars": 0,
+            "collector_gap_recovered_bars": 0,
             "last_detection_latency_ms": 0.0,
             "last_delivery_latency_ms": 0.0,
         }
@@ -154,6 +386,7 @@ class LiveRunner:
                 )
                 continue
             self.candles_by_symbol[symbol] = candles
+            self._merge_htf_shadow_source(symbol, candles)
             self._update_diagnostics_for_symbol(symbol, candles)
 
         self.warmup_completed_at = datetime.now(timezone.utc)
@@ -178,6 +411,145 @@ class LiveRunner:
             failures,
         )
 
+    def seed_htf_shadow_history(self, root: Path, manifest_path: Path) -> None:
+        """Load the pinned causal 1H history without touching live decisions."""
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        datasets = manifest.get("datasets")
+        if not isinstance(datasets, dict):
+            raise ValueError("HTF shadow manifest must contain datasets")
+        required = self.htf_shadow_symbols.intersection(self.symbols)
+        missing = required.difference(datasets)
+        extra = set(datasets).difference(required)
+        if missing or extra:
+            details = []
+            if missing:
+                details.append(f"missing={','.join(sorted(missing))}")
+            if extra:
+                details.append(f"extra={','.join(sorted(extra))}")
+            raise ValueError(
+                "HTF shadow manifest/runtime universe mismatch: " + " ".join(details)
+            )
+        for symbol, dataset in datasets.items():
+            if symbol not in self.htf_shadow_symbols or symbol not in self.symbols:
+                continue
+            path = root / dataset["path"]
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            if digest != dataset["sha256"]:
+                raise ValueError(f"HTF shadow dataset hash differs: {symbol}")
+            self.htf_shadow_hourly_by_symbol[symbol] = load_candles(
+                path, symbol=symbol, timeframe="1h"
+            )
+
+    def _merge_htf_shadow_source(
+        self, symbol: str, candles: list[Candlestick]
+    ) -> None:
+        if symbol not in self.htf_shadow_symbols or not candles:
+            return
+        if candles[0].timeframe == "1h":
+            hourly = candles
+        elif candles[0].timeframe == "15m":
+            hourly = self.aggregator.aggregate_candles(candles, "1h")
+        else:
+            return
+        existing = self.htf_shadow_hourly_by_symbol.get(symbol, [])
+        merged = {item.event_time: item for item in existing}
+        merged.update({item.event_time: item for item in hourly})
+        self.htf_shadow_hourly_by_symbol[symbol] = sorted(
+            merged.values(), key=lambda item: item.event_time
+        )
+
+    @staticmethod
+    def _interval_duration(interval: str) -> timedelta:
+        durations = {
+            "15m": timedelta(minutes=15),
+            "1h": timedelta(hours=1),
+            "4h": timedelta(hours=4),
+            "1d": timedelta(days=1),
+        }
+        try:
+            return durations[interval]
+        except KeyError as exc:
+            raise ValueError("unsupported interval") from exc
+
+    async def _recover_closed_bar_gap(
+        self, incoming: Candlestick
+    ) -> list[Candlestick]:
+        """Recover a closed-bar gap without pretending it was observed live."""
+        candles = self.candles_by_symbol.get(incoming.symbol, [])
+        if not candles:
+            return []
+        previous = candles[-1]
+        duration = self._interval_duration(incoming.timeframe)
+        distance = incoming.event_time - previous.event_time
+        expected_bars = int(distance / duration) - 1
+        if expected_bars <= 0:
+            return []
+
+        detected_at = datetime.now(timezone.utc)
+        recovered: list[Candlestick] = []
+        error: str | None = None
+        try:
+            fetched = await asyncio.to_thread(
+                fetch_historical_candles,
+                incoming.symbol,
+                incoming.timeframe,
+                limit=min(expected_bars + 2, 1500),
+                now=incoming.available_at,
+            )
+            by_time = {
+                item.event_time: item
+                for item in fetched
+                if previous.event_time < item.event_time < incoming.event_time
+            }
+            expected_time = previous.event_time + duration
+            while expected_time < incoming.event_time:
+                item = by_time.get(expected_time)
+                if item is None:
+                    break
+                recovered.append(item)
+                expected_time += duration
+        except Exception as exc:
+            error = f"{type(exc).__name__}: {exc}"
+
+        recovered_count = len(recovered)
+        status = (
+            CollectionGapStatus.FULLY_RECOVERED
+            if recovered_count == expected_bars
+            else CollectionGapStatus.UNRECOVERED
+            if recovered_count == 0
+            else CollectionGapStatus.PARTIALLY_RECOVERED
+        )
+        gap = CollectionDataGap(
+            symbol=incoming.symbol,
+            timeframe=incoming.timeframe,
+            missing_from=previous.available_at + duration,
+            missing_to=incoming.available_at - duration,
+            detected_at=detected_at,
+            expected_bars=expected_bars,
+            recovered_bars=recovered_count,
+            status=status,
+        )
+        if self.journal:
+            await asyncio.to_thread(self.journal.save_collection_data_gap, gap)
+        self.diagnostics["collector_gaps"] += 1
+        self.diagnostics["collector_gap_expected_bars"] += expected_bars
+        self.diagnostics["collector_gap_recovered_bars"] += recovered_count
+        message = (
+            "Closed-bar collection gap; stage=DATA_RECONCILIATION "
+            f"status={status.value} expected={expected_bars} "
+            f"recovered={recovered_count}"
+        )
+        if error:
+            message += f" error={error}"
+        self.scan_logs.append({
+            "symbol": incoming.symbol,
+            "available_at": detected_at.isoformat(),
+            "level": "WARNING",
+            "message": message,
+        })
+        logger.warning("%s %s", incoming.symbol, message)
+        return recovered
+
     def _update_diagnostics_for_symbol(
         self, symbol: str, candles: list[Candlestick]
     ) -> tuple[list, list, list, list, list]:
@@ -197,6 +569,10 @@ class LiveRunner:
         warmup_symbols = sum(bool(items) for items in self.candles_by_symbol.values())
         previous = self.diagnostics
         self.diagnostics = {
+            "runner_mode": previous.get(
+                "runner_mode",
+                "HTF_SHADOW_ONLY" if self.htf_shadow_only else "LIVE_LEGACY_WITH_HTF_SHADOW",
+            ),
             "closed_candles": warmup_candles,
             "symbols_with_data": warmup_symbols,
             "swings": sum(item["swings"] for item in self._diagnostics_by_symbol.values()),
@@ -209,11 +585,30 @@ class LiveRunner:
             "raw_candidates": previous.get("raw_candidates", 0),
             "rr_rejected": previous.get("rr_rejected", 0),
             "stop_rejected": previous.get("stop_rejected", 0),
+            "cost_rejected": previous.get("cost_rejected", 0),
             "duplicate_suppressed": previous.get("duplicate_suppressed", 0),
             "stale_suppressed": previous.get("stale_suppressed", 0),
             "htf_filtered": previous.get("htf_filtered", 0),
             "telegram_sent": previous.get("telegram_sent", 0),
             "telegram_failed": previous.get("telegram_failed", 0),
+            "telegram_uncertain": previous.get("telegram_uncertain", 0),
+            "shadow_exit_plans": previous.get("shadow_exit_plans", 0),
+            "shadow_exit_plan_failures": previous.get("shadow_exit_plan_failures", 0),
+            "shadow_delivery_assessments": previous.get("shadow_delivery_assessments", 0),
+            "shadow_delivery_failures": previous.get("shadow_delivery_failures", 0),
+            "htf_shadow_armed": previous.get("htf_shadow_armed", 0),
+            "htf_shadow_confirmed": previous.get("htf_shadow_confirmed", 0),
+            "htf_shadow_terminal": previous.get("htf_shadow_terminal", 0),
+            "htf_shadow_failures": previous.get("htf_shadow_failures", 0),
+            "htf_quote_actionable": previous.get("htf_quote_actionable", 0),
+            "htf_quote_missed": previous.get("htf_quote_missed", 0),
+            "htf_quote_invalidated": previous.get("htf_quote_invalidated", 0),
+            "htf_quote_expired": previous.get("htf_quote_expired", 0),
+            "htf_quote_failures": previous.get("htf_quote_failures", 0),
+            "htf_shadow_trades_opened": previous.get("htf_shadow_trades_opened", 0),
+            "htf_shadow_trades_closed": previous.get("htf_shadow_trades_closed", 0),
+            "htf_shadow_trade_ambiguities": previous.get("htf_shadow_trade_ambiguities", 0),
+            "htf_shadow_trade_failures": previous.get("htf_shadow_trade_failures", 0),
             "last_detection_latency_ms": previous.get("last_detection_latency_ms", 0.0),
             "last_delivery_latency_ms": previous.get("last_delivery_latency_ms", 0.0),
         }
@@ -228,9 +623,12 @@ class LiveRunner:
         if not signals:
             return []
         try:
-            htf_candles = self.aggregator.aggregate_candles(
-                candles, self.htf_interval
-            )
+            try:
+                htf_candles = self.aggregator.aggregate_candles(
+                    candles, self.htf_interval
+                )
+            except ValueError:
+                htf_candles = []
         except ValueError:
             htf_candles = []
         htf_swings = self.swing_detector.detect_swings(htf_candles)
@@ -308,13 +706,677 @@ class LiveRunner:
             "fvg_status": fvg.status.value if fvg else None,
         }
 
+    def _record_shadow_exit_plan(
+        self,
+        signal,
+        signal_id: str,
+        *,
+        candles: list[Candlestick],
+        swings: list,
+        fvgs: list,
+    ) -> None:
+        """Record target research without participating in live authority."""
+        try:
+            pools = self.pool_lifecycle.update_pool_states(
+                self.pool_detector.detect_pools(swings, as_of=signal.created_at),
+                candles,
+                as_of=signal.created_at,
+            )
+            htf_candles = self.aggregator.aggregate_candles(
+                candles, self.htf_interval
+            )
+            htf_swings = self.swing_detector.detect_swings(htf_candles)
+            shadow_plan = self.target_selector.select(
+                signal,
+                swings=swings,
+                pools=pools,
+                fvgs=fvgs,
+                htf_swings=htf_swings,
+                as_of=signal.created_at,
+            )
+            key = self._signal_key(signal)
+            self.shadow_exit_plans[key] = shadow_plan
+            self.diagnostics["shadow_exit_plans"] += 1
+            persisted = None
+            if self.journal:
+                _plan_id, persisted = self.journal.save_shadow_exit_plan(
+                    signal_id, shadow_plan
+                )
+            targets = ",".join(
+                f"{target.target_type.value}@{target.price:.8f}"
+                for target in shadow_plan.targets
+            )
+            persistence = (
+                "inserted" if persisted else "already_present"
+                if persisted is not None else "memory_only"
+            )
+            self.scan_logs.append({
+                "symbol": signal.symbol,
+                "available_at": signal.created_at.isoformat(),
+                "level": "INFO",
+                "message": (
+                    "Shadow exit plan recorded; stage=TARGET_RESEARCH "
+                    f"policy={shadow_plan.policy.value} "
+                    f"persistence={persistence} targets={targets}"
+                ),
+            })
+        except Exception as exc:
+            self.diagnostics["shadow_exit_plan_failures"] += 1
+            self.scan_logs.append({
+                "symbol": signal.symbol,
+                "available_at": signal.created_at.isoformat(),
+                "level": "WARNING",
+                "message": (
+                    "Shadow exit plan unavailable; stage=TARGET_RESEARCH "
+                    f"reason=SHADOW_PLAN_ERROR error={type(exc).__name__}"
+                ),
+            })
+            logger.warning(
+                "Shadow exit plan failed without affecting %s: %s",
+                signal.symbol,
+                exc,
+            )
+
+    async def _capture_shadow_delivery_assessment(
+        self,
+        signal,
+        signal_id: str,
+        dispatch_started_at: datetime,
+    ) -> None:
+        """Observe dispatch freshness without changing notification authority."""
+        quote_started = perf_counter()
+        try:
+            current_price = await asyncio.to_thread(
+                self.quote_fetcher, signal.symbol
+            )
+            quote_latency_ms = (perf_counter() - quote_started) * 1000.0
+            evaluated_at = datetime.now(timezone.utc)
+            assessment = self.delivery_shadow_policy.assess(
+                signal,
+                list(self.candles_by_symbol.get(signal.symbol, ())),
+                current_price=current_price,
+                evaluated_at=evaluated_at,
+            )
+            self.shadow_delivery_assessments[self._signal_key(signal)] = assessment
+            self.diagnostics["shadow_delivery_assessments"] = int(
+                self.diagnostics.get("shadow_delivery_assessments", 0)
+            ) + 1
+            detection_latency_ms = max(
+                0.0,
+                (dispatch_started_at - signal.created_at).total_seconds() * 1000.0,
+            )
+            if self.journal:
+                await asyncio.to_thread(
+                    self.journal.save_shadow_delivery_assessment,
+                    signal_id,
+                    signal,
+                    assessment,
+                    dispatch_started_at=dispatch_started_at,
+                    detection_latency_ms=detection_latency_ms,
+                    quote_latency_ms=quote_latency_ms,
+                )
+            self.scan_logs.append({
+                "symbol": signal.symbol,
+                "available_at": evaluated_at.isoformat(),
+                "level": "INFO",
+                "message": (
+                    "Shadow delivery assessed; stage=DELIVERY_RESEARCH "
+                    f"lifecycle={assessment.stage.value} "
+                    f"reason={assessment.reason_code.value} "
+                    f"distance_r={assessment.entry_distance_r:.4f} "
+                    f"quote_latency_ms={quote_latency_ms:.1f} "
+                    f"policy={assessment.policy_version}"
+                ),
+            })
+        except Exception as exc:
+            self.diagnostics["shadow_delivery_failures"] = int(
+                self.diagnostics.get("shadow_delivery_failures", 0)
+            ) + 1
+            self.scan_logs.append({
+                "symbol": signal.symbol,
+                "available_at": datetime.now(timezone.utc).isoformat(),
+                "level": "WARNING",
+                "message": (
+                    "Shadow delivery unavailable; stage=DELIVERY_RESEARCH "
+                    f"reason=SHADOW_ASSESSMENT_ERROR error={type(exc).__name__}"
+                ),
+            })
+            logger.warning(
+                "Shadow delivery assessment failed without affecting %s: %s",
+                signal.symbol,
+                exc,
+            )
+
+    def _save_htf_shadow_event(
+        self,
+        base_signal,
+        *,
+        event_type: str,
+        reason_code: str | None,
+        decision_time: datetime,
+        confirmed_signal=None,
+        recovery_mode: bool = False,
+    ) -> None:
+        if self.journal:
+            self.journal.save_htf_shadow_event(
+                base_signal,
+                event_type=event_type,
+                reason_code=reason_code,
+                decision_time=decision_time,
+                policy_version="exp0022-prospective-shadow-v1",
+                confirmed_signal=confirmed_signal,
+            )
+        self.scan_logs.append({
+            "symbol": base_signal.symbol,
+            "available_at": decision_time.isoformat(),
+            "level": "INFO",
+            "message": (
+                "HTF prospective shadow event; stage=HTF_SHADOW "
+                f"event={event_type} reason={reason_code or 'NONE'} "
+                f"collection={'RECOVERED' if recovery_mode else 'LIVE'} "
+                "policy=exp0022-prospective-shadow-v1"
+            ),
+        })
+
+    async def _capture_htf_confirmation_quote(
+        self,
+        base_signal,
+        confirmed_signal,
+    ) -> None:
+        quote_started = perf_counter()
+        try:
+            quote_task = asyncio.create_task(asyncio.to_thread(
+                self.quote_fetcher, confirmed_signal.symbol
+            ))
+            l1_task = (
+                asyncio.create_task(asyncio.to_thread(
+                    self.l1_snapshot_fetcher, confirmed_signal.symbol
+                ))
+                if self.l1_snapshot_fetcher is not None else None
+            )
+            current_price = await quote_task
+            quote_latency_ms = (perf_counter() - quote_started) * 1000.0
+            assessment = self.htf_market_delivery_policy.assess(
+                base_signal_id=trade_signal_id(base_signal),
+                signal=confirmed_signal,
+                current_price=current_price,
+                evaluated_at=datetime.now(timezone.utc),
+                quote_latency_ms=quote_latency_ms,
+            )
+            depth_task = (
+                asyncio.create_task(asyncio.to_thread(
+                    self.depth_snapshot_fetcher, confirmed_signal.symbol
+                ))
+                if self.depth_snapshot_fetcher is not None else None
+            )
+            l1_snapshot = None
+            if l1_task is not None:
+                try:
+                    l1_snapshot = await l1_task
+                except Exception as exc:
+                    self.diagnostics["htf_l1_failures"] += 1
+                    logger.warning(
+                        "HTF L1 telemetry failed without affecting %s: %s",
+                        confirmed_signal.symbol, exc,
+                    )
+            depth_snapshot = None
+            depth_estimates = ()
+            if depth_task is not None:
+                try:
+                    depth_snapshot = await depth_task
+                    depth_estimates = tuple(
+                        depth_snapshot.estimate(side, notional)
+                        for notional in self.depth_reference_notionals
+                        for side in (SignalSide.BUY, SignalSide.SELL)
+                    )
+                except Exception as exc:
+                    self.diagnostics["htf_depth_failures"] += 1
+                    logger.warning(
+                        "HTF depth telemetry failed without affecting %s: %s",
+                        confirmed_signal.symbol, exc,
+                    )
+            self.htf_quote_assessments[assessment.confirmation_signal_id] = assessment
+            counter = {
+                "ACTIONABLE": "htf_quote_actionable",
+                "MISSED": "htf_quote_missed",
+                "INVALIDATED": "htf_quote_invalidated",
+                "EXPIRED": "htf_quote_expired",
+            }[assessment.stage.value]
+            self.diagnostics[counter] += 1
+            plan = None
+            paper_events = ()
+            portfolio_decision = None
+            scheduling_decisions = ()
+            if assessment.stage is OpportunityStage.ACTIONABLE:
+                plan = HTFShadowTradePlan(
+                    trade_id=(
+                        f"{assessment.confirmation_signal_id}:"
+                        f"{assessment.policy_version}"
+                    ),
+                    base_signal_id=assessment.base_signal_id,
+                    confirmation_signal_id=assessment.confirmation_signal_id,
+                    symbol=confirmed_signal.symbol,
+                    side=confirmed_signal.side,
+                    entry_price=assessment.current_price,
+                    stop_loss=confirmed_signal.stop_loss,
+                    take_profit=confirmed_signal.take_profit,
+                    opened_at=assessment.evaluated_at,
+                    commission_rate=self.htf_shadow_commission_rate,
+                    policy_version="exp0022-prospective-outcome-v1",
+                )
+                if self.scheduling_enabled:
+                    try:
+                        scheduling_decisions = tuple(
+                            self.scheduling_policy.evaluate(
+                                plan, estimate, decision_at=depth_snapshot.captured_at
+                            )
+                            for estimate in depth_estimates
+                            if estimate.side is plan.side
+                        )
+                        scheduling_counters = {
+                            "DIRECT_MARKET": "scheduling_direct_market",
+                            "TWAP_CANDIDATE": "scheduling_twap_candidate",
+                            "VETO_INSUFFICIENT_DEPTH": "scheduling_depth_veto",
+                        }
+                        for decision in scheduling_decisions:
+                            self.diagnostics[
+                                scheduling_counters[decision.verdict.value]
+                            ] += 1
+                    except Exception as exc:
+                        self.diagnostics["scheduling_failures"] += 1
+                        logger.warning(
+                            "Large-order scheduling assessment failed for %s: %s",
+                            confirmed_signal.symbol, exc,
+                        )
+            assessment_inserted = True
+            plan_inserted = plan is not None
+            async with self._portfolio_decision_lock:
+                if plan is not None:
+                    try:
+                        exposures = (
+                            await asyncio.to_thread(
+                                self.journal.open_portfolio_exposures
+                            )
+                            if self.journal else ()
+                        )
+                        portfolio_decision = self.portfolio_risk_policy.evaluate(
+                            plan, exposures, decision_at=assessment.evaluated_at
+                        )
+                        counter = (
+                            "portfolio_risk_approved"
+                            if portfolio_decision.verdict is PortfolioRiskVerdict.APPROVE
+                            else "portfolio_risk_vetoed"
+                        )
+                        self.diagnostics[counter] += 1
+                        if (
+                            self.paper_execution_enabled
+                            and portfolio_decision.verdict is PortfolioRiskVerdict.APPROVE
+                        ):
+                            terminal_at = (
+                                depth_snapshot.captured_at
+                                if depth_snapshot is not None
+                                else datetime.now(timezone.utc)
+                            )
+                            paper_events = tuple(
+                                event
+                                for notional in self.depth_reference_notionals
+                                for event in self.paper_execution.simulate(
+                                    plan, notional,
+                                    created_at=assessment.evaluated_at,
+                                    terminal_at=terminal_at,
+                                    depth=depth_snapshot,
+                                )
+                            )
+                    except Exception as exc:
+                        self.diagnostics["portfolio_risk_failures"] += 1
+                        logger.warning(
+                            "Portfolio shadow decision failed closed for %s: %s",
+                            confirmed_signal.symbol, exc,
+                        )
+                if self.journal:
+                    assessment_inserted, plan_inserted = await asyncio.to_thread(
+                        self.journal.save_htf_shadow_delivery_bundle,
+                        confirmed_signal.symbol,
+                        assessment,
+                        plan,
+                        l1_snapshot,
+                        depth_snapshot,
+                        depth_estimates,
+                        paper_events,
+                        portfolio_decision,
+                        scheduling_decisions,
+                    )
+            if l1_snapshot is not None:
+                self.diagnostics["htf_l1_snapshots"] += 1
+            if depth_snapshot is not None:
+                self.diagnostics["htf_depth_snapshots"] += 1
+            self.diagnostics["paper_order_events"] += len(paper_events)
+            if plan is not None:
+                self.htf_shadow_positions[plan.trade_id] = (plan, 0.0, 0.0)
+                if plan_inserted:
+                    self.diagnostics["htf_shadow_trades_opened"] += 1
+            self.scan_logs.append({
+                "symbol": confirmed_signal.symbol,
+                "available_at": assessment.evaluated_at.isoformat(),
+                "level": "INFO",
+                "message": (
+                    "HTF confirmation quote assessed; stage=HTF_MARKET_DELIVERY "
+                    f"lifecycle={assessment.stage.value} "
+                    f"reason={assessment.reason_code.value} "
+                    f"drift_r={assessment.adverse_entry_drift_r:.4f} "
+                    f"live_rr={assessment.live_rr:.4f} "
+                    f"age_ms={assessment.confirmation_age_ms:.1f} "
+                    f"quote_latency_ms={assessment.quote_latency_ms:.1f}"
+                    + (
+                        f" spread_bps={l1_snapshot.spread_bps:.4f} "
+                        f"funding={l1_snapshot.funding_rate:.8f}"
+                        if l1_snapshot is not None else " l1=UNAVAILABLE"
+                    )
+                    + (
+                        f" depth_levels={depth_snapshot.requested_limit}"
+                        if depth_snapshot is not None else " depth=UNAVAILABLE"
+                    )
+                    + (
+                        f" portfolio={portfolio_decision.verdict.value}"
+                        f" portfolio_reason={portfolio_decision.reason_code.value}"
+                        if portfolio_decision is not None
+                        else " portfolio=UNAVAILABLE"
+                    )
+                    + f" scheduling_decisions={len(scheduling_decisions)}"
+                ),
+            })
+        except Exception as exc:
+            self.diagnostics["htf_quote_failures"] += 1
+            self.scan_logs.append({
+                "symbol": confirmed_signal.symbol,
+                "available_at": datetime.now(timezone.utc).isoformat(),
+                "level": "WARNING",
+                "message": (
+                    "HTF confirmation quote unavailable; "
+                    f"stage=HTF_MARKET_DELIVERY reason=QUOTE_ERROR "
+                    f"error={type(exc).__name__}"
+                ),
+            })
+            logger.warning(
+                "HTF confirmation quote failed without affecting %s: %s",
+                confirmed_signal.symbol,
+                exc,
+            )
+
+    def _schedule_htf_confirmation_quote(self, base_signal, confirmed_signal) -> None:
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            return
+        task = loop.create_task(
+            self._capture_htf_confirmation_quote(base_signal, confirmed_signal)
+        )
+        self._htf_quote_tasks.add(task)
+        task.add_done_callback(self._htf_quote_tasks.discard)
+
+    def _restore_htf_shadow_positions(self) -> None:
+        if self._htf_shadow_positions_restored:
+            return
+        self._htf_shadow_positions_restored = True
+        if not self.journal:
+            return
+        for row in self.journal.open_htf_shadow_trade_states():
+            plan = HTFShadowTradePlan(
+                trade_id=row["id"],
+                base_signal_id=row["base_signal_id"],
+                confirmation_signal_id=row["confirmation_signal_id"],
+                symbol=row["symbol"],
+                side=SignalSide(row["side"]),
+                entry_price=float(row["entry_price"]),
+                stop_loss=float(row["stop_loss"]),
+                take_profit=float(row["take_profit"]),
+                opened_at=datetime.fromisoformat(row["opened_at"]),
+                commission_rate=float(row["commission_rate"]),
+                policy_version=row["policy_version"],
+            )
+            self.htf_shadow_positions[plan.trade_id] = (
+                plan,
+                float(row["current_mfe_r"]),
+                float(row["current_mae_r"]),
+            )
+
+    def _advance_htf_shadow_positions(self, candle: Candlestick) -> None:
+        self._restore_htf_shadow_positions()
+        for trade_id, (plan, prior_mfe, prior_mae) in list(
+            self.htf_shadow_positions.items()
+        ):
+            if plan.symbol != candle.symbol or candle.available_at <= plan.opened_at:
+                continue
+            try:
+                observation = self.htf_shadow_trade_observer.observe(
+                    plan,
+                    candle,
+                    prior_mfe_r=prior_mfe,
+                    prior_mae_r=prior_mae,
+                )
+                if self.journal:
+                    self.journal.save_htf_shadow_trade_observation(observation)
+                if observation.outcome is ShadowTradeOutcome.OPEN:
+                    self.htf_shadow_positions[trade_id] = (
+                        plan,
+                        observation.mfe_r,
+                        observation.mae_r,
+                    )
+                    continue
+                self.htf_shadow_positions.pop(trade_id, None)
+                self._record_htf_cost_stress(plan, observation)
+                self.diagnostics["htf_shadow_trades_closed"] += 1
+                if observation.outcome is ShadowTradeOutcome.SAME_BAR_STOP_TARGET_AMBIGUITY:
+                    self.diagnostics["htf_shadow_trade_ambiguities"] += 1
+                self.scan_logs.append({
+                    "symbol": plan.symbol,
+                    "available_at": observation.observed_at.isoformat(),
+                    "level": "INFO",
+                    "message": (
+                        "HTF shadow trade closed; stage=PROSPECTIVE_OUTCOME "
+                        f"outcome={observation.outcome.value} "
+                        f"net_r={observation.net_r:.4f} "
+                        f"mfe_r={observation.mfe_r:.4f} "
+                        f"mae_r={observation.mae_r:.4f}"
+                    ),
+                })
+            except Exception as exc:
+                self.diagnostics["htf_shadow_trade_failures"] += 1
+                logger.warning(
+                    "HTF shadow trade observation failed without affecting %s: %s",
+                    plan.symbol,
+                    exc,
+                )
+
+    def _record_htf_cost_stress(self, plan, observation) -> None:
+        if not self.journal:
+            return
+        try:
+            rows = self.journal.htf_cost_stress_context_rows(plan.trade_id)
+            if not rows:
+                self.diagnostics["htf_cost_stress_failures"] += 1
+                return
+            for row in rows:
+                context = CostStressContext(
+                    reference_notional=float(row["requested_quote_notional"]),
+                    spread_bps=float(row["spread_bps"]),
+                    entry_slippage_bps=float(row["entry_slippage_bps"]),
+                    exit_slippage_bps=float(row["exit_slippage_bps"]),
+                    visible_fill_fraction=float(row["visible_fill_fraction"]),
+                    funding_rate=float(row["funding_rate"]),
+                    next_funding_at=datetime.fromisoformat(row["next_funding_at"]),
+                )
+                for multiplier in self.htf_cost_stress_multipliers:
+                    result = self.htf_cost_stress_engine.project(
+                        plan, observation, context, multiplier
+                    )
+                    _result_id, inserted = self.journal.save_htf_cost_stress_result(
+                        result
+                    )
+                    if inserted:
+                        self.diagnostics["htf_cost_stress_rows"] += 1
+        except Exception as exc:
+            self.diagnostics["htf_cost_stress_failures"] += 1
+            logger.warning(
+                "HTF cost stress failed without affecting %s: %s", plan.symbol, exc
+            )
+
+    def _reconcile_htf_cost_stress(self) -> None:
+        if not self.journal:
+            return
+        for row in self.journal.closed_htf_shadow_trade_states():
+            plan = HTFShadowTradePlan(
+                trade_id=row["id"], base_signal_id=row["base_signal_id"],
+                confirmation_signal_id=row["confirmation_signal_id"],
+                symbol=row["symbol"], side=SignalSide(row["side"]),
+                entry_price=float(row["entry_price"]),
+                stop_loss=float(row["stop_loss"]),
+                take_profit=float(row["take_profit"]),
+                opened_at=datetime.fromisoformat(row["opened_at"]),
+                commission_rate=float(row["commission_rate"]),
+                policy_version=row["policy_version"],
+            )
+            observation = HTFShadowTradeObservation(
+                trade_id=plan.trade_id,
+                observed_at=datetime.fromisoformat(row["terminal_observed_at"]),
+                outcome=ShadowTradeOutcome(row["terminal_outcome"]),
+                mfe_r=float(row["terminal_mfe_r"]),
+                mae_r=float(row["terminal_mae_r"]),
+                gross_r=float(row["terminal_gross_r"]),
+                fees_r=float(row["terminal_fees_r"]),
+                net_r=float(row["terminal_net_r"]),
+            )
+            self._record_htf_cost_stress(plan, observation)
+
+    def _update_htf_prospective_shadow(
+        self, candle: Candlestick, *, recovery_mode: bool = False
+    ) -> None:
+        """Advance the frozen HTF model without notification or trade authority."""
+        try:
+            if candle.symbol not in self.htf_shadow_symbols:
+                return
+            source = list(self.candles_by_symbol.get(candle.symbol, ()))
+            self._merge_htf_shadow_source(candle.symbol, source)
+            hourly = self.htf_shadow_hourly_by_symbol.get(candle.symbol, [])
+            if not hourly or hourly[-1].available_at != candle.available_at:
+                return
+            self._advance_htf_shadow_positions(hourly[-1])
+            daily = self.aggregator.aggregate_candles(hourly, "1d")
+            four_hour = self.aggregator.aggregate_candles(hourly, "4h")
+            if not daily or not four_hour:
+                return
+            signals = self.htf_shadow_strategy.generate_signals(
+                daily, four_hour, hourly
+            )
+            active_ids = (
+                self.journal.active_htf_shadow_base_ids()
+                if self.journal else set()
+            )
+            evaluated_at = hourly[-1].available_at
+            for signal in signals:
+                signal_id = trade_signal_id(signal)
+                if signal_id in self._htf_shadow_seen:
+                    continue
+                is_new = signal.created_at == evaluated_at
+                is_restorable = signal_id in active_ids
+                if not is_new and not is_restorable:
+                    continue
+                self._htf_shadow_seen.add(signal_id)
+                if is_restorable:
+                    self.htf_shadow_armed[signal_id] = signal
+                    continue
+                economics = self.htf_shadow_economics.evaluate(signal)
+                if not economics.approved:
+                    self._save_htf_shadow_event(
+                        signal,
+                        event_type="BASE_COST_REJECTED",
+                        reason_code=economics.reason_code,
+                        decision_time=evaluated_at,
+                        recovery_mode=recovery_mode,
+                    )
+                    self.diagnostics["htf_shadow_terminal"] += 1
+                    continue
+                self.htf_shadow_armed[signal_id] = signal
+                self._save_htf_shadow_event(
+                    signal,
+                    event_type="ARMED",
+                    reason_code="STRONG_RECLAIM_COST_APPROVED",
+                    decision_time=evaluated_at,
+                    recovery_mode=recovery_mode,
+                )
+                self.diagnostics["htf_shadow_armed"] += 1
+
+            pending = {
+                EntryConfirmationStatus.PENDING_UNTOUCHED,
+                EntryConfirmationStatus.PENDING_AFTER_TOUCH,
+            }
+            for signal_id, signal in list(self.htf_shadow_armed.items()):
+                result = self.htf_shadow_confirmer.confirm(
+                    signal,
+                    hourly,
+                    evaluated_at=evaluated_at,
+                )
+                if result.status in pending:
+                    continue
+                event_type = result.status.value
+                reason_code = result.status.value
+                confirmed = result.confirmed_signal
+                if result.status is EntryConfirmationStatus.CONFIRMED:
+                    economics = self.htf_shadow_economics.evaluate(confirmed)
+                    if not economics.approved:
+                        event_type = "CONFIRMATION_COST_REJECTED"
+                        reason_code = economics.reason_code
+                        confirmed = None
+                    else:
+                        self.diagnostics["htf_shadow_confirmed"] += 1
+                self._save_htf_shadow_event(
+                    signal,
+                    event_type=event_type,
+                    reason_code=reason_code,
+                    decision_time=result.decision_time,
+                    confirmed_signal=confirmed,
+                    recovery_mode=recovery_mode,
+                )
+                if confirmed is not None and not recovery_mode:
+                    self._schedule_htf_confirmation_quote(signal, confirmed)
+                self.htf_shadow_armed.pop(signal_id, None)
+                self.diagnostics["htf_shadow_terminal"] += 1
+        except Exception as exc:
+            self.diagnostics["htf_shadow_failures"] = int(
+                self.diagnostics.get("htf_shadow_failures", 0)
+            ) + 1
+            self.scan_logs.append({
+                "symbol": candle.symbol,
+                "available_at": candle.available_at.isoformat(),
+                "level": "WARNING",
+                "message": (
+                    "HTF prospective shadow unavailable; stage=HTF_SHADOW "
+                    f"reason=PIPELINE_ERROR error={type(exc).__name__}"
+                ),
+            })
+            logger.warning(
+                "HTF prospective shadow failed without affecting %s: %s",
+                candle.symbol,
+                exc,
+            )
+
     async def _deliver_notification(self, signal, signal_id: str) -> bool:
         delivery_started = perf_counter()
+        dispatch_started_at = datetime.now(timezone.utc)
         # At-most-once delivery: after a POST leaves this process, a timeout
         # cannot tell us whether Telegram accepted it. Retrying that ambiguous
         # request creates duplicate messages, so uncertain results are surfaced
         # for audit/manual action and are never re-dispatched automatically.
-        sent = await asyncio.to_thread(self.notifier.send_signal, signal)
+        notification_task = asyncio.create_task(
+            asyncio.to_thread(self.notifier.send_signal, signal)
+        )
+        shadow_task = asyncio.create_task(
+            self._capture_shadow_delivery_assessment(
+                signal, signal_id, dispatch_started_at
+            )
+        )
+        sent = await notification_task
+        await shadow_task
         error = getattr(self.notifier, "last_error", None)
         outcome = "SENT" if sent else getattr(self.notifier, "last_outcome", "FAILED")
         if outcome not in {"SENT", "FAILED", "UNCERTAIN"}:
@@ -383,8 +1445,26 @@ class LiveRunner:
     async def run(self) -> None:
         self.running = True
         try:
-            for signal, signal_id in self.startup_notifications:
-                self._schedule_notification(signal, signal_id)
+            if self.journal:
+                issues = await asyncio.to_thread(
+                    self.journal.htf_shadow_reconciliation_issues
+                )
+                self.diagnostics["htf_reconciliation_issues"] = len(issues)
+                for issue in issues:
+                    self.scan_logs.append({
+                        "symbol": "SYSTEM",
+                        "available_at": issue["evaluated_at"],
+                        "level": "WARNING",
+                        "message": (
+                            "HTF shadow reconciliation gap; "
+                            f"stage=RECONCILIATION reason={issue['reason_code']} "
+                            f"confirmation={issue['confirmation_signal_id']}"
+                        ),
+                    })
+                await asyncio.to_thread(self._reconcile_htf_cost_stress)
+            if not self.htf_shadow_only:
+                for signal, signal_id in self.startup_notifications:
+                    self._schedule_notification(signal, signal_id)
             self.startup_notifications.clear()
             if not self.candles_by_symbol:
                 await self.warm_up()
@@ -392,19 +1472,47 @@ class LiveRunner:
                 candles = self.candles_by_symbol.setdefault(candle.symbol, [])
                 if candles and candle.event_time <= candles[-1].event_time:
                     continue
+                recovered = await self._recover_closed_bar_gap(candle)
+                for recovered_candle in recovered:
+                    candles.append(recovered_candle)
+                    candles[:] = candles[-500:]
+                    self.last_scan_at = recovered_candle.available_at
+                    self._update_htf_prospective_shadow(
+                        recovered_candle, recovery_mode=True
+                    )
                 candles.append(candle)
                 candles[:] = candles[-500:]
                 self.last_scan_at = candle.available_at
-                if self.outcome_checker:
+                if self.outcome_checker and not self.htf_shadow_only:
                     self.outcome_checker.process_candle(candle)
                 logger.info(
                     "Candle closed. Scanning %d symbols...",
                     len(self.streamer.symbols),
                 )
                 self.scan_logs.append({"symbol": candle.symbol, "available_at": candle.available_at.isoformat(), "level": "INFO", "message": "Candle closed"})
+                if self.htf_shadow_only:
+                    self._update_htf_prospective_shadow(candle)
+                    self.diagnostics["closed_candles"] = sum(
+                        len(items) for items in self.candles_by_symbol.values()
+                    )
+                    self.diagnostics["symbols_with_data"] = sum(
+                        bool(items) for items in self.candles_by_symbol.values()
+                    )
+                    self.scan_logs.append({
+                        "symbol": candle.symbol,
+                        "available_at": candle.available_at.isoformat(),
+                        "level": "INFO",
+                        "message": (
+                            "HTF shadow-only scan complete; legacy_strategy=false "
+                            "telegram=false execution=false"
+                        ),
+                    })
+                    self.scan_logs[:] = self.scan_logs[-1000:]
+                    continue
                 swings, breaks, sweeps, fvgs, obs = self._update_diagnostics_for_symbol(
                     candle.symbol, candles
                 )
+                self._update_htf_prospective_shadow(candle)
                 mss_count = sum(event.break_type.value == "MSS" for event in breaks)
                 if sweeps and sweeps[-1].confirmed_at == candle.available_at:
                     latest_sweep = sweeps[-1]
@@ -448,7 +1556,23 @@ class LiveRunner:
                         candidate, self.price_steps.get(candidate.symbol)
                     )
                     if decision.approved:
-                        risk_approved.append(candidate)
+                        cost_decision = self.cost_guard.evaluate(candidate)
+                        if cost_decision.approved:
+                            risk_approved.append(candidate)
+                            continue
+                        self.diagnostics["cost_rejected"] += 1
+                        self.scan_logs.append({
+                            "symbol": candidate.symbol,
+                            "available_at": candidate.created_at.isoformat(),
+                            "level": "INFO",
+                            "message": (
+                                "Risk veto; stage=EXECUTION_COST_FEASIBILITY "
+                                f"reason={cost_decision.reason_code} "
+                                f"stop_cost_r={cost_decision.estimated_stop_cost_r} "
+                                f"net_reward_r={cost_decision.net_reward_r} "
+                                f"policy={cost_decision.policy_version}"
+                            ),
+                        })
                         continue
                     self.diagnostics["stop_rejected"] += 1
                     self.scan_logs.append({
@@ -492,6 +1616,13 @@ class LiveRunner:
                                 "level": "INFO",
                                 "message": "Duplicate setup suppressed; existing journal claim retained",
                             })
+                            self._record_shadow_exit_plan(
+                                signal,
+                                signal_id,
+                                candles=candles,
+                                swings=swings,
+                                fvgs=fvgs,
+                            )
                             continue
                     self.signal_history.append(signal)
                     self.signal_history[:] = self.signal_history[-500:]
@@ -510,6 +1641,13 @@ class LiveRunner:
                     # before non-critical logging and dashboard bookkeeping.
                     self._schedule_notification(signal, signal_id)
                     await asyncio.sleep(0)
+                    self._record_shadow_exit_plan(
+                        signal,
+                        signal_id,
+                        candles=candles,
+                        swings=swings,
+                        fvgs=fvgs,
+                    )
                     logger.info(
                         "[SIGNAL FOUND] %s %s entry=%.8f rr=%.2f",
                         signal.symbol,
@@ -532,6 +1670,10 @@ class LiveRunner:
                 if self.journal:
                     self.metrics = self.journal.metrics()
         finally:
+            if self._htf_quote_tasks:
+                await asyncio.gather(
+                    *tuple(self._htf_quote_tasks), return_exceptions=True
+                )
             self.running = False
 
 
@@ -547,9 +1689,24 @@ def main() -> None:
     parser.add_argument("--interval", default="1h", choices=["15m", "1h", "4h", "1d"])
     parser.add_argument("--min-rr", type=float, default=1.5)
     parser.add_argument("--min-stop-ticks", type=float, default=3.0)
+    parser.add_argument("--assumed-commission-rate", type=float, default=0.0004)
+    parser.add_argument("--assumed-slippage-pct", type=float, default=0.0)
+    parser.add_argument("--max-stop-cost-r", type=float, default=1.0)
+    parser.add_argument("--min-net-reward-r", type=float, default=1.0)
     parser.add_argument("--risk-pct", type=float, default=0.005)
     parser.add_argument("--htf-interval", choices=["1h", "4h", "1d"], default="1h")
     parser.add_argument("--require-htf-alignment", action="store_true")
+    parser.add_argument("--delivery-shadow-max-entry-distance-r", type=float, default=0.25)
+    parser.add_argument("--delivery-shadow-validity-hours", type=float, default=24.0)
+    parser.add_argument(
+        "--htf-shadow-config",
+        default="configs/execution/exp0022_delivery_shadow_v1.json",
+    )
+    parser.add_argument(
+        "--htf-shadow-only",
+        action="store_true",
+        help="Run only the frozen HTF research collector; disable legacy signals and Telegram",
+    )
     args = parser.parse_args()
     if args.top_volume is not None:
         if args.top_volume < 0:
@@ -564,28 +1721,145 @@ def main() -> None:
         ]
     else:
         symbols = [args.symbol]
-    journal = SQLiteTradeJournal()
+    config_path = Path(args.htf_shadow_config)
+    shadow_config = json.loads(config_path.read_text(encoding="utf-8"))
+    if shadow_config.get("policy_version") != "exp0022-delivery-shadow-v1":
+        parser.error("--htf-shadow-config has an unsupported policy_version")
+    htf_shadow_config = shadow_config.get("htf_model")
+    if not isinstance(htf_shadow_config, dict):
+        parser.error("--htf-shadow-config must contain an htf_model object")
+    configured_symbols = tuple(
+        str(symbol).strip().upper()
+        for symbol in htf_shadow_config.get("universe_symbols", ())
+    )
+    if args.htf_shadow_only and tuple(symbols) != configured_symbols:
+        parser.error(
+            "HTF_SHADOW_ONLY runtime symbols must exactly match the preregistered "
+            "config universe and order"
+        )
+    market_delivery_config = shadow_config.get("market_delivery")
+    if not isinstance(market_delivery_config, dict):
+        parser.error("--htf-shadow-config must contain a market_delivery object")
+    l1_config = shadow_config.get("l1_telemetry", {})
+    if not isinstance(l1_config, dict):
+        parser.error("--htf-shadow-config l1_telemetry must be an object")
+    if l1_config.get("enabled", False) and l1_config.get("schema_version") != 1:
+        parser.error("unsupported L1 telemetry schema_version")
+    depth_config = shadow_config.get("depth_telemetry", {})
+    if not isinstance(depth_config, dict):
+        parser.error("--htf-shadow-config depth_telemetry must be an object")
+    depth_limit = int(depth_config.get("limit", 20))
+    if depth_config.get("enabled", False) and depth_limit not in {5, 10, 20}:
+        parser.error("depth telemetry limit must be 5, 10, or 20")
+    depth_notionals = tuple(
+        float(value) for value in depth_config.get("reference_notionals_usdt", ())
+    )
+    if depth_config.get("enabled", False) and (
+        not depth_notionals or any(value <= 0 for value in depth_notionals)
+    ):
+        parser.error("depth reference notionals must be positive")
+    cost_stress_config = shadow_config.get("cost_stress", {})
+    if not isinstance(cost_stress_config, dict):
+        parser.error("--htf-shadow-config cost_stress must be an object")
+    cost_stress_multipliers = tuple(
+        int(value) for value in cost_stress_config.get("multipliers", (1, 2, 3))
+    )
+    if cost_stress_config.get("enabled", False) and cost_stress_multipliers != (1, 2, 3):
+        parser.error("cost stress multipliers must be [1, 2, 3]")
+    funding_interval_hours = float(
+        cost_stress_config.get("funding_interval_hours", 8.0)
+    )
+    if funding_interval_hours <= 0:
+        parser.error("cost stress funding interval must be positive")
+    paper_config = shadow_config.get("paper_execution", {})
+    if not isinstance(paper_config, dict):
+        parser.error("--htf-shadow-config paper_execution must be an object")
+    portfolio_config_path = Path(shadow_config.get(
+        "portfolio_risk_config", "configs/risk/portfolio_inventory_shadow_v1.json"
+    ))
+    portfolio_config = json.loads(portfolio_config_path.read_text(encoding="utf-8"))
+    if portfolio_config.get("policy_version") != "portfolio-inventory-shadow-v1":
+        parser.error("unsupported portfolio risk policy_version")
+    missing_portfolio_symbols = set(symbols) - set(portfolio_config.get("symbol_clusters", {}))
+    if missing_portfolio_symbols:
+        parser.error("portfolio risk config does not map every runtime symbol")
+    scheduling_config = shadow_config.get("large_order_scheduling", {})
+    if not isinstance(scheduling_config, dict):
+        parser.error("--htf-shadow-config large_order_scheduling must be an object")
+    instance_lock = SingleInstanceLock("data/live_runner.lock")
     try:
-        price_steps = fetch_price_steps(symbols)
-    except Exception as exc:
-        logger.warning("Price precision discovery failed; using display fallback: %s", exc)
+        instance_lock.acquire()
+    except RuntimeError as exc:
+        parser.error(str(exc))
+    journal = SQLiteTradeJournal()
+    if args.htf_shadow_only:
         price_steps = {}
+    else:
+        try:
+            price_steps = fetch_price_steps(symbols)
+        except Exception as exc:
+            logger.warning("Price precision discovery failed; using display fallback: %s", exc)
+            price_steps = {}
     runner = LiveRunner(
         BinanceKlineStreamer(symbols[0], args.interval, symbols=symbols),
         TelegramNotifier(price_steps=price_steps),
         min_rr=args.min_rr,
         min_stop_ticks=args.min_stop_ticks,
+        assumed_commission_rate=args.assumed_commission_rate,
+        assumed_slippage_pct=args.assumed_slippage_pct,
+        max_stop_cost_r=args.max_stop_cost_r,
+        min_net_reward_r=args.min_net_reward_r,
         price_steps=price_steps,
         risk_pct=args.risk_pct,
         htf_interval=args.htf_interval,
         require_htf_alignment=args.require_htf_alignment,
         journal=journal,
+        delivery_shadow_max_entry_distance_r=args.delivery_shadow_max_entry_distance_r,
+        delivery_shadow_validity_hours=args.delivery_shadow_validity_hours,
+        htf_shadow_config=htf_shadow_config,
+        market_delivery_config=market_delivery_config,
+        l1_snapshot_fetcher=(
+            fetch_l1_execution_snapshot if l1_config.get("enabled", False) else None
+        ),
+        depth_snapshot_fetcher=(
+            partial(fetch_depth_execution_snapshot, limit=depth_limit)
+            if depth_config.get("enabled", False) else None
+        ),
+        depth_reference_notionals=depth_notionals,
+        cost_stress_multipliers=cost_stress_multipliers,
+        cost_stress_funding_interval_hours=funding_interval_hours,
+        cost_stress_policy_version=cost_stress_config.get(
+            "policy_version", "exp0022-cost-stress-v1"
+        ),
+        paper_execution_policy_version=paper_config.get(
+            "policy_version", "exp0022-paper-market-ioc-v1"
+        ),
+        paper_execution_enabled=paper_config.get("enabled", False),
+        portfolio_risk_config=portfolio_config,
+        scheduling_config=scheduling_config,
+        htf_shadow_only=args.htf_shadow_only,
     )
+    history_manifest = Path(shadow_config["htf_history_manifest"])
     try:
-        asyncio.run(runner.run())
-    except KeyboardInterrupt:
-        print("Shutting down live streamer cleanly...")
-        logger.info("Live runner stopped")
+        runner.seed_htf_shadow_history(Path.cwd(), history_manifest)
+    except Exception as exc:
+        if args.htf_shadow_only:
+            journal.close()
+            instance_lock.release()
+            parser.error(f"HTF shadow history seed is required: {exc}")
+        logger.warning(
+            "HTF shadow history seed failed without affecting live decisions: %s",
+            exc,
+        )
+    try:
+        try:
+            asyncio.run(runner.run())
+        except KeyboardInterrupt:
+            print("Shutting down live streamer cleanly...")
+            logger.info("Live runner stopped")
+    finally:
+        journal.close()
+        instance_lock.release()
 
 
 if __name__ == "__main__":

@@ -1,0 +1,25 @@
+{
+  "experiment_id": "EXP-0015",
+  "title": "Daily context hard-gate versus quality-context ablation",
+  "status": "REGISTERED",
+  "registered_at": "2026-09-18T12:26:00+03:00",
+  "hypothesis": "Daily trend and premium/discount location are contextual quality evidence, while the 4H sweep-MSS-displacement sequence is the setup identity. Moving Daily alignment from eligibility vetoes to signal annotations should restore usable density without changing entry, invalidation, target, RR, or cost rules.",
+  "parent_experiment": "EXP-0014",
+  "venue": "BINANCE_USD_M_FUTURES",
+  "datasets_manifest": "experiments/EXP-0014-htf-multi-asset-density/manifest.json",
+  "frozen_rules": {
+    "min_rr": 1.5,
+    "min_displacement_body_fraction": 0.6,
+    "min_break_extension_fraction": 0.1,
+    "max_mss_delay_hours": 24,
+    "max_entry_delay_hours": 48,
+    "entry": "first aligned 1H FVG proximal edge",
+    "stop": "4H sweep candle structural extreme",
+    "target": "nearest causally confirmed Daily external swing"
+  },
+  "variants": {
+    "STRICT_DAILY_GATES": {"daily_context_is_hard_gate": true},
+    "DAILY_CONTEXT_QUALITY_ONLY": {"daily_context_is_hard_gate": false}
+  },
+  "decision_rule": "Candidate-density diagnostic only. Prefer QUALITY_ONLY for later outcome replay only if it yields at least 20 candidates and 10 candidates/year across the fixed universe, all candidates remain attributable, and at least 90% pass the unchanged execution-cost veto. No PnL or edge claim is permitted here."
+}
