@@ -2,20 +2,20 @@
 
 Status: **COLLECTING_FORWARD_DEPENDENCE_PANEL**
 
-- Registered/observed symbols: 100 / 0
-- Observation rows: 0
-- Complete hourly panels: 0
-- Panel coverage: 0.0%
+- Registered/observed symbols: 100 / 100
+- Observation rows: 1200
+- Complete hourly panels: 12
+- Panel coverage: 100.0%
 - Full 720-hour windows: 0
-- Recovered fraction: 0.0%
+- Recovered fraction: 58.3%
 - Unrecovered gaps since registration: 0
 
 ## Readiness checks
 
-- `all_registered_symbols_observed`: WAIT
+- `all_registered_symbols_observed`: PASS
 - `minimum_complete_panel_hours`: WAIT
 - `minimum_full_windows`: WAIT
-- `minimum_panel_coverage`: WAIT
+- `minimum_panel_coverage`: PASS
 - `maximum_recovered_fraction`: WAIT
 - `no_unrecovered_gaps`: PASS
 - `static_baseline_is_single_conservative_cluster`: PASS

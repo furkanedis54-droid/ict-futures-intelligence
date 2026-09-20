@@ -2,7 +2,7 @@
   "active_portfolio_policy_changed": false,
   "checks": {
     "all_registered_symbols_observed": true,
-    "maximum_recovered_fraction": true,
+    "maximum_recovered_fraction": false,
     "minimum_complete_panel_hours": false,
     "minimum_full_windows": false,
     "minimum_panel_coverage": true,
@@ -10,31 +10,32 @@
     "static_baseline_is_single_conservative_cluster": true
   },
   "cohort_id": "EXP-0022B-FORWARD-60-V1",
-  "complete_panel_hours": 1,
+  "complete_panel_hours": 13,
   "correlation_or_beta_estimated": false,
   "decision": "Continue append-only forward return collection. Keep every symbol in the conservative shared-beta cluster and retain all current R caps.",
-  "distinct_observed_hours": 1,
+  "distinct_observed_hours": 13,
   "experiment_id": "EXP-0028",
   "full_rolling_windows": 0,
-  "generated_at": "2026-09-20T08:52:28.875868+00:00",
+  "generated_at": "2026-09-20T20:45:24.010486+00:00",
   "limitations": [
     "Ninety days is a minimum measurement gate, not proof of regime stability.",
     "Crypto return dependence can change abruptly and remains venue-specific.",
     "Recovered bars remain attributable and cannot masquerade as live captures.",
     "Correlation and beta describe co-movement, not strategy alpha."
   ],
-  "observation_rows": 60,
+  "observation_rows": 780,
   "observed_symbols": 60,
   "panel_coverage": 1.0,
   "quality_counts": {
-    "LIVE": 60
+    "LIVE": 360,
+    "RECOVERED": 420
   },
-  "recovered_fraction": 0.0,
+  "recovered_fraction": 0.5384615384615384,
   "registered_symbols": 60,
   "reproducibility": {
     "cohort_manifest_sha256": "b8004c22b612c5d50c5bd1cbe229eee6c481f8fc9f60085e3c2f86698402c5a2",
     "git_dirty": true,
-    "git_revision": "28974aaec2a578d06f7cf896c48ddbfd7bbec39e",
+    "git_revision": "55fb706700076136c39b6fb5719042e28b32f030",
     "manifest_sha256": "e1a3ed4f1e9398c0e8258d4f671c1baeaa2ae2fde497ad8af7a6751ff94602a0",
     "static_config_sha256": "ebf0791f73ecc461d94f1a2d7efe15bf315a7bb53eb74dbf27cdde4b8df18da8"
   },
