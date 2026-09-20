@@ -246,3 +246,11 @@ an idle period. [`docs/POST_EXPERIMENT_PLANNING_GATE.md`](POST_EXPERIMENT_PLANNI
 defines the evidence required for the next ranked reliability/research/
 execution plan. Forward collection continues while causal performance,
 observability, replay, and data-quality work proceed in the parallel lane.
+
+EXP-0030 preregisters the Step 23 TWAP necessity gate. It keeps the $1k, $10k,
+and $50k tiers separate and requires sufficient genuine forward confirmations,
+depth capture, scheduling decisions, paper terminal coverage, and clean
+reconciliation before deciding whether any tier warrants a paper TWAP
+ablation. Insufficient visible depth is a capacity veto rather than assumed
+sliceable liquidity. The initial checkpoint is collecting; no TWAP execution
+logic or authority exists.

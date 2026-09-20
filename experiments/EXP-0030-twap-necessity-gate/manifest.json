@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0030",
+  "title": "Forward TWAP necessity and paper-ablation gate",
+  "status": "PREREGISTERED_FORWARD_EVIDENCE_GATE",
+  "registered_at": "2026-09-20T20:50:00Z",
+  "authority": "OBSERVATION_ONLY",
+  "parent_experiments": ["EXP-0022C", "EXP-0029"],
+  "journal_path": "data/trade_journal.sqlite3",
+  "scheduling_policy_version": "large-order-scheduling-shadow-v1",
+  "paper_policy_version": "exp0022-paper-market-ioc-v1",
+  "reference_notionals_usdt": [1000, 10000, 50000],
+  "readiness": {
+    "minimum_genuine_confirmations": 30,
+    "minimum_depth_capture_rate": 0.9,
+    "minimum_decisions_per_notional": 30,
+    "minimum_paper_terminal_coverage": 0.9,
+    "maximum_orphan_scheduling_decisions": 0
+  },
+  "tier_decision_thresholds": {
+    "minimum_twap_candidate_rate": 0.2,
+    "minimum_depth_veto_rate": 0.2,
+    "minimum_direct_market_rate_to_reject_twap": 0.9
+  },
+  "decision_precedence": [
+    "VETO_INSUFFICIENT_DEPTH implies capacity rejection, not invented TWAP liquidity",
+    "TWAP_CANDIDATE may nominate a separately registered paper slicing ablation",
+    "DIRECT_MARKET dominance rejects TWAP complexity for that notional tier",
+    "mixed results remain inconclusive"
+  ],
+  "invariants": [
+    "each reference notional is evaluated separately",
+    "recovered confirmations cannot count as genuine delivery evidence",
+    "no TWAP slice, order, Telegram message, or production decision is emitted",
+    "the running strategy, risk limits, portfolio policy, and collector remain unchanged"
+  ],
+  "forbidden": [
+    "pooling notional tiers",
+    "treating insufficient visible depth as fillable TWAP capacity",
+    "implementing TWAP before the readiness gate passes",
+    "claiming execution improvement or production readiness from descriptive labels"
+  ]
+}

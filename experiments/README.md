@@ -109,3 +109,7 @@ Versioned manifests and reports will live here after a baseline exists. Phase 0 
   - deterministic early/actionable/terminal notification projection and dual
   authorization gate. Status: **CONTRACT_READY_AWAITING_OPERATIONAL_GATE**;
   Telegram is not wired and no external message is sent.
+- [`EXP-0030-twap-necessity-gate`](EXP-0030-twap-necessity-gate/report.md)
+  - notional-specific forward depth, scheduling, and paper-fill readiness gate.
+  Status: **COLLECTING_FORWARD_EXECUTION_EVIDENCE**; no TWAP slicing or order
+  authority was introduced.

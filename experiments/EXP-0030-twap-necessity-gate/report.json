@@ -1,0 +1,77 @@
+{
+  "active_decisions_changed": false,
+  "authority": "OBSERVATION_ONLY",
+  "checks": {
+    "maximum_orphan_scheduling_decisions": true,
+    "minimum_decisions_per_notional": false,
+    "minimum_depth_capture_rate": false,
+    "minimum_genuine_confirmations": false,
+    "minimum_paper_terminal_coverage": false
+  },
+  "depth_capture": {
+    "captured": 0,
+    "eligible": 0,
+    "rate": null
+  },
+  "experiment_id": "EXP-0030",
+  "generated_at": "2026-09-20T20:53:57.625624+00:00",
+  "genuine_confirmations": 0,
+  "orphan_scheduling_decisions": 0,
+  "paper": {
+    "final_status_counts": {},
+    "orders": 0,
+    "partial_fill_orders": 0,
+    "terminal_coverage": null,
+    "terminal_orders": 0
+  },
+  "schema_version": 1,
+  "status": "COLLECTING_FORWARD_EXECUTION_EVIDENCE",
+  "tiers": [
+    {
+      "counts": {
+        "DIRECT_MARKET": 0,
+        "TWAP_CANDIDATE": 0,
+        "VETO_INSUFFICIENT_DEPTH": 0
+      },
+      "decision": "WAIT_EVIDENCE",
+      "decisions": 0,
+      "rates": {
+        "DIRECT_MARKET": null,
+        "TWAP_CANDIDATE": null,
+        "VETO_INSUFFICIENT_DEPTH": null
+      },
+      "reference_notional_usdt": 1000.0
+    },
+    {
+      "counts": {
+        "DIRECT_MARKET": 0,
+        "TWAP_CANDIDATE": 0,
+        "VETO_INSUFFICIENT_DEPTH": 0
+      },
+      "decision": "WAIT_EVIDENCE",
+      "decisions": 0,
+      "rates": {
+        "DIRECT_MARKET": null,
+        "TWAP_CANDIDATE": null,
+        "VETO_INSUFFICIENT_DEPTH": null
+      },
+      "reference_notional_usdt": 10000.0
+    },
+    {
+      "counts": {
+        "DIRECT_MARKET": 0,
+        "TWAP_CANDIDATE": 0,
+        "VETO_INSUFFICIENT_DEPTH": 0
+      },
+      "decision": "WAIT_EVIDENCE",
+      "decisions": 0,
+      "rates": {
+        "DIRECT_MARKET": null,
+        "TWAP_CANDIDATE": null,
+        "VETO_INSUFFICIENT_DEPTH": null
+      },
+      "reference_notional_usdt": 50000.0
+    }
+  ],
+  "twap_implemented": false
+}

@@ -185,11 +185,17 @@ evidence-driven program will be produced under
 then, reliability and offline research may continue in parallel but cannot
 rewrite the active forward baseline.
 
-23. **TWAP decision.** Use accumulated forward depth and paper-fill evidence to
-    decide whether TWAP is necessary for realistic intended size. If warranted,
-    first implement deterministic paper slicing with duration, participation,
-    partial-fill, cancellation, and race-condition tests; otherwise keep direct
-    execution and document the rejection.
+23. **TWAP decision - forward evidence gate registered.** EXP-0030 evaluates
+    $1k, $10k, and $50k reference notionals separately from post-registration
+    genuine confirmation, depth, scheduling, and terminal paper-order facts.
+    It requires at least 30 genuine confirmations, 90% depth capture, 30
+    decisions per notional, 90% terminal paper coverage, and zero orphan
+    scheduling decisions before any tier decision. Depth vetoes are capacity
+    failures, not invented TWAP liquidity. Only a qualifying `TWAP_CANDIDATE`
+    rate may nominate a separately registered deterministic paper-slicing
+    ablation; direct-market dominance rejects that complexity for the tier.
+    The initial report is correctly collecting with zero eligible facts. No
+    TWAP slices, orders, Telegram messages, or active decisions were added.
 24. **Venue/demo reconciliation.** Add actual acknowledgement, fill, cancel,
     reject, timeout, duplicate-message, and out-of-order-event reconciliation
     against a demo/test venue before any limited-live consideration.
