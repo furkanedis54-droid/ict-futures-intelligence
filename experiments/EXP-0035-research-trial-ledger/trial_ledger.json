@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "policy_version": "research-trial-ledger-v1",
+  "selection_families": [
+    {
+      "family_id": "LEGACY_15M_EXIT_EXECUTION_AND_ALPHA",
+      "sample_relationship": "related BTCUSDT 15m/1m development and OOS research lineage; configurations are not independent",
+      "experiments": [
+        {"experiment_id": "EXP-0001", "candidate_configurations": 3, "descriptive_questions": 0, "evidence_state": "OBSERVED"},
+        {"experiment_id": "EXP-0002", "candidate_configurations": 2, "descriptive_questions": 0, "evidence_state": "OBSERVED"},
+        {"experiment_id": "EXP-0004", "candidate_configurations": 4, "descriptive_questions": 0, "evidence_state": "OBSERVED"},
+        {"experiment_id": "EXP-0005", "candidate_configurations": 4, "descriptive_questions": 0, "evidence_state": "OBSERVED"},
+        {"experiment_id": "EXP-0006", "candidate_configurations": 4, "descriptive_questions": 0, "evidence_state": "OBSERVED"},
+        {"experiment_id": "EXP-0007", "candidate_configurations": 4, "descriptive_questions": 0, "evidence_state": "OBSERVED"},
+        {"experiment_id": "EXP-0008", "candidate_configurations": 4, "descriptive_questions": 0, "evidence_state": "OBSERVED"},
+        {"experiment_id": "EXP-0009", "candidate_configurations": 3, "descriptive_questions": 0, "evidence_state": "OBSERVED"},
+        {"experiment_id": "EXP-0010", "candidate_configurations": 6, "descriptive_questions": 0, "evidence_state": "OBSERVED"}
+      ]
+    },
+    {
+      "family_id": "HTF_SWING_DESIGN_SELECTION",
+      "sample_relationship": "shared seven-symbol HTF development lineage; later experiments inherit already-observed outcomes",
+      "experiments": [
+        {"experiment_id": "EXP-0015", "candidate_configurations": 2, "descriptive_questions": 0, "evidence_state": "OBSERVED"},
+        {"experiment_id": "EXP-0019", "candidate_configurations": 2, "descriptive_questions": 0, "evidence_state": "OBSERVED"},
+        {"experiment_id": "EXP-0020", "candidate_configurations": 2, "descriptive_questions": 0, "evidence_state": "OBSERVED"},
+        {"experiment_id": "EXP-0021", "candidate_configurations": 2, "descriptive_questions": 0, "evidence_state": "OBSERVED"},
+        {"experiment_id": "EXP-0024", "candidate_configurations": 4, "descriptive_questions": 0, "evidence_state": "OBSERVED"}
+      ]
+    },
+    {
+      "family_id": "HTF_DESCRIPTIVE_FEATURE_EXPLORATION",
+      "sample_relationship": "same observed HTF development outcomes; questions count as search exposure but not independent configurations",
+      "experiments": [
+        {"experiment_id": "EXP-0025", "candidate_configurations": 0, "descriptive_questions": 5, "evidence_state": "OBSERVED"},
+        {"experiment_id": "EXP-0026", "candidate_configurations": 0, "descriptive_questions": 2, "evidence_state": "OBSERVED"},
+        {"experiment_id": "EXP-0027", "candidate_configurations": 0, "descriptive_questions": 1, "evidence_state": "OBSERVED"}
+      ]
+    },
+    {
+      "family_id": "FORWARD_SINGLE_LABEL_ATTRIBUTION",
+      "sample_relationship": "six preregistered playbook-by-label contrasts on future EXP-0034 outcomes",
+      "experiments": [
+        {"experiment_id": "EXP-0034", "candidate_configurations": 0, "descriptive_questions": 6, "evidence_state": "PREREGISTERED_FORWARD"}
+      ]
+    }
+  ],
+  "non_selection_experiments": [
+    {"experiment_id": "EXP-0003", "role": "DIAGNOSTIC_AUDIT"},
+    {"experiment_id": "EXP-0011", "role": "FOUNDATION_AUDIT"},
+    {"experiment_id": "EXP-0012", "role": "FOUNDATION_AUDIT"},
+    {"experiment_id": "EXP-0013", "role": "DESCRIPTIVE_BASELINE"},
+    {"experiment_id": "EXP-0014", "role": "DESCRIPTIVE_DENSITY"},
+    {"experiment_id": "EXP-0016", "role": "OUTCOME_REPLAY"},
+    {"experiment_id": "EXP-0017", "role": "SEMANTIC_AUDIT"},
+    {"experiment_id": "EXP-0018", "role": "DIAGNOSTIC_AUDIT"},
+    {"experiment_id": "EXP-0022", "role": "FORWARD_COLLECTION"},
+    {"experiment_id": "EXP-0022B", "role": "FORWARD_COHORT_REGISTRATION"},
+    {"experiment_id": "EXP-0022C", "role": "FORWARD_COHORT_REGISTRATION"},
+    {"experiment_id": "EXP-0023", "role": "FEATURE_CENSUS"},
+    {"experiment_id": "EXP-0028", "role": "FORWARD_READINESS_GATE"},
+    {"experiment_id": "EXP-0028B", "role": "FORWARD_READINESS_GATE"},
+    {"experiment_id": "EXP-0029", "role": "CONTRACT_AUDIT"},
+    {"experiment_id": "EXP-0030", "role": "FORWARD_READINESS_GATE"},
+    {"experiment_id": "EXP-0031", "role": "CONTRACT_AUDIT"},
+    {"experiment_id": "EXP-0032", "role": "FORWARD_READINESS_GATE"},
+    {"experiment_id": "EXP-0033", "role": "FORWARD_METADATA_COLLECTION"},
+    {"experiment_id": "EXP-0035", "role": "SELECTION_RISK_AUDIT"}
+  ]
+}

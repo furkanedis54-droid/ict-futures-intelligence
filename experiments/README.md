@@ -132,3 +132,8 @@ Versioned manifests and reports will live here after a baseline exists. Phase 0 
   symbol-diversity and chronological-half gates. Status:
   **COLLECTING_FORWARD_STRATIFIED_EVIDENCE**; comparative deltas remain hidden
   and neither feature nomination nor promotion is authorized.
+- [`EXP-0035-research-trial-ledger`](EXP-0035-research-trial-ledger/report.md)
+  - complete experiment classification and selection-risk accounting. Status:
+  **SELECTION_RISK_ACCOUNTING_READY_PBO_DEFERRED**; 46 observed candidate
+  configurations, 8 observed descriptive questions, and 6 planned forward
+  questions are retained without treating them as independent tests.

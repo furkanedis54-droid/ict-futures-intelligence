@@ -98,11 +98,17 @@ fragility. Begin with observation and interaction diagnostics. A regime veto
 requires separate ablation evidence and must not be inferred from a small bad
 cluster.
 
-### SR-06 — selection-bias audit
+### SR-06 — selection-bias audit — trial accounting implemented; PBO deferred
 
 After multiple challengers exist, quantify the full trial count and selection
 risk. Use the trial ledger and a combinatorially symmetric or comparable
 time-ordered robustness analysis before calling any apparent winner stable.
+EXP-0035 classifies every registered experiment and preserves baselines,
+failures, and inconclusive searches. The initial complete ledger records 46
+observed candidate configurations, 8 observed descriptive questions, and 6
+separately preregistered forward questions. These are search-exposure counts,
+not independent tests. A PBO estimate remains explicitly unavailable until a
+validated comparable strategy-by-time-block return matrix exists.
 
 ## Promotion gate
 

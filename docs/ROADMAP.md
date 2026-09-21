@@ -286,3 +286,10 @@ comparative deltas until both arms satisfy count, symbol-diversity,
 concentration, and chronological-half checks. Fifty closed forward trades and
 95% metadata coverage are minimum global gates. Readiness opens descriptive
 review only; feature nomination and production promotion remain forbidden.
+
+EXP-0035 implements the research trial ledger and classifies every experiment
+manifest. It retains failed, negative, baseline, and inconclusive trials and
+separates observed configurations from descriptive and future-forward
+questions. The ledger exposes prior search without pretending its counts are
+independent tests. Probability of backtest overfitting remains unestimated
+until a validated strategy-by-time-block return matrix exists.

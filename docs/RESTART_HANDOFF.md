@@ -4,7 +4,7 @@ Recorded: **2026-09-21 (Europe/Istanbul)**
 
 Branch: **main**
 
-Durable code checkpoint: **7ca2bb7**
+Durable code checkpoint before this handoff update: **8822e4c**
 
 This file is the first operational reference after a terminal or agent-session
 restart. The detailed authoritative plans remain `ROADMAP.md`,
@@ -20,7 +20,8 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
   submission are disabled.
 - Step 15 operational evidence, EXP-0028B dependence data, EXP-0030 execution
   evidence, EXP-0032 forward edge evidence, EXP-0033 metadata, and EXP-0034
-  stratified attribution collect in parallel.
+  stratified attribution collect in parallel. EXP-0035 maintains complete
+  selection-risk accounting without changing the collector.
 - No forward edge, profitability, production-readiness, or live-trading claim
   is authorized.
 
@@ -35,6 +36,10 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
 3. `7ca2bb7` preregistered EXP-0034 playbook-specific, single-label forward
    attribution. Comparative deltas remain hidden until frozen sample-quality
    gates pass; feature nomination and promotion remain disabled.
+4. EXP-0035 then added complete research trial accounting. It records 46
+   observed candidate configurations, 8 observed descriptive questions, and 6
+   planned forward contrasts. PBO is deferred because no validated comparable
+   strategy-by-time-block return matrix exists.
 
 ## Frozen research decision
 
@@ -79,5 +84,5 @@ process tree and log before acting. Do not start a duplicate collector.
 
 ## Verified test state
 
-The last full suite completed with **354 passed** and four existing FastAPI
+The last full suite completed with **357 passed** and four existing FastAPI
 deprecation warnings. No test failure was open at handoff.

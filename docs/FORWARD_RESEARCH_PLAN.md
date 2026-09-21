@@ -230,6 +230,12 @@ rewrite the active forward baseline.
     diverse arms before revealing a descriptive delta. Core-60 and
     extension-40 remain attributable. The report cannot nominate a label or
     modify the baseline.
+    EXP-0035 adds a complete trial ledger so failed and inconclusive research
+    cannot disappear from selection-risk accounting. All 38 experiment
+    manifests are classified; 46 observed configurations, 8 observed
+    descriptive questions, and 6 planned forward questions are recorded.
+    They are not treated as independent tests. PBO remains deferred until a
+    validated comparable time-block return matrix exists.
 26. **Limited live — explicit approval only.** Consider minimal risk only after
     all preceding gates pass, with a kill switch, exposure caps, reconciliation,
     and explicit user approval. No earlier step grants production authority.
@@ -238,7 +244,8 @@ rewrite the active forward baseline.
 
 On the next session, begin with [`RESTART_HANDOFF.md`](RESTART_HANDOFF.md), then
 resume the active **Step 15 operational checkpoint** and the registered
-EXP-0028B/EXP-0030/EXP-0032/EXP-0033/EXP-0034 collection gates. Keep the Step 14 report
+EXP-0028B/EXP-0030/EXP-0032/EXP-0033/EXP-0034 collection gates and EXP-0035
+trial accounting. Keep the Step 14 report
 read-only and do not reinterpret recovered observations as live evidence.
 Before changing or restarting the collector, verify the exact running process
 and command line; do not assume a remembered PID is still valid. Preserve all
