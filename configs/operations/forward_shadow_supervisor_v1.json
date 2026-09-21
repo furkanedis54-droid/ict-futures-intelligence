@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "policy_version": "forward-shadow-supervisor-v1",
+  "authority": "OBSERVATION_ONLY",
+  "collector_config": "configs/execution/exp0022c_delivery_shadow_100_v1.json",
+  "journal_path": "data/trade_journal.sqlite3",
+  "cohort_id": "EXP-0022C-FORWARD-100-V1",
+  "interval": "1h",
+  "heartbeat_path": "artifacts/shadow-supervisor/heartbeat.json",
+  "supervisor_log_path": "data/forward_shadow_supervisor.log",
+  "collector_stdout_path": "data/htf_shadow_collector_100_supervised.stdout.log",
+  "collector_stderr_path": "data/htf_shadow_collector_100_supervised.stderr.log",
+  "supervisor_lock_path": "data/forward_shadow_supervisor.lock",
+  "heartbeat_interval_seconds": 60,
+  "collector_startup_grace_seconds": 1800,
+  "panel_stale_after_seconds": 9000,
+  "stale_checks_before_restart": 3,
+  "collector_stop_grace_seconds": 30,
+  "restart_backoff_seconds": 15,
+  "real_order_submission": false,
+  "telegram_mutation": false
+}

@@ -1,0 +1,44 @@
+# Forward Shadow Long-Run Operations
+
+The 100-symbol forward collector runs with observation-only authority. The
+supervisor does not enable Telegram or real orders and cannot change strategy,
+risk, portfolio, or execution decisions.
+
+## Reliability chain
+
+1. Windows Task Scheduler starts the supervisor at user logon and restarts the
+   supervisor process after an unexpected exit.
+2. The supervisor starts exactly the immutable EXP-0022C collector command.
+3. The collector's existing OS lock prevents duplicate live runners.
+4. The supervisor writes `artifacts/shadow-supervisor/heartbeat.json` atomically
+   every minute.
+5. An exited collector is restarted. A running collector is restarted only
+   after the latest complete 100-symbol panel is more than 2.5 hours old for
+   three consecutive checks.
+6. Startup reconciliation retains `LIVE` versus `RECOVERED` provenance. A
+   restart never turns recovered observations into live evidence.
+
+Install or refresh the current-user scheduled task:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/install_shadow_supervisor_task.ps1 -StartNow
+```
+
+The task uses `pythonw.exe`, runs with limited current-user privileges, starts
+when a logon trigger was missed, wakes the computer when Windows permits it,
+and requests up to 999 one-minute task restarts. `IgnoreNew` prevents duplicate
+task instances.
+
+## Health evidence
+
+- `scripts/run_forward_checkpoint_bundle.py` reports panel freshness and missing
+  symbols independently of process IDs.
+- `artifacts/shadow-supervisor/heartbeat.json` reports supervisor/collector PIDs,
+  restart count, current action, and last complete panel age.
+- `data/forward_shadow_supervisor.log` records restarts.
+- supervised collector stdout/stderr remain under `data/`.
+
+No local design can collect while the computer is powered off, guarantee an
+internet connection, or report an outage when the whole machine is offline.
+After a long power/network outage, recovered and unresolved gaps remain explicit.
+True off-machine alerting requires a separately authorized remote monitor.

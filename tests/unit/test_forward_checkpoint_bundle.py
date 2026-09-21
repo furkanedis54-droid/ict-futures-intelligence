@@ -1,8 +1,13 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+import json
 
-from scripts.run_forward_checkpoint_bundle import MANIFESTS, summarize
+from scripts.run_forward_checkpoint_bundle import (
+    MANIFESTS,
+    summarize,
+    supervisor_heartbeat,
+)
 from scripts.run_portfolio_dependence_readiness import panel_freshness
 
 
@@ -17,6 +22,11 @@ def _freshness(status: str = "FRESH") -> dict:
 
 def _reports(*, operational_ready: bool = False) -> dict:
     return {
+        "SUPERVISOR": {
+            "status": "FRESH",
+            "fresh": True,
+            "restart_count": 0,
+        },
         "OPERATIONAL": {
             "funnel": {},
             "capture": {},
@@ -101,6 +111,17 @@ def test_stale_panel_requests_attention_without_changing_authority() -> None:
     assert not any(report["authority"].values())
 
 
+def test_missing_supervisor_heartbeat_requests_attention() -> None:
+    reports = _reports()
+    reports["SUPERVISOR"] = {"status": "HEARTBEAT_MISSING", "fresh": False}
+
+    report = summarize(reports, generated_at="2026-09-21T01:00:00+00:00")
+
+    assert report["overall_status"] == "OPERATIONAL_ATTENTION_REQUIRED"
+    assert report["collector_health"]["panels_fresh"] is True
+    assert report["collector_health"]["fresh"] is False
+
+
 def test_panel_freshness_requires_complete_and_all_live_panels() -> None:
     available = datetime(2026, 9, 21, 1, tzinfo=timezone.utc)
     rows = [
@@ -136,3 +157,35 @@ def test_panel_freshness_requires_complete_and_all_live_panels() -> None:
     assert report["latest_complete_age_hours"] == 1.5
     assert report["latest_observed_missing_symbols"] == ["ETHUSDT"]
     assert report["changes_readiness_decision"] is False
+
+
+def test_supervisor_heartbeat_must_be_recent_and_observation_only(tmp_path) -> None:
+    config_dir = tmp_path / "configs" / "operations"
+    config_dir.mkdir(parents=True)
+    heartbeat_dir = tmp_path / "artifacts" / "shadow-supervisor"
+    heartbeat_dir.mkdir(parents=True)
+    (config_dir / "forward_shadow_supervisor_v1.json").write_text(
+        '{"heartbeat_path":"artifacts/shadow-supervisor/heartbeat.json",'
+        '"heartbeat_interval_seconds":60}',
+        encoding="utf-8",
+    )
+    (heartbeat_dir / "heartbeat.json").write_text(
+        json.dumps({
+            "generated_at": "2026-09-21T01:00:00+00:00",
+            "collector_running": True,
+            "authority": "OBSERVATION_ONLY",
+            "real_order_submission": False,
+            "supervisor_pid": 10,
+            "collector_pid": 11,
+            "restart_count": 0,
+            "action": "MONITOR",
+        }),
+        encoding="utf-8",
+    )
+
+    health = supervisor_heartbeat(
+        tmp_path, now=datetime(2026, 9, 21, 1, 2, tzinfo=timezone.utc)
+    )
+
+    assert health["status"] == "FRESH"
+    assert health["age_seconds"] == 120

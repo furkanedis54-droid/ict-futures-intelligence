@@ -29,10 +29,57 @@ MANIFESTS = {
     "EXP-0034": "experiments/EXP-0034-forward-stratified-attribution/manifest.json",
     "EXP-0035": "experiments/EXP-0035-research-trial-ledger/manifest.json",
 }
+SUPERVISOR_CONFIG = "configs/operations/forward_shadow_supervisor_v1.json"
 
 
 def _json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def supervisor_heartbeat(root: Path, *, now: datetime) -> dict:
+    config_path = root / SUPERVISOR_CONFIG
+    if not config_path.exists():
+        return {"status": "CONFIG_MISSING", "fresh": False}
+    config = _json(config_path)
+    heartbeat_path = root / config["heartbeat_path"]
+    maximum_age_seconds = int(config["heartbeat_interval_seconds"]) * 3
+    if not heartbeat_path.exists():
+        return {
+            "status": "HEARTBEAT_MISSING",
+            "fresh": False,
+            "maximum_age_seconds": maximum_age_seconds,
+        }
+    try:
+        heartbeat = _json(heartbeat_path)
+        generated_at = datetime.fromisoformat(
+            str(heartbeat["generated_at"]).replace("Z", "+00:00")
+        )
+        age_seconds = max(0.0, (now - generated_at).total_seconds())
+        fresh = (
+            age_seconds <= maximum_age_seconds
+            and bool(heartbeat.get("collector_running"))
+            and heartbeat.get("authority") == "OBSERVATION_ONLY"
+            and heartbeat.get("real_order_submission") is False
+        )
+        return {
+            "status": "FRESH" if fresh else "STALE_OR_STOPPED",
+            "fresh": fresh,
+            "heartbeat_path": str(heartbeat_path.relative_to(root)),
+            "generated_at": heartbeat["generated_at"],
+            "age_seconds": age_seconds,
+            "maximum_age_seconds": maximum_age_seconds,
+            "supervisor_pid": heartbeat.get("supervisor_pid"),
+            "collector_pid": heartbeat.get("collector_pid"),
+            "restart_count": heartbeat.get("restart_count"),
+            "action": heartbeat.get("action"),
+        }
+    except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
+        return {
+            "status": "HEARTBEAT_INVALID",
+            "fresh": False,
+            "error": f"{type(exc).__name__}: {exc}",
+            "maximum_age_seconds": maximum_age_seconds,
+        }
 
 
 def summarize(reports: dict[str, dict], *, generated_at: str) -> dict:
@@ -53,9 +100,11 @@ def summarize(reports: dict[str, dict], *, generated_at: str) -> dict:
         "core_60": reports["EXP-0028"]["operational_freshness"],
         "cohort_100": reports["EXP-0028B"]["operational_freshness"],
     }
-    collector_fresh = all(
+    panels_fresh = all(
         item["status"] == "FRESH" for item in freshness.values()
     )
+    supervisor = reports["SUPERVISOR"]
+    collector_fresh = panels_fresh and bool(supervisor["fresh"])
     return {
         "schema_version": 1,
         "mode": "READ_ONLY_FORWARD_MONITOR",
@@ -91,7 +140,9 @@ def summarize(reports: dict[str, dict], *, generated_at: str) -> dict:
         },
         "collector_health": {
             "fresh": collector_fresh,
+            "panels_fresh": panels_fresh,
             "panels": freshness,
+            "supervisor": supervisor,
             "changes_trading_decisions": False,
         },
         "authority": {
@@ -147,6 +198,7 @@ def collect(root: Path, *, generated_at: str | None = None) -> dict:
         for path in (root / "experiments").glob("*/manifest.json")
     }
     reports["EXP-0035"] = evaluate_trial_ledger(manifest_ids, ledger)
+    reports["SUPERVISOR"] = supervisor_heartbeat(root, now=evaluated_at)
     return summarize(
         reports,
         generated_at=evaluated_at.isoformat(),

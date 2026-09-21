@@ -4,7 +4,7 @@ Recorded: **2026-09-21 (Europe/Istanbul)**
 
 Branch: **main**
 
-Durable code checkpoint before this handoff update: **c20ffd4**
+Durable code checkpoint before this handoff update: **c4a33d6**
 
 This file is the first operational reference after a terminal or agent-session
 restart. The detailed authoritative plans remain `ROADMAP.md`,
@@ -47,6 +47,10 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
 6. The checkpoint bundle now detects a silently stalled collector from the
    latest complete core-60 and 100-symbol panels. The two-hour freshness alarm
    is monitor-only and never changes research or trading decisions.
+7. The long-run operations layer adds an observation-only supervisor, atomic
+   one-minute heartbeat, persistent-staleness restart rule, and a limited-user
+   Windows logon task installer. The collector singleton lock remains the final
+   duplicate-instance guard.
 
 ## Frozen research decision
 
@@ -74,10 +78,13 @@ process tree and log before acting. Do not start a duplicate collector.
 ## Resume sequence
 
 1. Confirm `git status --short` is clean and `HEAD` equals `origin/main`.
-2. Inspect the exact live process tree and the latest collector log. If the
-   collector survived terminal closure, leave it running.
-3. If it stopped, restart exactly one instance with the registered EXP-0022C
-   config and verify the singleton lock, 100/100 warm-up, and WebSocket.
+2. Inspect the scheduled task, supervisor heartbeat, exact process tree, and
+   latest collector log. A fresh heartbeat plus a fresh complete 100-symbol
+   panel is stronger evidence than a remembered PID.
+3. If supervision is not installed, use
+   `scripts/install_shadow_supervisor_task.ps1 -StartNow`. Never start a second
+   direct collector beside the supervised instance; the singleton lock is the
+   fail-closed backstop.
 4. Run `scripts/run_forward_checkpoint_bundle.py` for one read-only snapshot of
    every active gate. It explicitly includes both EXP-0028 core-60 and
    EXP-0028B 100-symbol dependence panels, plus EXP-0030/32/33/34/35 and the
@@ -89,5 +96,5 @@ process tree and log before acting. Do not start a duplicate collector.
 
 ## Verified test state
 
-The last full suite completed with **362 passed** and four existing FastAPI
+The last full suite completed with **368 passed** and four existing FastAPI
 deprecation warnings. No test failure was open at handoff.

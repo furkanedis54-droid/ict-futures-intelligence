@@ -247,6 +247,13 @@ defines the evidence required for the next ranked reliability/research/
 execution plan. Forward collection continues while causal performance,
 observability, replay, and data-quality work proceed in the parallel lane.
 
+Long-run Step 15 collection now has an observation-only supervisor contract,
+atomic one-minute heartbeat, exited/stale child restart policy, and a limited-
+user Windows logon task installer. The existing live-runner singleton lock
+prevents duplicate collectors. Panel and supervisor freshness are reported by
+the unified checkpoint bundle; neither mechanism changes strategy decisions or
+grants Telegram/real-order authority.
+
 EXP-0030 preregisters the Step 23 TWAP necessity gate. It keeps the $1k, $10k,
 and $50k tiers separate and requires sufficient genuine forward confirmations,
 depth capture, scheduling decisions, paper terminal coverage, and clean

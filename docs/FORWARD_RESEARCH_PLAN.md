@@ -268,3 +268,11 @@ complete hourly panel and reports the latest all-`LIVE` complete hour plus any
 symbols missing from the newest observed hour. Freshness can request
 operational attention, but it cannot change a preregistered research-readiness
 decision or any trading decision.
+
+Long-running collection is supervised according to
+[`FORWARD_SHADOW_OPERATIONS.md`](FORWARD_SHADOW_OPERATIONS.md). The supervisor
+writes an atomic heartbeat every minute, restarts an exited collector, and
+restarts a persistently stale collector only after the separate 2.5-hour
+operational threshold is breached for three checks. Windows Task Scheduler
+restores the supervisor at user logon. None of these mechanisms changes the
+frozen model or grants Telegram/order authority.

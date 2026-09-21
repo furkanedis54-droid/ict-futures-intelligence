@@ -1,0 +1,331 @@
+"""Supervise the observation-only forward collector and emit an atomic heartbeat."""
+
+from __future__ import annotations
+
+import argparse
+from dataclasses import dataclass
+from datetime import datetime, timezone
+import json
+import logging
+import os
+from pathlib import Path
+import sqlite3
+import subprocess
+import sys
+import time
+from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from adapters.process_lock import SingleInstanceLock
+
+
+LOGGER = logging.getLogger("forward_shadow_supervisor")
+
+
+@dataclass(frozen=True)
+class SupervisorPolicy:
+    collector_config: Path
+    journal_path: Path
+    cohort_id: str
+    interval: str
+    heartbeat_path: Path
+    supervisor_log_path: Path
+    collector_stdout_path: Path
+    collector_stderr_path: Path
+    supervisor_lock_path: Path
+    heartbeat_interval_seconds: int
+    collector_startup_grace_seconds: int
+    panel_stale_after_seconds: int
+    stale_checks_before_restart: int
+    collector_stop_grace_seconds: int
+    restart_backoff_seconds: int
+
+
+def _resolve(root: Path, value: str) -> Path:
+    path = Path(value)
+    return path if path.is_absolute() else root / path
+
+
+def load_policy(root: Path, config_path: Path) -> SupervisorPolicy:
+    payload = json.loads(config_path.read_text(encoding="utf-8"))
+    if payload.get("policy_version") != "forward-shadow-supervisor-v1":
+        raise ValueError("unsupported supervisor policy_version")
+    if payload.get("authority") != "OBSERVATION_ONLY":
+        raise ValueError("supervisor authority must remain OBSERVATION_ONLY")
+    if payload.get("real_order_submission") is not False:
+        raise ValueError("real_order_submission must be false")
+    if payload.get("telegram_mutation") is not False:
+        raise ValueError("telegram_mutation must be false")
+    numeric = (
+        "heartbeat_interval_seconds",
+        "collector_startup_grace_seconds",
+        "panel_stale_after_seconds",
+        "stale_checks_before_restart",
+        "collector_stop_grace_seconds",
+        "restart_backoff_seconds",
+    )
+    if any(int(payload[name]) <= 0 for name in numeric):
+        raise ValueError("supervisor timing values must be positive")
+    return SupervisorPolicy(
+        collector_config=_resolve(root, payload["collector_config"]),
+        journal_path=_resolve(root, payload["journal_path"]),
+        cohort_id=str(payload["cohort_id"]),
+        interval=str(payload["interval"]),
+        heartbeat_path=_resolve(root, payload["heartbeat_path"]),
+        supervisor_log_path=_resolve(root, payload["supervisor_log_path"]),
+        collector_stdout_path=_resolve(root, payload["collector_stdout_path"]),
+        collector_stderr_path=_resolve(root, payload["collector_stderr_path"]),
+        supervisor_lock_path=_resolve(root, payload["supervisor_lock_path"]),
+        heartbeat_interval_seconds=int(payload["heartbeat_interval_seconds"]),
+        collector_startup_grace_seconds=int(payload["collector_startup_grace_seconds"]),
+        panel_stale_after_seconds=int(payload["panel_stale_after_seconds"]),
+        stale_checks_before_restart=int(payload["stale_checks_before_restart"]),
+        collector_stop_grace_seconds=int(payload["collector_stop_grace_seconds"]),
+        restart_backoff_seconds=int(payload["restart_backoff_seconds"]),
+    )
+
+
+def collector_command(
+    root: Path, policy: SupervisorPolicy, *, python_executable: str
+) -> list[str]:
+    config = json.loads(policy.collector_config.read_text(encoding="utf-8"))
+    symbols = [str(item) for item in config["htf_model"]["universe_symbols"]]
+    if not symbols:
+        raise ValueError("collector universe cannot be empty")
+    if config.get("cohort_id") != policy.cohort_id:
+        raise ValueError("supervisor and collector cohort_id differ")
+    return [
+        python_executable,
+        "-B",
+        "-m",
+        "src.cli.live_runner",
+        "--symbols",
+        *symbols,
+        "--interval",
+        policy.interval,
+        "--htf-shadow-config",
+        str(policy.collector_config.relative_to(root)),
+        "--htf-shadow-only",
+    ]
+
+
+def panel_health(
+    journal_path: Path,
+    cohort_id: str,
+    expected_symbols: int,
+    *,
+    now: datetime,
+    stale_after_seconds: int,
+) -> dict[str, Any]:
+    base = {
+        "cohort_id": cohort_id,
+        "expected_symbols": expected_symbols,
+        "stale_after_seconds": stale_after_seconds,
+    }
+    if not journal_path.exists():
+        return {**base, "status": "NO_JOURNAL", "stale": True}
+    connection = sqlite3.connect(
+        f"file:{journal_path.as_posix()}?mode=ro", uri=True, timeout=5
+    )
+    connection.row_factory = sqlite3.Row
+    try:
+        table = connection.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' "
+            "AND name='portfolio_return_observations'"
+        ).fetchone()
+        if table is None:
+            return {**base, "status": "NO_TABLE", "stale": True}
+        row = connection.execute(
+            """SELECT event_time, MAX(available_at) AS available_at,
+                      COUNT(DISTINCT symbol) AS symbol_count,
+                      SUM(CASE WHEN quality='LIVE' THEN 1 ELSE 0 END) AS live_rows
+               FROM portfolio_return_observations
+               WHERE cohort_id=?
+               GROUP BY event_time
+               HAVING COUNT(DISTINCT symbol)>=?
+               ORDER BY event_time DESC LIMIT 1""",
+            (cohort_id, expected_symbols),
+        ).fetchone()
+    finally:
+        connection.close()
+    if row is None:
+        return {**base, "status": "NO_COMPLETE_PANEL", "stale": True}
+    available_at = datetime.fromisoformat(
+        str(row["available_at"]).replace("Z", "+00:00")
+    )
+    age_seconds = max(0.0, (now - available_at).total_seconds())
+    stale = age_seconds > stale_after_seconds
+    return {
+        **base,
+        "status": "STALE" if stale else "FRESH",
+        "stale": stale,
+        "latest_complete_event_time": str(row["event_time"]),
+        "latest_complete_available_at": str(row["available_at"]),
+        "latest_complete_age_seconds": age_seconds,
+        "symbol_count": int(row["symbol_count"]),
+        "all_rows_live": int(row["live_rows"]) >= expected_symbols,
+    }
+
+
+def supervision_action(
+    *,
+    child_running: bool,
+    health_stale: bool,
+    consecutive_stale_checks: int,
+    stale_checks_before_restart: int,
+    within_startup_grace: bool,
+) -> str:
+    if not child_running:
+        return "RESTART_EXITED_CHILD"
+    if within_startup_grace:
+        return "WAIT_STARTUP"
+    if health_stale and consecutive_stale_checks >= stale_checks_before_restart:
+        return "RESTART_STALE_CHILD"
+    return "MONITOR"
+
+
+def _atomic_heartbeat(path: Path, payload: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(
+        json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    os.replace(temporary, path)
+
+
+def _stop_child(child: subprocess.Popen[Any], grace_seconds: int) -> None:
+    if child.poll() is not None:
+        return
+    child.terminate()
+    try:
+        child.wait(timeout=grace_seconds)
+    except subprocess.TimeoutExpired:
+        child.kill()
+        child.wait(timeout=10)
+
+
+def run(root: Path, policy: SupervisorPolicy) -> int:
+    config = json.loads(policy.collector_config.read_text(encoding="utf-8"))
+    expected_symbols = len(config["htf_model"]["universe_symbols"])
+    command = collector_command(root, policy, python_executable=sys.executable)
+    policy.supervisor_log_path.parent.mkdir(parents=True, exist_ok=True)
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+        handlers=[logging.FileHandler(policy.supervisor_log_path, encoding="utf-8")],
+    )
+    lock = SingleInstanceLock(policy.supervisor_lock_path)
+    lock.acquire()
+    child: subprocess.Popen[Any] | None = None
+    stdout_handle = None
+    stderr_handle = None
+    restart_count = 0
+    consecutive_stale = 0
+    child_started = 0.0
+    try:
+        while True:
+            if child is None:
+                policy.collector_stdout_path.parent.mkdir(parents=True, exist_ok=True)
+                stdout_handle = policy.collector_stdout_path.open("a", encoding="utf-8")
+                stderr_handle = policy.collector_stderr_path.open("a", encoding="utf-8")
+                creationflags = (
+                    subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
+                )
+                child = subprocess.Popen(
+                    command,
+                    cwd=root,
+                    stdout=stdout_handle,
+                    stderr=stderr_handle,
+                    creationflags=creationflags,
+                )
+                child_started = time.monotonic()
+                consecutive_stale = 0
+                LOGGER.info("Collector started; pid=%s restart_count=%s", child.pid, restart_count)
+
+            now = datetime.now(timezone.utc)
+            try:
+                health = panel_health(
+                    policy.journal_path,
+                    policy.cohort_id,
+                    expected_symbols,
+                    now=now,
+                    stale_after_seconds=policy.panel_stale_after_seconds,
+                )
+            except Exception as exc:
+                health = {
+                    "cohort_id": policy.cohort_id,
+                    "status": "HEALTH_CHECK_ERROR",
+                    "stale": True,
+                    "error": f"{type(exc).__name__}: {exc}",
+                }
+            child_running = child.poll() is None
+            consecutive_stale = (
+                consecutive_stale + 1 if health["stale"] else 0
+            )
+            action = supervision_action(
+                child_running=child_running,
+                health_stale=bool(health["stale"]),
+                consecutive_stale_checks=consecutive_stale,
+                stale_checks_before_restart=policy.stale_checks_before_restart,
+                within_startup_grace=(
+                    time.monotonic() - child_started
+                    < policy.collector_startup_grace_seconds
+                ),
+            )
+            _atomic_heartbeat(policy.heartbeat_path, {
+                "schema_version": 1,
+                "policy_version": "forward-shadow-supervisor-v1",
+                "generated_at": now.isoformat(),
+                "supervisor_pid": os.getpid(),
+                "collector_pid": child.pid,
+                "collector_running": child_running,
+                "collector_return_code": child.poll(),
+                "restart_count": restart_count,
+                "consecutive_stale_checks": consecutive_stale,
+                "action": action,
+                "panel_health": health,
+                "authority": "OBSERVATION_ONLY",
+                "real_order_submission": False,
+                "telegram_mutation": False,
+            })
+            if action.startswith("RESTART_"):
+                LOGGER.warning("%s; health=%s", action, health)
+                _stop_child(child, policy.collector_stop_grace_seconds)
+                if stdout_handle is not None:
+                    stdout_handle.close()
+                if stderr_handle is not None:
+                    stderr_handle.close()
+                child = None
+                stdout_handle = stderr_handle = None
+                restart_count += 1
+                time.sleep(policy.restart_backoff_seconds)
+                continue
+            time.sleep(policy.heartbeat_interval_seconds)
+    except KeyboardInterrupt:
+        LOGGER.info("Supervisor interrupted")
+        return 0
+    finally:
+        if child is not None:
+            _stop_child(child, policy.collector_stop_grace_seconds)
+        if stdout_handle is not None:
+            stdout_handle.close()
+        if stderr_handle is not None:
+            stderr_handle.close()
+        lock.release()
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--config",
+        default="configs/operations/forward_shadow_supervisor_v1.json",
+    )
+    args = parser.parse_args()
+    root = Path(__file__).resolve().parents[1]
+    policy = load_policy(root, _resolve(root, args.config))
+    return run(root, policy)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
