@@ -14,6 +14,67 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.run_pending_order_lifecycle_ablation import git_value, sha256
 
 
+MONITOR_MAX_STALENESS_HOURS = 2.0
+
+
+def _timestamp(value: str) -> datetime:
+    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+
+def panel_freshness(rows: list[dict], symbols: list[str], *, now: datetime) -> dict:
+    """Describe panel liveness without changing the research readiness gate."""
+    registered = set(symbols)
+    by_time: dict[str, list[dict]] = {}
+    for row in rows:
+        by_time.setdefault(str(row["event_time"]), []).append(row)
+    complete_times = [
+        event_time
+        for event_time, items in by_time.items()
+        if registered.issubset({str(item["symbol"]) for item in items})
+    ]
+    live_complete_times = [
+        event_time
+        for event_time in complete_times
+        if all(
+            str(item["quality"]) == "LIVE"
+            for item in by_time[event_time]
+            if str(item["symbol"]) in registered
+        )
+    ]
+    latest_observed = max(by_time, default=None)
+    latest_complete = max(complete_times, default=None)
+    latest_live_complete = max(live_complete_times, default=None)
+    latest_available = None
+    age_hours = None
+    if latest_complete is not None:
+        latest_available = max(
+            str(item["available_at"]) for item in by_time[latest_complete]
+        )
+        age_hours = max(
+            0.0, (now - _timestamp(latest_available)).total_seconds() / 3600.0
+        )
+    latest_symbols = (
+        {str(item["symbol"]) for item in by_time[latest_observed]}
+        if latest_observed is not None else set()
+    )
+    fresh = age_hours is not None and age_hours <= MONITOR_MAX_STALENESS_HOURS
+    return {
+        "monitor_only": True,
+        "maximum_staleness_hours": MONITOR_MAX_STALENESS_HOURS,
+        "status": (
+            "FRESH" if fresh else "NO_COMPLETE_PANEL"
+            if age_hours is None else "STALE"
+        ),
+        "latest_observed_event_time": latest_observed,
+        "latest_complete_event_time": latest_complete,
+        "latest_live_complete_event_time": latest_live_complete,
+        "latest_complete_available_at": latest_available,
+        "latest_complete_age_hours": age_hours,
+        "latest_observed_missing_symbols": sorted(registered - latest_symbols),
+        "changes_readiness_decision": False,
+    }
+
+
 def _observations(path: Path, cohort_id: str) -> list[dict]:
     if not path.exists():
         return []
@@ -53,7 +114,12 @@ def _unrecovered_gaps(path: Path, registered_at: str) -> int:
         connection.close()
 
 
-def run(root: Path, manifest_path: Path) -> dict:
+def run(
+    root: Path,
+    manifest_path: Path,
+    *,
+    now: datetime | None = None,
+) -> dict:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     cohort_path = root / manifest["cohort_manifest"]
     cohort = json.loads(cohort_path.read_text(encoding="utf-8"))
@@ -62,6 +128,7 @@ def run(root: Path, manifest_path: Path) -> dict:
     journal_path = root / manifest["journal_path"]
     symbols = cohort["selection"]["symbols_in_registration_rank_order"]
     rows = _observations(journal_path, cohort["cohort_id"])
+    evaluated_at = now or datetime.now(timezone.utc)
     by_time: dict[str, set[str]] = {}
     for row in rows:
         by_time.setdefault(row["event_time"], set()).add(row["symbol"])
@@ -88,7 +155,7 @@ def run(root: Path, manifest_path: Path) -> dict:
     return {
         "experiment_id": manifest["experiment_id"],
         "status": "READY_FOR_REGISTERED_DEPENDENCE_RESEARCH" if ready else "COLLECTING_FORWARD_DEPENDENCE_PANEL",
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": evaluated_at.isoformat(),
         "cohort_id": cohort["cohort_id"],
         "registered_symbols": len(symbols),
         "observed_symbols": len(observed_symbols),
@@ -100,6 +167,9 @@ def run(root: Path, manifest_path: Path) -> dict:
         "recovered_fraction": recovered_fraction,
         "full_rolling_windows": full_windows,
         "unrecovered_gaps_since_registration": unrecovered,
+        "operational_freshness": panel_freshness(
+            rows, symbols, now=evaluated_at
+        ),
         "checks": checks,
         "correlation_or_beta_estimated": False,
         "active_portfolio_policy_changed": False,
@@ -124,6 +194,11 @@ def markdown(payload: dict) -> str:
         f"- `{name}`: {'PASS' if passed else 'WAIT'}"
         for name, passed in payload["checks"].items()
     )
+    freshness = payload["operational_freshness"]
+    freshness_age = freshness["latest_complete_age_hours"]
+    freshness_age_text = (
+        "N/A" if freshness_age is None else f"{freshness_age:.2f} hours"
+    )
     return f"""# {payload['experiment_id']} - Portfolio Dependence Readiness
 
 Status: **{payload['status']}**
@@ -135,6 +210,9 @@ Status: **{payload['status']}**
 - Full 720-hour windows: {payload['full_rolling_windows']}
 - Recovered fraction: {payload['recovered_fraction']:.1%}
 - Unrecovered gaps since registration: {payload['unrecovered_gaps_since_registration']}
+- Operational freshness: {freshness['status']} ({freshness_age_text})
+- Latest complete panel: {freshness['latest_complete_event_time']}
+- Latest all-LIVE complete panel: {freshness['latest_live_complete_event_time']}
 
 ## Readiness checks
 
@@ -145,7 +223,9 @@ Status: **{payload['status']}**
 {payload['decision']}
 
 No correlation or beta was estimated. The active static portfolio policy and
-all total, directional, cluster, and symbol risk caps remain unchanged.
+all total, directional, cluster, and symbol risk caps remain unchanged. Panel
+freshness is a monitor-only alarm and does not alter the preregistered readiness
+decision.
 """
 
 

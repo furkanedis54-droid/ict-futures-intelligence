@@ -49,12 +49,20 @@ def summarize(reports: dict[str, dict], *, generated_at: str) -> dict:
         reports["EXP-0035"]["status"]
         == "SELECTION_RISK_ACCOUNTING_READY_PBO_DEFERRED"
     )
+    freshness = {
+        "core_60": reports["EXP-0028"]["operational_freshness"],
+        "cohort_100": reports["EXP-0028B"]["operational_freshness"],
+    }
+    collector_fresh = all(
+        item["status"] == "FRESH" for item in freshness.values()
+    )
     return {
         "schema_version": 1,
         "mode": "READ_ONLY_FORWARD_MONITOR",
         "generated_at": generated_at,
         "overall_status": (
-            "FORWARD_REVIEW_GATES_READY"
+            "OPERATIONAL_ATTENTION_REQUIRED"
+            if not collector_fresh else "FORWARD_REVIEW_GATES_READY"
             if operational["checkpoints"]["operational_ready"]
             and all(item["ready"] for item in gates.values())
             else "COLLECTING_FORWARD_EVIDENCE"
@@ -81,6 +89,11 @@ def summarize(reports: dict[str, dict], *, generated_at: str) -> dict:
             ],
             "ready_stratified_contrasts": reports["EXP-0034"]["ready_contrasts"],
         },
+        "collector_health": {
+            "fresh": collector_fresh,
+            "panels": freshness,
+            "changes_trading_decisions": False,
+        },
         "authority": {
             "strategy_decisions_changed": False,
             "portfolio_policy_changed": False,
@@ -98,14 +111,22 @@ def collect(root: Path, *, generated_at: str | None = None) -> dict:
         for experiment_id, relative_path in MANIFESTS.items()
     }
     journal_path = root / manifests["EXP-0032"]["journal_path"]
+    evaluated_at = (
+        datetime.fromisoformat(generated_at.replace("Z", "+00:00"))
+        if generated_at else datetime.now(timezone.utc)
+    )
     connection = sqlite3.connect(f"file:{journal_path.as_posix()}?mode=ro", uri=True)
     connection.row_factory = sqlite3.Row
     try:
         cohort = _json(root / manifests["EXP-0034"]["cohort_manifest"])["selection"]
         reports = {
             "OPERATIONAL": build_forward_shadow_report(connection),
-            "EXP-0028": evaluate_dependence(root, root / MANIFESTS["EXP-0028"]),
-            "EXP-0028B": evaluate_dependence(root, root / MANIFESTS["EXP-0028B"]),
+            "EXP-0028": evaluate_dependence(
+                root, root / MANIFESTS["EXP-0028"], now=evaluated_at
+            ),
+            "EXP-0028B": evaluate_dependence(
+                root, root / MANIFESTS["EXP-0028B"], now=evaluated_at
+            ),
             "EXP-0030": evaluate_twap(connection, manifests["EXP-0030"]),
             "EXP-0032": evaluate_edge(connection, manifests["EXP-0032"]),
             "EXP-0033": evaluate_metadata(connection, manifests["EXP-0033"]),
@@ -128,7 +149,7 @@ def collect(root: Path, *, generated_at: str | None = None) -> dict:
     reports["EXP-0035"] = evaluate_trial_ledger(manifest_ids, ledger)
     return summarize(
         reports,
-        generated_at=generated_at or datetime.now(timezone.utc).isoformat(),
+        generated_at=evaluated_at.isoformat(),
     )
 
 
@@ -139,6 +160,7 @@ def markdown(report: dict) -> str:
         for experiment_id, item in report["gates"].items()
     )
     evidence = report["evidence"]
+    health = report["collector_health"]
     checkpoints = report["operational"]["checkpoints"]
     return f"""# Forward Checkpoint Bundle
 
@@ -149,6 +171,9 @@ Status: **{report['overall_status']}**
 - Complete core-60 panel hours: {evidence['core_60_panel_hours']}
 - Complete 100-symbol panel hours: {evidence['cohort_100_panel_hours']}
 - 100-symbol panel coverage: {evidence['cohort_100_panel_coverage']:.1%}
+- Collector freshness: {'FRESH' if health['fresh'] else 'ATTENTION REQUIRED'}
+- Core-60 complete-panel age: {health['panels']['core_60']['latest_complete_age_hours']}
+- 100-symbol complete-panel age: {health['panels']['cohort_100']['latest_complete_age_hours']}
 
 | Gate | Status | State |
 | --- | --- | --- |

@@ -4,7 +4,7 @@ Recorded: **2026-09-21 (Europe/Istanbul)**
 
 Branch: **main**
 
-Durable code checkpoint before this handoff update: **75fb4db**
+Durable code checkpoint before this handoff update: **c20ffd4**
 
 This file is the first operational reference after a terminal or agent-session
 restart. The detailed authoritative plans remain `ROADMAP.md`,
@@ -44,6 +44,9 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
    the operational funnel and EXP-0028/28B/30/32/33/34/35. It also distinguishes
    resolved gap history from active reconciliation problems; 108 recorded gaps
    are fully recovered and the current unresolved count is zero.
+6. The checkpoint bundle now detects a silently stalled collector from the
+   latest complete core-60 and 100-symbol panels. The two-hour freshness alarm
+   is monitor-only and never changes research or trading decisions.
 
 ## Frozen research decision
 
@@ -86,5 +89,5 @@ process tree and log before acting. Do not start a duplicate collector.
 
 ## Verified test state
 
-The last full suite completed with **360 passed** and four existing FastAPI
+The last full suite completed with **362 passed** and four existing FastAPI
 deprecation warnings. No test failure was open at handoff.

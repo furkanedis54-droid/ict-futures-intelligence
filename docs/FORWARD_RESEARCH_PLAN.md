@@ -262,3 +262,9 @@ current operational snapshot without rewriting experiment reports. It covers
 both the core-60 and nested 100-symbol dependence panels so EXP-0028B cannot be
 silently omitted during manual restart checks. It has no promotion or runtime
 decision authority.
+
+The bundle also applies a monitor-only two-hour freshness alarm to the latest
+complete hourly panel and reports the latest all-`LIVE` complete hour plus any
+symbols missing from the newest observed hour. Freshness can request
+operational attention, but it cannot change a preregistered research-readiness
+decision or any trading decision.

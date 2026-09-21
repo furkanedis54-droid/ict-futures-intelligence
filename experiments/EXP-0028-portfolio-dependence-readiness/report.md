@@ -9,6 +9,9 @@ Status: **COLLECTING_FORWARD_DEPENDENCE_PANEL**
 - Full 720-hour windows: 0
 - Recovered fraction: 38.9%
 - Unrecovered gaps since registration: 0
+- Operational freshness: FRESH (0.67 hours)
+- Latest complete panel: 2026-09-21T00:00:00+00:00
+- Latest all-LIVE complete panel: 2026-09-21T00:00:00+00:00
 
 ## Readiness checks
 
@@ -25,4 +28,6 @@ Status: **COLLECTING_FORWARD_DEPENDENCE_PANEL**
 Continue append-only forward return collection. Keep every symbol in the conservative shared-beta cluster and retain all current R caps.
 
 No correlation or beta was estimated. The active static portfolio policy and
-all total, directional, cluster, and symbol risk caps remain unchanged.
+all total, directional, cluster, and symbol risk caps remain unchanged. Panel
+freshness is a monitor-only alarm and does not alter the preregistered readiness
+decision.
