@@ -1892,7 +1892,8 @@ class LiveRunner:
                 if self.outcome_checker and not self.htf_shadow_only:
                     self.outcome_checker.process_candle(candle)
                 logger.info(
-                    "Candle closed. Scanning %d symbols...",
+                    "Closed candle received; symbol=%s cohort_size=%d",
+                    candle.symbol,
                     len(self.streamer.symbols),
                 )
                 self.scan_logs.append({"symbol": candle.symbol, "available_at": candle.available_at.isoformat(), "level": "INFO", "message": "Candle closed"})

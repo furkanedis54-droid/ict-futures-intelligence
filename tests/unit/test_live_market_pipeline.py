@@ -320,7 +320,12 @@ def test_runner_recovers_closed_bar_gap_in_order_and_persists_quality_fact(
     assert gaps[0]["recovered_bars"] == 2
     assert gaps[0]["status"] == "FULLY_RECOVERED"
     report = journal.forward_shadow_report()
-    assert report["data_quality"]["issues"] == {"COLLECTOR_DATA_GAP": 1}
+    assert report["data_quality"]["issues"] == {}
+    assert report["data_quality"]["gap_summary"] == {
+        "total_recorded": 1,
+        "by_status": {"FULLY_RECOVERED": 1},
+        "unresolved": 0,
+    }
 
 
 def test_runner_records_unrecovered_gap_without_replaying_later_bars(
@@ -364,6 +369,6 @@ def test_runner_records_unrecovered_gap_without_replaying_later_bars(
     assert gap["recovered_bars"] == 0
     report = journal.forward_shadow_report()
     assert report["data_quality"]["issues"] == {
-        "COLLECTOR_DATA_GAP": 1,
+        "UNRESOLVED_COLLECTOR_DATA_GAP": 1,
         "UNRECOVERED_CLOSED_BARS": 2,
     }

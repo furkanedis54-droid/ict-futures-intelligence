@@ -3,11 +3,11 @@
 Status: **COLLECTING_FORWARD_DEPENDENCE_PANEL**
 
 - Registered/observed symbols: 100 / 100
-- Observation rows: 1200
-- Complete hourly panels: 12
+- Observation rows: 1700
+- Complete hourly panels: 17
 - Panel coverage: 100.0%
 - Full 720-hour windows: 0
-- Recovered fraction: 58.3%
+- Recovered fraction: 41.2%
 - Unrecovered gaps since registration: 0
 
 ## Readiness checks

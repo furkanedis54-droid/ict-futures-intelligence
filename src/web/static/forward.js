@@ -33,8 +33,10 @@ function render(report){
   byId("checkpoints").innerHTML=checkpoint("Operasyonel confirmation",cp.confirmations,cp.operational_confirmation_target,cp.confirmation_progress,cp.operational_ready)+checkpoint("Quote capture",percent(cp.quote_capture_rate),percent(cp.minimum_quote_capture_rate),cp.quote_capture_rate==null?0:Math.min(cp.quote_capture_rate/cp.minimum_quote_capture_rate,1),cp.quote_capture_rate>=cp.minimum_quote_capture_rate)+checkpoint("Edge örneklemi",cp.closed_trades,cp.edge_closed_trade_target,cp.edge_sample_progress,cp.edge_sample_ready);
   const stress=report.cost_stress||[];
   byId("cost-stress").innerHTML=stress.length?`<table><thead><tr><th>Notional</th><th>Stres</th><th>Tamam</th><th>Eksik fill</th><th>Net expectancy</th><th>Profit factor</th><th>Max DD</th></tr></thead><tbody>${stress.map((row)=>`<tr><td>${money(row.reference_notional)}</td><td>${row.multiplier}x</td><td>${integer(row.complete_count)}</td><td>${integer(row.incomplete_visible_fill_count)}</td><td>${row.performance.net_expectancy_r==null?'—':number(row.performance.net_expectancy_r,4)+'R'}</td><td>${number(row.performance.profit_factor,3)}</td><td>${row.performance.max_drawdown_r==null?'—':number(row.performance.max_drawdown_r,3)+'R'}</td></tr>`).join("")}</tbody></table>`:empty("Henüz terminal cost-stress sonucu yok.");
-  const quality=report.data_quality||{},issues=Object.entries(quality.issues||{});
-  byId("quality").innerHTML=issues.length?`<div class="issue-list">${issues.map(([reason,count])=>`<span class="issue">${esc(reason)} · ${integer(count)}</span>`).join("")}</div>`:`<span class="ok">Kayıtlı reconciliation sorunu yok.</span>`;
+  const quality=report.data_quality||{},issues=Object.entries(quality.issues||{}),gaps=quality.gap_summary||{};
+  const activeIssues=issues.length?`<div class="issue-list">${issues.map(([reason,count])=>`<span class="issue">${esc(reason)} · ${integer(count)}</span>`).join("")}</div>`:`<span class="ok">Aktif reconciliation sorunu yok.</span>`;
+  const gapHistory=`<p>Gap geçmişi: ${integer(gaps.total_recorded||0)} · çözülmemiş: ${integer(gaps.unresolved||0)}</p>`;
+  byId("quality").innerHTML=activeIssues+gapHistory;
 }
 
 async function refresh(){try{const response=await fetch("/api/forward-shadow",{cache:"no-store"});if(!response.ok)throw new Error(`HTTP ${response.status}`);render(await response.json());}catch(error){byId("sample-warning").textContent=`Rapor yüklenemedi: ${error.message}`;}}

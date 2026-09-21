@@ -204,6 +204,10 @@ def build_forward_shadow_report(connection: sqlite3.Connection) -> dict[str, Any
     paper_trade_ids = {str(row["trade_id"]) for row in paper_rows}
     scheduling_trade_ids = {str(row["trade_id"]) for row in scheduling_rows}
     actionable_ids = stage_ids["ACTIONABLE"]
+    gap_status_counts = Counter(str(row["status"]) for row in gap_rows)
+    unresolved_gap_rows = [
+        row for row in gap_rows if row["status"] != "FULLY_RECOVERED"
+    ]
     issues = {
         "CONFIRMATION_WITHOUT_QUOTE": len(confirmation_ids - quote_ids),
         "QUOTE_WITHOUT_L1": len(quote_ids - l1_ids),
@@ -218,10 +222,10 @@ def build_forward_shadow_report(connection: sqlite3.Connection) -> dict[str, Any
         "PLAN_WITHOUT_SCHEDULING_DECISION": sum(
             str(row["id"]) not in scheduling_trade_ids for row in plans
         ),
-        "COLLECTOR_DATA_GAP": len(gap_rows),
+        "UNRESOLVED_COLLECTOR_DATA_GAP": len(unresolved_gap_rows),
         "UNRECOVERED_CLOSED_BARS": sum(
             int(row["expected_bars"]) - int(row["recovered_bars"])
-            for row in gap_rows
+            for row in unresolved_gap_rows
         ),
     }
     issues = {key: value for key, value in issues.items() if value}
@@ -289,6 +293,11 @@ def build_forward_shadow_report(connection: sqlite3.Connection) -> dict[str, Any
         "data_quality": {
             "issue_count": sum(issues.values()),
             "issues": issues,
+            "gap_summary": {
+                "total_recorded": len(gap_rows),
+                "by_status": dict(sorted(gap_status_counts.items())),
+                "unresolved": len(unresolved_gap_rows),
+            },
             "collection_gaps": gap_rows,
         },
         "checkpoints": checkpoints,

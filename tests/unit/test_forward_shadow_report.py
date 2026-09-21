@@ -181,6 +181,38 @@ def test_cost_stress_never_mixes_notional_or_incomplete_visible_fills() -> None:
         journal.close()
 
 
+def test_recovered_gap_remains_auditable_without_counting_as_active_issue() -> None:
+    journal = SQLiteTradeJournal(":memory:")
+    try:
+        journal.connection.executemany(
+            "INSERT INTO collector_data_gaps VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+            [
+                (
+                    "recovered", "BTCUSDT", "1h", T0, T0, T0,
+                    2, 2, "FULLY_RECOVERED", "gap-v1", 1,
+                ),
+                (
+                    "partial", "ETHUSDT", "1h", T0, T0, T0,
+                    3, 1, "PARTIALLY_RECOVERED", "gap-v1", 1,
+                ),
+            ],
+        )
+        journal.connection.commit()
+
+        quality = journal.forward_shadow_report()["data_quality"]
+
+        assert quality["gap_summary"] == {
+            "total_recorded": 2,
+            "by_status": {"FULLY_RECOVERED": 1, "PARTIALLY_RECOVERED": 1},
+            "unresolved": 1,
+        }
+        assert quality["issues"]["UNRESOLVED_COLLECTOR_DATA_GAP"] == 1
+        assert quality["issues"]["UNRECOVERED_CLOSED_BARS"] == 2
+        assert quality["issue_count"] == 3
+    finally:
+        journal.close()
+
+
 def test_forward_dashboard_contains_all_observational_sections() -> None:
     html = (STATIC / "forward.html").read_text(encoding="utf-8")
     script = (STATIC / "forward.js").read_text(encoding="utf-8")
@@ -199,6 +231,8 @@ def test_forward_dashboard_contains_all_observational_sections() -> None:
         assert f'id="{element_id}"' in html
     assert "/api/forward-shadow" in script
     assert "OBSERVATION ONLY" in html
+    assert "Gap geçmişi" in script
+    assert "çözülmemiş" in script
 
 
 def test_forward_routes_serve_page_and_read_only_report_without_http_client() -> None:

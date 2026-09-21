@@ -256,3 +256,9 @@ checks must inspect the process tree and the collector log rather than assuming
 the launcher's working-set value is the worker's.
 Do not implement an SR-03 challenger or a production feature until EXP-0034's
 frozen forward sample gates permit descriptive review.
+
+The read-only `scripts/run_forward_checkpoint_bundle.py` command produces one
+current operational snapshot without rewriting experiment reports. It covers
+both the core-60 and nested 100-symbol dependence panels so EXP-0028B cannot be
+silently omitted during manual restart checks. It has no promotion or runtime
+decision authority.

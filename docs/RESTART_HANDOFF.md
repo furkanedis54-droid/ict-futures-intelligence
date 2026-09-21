@@ -4,7 +4,7 @@ Recorded: **2026-09-21 (Europe/Istanbul)**
 
 Branch: **main**
 
-Durable code checkpoint before this handoff update: **8822e4c**
+Durable code checkpoint before this handoff update: **75fb4db**
 
 This file is the first operational reference after a terminal or agent-session
 restart. The detailed authoritative plans remain `ROADMAP.md`,
@@ -40,6 +40,10 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
    observed candidate configurations, 8 observed descriptive questions, and 6
    planned forward contrasts. PBO is deferred because no validated comparable
    strategy-by-time-block return matrix exists.
+5. The next reliability increment adds one read-only checkpoint bundle covering
+   the operational funnel and EXP-0028/28B/30/32/33/34/35. It also distinguishes
+   resolved gap history from active reconciliation problems; 108 recorded gaps
+   are fully recovered and the current unresolved count is zero.
 
 ## Frozen research decision
 
@@ -71,12 +75,10 @@ process tree and log before acting. Do not start a duplicate collector.
    collector survived terminal closure, leave it running.
 3. If it stopped, restart exactly one instance with the registered EXP-0022C
    config and verify the singleton lock, 100/100 warm-up, and WebSocket.
-4. Run the read-only checkpoints as needed:
-   - `scripts/run_strategy_metadata_checkpoint.py`
-   - `scripts/run_forward_stratified_attribution.py`
-   - `scripts/run_forward_edge_readiness.py`
-   - `scripts/run_twap_necessity_gate.py`
-   - `scripts/run_portfolio_dependence_readiness.py`
+4. Run `scripts/run_forward_checkpoint_bundle.py` for one read-only snapshot of
+   every active gate. It explicitly includes both EXP-0028 core-60 and
+   EXP-0028B 100-symbol dependence panels, plus EXP-0030/32/33/34/35 and the
+   operational funnel. Its generated files live under ignored `artifacts/`.
 5. Preserve all SQLite facts. Do not reset, backfill as `LIVE`, or reinterpret
    recovered observations.
 6. Continue monitoring and reliability work. Prepare no SR-03 challenger until
@@ -84,5 +86,5 @@ process tree and log before acting. Do not start a duplicate collector.
 
 ## Verified test state
 
-The last full suite completed with **357 passed** and four existing FastAPI
+The last full suite completed with **360 passed** and four existing FastAPI
 deprecation warnings. No test failure was open at handoff.

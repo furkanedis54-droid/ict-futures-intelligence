@@ -10,32 +10,32 @@
     "static_baseline_is_single_conservative_cluster": true
   },
   "cohort_id": "EXP-0022B-FORWARD-60-V1",
-  "complete_panel_hours": 13,
+  "complete_panel_hours": 18,
   "correlation_or_beta_estimated": false,
   "decision": "Continue append-only forward return collection. Keep every symbol in the conservative shared-beta cluster and retain all current R caps.",
-  "distinct_observed_hours": 13,
+  "distinct_observed_hours": 18,
   "experiment_id": "EXP-0028",
   "full_rolling_windows": 0,
-  "generated_at": "2026-09-20T20:45:24.010486+00:00",
+  "generated_at": "2026-09-21T01:15:04.963747+00:00",
   "limitations": [
     "Ninety days is a minimum measurement gate, not proof of regime stability.",
     "Crypto return dependence can change abruptly and remains venue-specific.",
     "Recovered bars remain attributable and cannot masquerade as live captures.",
     "Correlation and beta describe co-movement, not strategy alpha."
   ],
-  "observation_rows": 780,
+  "observation_rows": 1080,
   "observed_symbols": 60,
   "panel_coverage": 1.0,
   "quality_counts": {
-    "LIVE": 360,
+    "LIVE": 660,
     "RECOVERED": 420
   },
-  "recovered_fraction": 0.5384615384615384,
+  "recovered_fraction": 0.3888888888888889,
   "registered_symbols": 60,
   "reproducibility": {
     "cohort_manifest_sha256": "b8004c22b612c5d50c5bd1cbe229eee6c481f8fc9f60085e3c2f86698402c5a2",
     "git_dirty": true,
-    "git_revision": "55fb706700076136c39b6fb5719042e28b32f030",
+    "git_revision": "75fb4db5c6631695197d7e485223d0e593caafc1",
     "manifest_sha256": "e1a3ed4f1e9398c0e8258d4f671c1baeaa2ae2fde497ad8af7a6751ff94602a0",
     "static_config_sha256": "ebf0791f73ecc461d94f1a2d7efe15bf315a7bb53eb74dbf27cdde4b8df18da8"
   },
