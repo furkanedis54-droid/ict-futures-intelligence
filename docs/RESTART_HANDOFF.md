@@ -60,6 +60,10 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
    Direct `Stop-ScheduledTask` can orphan its collector child on Windows; the
    scoped restart script cleans only the exact EXP-0022C shadow command before
    restarting supervision.
+10. Supervisor lifecycle and recovery transitions now use a versioned,
+    append-only operational event journal. Unlike the current-state heartbeat,
+    restart totals and reasons survive supervisor and computer restarts and are
+    summarized by the unified checkpoint bundle.
 
 ## Frozen research decision
 
@@ -103,7 +107,12 @@ process tree and log before acting. Do not start a duplicate collector.
 6. Continue monitoring and reliability work. Prepare no SR-03 challenger until
    EXP-0034's preregistered evidence gate permits descriptive review.
 
+The supervisor event audit is sparse by design: it records process starts,
+panel-health transitions, restart requests, and graceful stops, but not routine
+heartbeats. It has no strategy, Telegram, portfolio, execution, or order
+authority.
+
 ## Verified test state
 
-The last full suite completed with **369 passed** and four existing FastAPI
+The last full suite completed with **371 passed** and four existing FastAPI
 deprecation warnings. No test failure was open at handoff.

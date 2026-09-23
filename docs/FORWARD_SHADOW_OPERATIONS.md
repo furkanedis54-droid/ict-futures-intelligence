@@ -20,6 +20,10 @@ risk, portfolio, or execution decisions.
 7. SQLite writes wait up to 30 seconds for transient read locks during large
    restart reconciliation. Persistent database failures still terminate the
    child and remain visible through the supervisor restart counter and logs.
+8. Sparse operational transitions are durably appended to the versioned
+   `data/forward_shadow_supervisor_events.jsonl` audit. Supervisor/collector
+   starts, panel-health changes, restart reasons, and graceful stops survive
+   supervisor restarts; routine one-minute heartbeats are not duplicated.
 
 Install or refresh the current-user scheduled task:
 
@@ -49,6 +53,9 @@ task instances.
 - `artifacts/shadow-supervisor/heartbeat.json` reports supervisor/collector PIDs,
   restart count, current action, and last complete panel age.
 - `data/forward_shadow_supervisor.log` records restarts.
+- the JSONL operational audit provides cumulative session and restart history;
+  the checkpoint bundle reports restart requests over 24 hours, seven days,
+  and the complete retained history, plus malformed-line detection.
 - supervised collector stdout/stderr remain under `data/`.
 
 No local design can collect while the computer is powered off, guarantee an

@@ -36,18 +36,91 @@ def _json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def supervisor_event_history(path: Path, *, now: datetime) -> dict:
+    """Summarize the append-only operational audit without changing health."""
+    if not path.exists():
+        return {
+            "status": "JOURNAL_MISSING",
+            "event_count": 0,
+            "invalid_line_count": 0,
+            "restart_requests_total": 0,
+            "restart_requests_24h": 0,
+            "restart_requests_7d": 0,
+            "session_count": 0,
+            "last_event": None,
+        }
+    events: list[dict] = []
+    invalid_lines = 0
+    with path.open("r", encoding="utf-8") as handle:
+        for line in handle:
+            try:
+                event = json.loads(line)
+                occurred_at = datetime.fromisoformat(
+                    str(event["occurred_at"]).replace("Z", "+00:00")
+                )
+                if (
+                    event.get("schema_version") != 1
+                    or event.get("authority") != "OBSERVATION_ONLY"
+                    or occurred_at.tzinfo is None
+                ):
+                    raise ValueError("invalid supervisor event contract")
+                event["_occurred_at"] = occurred_at.astimezone(timezone.utc)
+                events.append(event)
+            except (json.JSONDecodeError, KeyError, TypeError, ValueError):
+                invalid_lines += 1
+    events.sort(key=lambda item: item["_occurred_at"])
+    restarts = [
+        event
+        for event in events
+        if event.get("event_type") == "COLLECTOR_RESTART_REQUESTED"
+    ]
+
+    def recent_count(hours: int) -> int:
+        return sum(
+            1
+            for event in restarts
+            if 0 <= (now - event["_occurred_at"]).total_seconds() <= hours * 3600
+        )
+
+    last_event = None
+    if events:
+        last = events[-1]
+        last_event = {
+            "event_type": last.get("event_type"),
+            "occurred_at": last.get("occurred_at"),
+            "session_id": last.get("session_id"),
+        }
+    return {
+        "status": "OK" if invalid_lines == 0 else "INVALID_LINES_PRESENT",
+        "event_count": len(events),
+        "invalid_line_count": invalid_lines,
+        "restart_requests_total": len(restarts),
+        "restart_requests_24h": recent_count(24),
+        "restart_requests_7d": recent_count(24 * 7),
+        "session_count": len({event.get("session_id") for event in events}),
+        "last_event": last_event,
+    }
+
+
 def supervisor_heartbeat(root: Path, *, now: datetime) -> dict:
     config_path = root / SUPERVISOR_CONFIG
     if not config_path.exists():
         return {"status": "CONFIG_MISSING", "fresh": False}
     config = _json(config_path)
     heartbeat_path = root / config["heartbeat_path"]
+    event_path_value = config.get("event_journal_path")
+    event_history = (
+        supervisor_event_history(root / event_path_value, now=now)
+        if event_path_value
+        else {"status": "NOT_CONFIGURED"}
+    )
     maximum_age_seconds = int(config["heartbeat_interval_seconds"]) * 3
     if not heartbeat_path.exists():
         return {
             "status": "HEARTBEAT_MISSING",
             "fresh": False,
             "maximum_age_seconds": maximum_age_seconds,
+            "event_history": event_history,
         }
     try:
         heartbeat = _json(heartbeat_path)
@@ -72,6 +145,7 @@ def supervisor_heartbeat(root: Path, *, now: datetime) -> dict:
             "collector_pid": heartbeat.get("collector_pid"),
             "restart_count": heartbeat.get("restart_count"),
             "action": heartbeat.get("action"),
+            "event_history": event_history,
         }
     except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
         return {
@@ -79,6 +153,7 @@ def supervisor_heartbeat(root: Path, *, now: datetime) -> dict:
             "fresh": False,
             "error": f"{type(exc).__name__}: {exc}",
             "maximum_age_seconds": maximum_age_seconds,
+            "event_history": event_history,
         }
 
 
@@ -224,6 +299,7 @@ Status: **{report['overall_status']}**
 - Complete 100-symbol panel hours: {evidence['cohort_100_panel_hours']}
 - 100-symbol panel coverage: {evidence['cohort_100_panel_coverage']:.1%}
 - Collector freshness: {'FRESH' if health['fresh'] else 'ATTENTION REQUIRED'}
+- Supervisor restart requests (24h / 7d / total): {health['supervisor'].get('event_history', {}).get('restart_requests_24h', 0)} / {health['supervisor'].get('event_history', {}).get('restart_requests_7d', 0)} / {health['supervisor'].get('event_history', {}).get('restart_requests_total', 0)}
 - Core-60 complete-panel age: {health['panels']['core_60']['latest_complete_age_hours']}
 - 100-symbol complete-panel age: {health['panels']['cohort_100']['latest_complete_age_hours']}
 

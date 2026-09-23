@@ -6,6 +6,7 @@ from pathlib import Path
 import sqlite3
 
 from scripts.run_shadow_supervisor import (
+    append_supervisor_event,
     collector_command,
     load_policy,
     panel_health,
@@ -28,6 +29,7 @@ def _policy_tree(tmp_path: Path) -> tuple[Path, object]:
         "cohort_id": "COHORT",
         "interval": "1h",
         "heartbeat_path": "heartbeat.json",
+        "event_journal_path": "events.jsonl",
         "supervisor_log_path": "supervisor.log",
         "collector_stdout_path": "stdout.log",
         "collector_stderr_path": "stderr.log",
@@ -42,6 +44,35 @@ def _policy_tree(tmp_path: Path) -> tuple[Path, object]:
         "telegram_mutation": False,
     }), encoding="utf-8")
     return config, load_policy(tmp_path, config)
+
+
+def test_supervisor_event_journal_is_append_only_and_versioned(tmp_path: Path) -> None:
+    journal = tmp_path / "events" / "supervisor.jsonl"
+    occurred_at = datetime(2026, 9, 24, 1, 2, tzinfo=timezone.utc)
+
+    append_supervisor_event(
+        journal,
+        event_type="SUPERVISOR_STARTED",
+        session_id="session-1",
+        occurred_at=occurred_at,
+        details={"supervisor_pid": 10},
+    )
+    append_supervisor_event(
+        journal,
+        event_type="COLLECTOR_RESTART_REQUESTED",
+        session_id="session-1",
+        occurred_at=occurred_at + timedelta(minutes=2),
+        details={"reason": "RESTART_EXITED_CHILD"},
+    )
+
+    events = [json.loads(line) for line in journal.read_text(encoding="utf-8").splitlines()]
+    assert [event["event_type"] for event in events] == [
+        "SUPERVISOR_STARTED",
+        "COLLECTOR_RESTART_REQUESTED",
+    ]
+    assert all(event["schema_version"] == 1 for event in events)
+    assert all(event["authority"] == "OBSERVATION_ONLY" for event in events)
+    assert events[1]["details"]["reason"] == "RESTART_EXITED_CHILD"
 
 
 def test_command_uses_frozen_universe_and_shadow_only(tmp_path: Path) -> None:

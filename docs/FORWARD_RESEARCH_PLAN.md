@@ -276,3 +276,8 @@ restarts a persistently stale collector only after the separate 2.5-hour
 operational threshold is breached for three checks. Windows Task Scheduler
 restores the supervisor at user logon. None of these mechanisms changes the
 frozen model or grants Telegram/order authority.
+
+Sparse supervisor lifecycle and recovery events are additionally retained in
+a versioned append-only operational journal. The unified checkpoint summarizes
+24-hour, seven-day, and cumulative restart requests so a reboot cannot erase
+the long-horizon reliability history. This audit remains observation-only.

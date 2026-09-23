@@ -14,6 +14,7 @@ import subprocess
 import sys
 import time
 from typing import Any
+from uuid import uuid4
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
@@ -30,6 +31,7 @@ class SupervisorPolicy:
     cohort_id: str
     interval: str
     heartbeat_path: Path
+    event_journal_path: Path
     supervisor_log_path: Path
     collector_stdout_path: Path
     collector_stderr_path: Path
@@ -73,6 +75,7 @@ def load_policy(root: Path, config_path: Path) -> SupervisorPolicy:
         cohort_id=str(payload["cohort_id"]),
         interval=str(payload["interval"]),
         heartbeat_path=_resolve(root, payload["heartbeat_path"]),
+        event_journal_path=_resolve(root, payload["event_journal_path"]),
         supervisor_log_path=_resolve(root, payload["supervisor_log_path"]),
         collector_stdout_path=_resolve(root, payload["collector_stdout_path"]),
         collector_stderr_path=_resolve(root, payload["collector_stderr_path"]),
@@ -194,6 +197,30 @@ def _atomic_heartbeat(path: Path, payload: dict[str, Any]) -> None:
     os.replace(temporary, path)
 
 
+def append_supervisor_event(
+    path: Path,
+    *,
+    event_type: str,
+    session_id: str,
+    occurred_at: datetime,
+    details: dict[str, Any] | None = None,
+) -> None:
+    """Durably append one sparse operational fact; never affects decisions."""
+    payload = {
+        "schema_version": 1,
+        "occurred_at": occurred_at.astimezone(timezone.utc).isoformat(),
+        "event_type": event_type,
+        "session_id": session_id,
+        "authority": "OBSERVATION_ONLY",
+        "details": details or {},
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(payload, sort_keys=True) + "\n")
+        handle.flush()
+        os.fsync(handle.fileno())
+
+
 def _stop_child(child: subprocess.Popen[Any], grace_seconds: int) -> None:
     if child.poll() is not None:
         return
@@ -217,12 +244,22 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
     )
     lock = SingleInstanceLock(policy.supervisor_lock_path)
     lock.acquire()
+    session_id = str(uuid4())
     child: subprocess.Popen[Any] | None = None
     stdout_handle = None
     stderr_handle = None
     restart_count = 0
     consecutive_stale = 0
     child_started = 0.0
+    previous_health_status: str | None = None
+    stop_event = "SUPERVISOR_STOPPED"
+    append_supervisor_event(
+        policy.event_journal_path,
+        event_type="SUPERVISOR_STARTED",
+        session_id=session_id,
+        occurred_at=datetime.now(timezone.utc),
+        details={"supervisor_pid": os.getpid(), "cohort_id": policy.cohort_id},
+    )
     try:
         while True:
             if child is None:
@@ -242,6 +279,17 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
                 child_started = time.monotonic()
                 consecutive_stale = 0
                 LOGGER.info("Collector started; pid=%s restart_count=%s", child.pid, restart_count)
+                append_supervisor_event(
+                    policy.event_journal_path,
+                    event_type="COLLECTOR_STARTED",
+                    session_id=session_id,
+                    occurred_at=datetime.now(timezone.utc),
+                    details={
+                        "collector_pid": child.pid,
+                        "restart_count_in_session": restart_count,
+                        "cohort_id": policy.cohort_id,
+                    },
+                )
 
             now = datetime.now(timezone.utc)
             try:
@@ -260,6 +308,20 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
                     "error": f"{type(exc).__name__}: {exc}",
                 }
             child_running = child.poll() is None
+            health_status = str(health["status"])
+            if health_status != previous_health_status:
+                append_supervisor_event(
+                    policy.event_journal_path,
+                    event_type="PANEL_HEALTH_CHANGED",
+                    session_id=session_id,
+                    occurred_at=now,
+                    details={
+                        "from_status": previous_health_status,
+                        "to_status": health_status,
+                        "stale": bool(health["stale"]),
+                    },
+                )
+                previous_health_status = health_status
             consecutive_stale = (
                 consecutive_stale + 1 if health["stale"] else 0
             )
@@ -291,6 +353,20 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
             })
             if action.startswith("RESTART_"):
                 LOGGER.warning("%s; health=%s", action, health)
+                append_supervisor_event(
+                    policy.event_journal_path,
+                    event_type="COLLECTOR_RESTART_REQUESTED",
+                    session_id=session_id,
+                    occurred_at=now,
+                    details={
+                        "reason": action,
+                        "collector_pid": child.pid,
+                        "collector_return_code": child.poll(),
+                        "panel_health_status": health_status,
+                        "consecutive_stale_checks": consecutive_stale,
+                        "restart_count_before": restart_count,
+                    },
+                )
                 _stop_child(child, policy.collector_stop_grace_seconds)
                 if stdout_handle is not None:
                     stdout_handle.close()
@@ -304,6 +380,7 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
             time.sleep(policy.heartbeat_interval_seconds)
     except KeyboardInterrupt:
         LOGGER.info("Supervisor interrupted")
+        stop_event = "SUPERVISOR_INTERRUPTED"
         return 0
     finally:
         if child is not None:
@@ -312,6 +389,13 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
             stdout_handle.close()
         if stderr_handle is not None:
             stderr_handle.close()
+        append_supervisor_event(
+            policy.event_journal_path,
+            event_type=stop_event,
+            session_id=session_id,
+            occurred_at=datetime.now(timezone.utc),
+            details={"supervisor_pid": os.getpid()},
+        )
         lock.release()
 
 

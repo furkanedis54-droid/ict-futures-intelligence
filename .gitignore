@@ -22,6 +22,7 @@ python-*-amd64.exe
 .crush/
 archive-IDJA9u/
 *.log
+data/forward_shadow_supervisor_events.jsonl
 *.tmp
 *.lock
 data/raw/

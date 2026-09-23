@@ -7,6 +7,7 @@
   "cohort_id": "EXP-0022C-FORWARD-100-V1",
   "interval": "1h",
   "heartbeat_path": "artifacts/shadow-supervisor/heartbeat.json",
+  "event_journal_path": "data/forward_shadow_supervisor_events.jsonl",
   "supervisor_log_path": "data/forward_shadow_supervisor.log",
   "collector_stdout_path": "data/htf_shadow_collector_100_supervised.stdout.log",
   "collector_stderr_path": "data/htf_shadow_collector_100_supervised.stderr.log",

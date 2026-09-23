@@ -6,6 +6,7 @@ import json
 from scripts.run_forward_checkpoint_bundle import (
     MANIFESTS,
     summarize,
+    supervisor_event_history,
     supervisor_heartbeat,
 )
 from scripts.run_portfolio_dependence_readiness import panel_freshness
@@ -189,3 +190,49 @@ def test_supervisor_heartbeat_must_be_recent_and_observation_only(tmp_path) -> N
 
     assert health["status"] == "FRESH"
     assert health["age_seconds"] == 120
+
+
+def test_supervisor_event_history_counts_durable_restart_windows(tmp_path) -> None:
+    journal = tmp_path / "events.jsonl"
+    now = datetime(2026, 9, 24, 12, tzinfo=timezone.utc)
+    events = [
+        {
+            "schema_version": 1,
+            "occurred_at": (now - timedelta(hours=2)).isoformat(),
+            "event_type": "COLLECTOR_RESTART_REQUESTED",
+            "session_id": "session-1",
+            "authority": "OBSERVATION_ONLY",
+            "details": {"reason": "RESTART_EXITED_CHILD"},
+        },
+        {
+            "schema_version": 1,
+            "occurred_at": (now - timedelta(days=3)).isoformat(),
+            "event_type": "COLLECTOR_RESTART_REQUESTED",
+            "session_id": "session-1",
+            "authority": "OBSERVATION_ONLY",
+            "details": {"reason": "RESTART_STALE_CHILD"},
+        },
+        {
+            "schema_version": 1,
+            "occurred_at": (now - timedelta(days=10)).isoformat(),
+            "event_type": "SUPERVISOR_STARTED",
+            "session_id": "session-0",
+            "authority": "OBSERVATION_ONLY",
+            "details": {},
+        },
+    ]
+    journal.write_text(
+        "\n".join(json.dumps(event) for event in events) + "\nnot-json\n",
+        encoding="utf-8",
+    )
+
+    summary = supervisor_event_history(journal, now=now)
+
+    assert summary["status"] == "INVALID_LINES_PRESENT"
+    assert summary["event_count"] == 3
+    assert summary["invalid_line_count"] == 1
+    assert summary["restart_requests_total"] == 2
+    assert summary["restart_requests_24h"] == 1
+    assert summary["restart_requests_7d"] == 2
+    assert summary["session_count"] == 2
+    assert summary["last_event"]["event_type"] == "COLLECTOR_RESTART_REQUESTED"
