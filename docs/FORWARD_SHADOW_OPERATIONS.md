@@ -27,6 +27,16 @@ Install or refresh the current-user scheduled task:
 powershell -ExecutionPolicy Bypass -File scripts/install_shadow_supervisor_task.ps1 -StartNow
 ```
 
+For a planned supervisor code/config reload, do not call `Stop-ScheduledTask`
+directly. Windows may terminate the supervisor before its Python cleanup block
+runs, leaving the healthy singleton collector as an orphan. Use the scoped
+restart command, which removes only this repository's exact frozen shadow
+collector command before starting the task again:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/restart_shadow_supervisor_task.ps1
+```
+
 The task uses `pythonw.exe`, runs with limited current-user privileges, starts
 when a logon trigger was missed, wakes the computer when Windows permits it,
 and requests up to 999 one-minute task restarts. `IgnoreNew` prevents duplicate

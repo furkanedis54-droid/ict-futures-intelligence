@@ -56,6 +56,10 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
    `RECOVERED` provenance, a transient SQLite lock terminated the first child,
    and the supervisor restarted it successfully. SQLite now waits 30 seconds
    for transient locks before failing visibly.
+9. Planned task reloads must use `scripts/restart_shadow_supervisor_task.ps1`.
+   Direct `Stop-ScheduledTask` can orphan its collector child on Windows; the
+   scoped restart script cleans only the exact EXP-0022C shadow command before
+   restarting supervision.
 
 ## Frozen research decision
 
