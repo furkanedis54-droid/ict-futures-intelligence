@@ -110,10 +110,19 @@ def build_forward_shadow_report(connection: sqlite3.Connection) -> dict[str, Any
             stage_ids[stage].add(str(quote["confirmation_signal_id"]))
 
     confirmation_ids = stage_ids["CONFIRMED"]
+    confirmation_ids_by_quality: dict[str, set[str]] = defaultdict(set)
+    for event in events:
+        if event["event_type"] != "CONFIRMED" or not event.get("confirmed_signal_id"):
+            continue
+        quality = str(event.get("collection_quality") or "UNKNOWN")
+        confirmation_ids_by_quality[quality].add(str(event["confirmed_signal_id"]))
+    live_confirmation_ids = confirmation_ids_by_quality["LIVE"]
+    recovered_confirmation_ids = confirmation_ids_by_quality["RECOVERED"]
+    unknown_confirmation_ids = confirmation_ids - live_confirmation_ids - recovered_confirmation_ids
     quote_ids = {str(row["confirmation_signal_id"]) for row in quotes}
     l1_ids = {str(row["confirmation_signal_id"]) for row in l1_rows}
     depth_ids = {str(row["confirmation_signal_id"]) for row in depth_rows}
-    confirmation_count = len(confirmation_ids)
+    confirmation_count = len(live_confirmation_ids)
 
     order_ids = {str(row["order_id"]) for row in paper_rows}
     paper_counts = {
@@ -209,7 +218,8 @@ def build_forward_shadow_report(connection: sqlite3.Connection) -> dict[str, Any
         row for row in gap_rows if row["status"] != "FULLY_RECOVERED"
     ]
     issues = {
-        "CONFIRMATION_WITHOUT_QUOTE": len(confirmation_ids - quote_ids),
+        "CONFIRMATION_WITHOUT_QUOTE": len(live_confirmation_ids - quote_ids),
+        "CONFIRMATION_QUALITY_UNKNOWN": len(unknown_confirmation_ids),
         "QUOTE_WITHOUT_L1": len(quote_ids - l1_ids),
         "QUOTE_WITHOUT_DEPTH": len(quote_ids - depth_ids),
         "ACTIONABLE_WITHOUT_PLAN": len(actionable_ids - plan_confirmation_ids),
@@ -230,7 +240,9 @@ def build_forward_shadow_report(connection: sqlite3.Connection) -> dict[str, Any
     }
     issues = {key: value for key, value in issues.items() if value}
 
-    quote_capture = _rate(len(confirmation_ids & quote_ids), confirmation_count)
+    quote_capture = _rate(
+        len(live_confirmation_ids & quote_ids), confirmation_count
+    )
     checkpoints = {
         "operational_confirmation_target": 30,
         "confirmations": confirmation_count,
@@ -266,7 +278,7 @@ def build_forward_shadow_report(connection: sqlite3.Connection) -> dict[str, Any
         timestamps.extend(str(row[field]) for row in rows if row.get(field))
 
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "mode": "OBSERVATION_ONLY",
         "data_as_of": max(timestamps) if timestamps else None,
         "sample_warning": (
@@ -274,10 +286,20 @@ def build_forward_shadow_report(connection: sqlite3.Connection) -> dict[str, Any
             "profitability, probability, or production readiness."
         ),
         "funnel": {stage: len(stage_ids[stage]) for stage in LIFECYCLE_STAGES},
+        "confirmation_quality": {
+            "LIVE": len(live_confirmation_ids),
+            "RECOVERED": len(recovered_confirmation_ids),
+            "UNKNOWN": len(unknown_confirmation_ids),
+            "definition": (
+                "Only LIVE confirmations enter capture rates and the operational gate; "
+                "RECOVERED confirmations remain visible but never expect a live quote."
+            ),
+        },
         "capture": {
             "quote": quote_capture,
-            "l1": _rate(len(confirmation_ids & l1_ids), confirmation_count),
-            "depth": _rate(len(confirmation_ids & depth_ids), confirmation_count),
+            "l1": _rate(len(live_confirmation_ids & l1_ids), confirmation_count),
+            "depth": _rate(len(live_confirmation_ids & depth_ids), confirmation_count),
+            "eligibility": "LIVE_CONFIRMATIONS_ONLY",
         },
         "paper": paper_lifecycle,
         "portfolio": portfolio,

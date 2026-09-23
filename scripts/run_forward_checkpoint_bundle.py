@@ -193,6 +193,7 @@ def summarize(reports: dict[str, dict], *, generated_at: str) -> dict:
         ),
         "operational": {
             "funnel": operational["funnel"],
+            "confirmation_quality": operational.get("confirmation_quality", {}),
             "capture": operational["capture"],
             "data_quality": {
                 "issue_count": operational["data_quality"]["issue_count"],

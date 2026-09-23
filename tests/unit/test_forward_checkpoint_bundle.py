@@ -30,6 +30,7 @@ def _reports(*, operational_ready: bool = False) -> dict:
         },
         "OPERATIONAL": {
             "funnel": {},
+            "confirmation_quality": {"LIVE": 0, "RECOVERED": 1, "UNKNOWN": 0},
             "capture": {},
             "data_quality": {
                 "issue_count": 0,
@@ -88,6 +89,7 @@ def test_summary_includes_both_dependence_cohorts_and_keeps_authority_closed() -
     assert report["gates"]["EXP-0035"]["ready"] is True
     assert report["overall_status"] == "COLLECTING_FORWARD_EVIDENCE"
     assert report["collector_health"]["fresh"] is True
+    assert report["operational"]["confirmation_quality"]["RECOVERED"] == 1
     assert not any(report["authority"].values())
 
 

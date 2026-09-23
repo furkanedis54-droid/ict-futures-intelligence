@@ -88,7 +88,10 @@ challenger; promotion remains separately registered and forward-evidence-gated.
 
     The report changes no strategy, risk, portfolio, execution, Telegram, or
     order decision. Empty and small samples must be displayed honestly and
-    must not produce a profitability claim.
+    must not produce a profitability claim. Capture-rate denominators and the
+    operational confirmation checkpoint use only `LIVE` confirmations.
+    `RECOVERED` confirmations remain visible in the funnel and quality split,
+    but do not create an impossible quote requirement after the fact.
 
 15. **Forward operational-quality checkpoint — active.** Wait for at least 30 genuine
     post-registration HTF confirmations and require at least 90% quote capture.

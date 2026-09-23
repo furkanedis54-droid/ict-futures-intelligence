@@ -16,7 +16,8 @@ function render(report){
   byId("as-of").textContent=report.data_as_of?`Veri: ${date(report.data_as_of)}`:"Henüz forward veri yok";
   byId("sample-warning").textContent=report.sample_warning||"";
   const funnel=report.funnel||{};
-  byId("funnel").innerHTML=["ARMED","CONFIRMED","ACTIONABLE","MISSED","INVALIDATED","EXPIRED"].map((stage)=>`<div class="funnel-card"><span>${stage}</span><strong>${integer(funnel[stage])}</strong></div>`).join("");
+  const confirmationQuality=report.confirmation_quality||{};
+  byId("funnel").innerHTML=["ARMED","CONFIRMED","ACTIONABLE","MISSED","INVALIDATED","EXPIRED"].map((stage)=>`<div class="funnel-card"><span>${stage}</span><strong>${integer(funnel[stage])}</strong></div>`).join("")+`<div class="funnel-card"><span>CONFIRMED LIVE</span><strong>${integer(confirmationQuality.LIVE)}</strong></div><div class="funnel-card"><span>CONFIRMED RECOVERED</span><strong>${integer(confirmationQuality.RECOVERED)}</strong></div>`;
   byId("capture").innerHTML=[["Fresh quote",report.capture?.quote],["L1",report.capture?.l1],["20-level depth",report.capture?.depth]].map(([label,item])=>barRow(label,item||{numerator:0,denominator:0,rate:null})).join("");
   const paper=report.paper||{};
   byId("paper").innerHTML=["FILLED","PARTIALLY_FILLED","CANCELED","REJECTED","EXPIRED"].map((status)=>barRow(status,paper[status]||{numerator:0,denominator:0,rate:null})).join("");

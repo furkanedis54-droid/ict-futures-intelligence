@@ -50,6 +50,10 @@ task instances.
 
 - `scripts/run_forward_checkpoint_bundle.py` reports panel freshness and missing
   symbols independently of process IDs.
+- Forward capture rates and the 30-confirmation operational gate use only
+  confirmations observed `LIVE`. Replayed `RECOVERED` confirmations remain
+  visible as a separate funnel-quality count and never produce a false
+  `CONFIRMATION_WITHOUT_QUOTE` reconciliation issue.
 - `artifacts/shadow-supervisor/heartbeat.json` reports supervisor/collector PIDs,
   restart count, current action, and last complete panel age.
 - `data/forward_shadow_supervisor.log` records restarts.

@@ -1531,6 +1531,7 @@ class SQLiteTradeJournal:
                    LEFT JOIN htf_shadow_quote_assessments q
                      ON q.confirmation_signal_id=e.confirmed_signal_id
                    WHERE e.event_type='CONFIRMED'
+                     AND e.collection_quality<>'RECOVERED'
                      AND e.confirmed_signal_id IS NOT NULL AND q.id IS NULL
                    ORDER BY 3"""
             ))

@@ -32,6 +32,7 @@ def _insert_fixture(journal: SQLiteTradeJournal) -> None:
         ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
         events,
     )
+    connection.execute("UPDATE htf_shadow_events SET collection_quality='LIVE'")
     connection.execute(
         "INSERT INTO htf_shadow_quote_assessments VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
         ("q1", "b1", "c1", "BTCUSDT", "ACTIONABLE", "MARKET_ENTRY_ACTIONABLE", T0, T0, 100, 100.1, 0.1, 1.9, 10, 5, "p1", 1),
@@ -181,6 +182,50 @@ def test_cost_stress_never_mixes_notional_or_incomplete_visible_fills() -> None:
         journal.close()
 
 
+def test_recovered_confirmation_is_visible_but_not_a_live_capture_failure() -> None:
+    journal = SQLiteTradeJournal(":memory:")
+    try:
+        journal.connection.execute(
+            """INSERT INTO htf_shadow_events (
+                id, base_signal_id, symbol, event_type, reason_code,
+                decision_time, policy_version, side, base_created_at,
+                base_entry, stop_loss, take_profit, base_rr,
+                confirmed_signal_id, confirmed_entry, confirmed_rr,
+                collection_quality, shadow
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+            (
+                "recovered-confirmation", "base-1", "DOTUSDT", "CONFIRMED",
+                "CONFIRMED", T0, "p1", "BUY", T0, 1.0, 0.9, 1.2, 2.0,
+                "confirmation-1", 1.01, 1.9, "RECOVERED", 1,
+            ),
+        )
+        journal.connection.commit()
+
+        report = journal.forward_shadow_report()
+
+        assert report["schema_version"] == 2
+        assert report["funnel"]["CONFIRMED"] == 1
+        assert report["confirmation_quality"] == {
+            "LIVE": 0,
+            "RECOVERED": 1,
+            "UNKNOWN": 0,
+            "definition": (
+                "Only LIVE confirmations enter capture rates and the operational gate; "
+                "RECOVERED confirmations remain visible but never expect a live quote."
+            ),
+        }
+        assert report["capture"]["quote"] == {
+            "numerator": 0,
+            "denominator": 0,
+            "rate": None,
+        }
+        assert "CONFIRMATION_WITHOUT_QUOTE" not in report["data_quality"]["issues"]
+        assert report["checkpoints"]["confirmations"] == 0
+        assert journal.htf_shadow_reconciliation_issues() == []
+    finally:
+        journal.close()
+
+
 def test_recovered_gap_remains_auditable_without_counting_as_active_issue() -> None:
     journal = SQLiteTradeJournal(":memory:")
     try:
@@ -231,6 +276,8 @@ def test_forward_dashboard_contains_all_observational_sections() -> None:
         assert f'id="{element_id}"' in html
     assert "/api/forward-shadow" in script
     assert "OBSERVATION ONLY" in html
+    assert "confirmation_quality" in script
+    assert "CONFIRMED RECOVERED" in script
     assert "Gap geçmişi" in script
     assert "çözülmemiş" in script
 
@@ -247,6 +294,6 @@ def test_forward_routes_serve_page_and_read_only_report_without_http_client() ->
         assert page.status_code == 200
         assert b"Forward Shadow Raporu" in page.body
         assert report["mode"] == "OBSERVATION_ONLY"
-        assert report["schema_version"] == 1
+        assert report["schema_version"] == 2
     finally:
         journal.close()

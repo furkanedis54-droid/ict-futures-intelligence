@@ -64,6 +64,11 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
     append-only operational event journal. Unlike the current-state heartbeat,
     restart totals and reasons survive supervisor and computer restarts and are
     summarized by the unified checkpoint bundle.
+11. Forward reporting now separates `LIVE`, `RECOVERED`, and `UNKNOWN`
+    confirmations. Only `LIVE` confirmations enter quote/L1/depth capture
+    denominators and the 30-confirmation operational gate. A recovered DOTUSDT
+    confirmation exposed and verified the former false reconciliation warning;
+    no historical journal fact was changed or deleted.
 
 ## Frozen research decision
 
@@ -114,5 +119,5 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **371 passed** and four existing FastAPI
+The last full suite completed with **372 passed** and four existing FastAPI
 deprecation warnings. No test failure was open at handoff.
