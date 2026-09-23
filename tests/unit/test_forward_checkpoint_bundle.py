@@ -222,6 +222,34 @@ def test_supervisor_event_history_counts_durable_restart_windows(tmp_path) -> No
             "authority": "OBSERVATION_ONLY",
             "details": {},
         },
+        {
+            "schema_version": 1,
+            "occurred_at": (now - timedelta(hours=3)).isoformat(),
+            "event_type": "SYMBOL_COVERAGE_CHANGED",
+            "session_id": "session-1",
+            "authority": "OBSERVATION_ONLY",
+            "details": {
+                "latest_observed_event_time": "2026-09-24T08:00:00+00:00",
+                "missing_symbols": ["ETHUSDT"],
+                "missing_count": 1,
+                "observed_symbol_count": 1,
+                "coverage": 0.5,
+            },
+        },
+        {
+            "schema_version": 1,
+            "occurred_at": (now - timedelta(hours=1)).isoformat(),
+            "event_type": "SYMBOL_COVERAGE_CHANGED",
+            "session_id": "session-1",
+            "authority": "OBSERVATION_ONLY",
+            "details": {
+                "latest_observed_event_time": "2026-09-24T10:00:00+00:00",
+                "missing_symbols": [],
+                "missing_count": 0,
+                "observed_symbol_count": 2,
+                "coverage": 1.0,
+            },
+        },
     ]
     journal.write_text(
         "\n".join(json.dumps(event) for event in events) + "\nnot-json\n",
@@ -231,10 +259,15 @@ def test_supervisor_event_history_counts_durable_restart_windows(tmp_path) -> No
     summary = supervisor_event_history(journal, now=now)
 
     assert summary["status"] == "INVALID_LINES_PRESENT"
-    assert summary["event_count"] == 3
+    assert summary["event_count"] == 5
     assert summary["invalid_line_count"] == 1
     assert summary["restart_requests_total"] == 2
     assert summary["restart_requests_24h"] == 1
     assert summary["restart_requests_7d"] == 2
     assert summary["session_count"] == 2
-    assert summary["last_event"]["event_type"] == "COLLECTOR_RESTART_REQUESTED"
+    assert summary["coverage_disruptions_total"] == 1
+    assert summary["coverage_disruptions_24h"] == 1
+    assert summary["coverage_disruptions_7d"] == 1
+    assert summary["last_symbol_coverage"]["missing_symbols"] == []
+    assert summary["last_symbol_coverage"]["coverage"] == 1.0
+    assert summary["last_event"]["event_type"] == "SYMBOL_COVERAGE_CHANGED"

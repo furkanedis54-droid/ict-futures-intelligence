@@ -284,3 +284,11 @@ Sparse supervisor lifecycle and recovery events are additionally retained in
 a versioned append-only operational journal. The unified checkpoint summarizes
 24-hour, seven-day, and cumulative restart requests so a reboot cannot erase
 the long-horizon reliability history. This audit remains observation-only.
+
+The supervisor also checks the newest observed panel against the exact frozen
+100-symbol membership. A partial panel therefore exposes the specific silent
+symbol or symbols even while the process and WebSocket remain alive. Coverage
+changes are durable operational events; they do not alter the strategy or
+independently bypass the existing persistent-staleness restart policy. A frozen
+three-minute settlement window keeps normal sequential arrival of the 100
+hourly rows from being classified as a coverage disruption.

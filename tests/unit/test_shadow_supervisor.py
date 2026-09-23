@@ -37,6 +37,7 @@ def _policy_tree(tmp_path: Path) -> tuple[Path, object]:
         "heartbeat_interval_seconds": 60,
         "collector_startup_grace_seconds": 1800,
         "panel_stale_after_seconds": 9000,
+        "coverage_settle_seconds": 180,
         "stale_checks_before_restart": 3,
         "collector_stop_grace_seconds": 30,
         "restart_backoff_seconds": 15,
@@ -127,15 +128,33 @@ def test_panel_health_uses_latest_complete_panel(tmp_path: Path) -> None:
     health = panel_health(
         journal,
         "COHORT",
-        2,
+        ("BTCUSDT", "ETHUSDT"),
         now=available + timedelta(hours=2),
         stale_after_seconds=9000,
+        coverage_settle_seconds=180,
     )
 
     assert health["status"] == "FRESH"
     assert health["latest_complete_event_time"] == "2026-09-21T00:00:00+00:00"
     assert health["symbol_count"] == 2
     assert health["all_rows_live"] is True
+    assert health["latest_observed_event_time"] == "2026-09-21T01:00:00+00:00"
+    assert health["latest_observed_missing_symbols"] == ["ETHUSDT"]
+    assert health["latest_observed_symbol_count"] == 1
+    assert health["latest_observed_coverage"] == 0.5
+    assert health["latest_observed_settled"] is True
+
+    unsettled = panel_health(
+        journal,
+        "COHORT",
+        ("BTCUSDT", "ETHUSDT"),
+        now=available + timedelta(hours=1, minutes=2),
+        stale_after_seconds=9000,
+        coverage_settle_seconds=180,
+    )
+    assert unsettled["latest_observed_missing_symbols"] == ["ETHUSDT"]
+    assert unsettled["latest_observed_age_seconds"] == 120
+    assert unsettled["latest_observed_settled"] is False
 
 
 def test_supervisor_restarts_only_after_persistent_staleness() -> None:

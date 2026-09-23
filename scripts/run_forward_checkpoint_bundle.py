@@ -46,8 +46,12 @@ def supervisor_event_history(path: Path, *, now: datetime) -> dict:
             "restart_requests_total": 0,
             "restart_requests_24h": 0,
             "restart_requests_7d": 0,
+            "coverage_disruptions_total": 0,
+            "coverage_disruptions_24h": 0,
+            "coverage_disruptions_7d": 0,
             "session_count": 0,
             "last_event": None,
+            "last_symbol_coverage": None,
         }
     events: list[dict] = []
     invalid_lines = 0
@@ -74,11 +78,21 @@ def supervisor_event_history(path: Path, *, now: datetime) -> dict:
         for event in events
         if event.get("event_type") == "COLLECTOR_RESTART_REQUESTED"
     ]
+    coverage_events = [
+        event
+        for event in events
+        if event.get("event_type") == "SYMBOL_COVERAGE_CHANGED"
+    ]
+    coverage_disruptions = [
+        event
+        for event in coverage_events
+        if int(event.get("details", {}).get("missing_count", 0)) > 0
+    ]
 
-    def recent_count(hours: int) -> int:
+    def recent_count(items: list[dict], hours: int) -> int:
         return sum(
             1
-            for event in restarts
+            for event in items
             if 0 <= (now - event["_occurred_at"]).total_seconds() <= hours * 3600
         )
 
@@ -90,15 +104,31 @@ def supervisor_event_history(path: Path, *, now: datetime) -> dict:
             "occurred_at": last.get("occurred_at"),
             "session_id": last.get("session_id"),
         }
+    last_symbol_coverage = None
+    if coverage_events:
+        last_coverage = coverage_events[-1]
+        details = last_coverage.get("details", {})
+        last_symbol_coverage = {
+            "occurred_at": last_coverage.get("occurred_at"),
+            "latest_observed_event_time": details.get("latest_observed_event_time"),
+            "missing_symbols": details.get("missing_symbols", []),
+            "missing_count": details.get("missing_count", 0),
+            "observed_symbol_count": details.get("observed_symbol_count"),
+            "coverage": details.get("coverage"),
+        }
     return {
         "status": "OK" if invalid_lines == 0 else "INVALID_LINES_PRESENT",
         "event_count": len(events),
         "invalid_line_count": invalid_lines,
         "restart_requests_total": len(restarts),
-        "restart_requests_24h": recent_count(24),
-        "restart_requests_7d": recent_count(24 * 7),
+        "restart_requests_24h": recent_count(restarts, 24),
+        "restart_requests_7d": recent_count(restarts, 24 * 7),
+        "coverage_disruptions_total": len(coverage_disruptions),
+        "coverage_disruptions_24h": recent_count(coverage_disruptions, 24),
+        "coverage_disruptions_7d": recent_count(coverage_disruptions, 24 * 7),
         "session_count": len({event.get("session_id") for event in events}),
         "last_event": last_event,
+        "last_symbol_coverage": last_symbol_coverage,
     }
 
 
@@ -145,6 +175,26 @@ def supervisor_heartbeat(root: Path, *, now: datetime) -> dict:
             "collector_pid": heartbeat.get("collector_pid"),
             "restart_count": heartbeat.get("restart_count"),
             "action": heartbeat.get("action"),
+            "symbol_coverage": {
+                "latest_observed_event_time": heartbeat.get("panel_health", {}).get(
+                    "latest_observed_event_time"
+                ),
+                "missing_symbols": heartbeat.get("panel_health", {}).get(
+                    "latest_observed_missing_symbols", []
+                ),
+                "observed_symbol_count": heartbeat.get("panel_health", {}).get(
+                    "latest_observed_symbol_count"
+                ),
+                "coverage": heartbeat.get("panel_health", {}).get(
+                    "latest_observed_coverage"
+                ),
+                "age_seconds": heartbeat.get("panel_health", {}).get(
+                    "latest_observed_age_seconds"
+                ),
+                "settled": heartbeat.get("panel_health", {}).get(
+                    "latest_observed_settled"
+                ),
+            },
             "event_history": event_history,
         }
     except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
@@ -301,6 +351,7 @@ Status: **{report['overall_status']}**
 - 100-symbol panel coverage: {evidence['cohort_100_panel_coverage']:.1%}
 - Collector freshness: {'FRESH' if health['fresh'] else 'ATTENTION REQUIRED'}
 - Supervisor restart requests (24h / 7d / total): {health['supervisor'].get('event_history', {}).get('restart_requests_24h', 0)} / {health['supervisor'].get('event_history', {}).get('restart_requests_7d', 0)} / {health['supervisor'].get('event_history', {}).get('restart_requests_total', 0)}
+- Symbol coverage disruptions (24h / 7d / total): {health['supervisor'].get('event_history', {}).get('coverage_disruptions_24h', 0)} / {health['supervisor'].get('event_history', {}).get('coverage_disruptions_7d', 0)} / {health['supervisor'].get('event_history', {}).get('coverage_disruptions_total', 0)}
 - Core-60 complete-panel age: {health['panels']['core_60']['latest_complete_age_hours']}
 - 100-symbol complete-panel age: {health['panels']['cohort_100']['latest_complete_age_hours']}
 

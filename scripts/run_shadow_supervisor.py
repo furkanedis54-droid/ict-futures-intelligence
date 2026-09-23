@@ -13,7 +13,7 @@ import sqlite3
 import subprocess
 import sys
 import time
-from typing import Any
+from typing import Any, Sequence
 from uuid import uuid4
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -39,6 +39,7 @@ class SupervisorPolicy:
     heartbeat_interval_seconds: int
     collector_startup_grace_seconds: int
     panel_stale_after_seconds: int
+    coverage_settle_seconds: int
     stale_checks_before_restart: int
     collector_stop_grace_seconds: int
     restart_backoff_seconds: int
@@ -63,6 +64,7 @@ def load_policy(root: Path, config_path: Path) -> SupervisorPolicy:
         "heartbeat_interval_seconds",
         "collector_startup_grace_seconds",
         "panel_stale_after_seconds",
+        "coverage_settle_seconds",
         "stale_checks_before_restart",
         "collector_stop_grace_seconds",
         "restart_backoff_seconds",
@@ -83,6 +85,7 @@ def load_policy(root: Path, config_path: Path) -> SupervisorPolicy:
         heartbeat_interval_seconds=int(payload["heartbeat_interval_seconds"]),
         collector_startup_grace_seconds=int(payload["collector_startup_grace_seconds"]),
         panel_stale_after_seconds=int(payload["panel_stale_after_seconds"]),
+        coverage_settle_seconds=int(payload["coverage_settle_seconds"]),
         stale_checks_before_restart=int(payload["stale_checks_before_restart"]),
         collector_stop_grace_seconds=int(payload["collector_stop_grace_seconds"]),
         restart_backoff_seconds=int(payload["restart_backoff_seconds"]),
@@ -116,15 +119,21 @@ def collector_command(
 def panel_health(
     journal_path: Path,
     cohort_id: str,
-    expected_symbols: int,
+    expected_symbols: Sequence[str],
     *,
     now: datetime,
     stale_after_seconds: int,
+    coverage_settle_seconds: int,
 ) -> dict[str, Any]:
+    expected = tuple(dict.fromkeys(str(symbol) for symbol in expected_symbols))
+    if not expected:
+        raise ValueError("expected_symbols cannot be empty")
+    placeholders = ",".join("?" for _ in expected)
     base = {
         "cohort_id": cohort_id,
-        "expected_symbols": expected_symbols,
+        "expected_symbols": len(expected),
         "stale_after_seconds": stale_after_seconds,
+        "coverage_settle_seconds": coverage_settle_seconds,
     }
     if not journal_path.exists():
         return {**base, "status": "NO_JOURNAL", "stale": True}
@@ -139,21 +148,65 @@ def panel_health(
         ).fetchone()
         if table is None:
             return {**base, "status": "NO_TABLE", "stale": True}
+        latest_observed = connection.execute(
+            f"""SELECT event_time, MAX(available_at) AS available_at
+                FROM portfolio_return_observations
+                WHERE cohort_id=? AND symbol IN ({placeholders})
+                GROUP BY event_time ORDER BY event_time DESC LIMIT 1""",
+            (cohort_id, *expected),
+        ).fetchone()
+        latest_symbols: set[str] = set()
+        if latest_observed is not None:
+            latest_symbols = {
+                str(item["symbol"])
+                for item in connection.execute(
+                    f"""SELECT DISTINCT symbol
+                        FROM portfolio_return_observations
+                        WHERE cohort_id=? AND event_time=?
+                          AND symbol IN ({placeholders})""",
+                    (cohort_id, latest_observed["event_time"], *expected),
+                )
+            }
         row = connection.execute(
-            """SELECT event_time, MAX(available_at) AS available_at,
+            f"""SELECT event_time, MAX(available_at) AS available_at,
                       COUNT(DISTINCT symbol) AS symbol_count,
                       SUM(CASE WHEN quality='LIVE' THEN 1 ELSE 0 END) AS live_rows
                FROM portfolio_return_observations
-               WHERE cohort_id=?
+               WHERE cohort_id=? AND symbol IN ({placeholders})
                GROUP BY event_time
                HAVING COUNT(DISTINCT symbol)>=?
                ORDER BY event_time DESC LIMIT 1""",
-            (cohort_id, expected_symbols),
+            (cohort_id, *expected, len(expected)),
         ).fetchone()
     finally:
         connection.close()
+    latest_observed_age_seconds = None
+    latest_observed_settled = False
+    if latest_observed is not None:
+        latest_observed_available_at = datetime.fromisoformat(
+            str(latest_observed["available_at"]).replace("Z", "+00:00")
+        )
+        latest_observed_age_seconds = max(
+            0.0, (now - latest_observed_available_at).total_seconds()
+        )
+        latest_observed_settled = (
+            latest_observed_age_seconds >= coverage_settle_seconds
+        )
     if row is None:
-        return {**base, "status": "NO_COMPLETE_PANEL", "stale": True}
+        return {
+            **base,
+            "status": "NO_COMPLETE_PANEL",
+            "stale": True,
+            "latest_observed_event_time": (
+                str(latest_observed["event_time"])
+                if latest_observed is not None else None
+            ),
+            "latest_observed_missing_symbols": sorted(set(expected) - latest_symbols),
+            "latest_observed_symbol_count": len(latest_symbols),
+            "latest_observed_coverage": len(latest_symbols) / len(expected),
+            "latest_observed_age_seconds": latest_observed_age_seconds,
+            "latest_observed_settled": latest_observed_settled,
+        }
     available_at = datetime.fromisoformat(
         str(row["available_at"]).replace("Z", "+00:00")
     )
@@ -166,8 +219,17 @@ def panel_health(
         "latest_complete_event_time": str(row["event_time"]),
         "latest_complete_available_at": str(row["available_at"]),
         "latest_complete_age_seconds": age_seconds,
+        "latest_observed_event_time": (
+            str(latest_observed["event_time"])
+            if latest_observed is not None else None
+        ),
+        "latest_observed_missing_symbols": sorted(set(expected) - latest_symbols),
+        "latest_observed_symbol_count": len(latest_symbols),
+        "latest_observed_coverage": len(latest_symbols) / len(expected),
+        "latest_observed_age_seconds": latest_observed_age_seconds,
+        "latest_observed_settled": latest_observed_settled,
         "symbol_count": int(row["symbol_count"]),
-        "all_rows_live": int(row["live_rows"]) >= expected_symbols,
+        "all_rows_live": int(row["live_rows"]) >= len(expected),
     }
 
 
@@ -234,7 +296,7 @@ def _stop_child(child: subprocess.Popen[Any], grace_seconds: int) -> None:
 
 def run(root: Path, policy: SupervisorPolicy) -> int:
     config = json.loads(policy.collector_config.read_text(encoding="utf-8"))
-    expected_symbols = len(config["htf_model"]["universe_symbols"])
+    expected_symbols = tuple(config["htf_model"]["universe_symbols"])
     command = collector_command(root, policy, python_executable=sys.executable)
     policy.supervisor_log_path.parent.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(
@@ -252,6 +314,7 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
     consecutive_stale = 0
     child_started = 0.0
     previous_health_status: str | None = None
+    previous_missing_symbols: tuple[str, ...] | None = None
     stop_event = "SUPERVISOR_STOPPED"
     append_supervisor_event(
         policy.event_journal_path,
@@ -299,6 +362,7 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
                     expected_symbols,
                     now=now,
                     stale_after_seconds=policy.panel_stale_after_seconds,
+                    coverage_settle_seconds=policy.coverage_settle_seconds,
                 )
             except Exception as exc:
                 health = {
@@ -322,6 +386,27 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
                     },
                 )
                 previous_health_status = health_status
+            if health.get("latest_observed_settled"):
+                missing_symbols = tuple(health["latest_observed_missing_symbols"])
+                if missing_symbols != previous_missing_symbols:
+                    append_supervisor_event(
+                        policy.event_journal_path,
+                        event_type="SYMBOL_COVERAGE_CHANGED",
+                        session_id=session_id,
+                        occurred_at=now,
+                        details={
+                            "latest_observed_event_time": health.get(
+                                "latest_observed_event_time"
+                            ),
+                            "missing_symbols": list(missing_symbols),
+                            "missing_count": len(missing_symbols),
+                            "observed_symbol_count": health.get(
+                                "latest_observed_symbol_count"
+                            ),
+                            "coverage": health.get("latest_observed_coverage"),
+                        },
+                    )
+                    previous_missing_symbols = missing_symbols
             consecutive_stale = (
                 consecutive_stale + 1 if health["stale"] else 0
             )

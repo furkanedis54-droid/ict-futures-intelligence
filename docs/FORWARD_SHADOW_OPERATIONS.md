@@ -24,6 +24,12 @@ risk, portfolio, or execution decisions.
    `data/forward_shadow_supervisor_events.jsonl` audit. Supervisor/collector
    starts, panel-health changes, restart reasons, and graceful stops survive
    supervisor restarts; routine one-minute heartbeats are not duplicated.
+9. The newest observed hourly panel is matched against every symbol in the
+   frozen 100-symbol universe. Missing symbols, observed count, and coverage
+   are included in the heartbeat. Changes in the missing-symbol set append a
+   `SYMBOL_COVERAGE_CHANGED` event, including recovery to full coverage, only
+   after a three-minute panel-settlement window prevents in-flight hourly rows
+   from creating false disruption history.
 
 Install or refresh the current-user scheduled task:
 
@@ -60,6 +66,8 @@ task instances.
 - the JSONL operational audit provides cumulative session and restart history;
   the checkpoint bundle reports restart requests over 24 hours, seven days,
   and the complete retained history, plus malformed-line detection.
+- the same audit reports symbol-coverage disruptions over 24 hours, seven days,
+  and retained history, together with the most recent missing-symbol set.
 - supervised collector stdout/stderr remain under `data/`.
 
 No local design can collect while the computer is powered off, guarantee an

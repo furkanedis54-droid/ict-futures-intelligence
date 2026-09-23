@@ -69,6 +69,11 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
     denominators and the 30-confirmation operational gate. A recovered DOTUSDT
     confirmation exposed and verified the former false reconciliation warning;
     no historical journal fact was changed or deleted.
+12. Supervisor panel health now validates the newest hour against the exact
+    frozen 100-symbol membership. Missing-symbol set changes and recoveries are
+    durable events, and the checkpoint summarizes coverage disruptions over
+    24 hours, seven days, and retained history. Coverage events wait for a
+    three-minute settlement window to avoid transient hourly-arrival noise.
 
 ## Frozen research decision
 
