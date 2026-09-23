@@ -32,12 +32,24 @@ from core.domain import (
 
 
 class SQLiteTradeJournal:
+    BUSY_TIMEOUT_MILLISECONDS = 30_000
+
     def __init__(self, path: str | Path = "data/trade_journal.sqlite3") -> None:
         self.path = str(path)
         if self.path != ":memory:":
             Path(self.path).parent.mkdir(parents=True, exist_ok=True)
-        self.connection = sqlite3.connect(self.path, check_same_thread=False)
+        self.connection = sqlite3.connect(
+            self.path,
+            check_same_thread=False,
+            timeout=self.BUSY_TIMEOUT_MILLISECONDS / 1000,
+        )
         self.connection.row_factory = sqlite3.Row
+        # Long restart reconciliation can overlap short read-only health checks.
+        # Wait out those transient locks; a persistent lock still raises and is
+        # handled by the external supervisor instead of dropping facts.
+        self.connection.execute(
+            f"PRAGMA busy_timeout = {self.BUSY_TIMEOUT_MILLISECONDS}"
+        )
         self.connection.execute("PRAGMA foreign_keys = ON")
         self._lock = RLock()
         self._initialize()

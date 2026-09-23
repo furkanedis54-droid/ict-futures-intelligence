@@ -17,6 +17,9 @@ risk, portfolio, or execution decisions.
    three consecutive checks.
 6. Startup reconciliation retains `LIVE` versus `RECOVERED` provenance. A
    restart never turns recovered observations into live evidence.
+7. SQLite writes wait up to 30 seconds for transient read locks during large
+   restart reconciliation. Persistent database failures still terminate the
+   child and remain visible through the supervisor restart counter and logs.
 
 Install or refresh the current-user scheduled task:
 

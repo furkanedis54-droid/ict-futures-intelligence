@@ -51,6 +51,11 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
    one-minute heartbeat, persistent-staleness restart rule, and a limited-user
    Windows logon task installer. The collector singleton lock remains the final
    duplicate-instance guard.
+8. The first real two-day power-off recovery exercised the design: the Windows
+   task restarted the supervisor, 40 hourly bars per symbol were recovered with
+   `RECOVERED` provenance, a transient SQLite lock terminated the first child,
+   and the supervisor restarted it successfully. SQLite now waits 30 seconds
+   for transient locks before failing visibly.
 
 ## Frozen research decision
 
@@ -96,5 +101,5 @@ process tree and log before acting. Do not start a duplicate collector.
 
 ## Verified test state
 
-The last full suite completed with **368 passed** and four existing FastAPI
+The last full suite completed with **369 passed** and four existing FastAPI
 deprecation warnings. No test failure was open at handoff.

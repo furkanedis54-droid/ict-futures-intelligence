@@ -14,6 +14,16 @@ from engine.journal import OutcomeChecker
 START = datetime(2026, 9, 18, tzinfo=timezone.utc)
 
 
+def test_journal_waits_out_transient_sqlite_locks() -> None:
+    journal = SQLiteTradeJournal(":memory:")
+    try:
+        busy_timeout = journal.connection.execute("PRAGMA busy_timeout").fetchone()[0]
+        assert busy_timeout == SQLiteTradeJournal.BUSY_TIMEOUT_MILLISECONDS
+        assert busy_timeout == 30_000
+    finally:
+        journal.close()
+
+
 def signal(created_at: datetime = START, symbol: str = "BTCUSDT") -> TradeSignal:
     trigger = Candlestick(
         symbol,

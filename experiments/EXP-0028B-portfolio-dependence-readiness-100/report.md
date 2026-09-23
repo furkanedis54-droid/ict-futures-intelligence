@@ -3,15 +3,15 @@
 Status: **COLLECTING_FORWARD_DEPENDENCE_PANEL**
 
 - Registered/observed symbols: 100 / 100
-- Observation rows: 1700
-- Complete hourly panels: 17
+- Observation rows: 8600
+- Complete hourly panels: 86
 - Panel coverage: 100.0%
 - Full 720-hour windows: 0
-- Recovered fraction: 41.2%
+- Recovered fraction: 69.8%
 - Unrecovered gaps since registration: 0
-- Operational freshness: FRESH (0.67 hours)
-- Latest complete panel: 2026-09-21T00:00:00+00:00
-- Latest all-LIVE complete panel: 2026-09-21T00:00:00+00:00
+- Operational freshness: FRESH (0.45 hours)
+- Latest complete panel: 2026-09-23T21:00:00+00:00
+- Latest all-LIVE complete panel: 2026-09-22T05:00:00+00:00
 
 ## Readiness checks
 
