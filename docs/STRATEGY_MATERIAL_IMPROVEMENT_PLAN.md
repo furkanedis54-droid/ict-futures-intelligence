@@ -161,6 +161,22 @@ Compare failure periods with volatility, load, symbol, and venue state; never
 assume missing execution evidence is a normal fill. Define conservative bounds
 and fail closed when the unknown could reverse the decision.
 
+### MI-17 — thesis integrity and abstention
+
+Model the complete causal chain from playbook identity through execution and
+make `WAIT`, `NO_TRADE`, missing data, later-layer veto, `MISSED`, and
+`ACTIONABLE` different attributable outcomes. Preserve every rejected candidate
+for counterfactual shadow analysis. The detailed contract is defined in
+[`THESIS_INTEGRITY_AND_ABSTENTION.md`](THESIS_INTEGRITY_AND_ABSTENTION.md).
+
+### MI-18 — sequential forward evidence
+
+Prevent repeated checkpoint review from turning one favorable interim result
+into a false promotion. Freeze review cadence and stopping rules, retain minimum
+sample gates, and investigate time-uniform inference only when dependence and
+trial-family assumptions are satisfied. Early safety rejection is allowed;
+automatic early live promotion is not.
+
 ## Research budget and sequencing discipline
 
 - Keep at most one outcome-bearing challenger active per playbook family.
@@ -192,6 +208,8 @@ The highest-value additions are ordered as follows:
    incomplete data can invalidate apparently strong results.
 5. `MI-13` alternative context and `MI-14` decay monitoring only after a base
    price-action edge exists. They must not be used to rescue a weak signal.
+6. `MI-17` thesis integrity is designed alongside every playbook; `MI-18`
+   sequential evidence is implemented before any recurring forward edge review.
 
 ## Anti-cosmetic decision rule
 

@@ -404,3 +404,10 @@ Exit development follows `TARGET_AND_EXIT_RESEARCH.md`. Fixed 2R/3R remain
 controls while causal opposing-liquidity destinations, intervening obstacles,
 net-R room, time expiry, and later partial/trailing policies are evaluated as
 separate arms. No target is moved or selected using future extrema.
+
+`THESIS_INTEGRITY_AND_ABSTENTION.md` adds a later observation-only integrity
+layer: every actionable plan must preserve one causal chain from playbook
+identity through execution, while `WAIT`, `NO_TRADE`, missing data, vetoes, and
+missed entries remain distinct. Rejected candidates stay in shadow for
+counterfactual study; repeated forward reviews require frozen sequential
+evidence rules before they can influence promotion.

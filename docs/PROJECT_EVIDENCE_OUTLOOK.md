@@ -84,3 +84,9 @@ Target quality has its own saved protocol in
 [`TARGET_AND_EXIT_RESEARCH.md`](TARGET_AND_EXIT_RESEARCH.md). It prevents short,
 cost-dominated profit objectives without assuming that farther targets are
 automatically superior.
+
+The project will also treat abstention as an explicit capital-preservation
+decision rather than a missing signal. See
+[`THESIS_INTEGRITY_AND_ABSTENTION.md`](THESIS_INTEGRITY_AND_ABSTENTION.md) for
+the causal thesis graph, rejected-candidate ledger, and sequential forward
+evidence rules.

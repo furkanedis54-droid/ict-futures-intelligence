@@ -233,6 +233,13 @@ trades by defining TP from causal liquidity/structure destinations and net R.
 The current feasibility step records 2R/3R and target-room facts only; it must
 not select or optimize an exit before the outcome experiment is preregistered.
 
+The next architectural recommendation is saved in
+`docs/THESIS_INTEGRITY_AND_ABSTENTION.md`. It makes the full causal trade thesis
+and the explicit choice not to trade observable, preserves rejected candidates,
+and adds sequential-evidence discipline for recurring forward reviews. It is a
+future research contract; the current queued EXP-0038 feasibility task remains
+first.
+
 1. Confirm `git status --short` is clean and `HEAD` equals `origin/main`.
 2. Inspect the scheduled task, supervisor heartbeat, exact process tree, and
    latest collector log. A fresh heartbeat plus a fresh complete 100-symbol
