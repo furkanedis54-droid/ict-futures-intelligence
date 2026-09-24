@@ -390,9 +390,14 @@ strict swings for trend alignment, a causal 1m reference price at confirmation
 availability, structural thesis invalidation, unselected 2R/3R target arms, and
 terminal `MISSED`/`EXPIRED` states. The reference price is not a fill claim and
 the opposite Asia boundary is a descriptive room label rather than a hard gate.
-The next step is ten-symbol blind trade-plan feasibility annotation. Outcome
-replay, route selection, risk sizing, forward activation, and production remain
-closed.
+The ten-symbol blind trade-plan feasibility annotation is complete and valid.
+It reduced 2,643 base opportunities to 721 Daily-aligned opportunities and 142
+distinct opportunities with at least one structurally valid plan. Development
+contributed 83 and held-out contributed 59 without outcome access. The report
+records 131 distinct confirmation timestamps, a 24.93-hour median interarrival,
+and a 434.57-hour maximum system drought. The 360 valid route/location variants
+remain overlapping research arms, not 360 independent trades. Outcome replay,
+route selection, risk sizing, forward activation, and production remain closed.
 
 Immediately after that blind feasibility checkpoint, complete the
 roadmap-wide audit defined in `RISK_REGISTER.md` before outcome-driven EXP-0038

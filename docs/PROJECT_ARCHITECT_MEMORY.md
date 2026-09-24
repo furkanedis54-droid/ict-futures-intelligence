@@ -46,16 +46,16 @@ or materially revising strategies.
   deprecation warnings.
 - Subsequent documentation checkpoints added material strategy research, target
   architecture, and thesis-integrity/abstention governance.
-- Current queued implementation task is **not yet executed**: build and run the
-  EXP-0038 ten-symbol outcome-blind trade-plan feasibility annotator.
-- It may compute Daily alignment, causal reference-entry availability,
-  structural validity, frozen 2R/3R room, opposing-Asia room, lifecycle reasons,
-  and frequency/drought/concentration diagnostics. It must not read subsequent
-  outcomes or select a route, target, clock, quality label, or symbol.
-- If feasibility passes, preregister the chronological OOS outcome experiment
-  only after completing the roadmap-wide risk audit in
-  `docs/RISK_REGISTER.md`, and before opening PnL. If feasibility fails, fix
-  causal definitions/data without outcomes and then perform the same audit.
+- EXP-0038 ten-symbol outcome-blind trade-plan feasibility is complete and
+  valid: 2,643 base opportunities, 721 Daily-aligned, 142 distinct structurally
+  feasible opportunities (83 development, 59 held-out), 131 distinct timestamps,
+  24.93-hour median interarrival, and 434.57-hour maximum system drought.
+- The 360 valid route/location variants remain overlapping research arms; 265
+  have at least 2R opposing-Asia room. No outcome, fill, route/target selection,
+  risk sizing, forward activation, or edge claim was opened.
+- Current queued task is the roadmap-wide risk audit in `docs/RISK_REGISTER.md`.
+  Only after it closes may the chronological OOS outcome protocol be
+  preregistered; PnL remains closed during the audit.
 
 ## Last known shadow evidence — must be revalidated
 

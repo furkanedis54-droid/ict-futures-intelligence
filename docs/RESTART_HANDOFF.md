@@ -161,6 +161,13 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
     room, and fail-closed `MISSED`/`EXPIRED` lifecycle states. The next task is
     ten-symbol blind feasibility annotation; outcomes and execution remain
     unauthorized.
+29. EXP-0038 ten-symbol blind trade-plan feasibility is complete and valid.
+    From 2,643 base opportunities, 721 were Daily-aligned and 142 distinct
+    opportunities retained at least one structurally valid plan (83 development,
+    59 held-out) across 131 timestamps. Median system interarrival is 24.93
+    hours and maximum drought is 434.57 hours. The 360 valid plan variants are
+    overlapping route arms, not independent trades. No outcome or fill was
+    computed and the roadmap-wide risk audit is now the exact queued task.
 
 ## Frozen research decision
 
@@ -203,24 +210,18 @@ process tree and log before acting. Do not start a duplicate collector.
 
 ### Exact saved work queue
 
-- **Completed checkpoint:** commit `5a3ba2d` froze and validated EXP-0038
-  trade-plan semantics. Tests: `422 passed`. It is pushed to `origin/main`.
-- **Current queued task — not yet executed:** implement and run the EXP-0038
-  ten-symbol blind trade-plan feasibility annotator. It may read only causal
-  facts needed for Daily alignment, reference-entry availability, structural
-  validity, 2R/3R room labels, and terminal lifecycle reasons. It must not read
-  subsequent trade outcomes or select a route, target, clock, label, or symbol.
-- **Following conditional task:** if the feasibility contract and prefix tests
-  pass, preregister the chronological OOS outcome experiment before opening any
-  PnL. If feasibility fails, fix the definition/data defect without outcome
-  access and repeat the blind audit.
-- **Following mandatory architecture checkpoint:** after completing the blind
-  feasibility checkpoint, perform the roadmap-wide risk audit preserved in
+- **Completed checkpoint:** EXP-0038 ten-symbol outcome-blind trade-plan
+  feasibility is valid; outcomes, fills, selection, sizing, and runtime remain
+  closed.
+- **Current queued task:** perform the roadmap-wide risk audit preserved in
   `docs/RISK_REGISTER.md` before advancing into outcome-driven work. Review
   every completed and planned stage for data integrity, causality, sample and
   regime fragility, portfolio concentration, execution realism, operational
   failure, governance, and human-intervention risk. This audit must not use
   outcomes to retune EXP-0038 definitions.
+- **Following conditional task:** only if the risk audit closes the blockers
+  required before outcome access, preregister the chronological OOS outcome
+  experiment before opening any PnL.
 - The initial audit inventory now also preserves four explicit concerns:
   irreducible novel-regime/model risk, a break-even live-friction margin,
   outcome-blind design bias, and multi-playbook interaction/state-space risk.
@@ -267,8 +268,9 @@ Opportunity-supply requirements are saved in
 `docs/OPPORTUNITY_FREQUENCY_GOVERNANCE.md`. The project must avoid both a
 one-or-two-trades-per-year primary engine and a saturated spam funnel. Frequency
 is created through the 100-symbol universe and independent playbooks, never by
-forcing a trade. The next blind feasibility report must include annualized-
-equivalent stage counts, interarrival time, longest drought, and concentration.
+forcing a trade. The blind feasibility report now includes annualized-equivalent
+stage counts, interarrival time, longest drought, and concentration. Continue
+with the saved risk audit; do not reinterpret those counts as edge.
 
 Persistent agent continuity is anchored by `AGENTS.md` and
 `docs/PROJECT_ARCHITECT_MEMORY.md`. Every new terminal/session must read that

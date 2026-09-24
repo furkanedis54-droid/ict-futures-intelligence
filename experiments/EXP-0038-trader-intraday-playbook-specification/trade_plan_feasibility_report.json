@@ -1,0 +1,1287 @@
+{
+  "authority": "OFFLINE_BLIND_FEASIBILITY_ONLY",
+  "causality_matrix": {
+    "choch_mss": "available only at the breaking candle close",
+    "daily_trend": "uses only Daily swings confirmed by raid_available_at",
+    "invalidation": "uses only the known raid extreme and touched location boundary",
+    "location": "created no later than the confirmation bar event time",
+    "raid": "available only at the closed raid minute",
+    "reference_entry": "first contiguous 1m open at confirmation available_at; not a fill",
+    "session_range": "available only after every contiguous source minute closes",
+    "swing": "available only after the final right-hand bar closes",
+    "targets": "parallel mechanical 2R/3R geometry only; no outcome inspection"
+  },
+  "clock_selected": false,
+  "cohort_id": "exp0038-usdm-minute-cohort-v1",
+  "experiment_id": "EXP-0038",
+  "forward_shadow_changed": false,
+  "held_out_usage": "BLIND_FEASIBILITY_ONLY_NO_OUTCOMES_NO_SELECTION",
+  "historical_execution_costs_available": false,
+  "historical_lifecycle_note": "The offline dataset is assessed after its final bar, so otherwise reachable historical plans are terminal MISSED/do-not-chase facts, never live PROPOSED orders.",
+  "input_hashes": {
+    "cohort_manifest_sha256": "550eb11ba6ffd0bb59ad67f7f3c38bdaaf2c5ae431b00b380ed5eb2456c5cf42",
+    "cohort_sha256": "c85d1042ea007107d500985a991bbc2b47dc37500c08e96fa305d66301ec6fd8",
+    "definitions_sha256": "97d6fda80414ab42489e7f1424b21fa3df88f2e5e21b29f44ae2ba9a050fbb95",
+    "trade_plan_semantics_sha256": "f6ff46d34ed91c212138b734ccaf8800c926af3d644d5772d787cb6a2f865296"
+  },
+  "next_gate": "ROADMAP_WIDE_RISK_AUDIT_BEFORE_OUTCOME_PROTOCOL",
+  "outcomes_computed": false,
+  "partitions": {
+    "ALL": {
+      "daily_trend_counts": {
+        "BEARISH": 777,
+        "BULLISH": 720,
+        "UNRESOLVED": 1146
+      },
+      "direction_counts": {
+        "BEARISH": 1250,
+        "BULLISH": 1393
+      },
+      "entry_fact_variants_by_route": {
+        "CHOCH_1M_LEGACY": 2126,
+        "CHOCH_5M": 999,
+        "WICK_REJECTION_15M": 365,
+        "WICK_REJECTION_5M": 878
+      },
+      "frequency": {
+        "annualized_equivalent_distinct_timestamps": "131.00",
+        "annualized_equivalent_feasible_opportunities": "142.00",
+        "distinct_confirmation_timestamps": 131,
+        "distinct_feasible_opportunities": 142,
+        "feasible_opportunities_by_symbol": {
+          "ADAUSDT": 13,
+          "AVAXUSDT": 7,
+          "BNBUSDT": 16,
+          "BTCUSDT": 13,
+          "DOGEUSDT": 13,
+          "ETHUSDT": 13,
+          "LINKUSDT": 20,
+          "LTCUSDT": 19,
+          "SOLUSDT": 15,
+          "XRPUSDT": 13
+        },
+        "longest_drought_hours": 434.5667,
+        "maximum_symbol_share": 0.140845,
+        "median_interarrival_hours": 24.9333,
+        "p90_interarrival_hours": 163.7833,
+        "p95_interarrival_hours": 189.1833
+      },
+      "opportunity_terminal_counts": {
+        "EXPIRED": 42,
+        "INVALIDATED": 515,
+        "MISSED": 142,
+        "NO_TRADE": 1944
+      },
+      "plan_lifecycle_counts": {
+        "EXPIRED": 22,
+        "INVALIDATED": 3451,
+        "MISSED": 360,
+        "NO_TRADE": 535
+      },
+      "plan_variant_count": 4368,
+      "reason_codes": {
+        "DAILY_TREND_MISALIGNED": 776,
+        "DAILY_TREND_UNRESOLVED": 1146,
+        "DO_NOT_CHASE_MISSED": 360,
+        "INVALIDATED_BEFORE_ENTRY": 3451,
+        "REFERENCE_ENTRY_AFTER_WINDOW": 62,
+        "STRUCTURAL_INVALIDATION_WRONG_SIDE": 535
+      },
+      "stage_counts": {
+        "aligned_with_entry_fact": 681,
+        "aligned_with_structurally_valid_plan": 142,
+        "aligned_without_entry_fact": 40,
+        "aligned_without_structurally_valid_plan": 539,
+        "base_opportunities": 2643,
+        "daily_aligned": 721,
+        "daily_misaligned": 776,
+        "daily_unresolved": 1146
+      },
+      "structurally_valid_plan_variants": 360,
+      "symbol_count": 10,
+      "symbols": [
+        "BTCUSDT",
+        "ETHUSDT",
+        "BNBUSDT",
+        "SOLUSDT",
+        "XRPUSDT",
+        "ADAUSDT",
+        "DOGEUSDT",
+        "LINKUSDT",
+        "AVAXUSDT",
+        "LTCUSDT"
+      ],
+      "target_room_labels": {
+        "GE_2R_LT_3R": 80,
+        "GE_3R": 185,
+        "LT_2R": 95
+      },
+      "valid_plan_variants_by_route": {
+        "CHOCH_1M_LEGACY": 185,
+        "CHOCH_5M": 73,
+        "WICK_REJECTION_15M": 36,
+        "WICK_REJECTION_5M": 66
+      }
+    },
+    "DEVELOPMENT": {
+      "daily_trend_counts": {
+        "BEARISH": 475,
+        "BULLISH": 449,
+        "UNRESOLVED": 654
+      },
+      "direction_counts": {
+        "BEARISH": 760,
+        "BULLISH": 818
+      },
+      "entry_fact_variants_by_route": {
+        "CHOCH_1M_LEGACY": 1314,
+        "CHOCH_5M": 601,
+        "WICK_REJECTION_15M": 223,
+        "WICK_REJECTION_5M": 545
+      },
+      "frequency": {
+        "annualized_equivalent_distinct_timestamps": "77.00",
+        "annualized_equivalent_feasible_opportunities": "83.00",
+        "distinct_confirmation_timestamps": 77,
+        "distinct_feasible_opportunities": 83,
+        "feasible_opportunities_by_symbol": {
+          "ADAUSDT": 13,
+          "BNBUSDT": 16,
+          "BTCUSDT": 13,
+          "ETHUSDT": 13,
+          "SOLUSDT": 15,
+          "XRPUSDT": 13
+        },
+        "longest_drought_hours": 551.7167,
+        "maximum_symbol_share": 0.192771,
+        "median_interarrival_hours": 48.5333,
+        "p90_interarrival_hours": 304.1667,
+        "p95_interarrival_hours": 341.1667
+      },
+      "opportunity_terminal_counts": {
+        "EXPIRED": 25,
+        "INVALIDATED": 324,
+        "MISSED": 83,
+        "NO_TRADE": 1146
+      },
+      "plan_lifecycle_counts": {
+        "EXPIRED": 13,
+        "INVALIDATED": 2111,
+        "MISSED": 217,
+        "NO_TRADE": 342
+      },
+      "plan_variant_count": 2683,
+      "reason_codes": {
+        "DAILY_TREND_MISALIGNED": 479,
+        "DAILY_TREND_UNRESOLVED": 654,
+        "DO_NOT_CHASE_MISSED": 217,
+        "INVALIDATED_BEFORE_ENTRY": 2111,
+        "REFERENCE_ENTRY_AFTER_WINDOW": 36,
+        "STRUCTURAL_INVALIDATION_WRONG_SIDE": 342
+      },
+      "stage_counts": {
+        "aligned_with_entry_fact": 422,
+        "aligned_with_structurally_valid_plan": 83,
+        "aligned_without_entry_fact": 23,
+        "aligned_without_structurally_valid_plan": 339,
+        "base_opportunities": 1578,
+        "daily_aligned": 445,
+        "daily_misaligned": 479,
+        "daily_unresolved": 654
+      },
+      "structurally_valid_plan_variants": 217,
+      "symbol_count": 6,
+      "symbols": [
+        "BTCUSDT",
+        "ETHUSDT",
+        "BNBUSDT",
+        "SOLUSDT",
+        "XRPUSDT",
+        "ADAUSDT"
+      ],
+      "target_room_labels": {
+        "GE_2R_LT_3R": 55,
+        "GE_3R": 105,
+        "LT_2R": 57
+      },
+      "valid_plan_variants_by_route": {
+        "CHOCH_1M_LEGACY": 109,
+        "CHOCH_5M": 45,
+        "WICK_REJECTION_15M": 22,
+        "WICK_REJECTION_5M": 41
+      }
+    },
+    "HELD_OUT": {
+      "daily_trend_counts": {
+        "BEARISH": 302,
+        "BULLISH": 271,
+        "UNRESOLVED": 492
+      },
+      "direction_counts": {
+        "BEARISH": 490,
+        "BULLISH": 575
+      },
+      "entry_fact_variants_by_route": {
+        "CHOCH_1M_LEGACY": 812,
+        "CHOCH_5M": 398,
+        "WICK_REJECTION_15M": 142,
+        "WICK_REJECTION_5M": 333
+      },
+      "frequency": {
+        "annualized_equivalent_distinct_timestamps": "56.00",
+        "annualized_equivalent_feasible_opportunities": "59.00",
+        "distinct_confirmation_timestamps": 56,
+        "distinct_feasible_opportunities": 59,
+        "feasible_opportunities_by_symbol": {
+          "AVAXUSDT": 7,
+          "DOGEUSDT": 13,
+          "LINKUSDT": 20,
+          "LTCUSDT": 19
+        },
+        "longest_drought_hours": 506.05,
+        "maximum_symbol_share": 0.338983,
+        "median_interarrival_hours": 93.6833,
+        "p90_interarrival_hours": 310.2167,
+        "p95_interarrival_hours": 436.2
+      },
+      "opportunity_terminal_counts": {
+        "EXPIRED": 17,
+        "INVALIDATED": 191,
+        "MISSED": 59,
+        "NO_TRADE": 798
+      },
+      "plan_lifecycle_counts": {
+        "EXPIRED": 9,
+        "INVALIDATED": 1340,
+        "MISSED": 143,
+        "NO_TRADE": 193
+      },
+      "plan_variant_count": 1685,
+      "reason_codes": {
+        "DAILY_TREND_MISALIGNED": 297,
+        "DAILY_TREND_UNRESOLVED": 492,
+        "DO_NOT_CHASE_MISSED": 143,
+        "INVALIDATED_BEFORE_ENTRY": 1340,
+        "REFERENCE_ENTRY_AFTER_WINDOW": 26,
+        "STRUCTURAL_INVALIDATION_WRONG_SIDE": 193
+      },
+      "stage_counts": {
+        "aligned_with_entry_fact": 259,
+        "aligned_with_structurally_valid_plan": 59,
+        "aligned_without_entry_fact": 17,
+        "aligned_without_structurally_valid_plan": 200,
+        "base_opportunities": 1065,
+        "daily_aligned": 276,
+        "daily_misaligned": 297,
+        "daily_unresolved": 492
+      },
+      "structurally_valid_plan_variants": 143,
+      "symbol_count": 4,
+      "symbols": [
+        "DOGEUSDT",
+        "LINKUSDT",
+        "AVAXUSDT",
+        "LTCUSDT"
+      ],
+      "target_room_labels": {
+        "GE_2R_LT_3R": 25,
+        "GE_3R": 80,
+        "LT_2R": 38
+      },
+      "valid_plan_variants_by_route": {
+        "CHOCH_1M_LEGACY": 76,
+        "CHOCH_5M": 28,
+        "WICK_REJECTION_15M": 14,
+        "WICK_REJECTION_5M": 25
+      }
+    }
+  },
+  "per_symbol": {
+    "ADAUSDT": {
+      "daily_closed_bars": 364,
+      "daily_confirmed_swings": 85,
+      "daily_trend_counts": {
+        "BEARISH": 77,
+        "BULLISH": 63,
+        "UNRESOLVED": 132
+      },
+      "dataset_rows": 525600,
+      "dataset_sha256": "cb323d6b7de10b7553c8073480cf29797cbac9472bc267dc1de4c108a6ba6599",
+      "direction_counts": {
+        "BEARISH": 125,
+        "BULLISH": 147
+      },
+      "entry_fact_variants_by_route": {
+        "CHOCH_1M_LEGACY": 173,
+        "CHOCH_5M": 75,
+        "WICK_REJECTION_15M": 25,
+        "WICK_REJECTION_5M": 64
+      },
+      "excluded_dates": {
+        "DUAL_RAID_AMBIGUOUS": 64,
+        "INCOMPLETE_SESSION": 2,
+        "NO_RAID": 28
+      },
+      "feasible_reference_times": [
+        "2025-11-18T15:49:00+00:00",
+        "2025-11-28T09:15:00+00:00",
+        "2026-01-26T08:44:00+00:00",
+        "2026-02-06T14:50:00+00:00",
+        "2026-02-07T16:20:00+00:00",
+        "2026-04-09T10:00:00+00:00",
+        "2026-04-18T08:20:00+00:00",
+        "2026-05-08T12:35:00+00:00",
+        "2026-05-10T08:35:00+00:00",
+        "2026-05-26T11:12:00+00:00",
+        "2026-05-27T15:35:00+00:00",
+        "2026-06-25T12:35:00+00:00",
+        "2026-07-17T10:05:00+00:00"
+      ],
+      "frequency": {
+        "annualized_equivalent_distinct_timestamps": "13.00",
+        "annualized_equivalent_feasible_opportunities": "13.00",
+        "distinct_confirmation_timestamps": 13,
+        "distinct_feasible_opportunities": 13,
+        "longest_drought_hours": 1457.6667,
+        "median_interarrival_hours": 328.3583,
+        "p90_interarrival_hours": 1415.4833,
+        "p95_interarrival_hours": 1457.6667
+      },
+      "opportunity_terminal_counts": {
+        "EXPIRED": 2,
+        "INVALIDATED": 47,
+        "MISSED": 13,
+        "NO_TRADE": 210
+      },
+      "partition": "DEVELOPMENT",
+      "plan_lifecycle_counts": {
+        "EXPIRED": 1,
+        "INVALIDATED": 244,
+        "MISSED": 34,
+        "NO_TRADE": 58
+      },
+      "plan_variant_count": 337,
+      "reason_codes": {
+        "DAILY_TREND_MISALIGNED": 75,
+        "DAILY_TREND_UNRESOLVED": 132,
+        "DO_NOT_CHASE_MISSED": 34,
+        "INVALIDATED_BEFORE_ENTRY": 244,
+        "REFERENCE_ENTRY_AFTER_WINDOW": 3,
+        "STRUCTURAL_INVALIDATION_WRONG_SIDE": 58
+      },
+      "stage_counts": {
+        "aligned_with_entry_fact": 63,
+        "aligned_with_structurally_valid_plan": 13,
+        "aligned_without_entry_fact": 2,
+        "aligned_without_structurally_valid_plan": 50,
+        "base_opportunities": 272,
+        "daily_aligned": 65,
+        "daily_misaligned": 75,
+        "daily_unresolved": 132
+      },
+      "structurally_valid_plan_variants": 34,
+      "symbol": "ADAUSDT",
+      "target_room_labels": {
+        "GE_2R_LT_3R": 9,
+        "GE_3R": 11,
+        "LT_2R": 14
+      },
+      "valid_plan_variants_by_route": {
+        "CHOCH_1M_LEGACY": 16,
+        "CHOCH_5M": 7,
+        "WICK_REJECTION_15M": 2,
+        "WICK_REJECTION_5M": 9
+      }
+    },
+    "AVAXUSDT": {
+      "daily_closed_bars": 364,
+      "daily_confirmed_swings": 103,
+      "daily_trend_counts": {
+        "BEARISH": 68,
+        "BULLISH": 44,
+        "UNRESOLVED": 136
+      },
+      "dataset_rows": 525600,
+      "dataset_sha256": "eb1073190f12916b694f91811781e6b3a445dd8b18b7ce034f75d1b2a23b4c0d",
+      "direction_counts": {
+        "BEARISH": 110,
+        "BULLISH": 138
+      },
+      "entry_fact_variants_by_route": {
+        "CHOCH_1M_LEGACY": 144,
+        "CHOCH_5M": 75,
+        "WICK_REJECTION_15M": 32,
+        "WICK_REJECTION_5M": 65
+      },
+      "excluded_dates": {
+        "DUAL_RAID_AMBIGUOUS": 75,
+        "INCOMPLETE_SESSION": 2,
+        "NO_RAID": 41
+      },
+      "feasible_reference_times": [
+        "2026-02-06T10:52:00+00:00",
+        "2026-03-06T09:20:00+00:00",
+        "2026-03-21T11:20:00+00:00",
+        "2026-04-18T08:20:00+00:00",
+        "2026-05-19T10:58:00+00:00",
+        "2026-06-03T07:30:00+00:00",
+        "2026-06-26T07:20:00+00:00"
+      ],
+      "frequency": {
+        "annualized_equivalent_distinct_timestamps": "7.00",
+        "annualized_equivalent_feasible_opportunities": "7.00",
+        "distinct_confirmation_timestamps": 7,
+        "distinct_feasible_opportunities": 7,
+        "longest_drought_hours": 746.6333,
+        "median_interarrival_hours": 610.4167,
+        "p90_interarrival_hours": 746.6333,
+        "p95_interarrival_hours": 746.6333
+      },
+      "opportunity_terminal_counts": {
+        "EXPIRED": 4,
+        "INVALIDATED": 39,
+        "MISSED": 7,
+        "NO_TRADE": 198
+      },
+      "partition": "HELD_OUT",
+      "plan_lifecycle_counts": {
+        "INVALIDATED": 267,
+        "MISSED": 18,
+        "NO_TRADE": 31
+      },
+      "plan_variant_count": 316,
+      "reason_codes": {
+        "DAILY_TREND_MISALIGNED": 59,
+        "DAILY_TREND_UNRESOLVED": 136,
+        "DO_NOT_CHASE_MISSED": 18,
+        "INVALIDATED_BEFORE_ENTRY": 267,
+        "REFERENCE_ENTRY_AFTER_WINDOW": 4,
+        "STRUCTURAL_INVALIDATION_WRONG_SIDE": 31
+      },
+      "stage_counts": {
+        "aligned_with_entry_fact": 49,
+        "aligned_with_structurally_valid_plan": 7,
+        "aligned_without_entry_fact": 4,
+        "aligned_without_structurally_valid_plan": 42,
+        "base_opportunities": 248,
+        "daily_aligned": 53,
+        "daily_misaligned": 59,
+        "daily_unresolved": 136
+      },
+      "structurally_valid_plan_variants": 18,
+      "symbol": "AVAXUSDT",
+      "target_room_labels": {
+        "GE_2R_LT_3R": 3,
+        "GE_3R": 15
+      },
+      "valid_plan_variants_by_route": {
+        "CHOCH_1M_LEGACY": 8,
+        "CHOCH_5M": 4,
+        "WICK_REJECTION_15M": 3,
+        "WICK_REJECTION_5M": 3
+      }
+    },
+    "BNBUSDT": {
+      "daily_closed_bars": 364,
+      "daily_confirmed_swings": 102,
+      "daily_trend_counts": {
+        "BEARISH": 58,
+        "BULLISH": 80,
+        "UNRESOLVED": 118
+      },
+      "dataset_rows": 525600,
+      "dataset_sha256": "d1657da35fee908e41ddafcdf7218c5efb05bdbf0ba335b281df313454989561",
+      "direction_counts": {
+        "BEARISH": 122,
+        "BULLISH": 134
+      },
+      "entry_fact_variants_by_route": {
+        "CHOCH_1M_LEGACY": 211,
+        "CHOCH_5M": 100,
+        "WICK_REJECTION_15M": 35,
+        "WICK_REJECTION_5M": 102
+      },
+      "excluded_dates": {
+        "DUAL_RAID_AMBIGUOUS": 72,
+        "INCOMPLETE_SESSION": 2,
+        "NO_RAID": 36
+      },
+      "feasible_reference_times": [
+        "2025-11-30T09:15:00+00:00",
+        "2025-12-07T10:03:00+00:00",
+        "2025-12-10T11:45:00+00:00",
+        "2025-12-16T13:35:00+00:00",
+        "2025-12-18T13:59:00+00:00",
+        "2026-01-14T08:55:00+00:00",
+        "2026-01-26T08:42:00+00:00",
+        "2026-02-17T08:45:00+00:00",
+        "2026-03-03T09:39:00+00:00",
+        "2026-04-03T07:40:00+00:00",
+        "2026-04-18T08:55:00+00:00",
+        "2026-05-02T15:40:00+00:00",
+        "2026-05-05T08:40:00+00:00",
+        "2026-05-08T14:30:00+00:00",
+        "2026-06-26T07:35:00+00:00",
+        "2026-07-28T13:10:00+00:00"
+      ],
+      "frequency": {
+        "annualized_equivalent_distinct_timestamps": "16.00",
+        "annualized_equivalent_feasible_opportunities": "16.00",
+        "distinct_confirmation_timestamps": 16,
+        "distinct_feasible_opportunities": 16,
+        "longest_drought_hours": 1169.0833,
+        "median_interarrival_hours": 336.9,
+        "p90_interarrival_hours": 773.5833,
+        "p95_interarrival_hours": 1169.0833
+      },
+      "opportunity_terminal_counts": {
+        "EXPIRED": 4,
+        "INVALIDATED": 49,
+        "MISSED": 16,
+        "NO_TRADE": 187
+      },
+      "partition": "DEVELOPMENT",
+      "plan_lifecycle_counts": {
+        "INVALIDATED": 351,
+        "MISSED": 42,
+        "NO_TRADE": 55
+      },
+      "plan_variant_count": 448,
+      "reason_codes": {
+        "DAILY_TREND_MISALIGNED": 67,
+        "DAILY_TREND_UNRESOLVED": 118,
+        "DO_NOT_CHASE_MISSED": 42,
+        "INVALIDATED_BEFORE_ENTRY": 351,
+        "REFERENCE_ENTRY_AFTER_WINDOW": 4,
+        "STRUCTURAL_INVALIDATION_WRONG_SIDE": 55
+      },
+      "stage_counts": {
+        "aligned_with_entry_fact": 67,
+        "aligned_with_structurally_valid_plan": 16,
+        "aligned_without_entry_fact": 4,
+        "aligned_without_structurally_valid_plan": 51,
+        "base_opportunities": 256,
+        "daily_aligned": 71,
+        "daily_misaligned": 67,
+        "daily_unresolved": 118
+      },
+      "structurally_valid_plan_variants": 42,
+      "symbol": "BNBUSDT",
+      "target_room_labels": {
+        "GE_2R_LT_3R": 13,
+        "GE_3R": 19,
+        "LT_2R": 10
+      },
+      "valid_plan_variants_by_route": {
+        "CHOCH_1M_LEGACY": 20,
+        "CHOCH_5M": 9,
+        "WICK_REJECTION_15M": 4,
+        "WICK_REJECTION_5M": 9
+      }
+    },
+    "BTCUSDT": {
+      "daily_closed_bars": 364,
+      "daily_confirmed_swings": 103,
+      "daily_trend_counts": {
+        "BEARISH": 80,
+        "BULLISH": 88,
+        "UNRESOLVED": 93
+      },
+      "dataset_rows": 525600,
+      "dataset_sha256": "bce0c40061f2e71134e4e7f523ef7cba0ab74359bb3c3f243e1b95b1a03d6a68",
+      "direction_counts": {
+        "BEARISH": 129,
+        "BULLISH": 132
+      },
+      "entry_fact_variants_by_route": {
+        "CHOCH_1M_LEGACY": 231,
+        "CHOCH_5M": 109,
+        "WICK_REJECTION_15M": 36,
+        "WICK_REJECTION_5M": 94
+      },
+      "excluded_dates": {
+        "DUAL_RAID_AMBIGUOUS": 74,
+        "INCOMPLETE_SESSION": 2,
+        "NO_RAID": 29
+      },
+      "feasible_reference_times": [
+        "2025-11-18T16:40:00+00:00",
+        "2026-01-12T08:55:00+00:00",
+        "2026-01-26T08:39:00+00:00",
+        "2026-02-13T09:59:00+00:00",
+        "2026-03-03T08:37:00+00:00",
+        "2026-03-17T10:20:00+00:00",
+        "2026-04-03T07:40:00+00:00",
+        "2026-04-18T08:20:00+00:00",
+        "2026-05-30T14:35:00+00:00",
+        "2026-06-28T08:52:00+00:00",
+        "2026-08-07T08:58:00+00:00",
+        "2026-09-01T08:20:00+00:00",
+        "2026-09-04T12:40:00+00:00"
+      ],
+      "frequency": {
+        "annualized_equivalent_distinct_timestamps": "13.00",
+        "annualized_equivalent_feasible_opportunities": "13.00",
+        "distinct_confirmation_timestamps": 13,
+        "distinct_feasible_opportunities": 13,
+        "longest_drought_hours": 1312.25,
+        "median_interarrival_hours": 431.9833,
+        "p90_interarrival_hours": 1014.25,
+        "p95_interarrival_hours": 1312.25
+      },
+      "opportunity_terminal_counts": {
+        "EXPIRED": 6,
+        "INVALIDATED": 56,
+        "MISSED": 13,
+        "NO_TRADE": 186
+      },
+      "partition": "DEVELOPMENT",
+      "plan_lifecycle_counts": {
+        "EXPIRED": 6,
+        "INVALIDATED": 369,
+        "MISSED": 37,
+        "NO_TRADE": 58
+      },
+      "plan_variant_count": 470,
+      "reason_codes": {
+        "DAILY_TREND_MISALIGNED": 91,
+        "DAILY_TREND_UNRESOLVED": 93,
+        "DO_NOT_CHASE_MISSED": 37,
+        "INVALIDATED_BEFORE_ENTRY": 369,
+        "REFERENCE_ENTRY_AFTER_WINDOW": 11,
+        "STRUCTURAL_INVALIDATION_WRONG_SIDE": 58
+      },
+      "stage_counts": {
+        "aligned_with_entry_fact": 72,
+        "aligned_with_structurally_valid_plan": 13,
+        "aligned_without_entry_fact": 5,
+        "aligned_without_structurally_valid_plan": 59,
+        "base_opportunities": 261,
+        "daily_aligned": 77,
+        "daily_misaligned": 91,
+        "daily_unresolved": 93
+      },
+      "structurally_valid_plan_variants": 37,
+      "symbol": "BTCUSDT",
+      "target_room_labels": {
+        "GE_2R_LT_3R": 5,
+        "GE_3R": 28,
+        "LT_2R": 4
+      },
+      "valid_plan_variants_by_route": {
+        "CHOCH_1M_LEGACY": 22,
+        "CHOCH_5M": 7,
+        "WICK_REJECTION_15M": 3,
+        "WICK_REJECTION_5M": 5
+      }
+    },
+    "DOGEUSDT": {
+      "daily_closed_bars": 364,
+      "daily_confirmed_swings": 100,
+      "daily_trend_counts": {
+        "BEARISH": 95,
+        "BULLISH": 60,
+        "UNRESOLVED": 110
+      },
+      "dataset_rows": 525600,
+      "dataset_sha256": "7ef0e43e4b814c6ed1ed237c6990d9917972b37ba6e0c82574ed22a04502c3e7",
+      "direction_counts": {
+        "BEARISH": 115,
+        "BULLISH": 150
+      },
+      "entry_fact_variants_by_route": {
+        "CHOCH_1M_LEGACY": 184,
+        "CHOCH_5M": 91,
+        "WICK_REJECTION_15M": 29,
+        "WICK_REJECTION_5M": 74
+      },
+      "excluded_dates": {
+        "DUAL_RAID_AMBIGUOUS": 68,
+        "INCOMPLETE_SESSION": 2,
+        "NO_RAID": 31
+      },
+      "feasible_reference_times": [
+        "2025-11-09T13:50:00+00:00",
+        "2025-11-13T15:01:00+00:00",
+        "2025-11-18T11:15:00+00:00",
+        "2026-02-13T09:03:00+00:00",
+        "2026-03-12T08:26:00+00:00",
+        "2026-03-27T08:49:00+00:00",
+        "2026-04-28T12:15:00+00:00",
+        "2026-05-19T11:00:00+00:00",
+        "2026-05-26T13:35:00+00:00",
+        "2026-05-27T08:45:00+00:00",
+        "2026-08-12T13:58:00+00:00",
+        "2026-08-25T12:33:00+00:00",
+        "2026-09-05T13:11:00+00:00"
+      ],
+      "frequency": {
+        "annualized_equivalent_distinct_timestamps": "13.00",
+        "annualized_equivalent_feasible_opportunities": "13.00",
+        "distinct_confirmation_timestamps": 13,
+        "distinct_feasible_opportunities": 13,
+        "longest_drought_hours": 2085.8,
+        "median_interarrival_hours": 335.4833,
+        "p90_interarrival_hours": 1853.2167,
+        "p95_interarrival_hours": 2085.8
+      },
+      "opportunity_terminal_counts": {
+        "EXPIRED": 8,
+        "INVALIDATED": 41,
+        "MISSED": 13,
+        "NO_TRADE": 203
+      },
+      "partition": "HELD_OUT",
+      "plan_lifecycle_counts": {
+        "EXPIRED": 1,
+        "INVALIDATED": 296,
+        "MISSED": 29,
+        "NO_TRADE": 52
+      },
+      "plan_variant_count": 378,
+      "reason_codes": {
+        "DAILY_TREND_MISALIGNED": 89,
+        "DAILY_TREND_UNRESOLVED": 110,
+        "DO_NOT_CHASE_MISSED": 29,
+        "INVALIDATED_BEFORE_ENTRY": 296,
+        "REFERENCE_ENTRY_AFTER_WINDOW": 9,
+        "STRUCTURAL_INVALIDATION_WRONG_SIDE": 52
+      },
+      "stage_counts": {
+        "aligned_with_entry_fact": 58,
+        "aligned_with_structurally_valid_plan": 13,
+        "aligned_without_entry_fact": 8,
+        "aligned_without_structurally_valid_plan": 45,
+        "base_opportunities": 265,
+        "daily_aligned": 66,
+        "daily_misaligned": 89,
+        "daily_unresolved": 110
+      },
+      "structurally_valid_plan_variants": 29,
+      "symbol": "DOGEUSDT",
+      "target_room_labels": {
+        "GE_2R_LT_3R": 7,
+        "GE_3R": 11,
+        "LT_2R": 11
+      },
+      "valid_plan_variants_by_route": {
+        "CHOCH_1M_LEGACY": 17,
+        "CHOCH_5M": 6,
+        "WICK_REJECTION_15M": 3,
+        "WICK_REJECTION_5M": 3
+      }
+    },
+    "ETHUSDT": {
+      "daily_closed_bars": 364,
+      "daily_confirmed_swings": 98,
+      "daily_trend_counts": {
+        "BEARISH": 86,
+        "BULLISH": 94,
+        "UNRESOLVED": 91
+      },
+      "dataset_rows": 525600,
+      "dataset_sha256": "16420b7ccea15a4c62619a3623bdeb97520f08410be57e28cc4ad56c8ddf7b08",
+      "direction_counts": {
+        "BEARISH": 140,
+        "BULLISH": 131
+      },
+      "entry_fact_variants_by_route": {
+        "CHOCH_1M_LEGACY": 251,
+        "CHOCH_5M": 111,
+        "WICK_REJECTION_15M": 45,
+        "WICK_REJECTION_5M": 104
+      },
+      "excluded_dates": {
+        "DUAL_RAID_AMBIGUOUS": 64,
+        "INCOMPLETE_SESSION": 2,
+        "NO_RAID": 29
+      },
+      "feasible_reference_times": [
+        "2025-11-05T14:00:00+00:00",
+        "2025-11-09T09:10:00+00:00",
+        "2025-11-18T09:05:00+00:00",
+        "2026-02-13T09:03:00+00:00",
+        "2026-03-03T09:07:00+00:00",
+        "2026-04-18T08:20:00+00:00",
+        "2026-05-25T07:15:00+00:00",
+        "2026-05-30T15:22:00+00:00",
+        "2026-06-03T09:55:00+00:00",
+        "2026-07-27T14:40:00+00:00",
+        "2026-08-09T08:37:00+00:00",
+        "2026-09-01T09:22:00+00:00",
+        "2026-09-06T14:35:00+00:00"
+      ],
+      "frequency": {
+        "annualized_equivalent_distinct_timestamps": "13.00",
+        "annualized_equivalent_feasible_opportunities": "13.00",
+        "distinct_confirmation_timestamps": 13,
+        "distinct_feasible_opportunities": 13,
+        "longest_drought_hours": 2087.9667,
+        "median_interarrival_hours": 369.0083,
+        "p90_interarrival_hours": 1300.75,
+        "p95_interarrival_hours": 2087.9667
+      },
+      "opportunity_terminal_counts": {
+        "EXPIRED": 2,
+        "INVALIDATED": 61,
+        "MISSED": 13,
+        "NO_TRADE": 195
+      },
+      "partition": "DEVELOPMENT",
+      "plan_lifecycle_counts": {
+        "EXPIRED": 4,
+        "INVALIDATED": 405,
+        "MISSED": 36,
+        "NO_TRADE": 66
+      },
+      "plan_variant_count": 511,
+      "reason_codes": {
+        "DAILY_TREND_MISALIGNED": 101,
+        "DAILY_TREND_UNRESOLVED": 91,
+        "DO_NOT_CHASE_MISSED": 36,
+        "INVALIDATED_BEFORE_ENTRY": 405,
+        "REFERENCE_ENTRY_AFTER_WINDOW": 5,
+        "STRUCTURAL_INVALIDATION_WRONG_SIDE": 66
+      },
+      "stage_counts": {
+        "aligned_with_entry_fact": 78,
+        "aligned_with_structurally_valid_plan": 13,
+        "aligned_without_entry_fact": 1,
+        "aligned_without_structurally_valid_plan": 65,
+        "base_opportunities": 271,
+        "daily_aligned": 79,
+        "daily_misaligned": 101,
+        "daily_unresolved": 91
+      },
+      "structurally_valid_plan_variants": 36,
+      "symbol": "ETHUSDT",
+      "target_room_labels": {
+        "GE_2R_LT_3R": 5,
+        "GE_3R": 20,
+        "LT_2R": 11
+      },
+      "valid_plan_variants_by_route": {
+        "CHOCH_1M_LEGACY": 19,
+        "CHOCH_5M": 6,
+        "WICK_REJECTION_15M": 3,
+        "WICK_REJECTION_5M": 8
+      }
+    },
+    "LINKUSDT": {
+      "daily_closed_bars": 364,
+      "daily_confirmed_swings": 104,
+      "daily_trend_counts": {
+        "BEARISH": 62,
+        "BULLISH": 84,
+        "UNRESOLVED": 130
+      },
+      "dataset_rows": 525600,
+      "dataset_sha256": "ada972ecbd0a1d57333713455cf13bb7a15c9e07ef84252ad8ba2533ade38ca9",
+      "direction_counts": {
+        "BEARISH": 136,
+        "BULLISH": 140
+      },
+      "entry_fact_variants_by_route": {
+        "CHOCH_1M_LEGACY": 237,
+        "CHOCH_5M": 113,
+        "WICK_REJECTION_15M": 37,
+        "WICK_REJECTION_5M": 98
+      },
+      "excluded_dates": {
+        "DUAL_RAID_AMBIGUOUS": 62,
+        "INCOMPLETE_SESSION": 2,
+        "NO_RAID": 26
+      },
+      "feasible_reference_times": [
+        "2025-11-05T16:04:00+00:00",
+        "2025-11-09T13:45:00+00:00",
+        "2025-12-07T10:02:00+00:00",
+        "2025-12-10T15:40:00+00:00",
+        "2026-02-13T09:02:00+00:00",
+        "2026-03-03T09:09:00+00:00",
+        "2026-03-06T09:20:00+00:00",
+        "2026-03-21T15:28:00+00:00",
+        "2026-04-14T13:01:00+00:00",
+        "2026-04-18T08:20:00+00:00",
+        "2026-06-28T08:55:00+00:00",
+        "2026-07-03T11:00:00+00:00",
+        "2026-07-16T09:13:00+00:00",
+        "2026-07-19T10:05:00+00:00",
+        "2026-07-27T12:42:00+00:00",
+        "2026-07-29T14:45:00+00:00",
+        "2026-07-31T07:10:00+00:00",
+        "2026-08-01T08:59:00+00:00",
+        "2026-08-07T12:45:00+00:00",
+        "2026-08-10T11:07:00+00:00"
+      ],
+      "frequency": {
+        "annualized_equivalent_distinct_timestamps": "20.00",
+        "annualized_equivalent_feasible_opportunities": "20.00",
+        "distinct_confirmation_timestamps": 20,
+        "distinct_feasible_opportunities": 20,
+        "longest_drought_hours": 1704.5833,
+        "median_interarrival_hours": 122.0833,
+        "p90_interarrival_hours": 1553.3667,
+        "p95_interarrival_hours": 1704.5833
+      },
+      "opportunity_terminal_counts": {
+        "EXPIRED": 1,
+        "INVALIDATED": 51,
+        "MISSED": 20,
+        "NO_TRADE": 204
+      },
+      "partition": "HELD_OUT",
+      "plan_lifecycle_counts": {
+        "EXPIRED": 2,
+        "INVALIDATED": 380,
+        "MISSED": 45,
+        "NO_TRADE": 58
+      },
+      "plan_variant_count": 485,
+      "reason_codes": {
+        "DAILY_TREND_MISALIGNED": 72,
+        "DAILY_TREND_UNRESOLVED": 130,
+        "DO_NOT_CHASE_MISSED": 45,
+        "INVALIDATED_BEFORE_ENTRY": 380,
+        "REFERENCE_ENTRY_AFTER_WINDOW": 3,
+        "STRUCTURAL_INVALIDATION_WRONG_SIDE": 58
+      },
+      "stage_counts": {
+        "aligned_with_entry_fact": 73,
+        "aligned_with_structurally_valid_plan": 20,
+        "aligned_without_entry_fact": 1,
+        "aligned_without_structurally_valid_plan": 53,
+        "base_opportunities": 276,
+        "daily_aligned": 74,
+        "daily_misaligned": 72,
+        "daily_unresolved": 130
+      },
+      "structurally_valid_plan_variants": 45,
+      "symbol": "LINKUSDT",
+      "target_room_labels": {
+        "GE_2R_LT_3R": 9,
+        "GE_3R": 20,
+        "LT_2R": 16
+      },
+      "valid_plan_variants_by_route": {
+        "CHOCH_1M_LEGACY": 23,
+        "CHOCH_5M": 11,
+        "WICK_REJECTION_15M": 3,
+        "WICK_REJECTION_5M": 8
+      }
+    },
+    "LTCUSDT": {
+      "daily_closed_bars": 364,
+      "daily_confirmed_swings": 99,
+      "daily_trend_counts": {
+        "BEARISH": 77,
+        "BULLISH": 83,
+        "UNRESOLVED": 116
+      },
+      "dataset_rows": 525600,
+      "dataset_sha256": "4013892b5a0610c23dd1492b7daa3ab23cf4d7aba57e7a7724d3d1626eef84e5",
+      "direction_counts": {
+        "BEARISH": 129,
+        "BULLISH": 147
+      },
+      "entry_fact_variants_by_route": {
+        "CHOCH_1M_LEGACY": 247,
+        "CHOCH_5M": 119,
+        "WICK_REJECTION_15M": 44,
+        "WICK_REJECTION_5M": 96
+      },
+      "excluded_dates": {
+        "DUAL_RAID_AMBIGUOUS": 59,
+        "INCOMPLETE_SESSION": 2,
+        "NO_RAID": 29
+      },
+      "feasible_reference_times": [
+        "2025-11-27T16:20:00+00:00",
+        "2025-12-13T12:57:00+00:00",
+        "2026-01-03T15:00:00+00:00",
+        "2026-01-07T10:05:00+00:00",
+        "2026-01-25T08:35:00+00:00",
+        "2026-01-26T08:16:00+00:00",
+        "2026-02-13T09:02:00+00:00",
+        "2026-04-15T10:50:00+00:00",
+        "2026-04-25T07:15:00+00:00",
+        "2026-05-02T12:25:00+00:00",
+        "2026-05-09T13:45:00+00:00",
+        "2026-05-25T09:30:00+00:00",
+        "2026-05-27T08:30:00+00:00",
+        "2026-06-07T10:01:00+00:00",
+        "2026-06-28T07:05:00+00:00",
+        "2026-07-27T08:40:00+00:00",
+        "2026-07-30T15:45:00+00:00",
+        "2026-08-23T14:00:00+00:00",
+        "2026-08-24T09:25:00+00:00"
+      ],
+      "frequency": {
+        "annualized_equivalent_distinct_timestamps": "19.00",
+        "annualized_equivalent_feasible_opportunities": "19.00",
+        "distinct_confirmation_timestamps": 19,
+        "distinct_feasible_opportunities": 19,
+        "longest_drought_hours": 1465.8,
+        "median_interarrival_hours": 322.6333,
+        "p90_interarrival_hours": 697.5833,
+        "p95_interarrival_hours": 1465.8
+      },
+      "opportunity_terminal_counts": {
+        "EXPIRED": 4,
+        "INVALIDATED": 60,
+        "MISSED": 19,
+        "NO_TRADE": 193
+      },
+      "partition": "HELD_OUT",
+      "plan_lifecycle_counts": {
+        "EXPIRED": 6,
+        "INVALIDATED": 397,
+        "MISSED": 51,
+        "NO_TRADE": 52
+      },
+      "plan_variant_count": 506,
+      "reason_codes": {
+        "DAILY_TREND_MISALIGNED": 77,
+        "DAILY_TREND_UNRESOLVED": 116,
+        "DO_NOT_CHASE_MISSED": 51,
+        "INVALIDATED_BEFORE_ENTRY": 397,
+        "REFERENCE_ENTRY_AFTER_WINDOW": 10,
+        "STRUCTURAL_INVALIDATION_WRONG_SIDE": 52
+      },
+      "stage_counts": {
+        "aligned_with_entry_fact": 79,
+        "aligned_with_structurally_valid_plan": 19,
+        "aligned_without_entry_fact": 4,
+        "aligned_without_structurally_valid_plan": 60,
+        "base_opportunities": 276,
+        "daily_aligned": 83,
+        "daily_misaligned": 77,
+        "daily_unresolved": 116
+      },
+      "structurally_valid_plan_variants": 51,
+      "symbol": "LTCUSDT",
+      "target_room_labels": {
+        "GE_2R_LT_3R": 6,
+        "GE_3R": 34,
+        "LT_2R": 11
+      },
+      "valid_plan_variants_by_route": {
+        "CHOCH_1M_LEGACY": 28,
+        "CHOCH_5M": 7,
+        "WICK_REJECTION_15M": 5,
+        "WICK_REJECTION_5M": 11
+      }
+    },
+    "SOLUSDT": {
+      "daily_closed_bars": 364,
+      "daily_confirmed_swings": 101,
+      "daily_trend_counts": {
+        "BEARISH": 82,
+        "BULLISH": 65,
+        "UNRESOLVED": 101
+      },
+      "dataset_rows": 525600,
+      "dataset_sha256": "4fc6a718ae7f2262a0282386391279f84031a1769966a3b8f789992c893b6024",
+      "direction_counts": {
+        "BEARISH": 113,
+        "BULLISH": 135
+      },
+      "entry_fact_variants_by_route": {
+        "CHOCH_1M_LEGACY": 224,
+        "CHOCH_5M": 105,
+        "WICK_REJECTION_15M": 35,
+        "WICK_REJECTION_5M": 91
+      },
+      "excluded_dates": {
+        "DUAL_RAID_AMBIGUOUS": 77,
+        "INCOMPLETE_SESSION": 2,
+        "NO_RAID": 39
+      },
+      "feasible_reference_times": [
+        "2025-11-02T10:46:00+00:00",
+        "2025-11-09T09:15:00+00:00",
+        "2025-11-28T09:31:00+00:00",
+        "2025-11-30T08:31:00+00:00",
+        "2026-01-01T08:05:00+00:00",
+        "2026-01-09T09:00:00+00:00",
+        "2026-01-17T11:24:00+00:00",
+        "2026-02-02T15:47:00+00:00",
+        "2026-02-13T09:03:00+00:00",
+        "2026-03-21T15:30:00+00:00",
+        "2026-05-19T10:50:00+00:00",
+        "2026-05-26T10:40:00+00:00",
+        "2026-05-27T08:43:00+00:00",
+        "2026-06-28T08:15:00+00:00",
+        "2026-08-07T09:56:00+00:00"
+      ],
+      "frequency": {
+        "annualized_equivalent_distinct_timestamps": "15.00",
+        "annualized_equivalent_feasible_opportunities": "15.00",
+        "distinct_confirmation_timestamps": 15,
+        "distinct_feasible_opportunities": 15,
+        "longest_drought_hours": 1411.3333,
+        "median_interarrival_hours": 322.825,
+        "p90_interarrival_hours": 961.6833,
+        "p95_interarrival_hours": 1411.3333
+      },
+      "opportunity_terminal_counts": {
+        "EXPIRED": 4,
+        "INVALIDATED": 58,
+        "MISSED": 15,
+        "NO_TRADE": 171
+      },
+      "partition": "DEVELOPMENT",
+      "plan_lifecycle_counts": {
+        "EXPIRED": 1,
+        "INVALIDATED": 372,
+        "MISSED": 34,
+        "NO_TRADE": 48
+      },
+      "plan_variant_count": 455,
+      "reason_codes": {
+        "DAILY_TREND_MISALIGNED": 68,
+        "DAILY_TREND_UNRESOLVED": 101,
+        "DO_NOT_CHASE_MISSED": 34,
+        "INVALIDATED_BEFORE_ENTRY": 372,
+        "REFERENCE_ENTRY_AFTER_WINDOW": 5,
+        "STRUCTURAL_INVALIDATION_WRONG_SIDE": 48
+      },
+      "stage_counts": {
+        "aligned_with_entry_fact": 75,
+        "aligned_with_structurally_valid_plan": 15,
+        "aligned_without_entry_fact": 4,
+        "aligned_without_structurally_valid_plan": 60,
+        "base_opportunities": 248,
+        "daily_aligned": 79,
+        "daily_misaligned": 68,
+        "daily_unresolved": 101
+      },
+      "structurally_valid_plan_variants": 34,
+      "symbol": "SOLUSDT",
+      "target_room_labels": {
+        "GE_2R_LT_3R": 12,
+        "GE_3R": 12,
+        "LT_2R": 10
+      },
+      "valid_plan_variants_by_route": {
+        "CHOCH_1M_LEGACY": 17,
+        "CHOCH_5M": 10,
+        "WICK_REJECTION_15M": 4,
+        "WICK_REJECTION_5M": 3
+      }
+    },
+    "XRPUSDT": {
+      "daily_closed_bars": 364,
+      "daily_confirmed_swings": 107,
+      "daily_trend_counts": {
+        "BEARISH": 92,
+        "BULLISH": 59,
+        "UNRESOLVED": 119
+      },
+      "dataset_rows": 525600,
+      "dataset_sha256": "b431bcbc22efbe308b2206017a7ba1a00d2769e54f392c262b423a4335349a04",
+      "direction_counts": {
+        "BEARISH": 131,
+        "BULLISH": 139
+      },
+      "entry_fact_variants_by_route": {
+        "CHOCH_1M_LEGACY": 224,
+        "CHOCH_5M": 101,
+        "WICK_REJECTION_15M": 47,
+        "WICK_REJECTION_5M": 90
+      },
+      "excluded_dates": {
+        "DUAL_RAID_AMBIGUOUS": 70,
+        "INCOMPLETE_SESSION": 2,
+        "NO_RAID": 24
+      },
+      "feasible_reference_times": [
+        "2025-11-29T11:52:00+00:00",
+        "2026-01-14T10:45:00+00:00",
+        "2026-01-26T08:42:00+00:00",
+        "2026-02-13T13:45:00+00:00",
+        "2026-03-21T09:55:00+00:00",
+        "2026-04-18T08:20:00+00:00",
+        "2026-05-02T14:05:00+00:00",
+        "2026-05-12T10:15:00+00:00",
+        "2026-05-19T09:35:00+00:00",
+        "2026-06-03T07:42:00+00:00",
+        "2026-07-23T07:15:00+00:00",
+        "2026-07-27T12:30:00+00:00",
+        "2026-09-05T09:32:00+00:00"
+      ],
+      "frequency": {
+        "annualized_equivalent_distinct_timestamps": "13.00",
+        "annualized_equivalent_feasible_opportunities": "13.00",
+        "distinct_confirmation_timestamps": 13,
+        "distinct_feasible_opportunities": 13,
+        "longest_drought_hours": 1199.55,
+        "median_interarrival_hours": 397.5833,
+        "p90_interarrival_hours": 1102.8833,
+        "p95_interarrival_hours": 1199.55
+      },
+      "opportunity_terminal_counts": {
+        "EXPIRED": 7,
+        "INVALIDATED": 53,
+        "MISSED": 13,
+        "NO_TRADE": 197
+      },
+      "partition": "DEVELOPMENT",
+      "plan_lifecycle_counts": {
+        "EXPIRED": 1,
+        "INVALIDATED": 370,
+        "MISSED": 34,
+        "NO_TRADE": 57
+      },
+      "plan_variant_count": 462,
+      "reason_codes": {
+        "DAILY_TREND_MISALIGNED": 77,
+        "DAILY_TREND_UNRESOLVED": 119,
+        "DO_NOT_CHASE_MISSED": 34,
+        "INVALIDATED_BEFORE_ENTRY": 370,
+        "REFERENCE_ENTRY_AFTER_WINDOW": 8,
+        "STRUCTURAL_INVALIDATION_WRONG_SIDE": 57
+      },
+      "stage_counts": {
+        "aligned_with_entry_fact": 67,
+        "aligned_with_structurally_valid_plan": 13,
+        "aligned_without_entry_fact": 7,
+        "aligned_without_structurally_valid_plan": 54,
+        "base_opportunities": 270,
+        "daily_aligned": 74,
+        "daily_misaligned": 77,
+        "daily_unresolved": 119
+      },
+      "structurally_valid_plan_variants": 34,
+      "symbol": "XRPUSDT",
+      "target_room_labels": {
+        "GE_2R_LT_3R": 11,
+        "GE_3R": 15,
+        "LT_2R": 8
+      },
+      "valid_plan_variants_by_route": {
+        "CHOCH_1M_LEGACY": 15,
+        "CHOCH_5M": 6,
+        "WICK_REJECTION_15M": 6,
+        "WICK_REJECTION_5M": 7
+      }
+    }
+  },
+  "pnl_computed": false,
+  "production_authorized": false,
+  "quality_label_selected": false,
+  "reference_entry_is_fill_claim": false,
+  "risk_sizing_authorized": false,
+  "route_selected": false,
+  "schema_version": 1,
+  "status": "BLIND_TRADE_PLAN_FEASIBILITY_COMPLETE",
+  "strategy_decisions_changed": false,
+  "symbol_selected": false,
+  "target_selected": false,
+  "window": {
+    "common_window_required": true,
+    "end_utc": "2026-09-18T03:32:00Z",
+    "expected_minutes_per_symbol": 525600,
+    "start_utc": "2025-09-18T03:32:00Z"
+  }
+}

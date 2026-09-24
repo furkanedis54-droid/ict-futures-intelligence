@@ -131,10 +131,22 @@ research arms. Opposite-Asia-boundary room is descriptive and cannot gate a
 plan. `MISSED` is terminal and forbids chasing; data absence, invalidation, and
 expiry take fail-closed precedence.
 
-The next operation is still outcome blind: annotate the ten-symbol cohort with
-Daily-alignment, structural-validity, target-room, expiry, and missed-entry
-feasibility. No PnL, route/target winner, fill simulation, sizing, forward
-shadow activation, or production authority is opened by this contract.
+The ten-symbol outcome-blind trade-plan feasibility annotation is now complete
+and valid. Of 2,643 single-sided base opportunities, 721 aligned with the
+causally confirmed Daily structure and 142 distinct opportunities retained at
+least one structurally valid plan. Development contributed 83 and the untouched
+outcome held-out group contributed 59. These 142 opportunities occurred at 131
+distinct confirmation timestamps; median system interarrival was 24.93 hours
+and the longest observed system drought was 434.57 hours.
+
+The report retains 360 valid route/location/timeframe plan variants without
+selecting among them. Opposite-Asia room was below 2R for 95 variants, between
+2R and 3R for 80, and at least 3R for 185. Historical entries are terminal
+`MISSED` facts because annotation occurs after the dataset; they are never
+presented as actionable or filled. No PnL, outcome, route/target winner, fill
+simulation, sizing, forward-shadow activation, or production authority was
+opened. The next mandatory checkpoint is the roadmap-wide risk audit before an
+outcome protocol may be preregistered.
 
 A BTC-only definitions prototype is feasible with the current local dataset.
 A cost-aware multi-symbol ablation is not yet feasible and must not be inferred

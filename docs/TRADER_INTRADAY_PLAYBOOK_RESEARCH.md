@@ -293,6 +293,25 @@ precedence; a reference entry whose minute has already opened becomes terminal
 annotation. It does not authorize fills, outcomes, route/target selection,
 sizing, forward shadow, or production behavior.
 
+### Blind trade-plan feasibility checkpoint
+
+The frozen ten-symbol pass is complete and valid without outcome access. From
+2,643 single-sided base opportunities, 721 were Daily-aligned and 142 distinct
+opportunities retained at least one structurally valid plan: 83 development and
+59 held-out. They span 131 distinct timestamps, with 24.93-hour median
+interarrival and a 434.57-hour maximum system drought. Per-symbol counts range
+from 7 to 20, so the model is not a one-or-two-trade-per-year design, although
+each single-symbol sleeve remains thin.
+
+There are 360 valid route/location/timeframe variants because routes remain
+separate research arms. They must not be added together as independent trades
+or confidence votes. Opposite-Asia room is below 2R for 95 variants, 2R-to-3R
+for 80, and at least 3R for 185. These are geometry labels, not realized exits.
+All otherwise reachable historical entries are terminal `MISSED` facts and the
+reference 1m open remains explicitly non-executable. No performance or cost
+claim is authorized. The roadmap-wide risk audit is mandatory before outcome
+protocol preregistration.
+
 ### Phase C — blind event annotation
 
 Measure funnel density before PnL:
