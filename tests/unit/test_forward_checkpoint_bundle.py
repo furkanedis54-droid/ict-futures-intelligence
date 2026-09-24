@@ -27,6 +27,7 @@ def _reports(*, operational_ready: bool = False) -> dict:
             "status": "FRESH",
             "fresh": True,
             "restart_count": 0,
+            "journal_backup": {"status": "VERIFIED", "fresh": True},
         },
         "OPERATIONAL": {
             "funnel": {},
@@ -125,6 +126,20 @@ def test_missing_supervisor_heartbeat_requests_attention() -> None:
     assert report["collector_health"]["fresh"] is False
 
 
+def test_failed_journal_backup_requests_attention_without_trading_authority() -> None:
+    reports = _reports()
+    reports["SUPERVISOR"]["journal_backup"] = {
+        "status": "FAILED",
+        "fresh": False,
+    }
+
+    report = summarize(reports, generated_at="2026-09-21T01:00:00+00:00")
+
+    assert report["overall_status"] == "OPERATIONAL_ATTENTION_REQUIRED"
+    assert report["collector_health"]["journal_backup_fresh"] is False
+    assert not any(report["authority"].values())
+
+
 def test_panel_freshness_requires_complete_and_all_live_panels() -> None:
     available = datetime(2026, 9, 21, 1, tzinfo=timezone.utc)
     rows = [
@@ -169,7 +184,7 @@ def test_supervisor_heartbeat_must_be_recent_and_observation_only(tmp_path) -> N
     heartbeat_dir.mkdir(parents=True)
     (config_dir / "forward_shadow_supervisor_v1.json").write_text(
         '{"heartbeat_path":"artifacts/shadow-supervisor/heartbeat.json",'
-        '"heartbeat_interval_seconds":60}',
+        '"heartbeat_interval_seconds":60,"backup_interval_seconds":86400}',
         encoding="utf-8",
     )
     (heartbeat_dir / "heartbeat.json").write_text(
@@ -182,6 +197,12 @@ def test_supervisor_heartbeat_must_be_recent_and_observation_only(tmp_path) -> N
             "collector_pid": 11,
             "restart_count": 0,
             "action": "MONITOR",
+            "journal_backup": {
+                "generated_at": "2026-09-21T00:30:00+00:00",
+                "status": "VERIFIED",
+                "quick_check": "ok",
+                "source_mutated": False,
+            },
         }),
         encoding="utf-8",
     )
@@ -192,6 +213,7 @@ def test_supervisor_heartbeat_must_be_recent_and_observation_only(tmp_path) -> N
 
     assert health["status"] == "FRESH"
     assert health["age_seconds"] == 120
+    assert health["journal_backup"]["fresh"] is True
 
 
 def test_supervisor_event_history_counts_durable_restart_windows(tmp_path) -> None:
@@ -280,6 +302,30 @@ def test_supervisor_event_history_counts_durable_restart_windows(tmp_path) -> No
                 "coverage": 1.0,
             },
         },
+        {
+            "schema_version": 1,
+            "occurred_at": (now - timedelta(days=2)).isoformat(),
+            "event_type": "JOURNAL_BACKUP_SUCCEEDED",
+            "session_id": "session-0",
+            "authority": "OBSERVATION_ONLY",
+            "details": {"quick_check": "ok", "size_bytes": 100},
+        },
+        {
+            "schema_version": 1,
+            "occurred_at": (now - timedelta(hours=4)).isoformat(),
+            "event_type": "JOURNAL_BACKUP_SUCCEEDED",
+            "session_id": "session-1",
+            "authority": "OBSERVATION_ONLY",
+            "details": {"quick_check": "ok", "size_bytes": 120},
+        },
+        {
+            "schema_version": 1,
+            "occurred_at": (now - timedelta(hours=1)).isoformat(),
+            "event_type": "JOURNAL_BACKUP_FAILED",
+            "session_id": "session-1",
+            "authority": "OBSERVATION_ONLY",
+            "details": {"error": "disk unavailable"},
+        },
     ]
     journal.write_text(
         "\n".join(json.dumps(event) for event in events) + "\nnot-json\n",
@@ -290,11 +336,12 @@ def test_supervisor_event_history_counts_durable_restart_windows(tmp_path) -> No
         journal,
         now=now,
         attestation_interval_seconds=21600,
+        backup_interval_seconds=86400,
         heartbeat_interval_seconds=60,
     )
 
     assert summary["status"] == "INVALID_LINES_PRESENT"
-    assert summary["event_count"] == 7
+    assert summary["event_count"] == 10
     assert summary["invalid_line_count"] == 1
     assert summary["restart_requests_total"] == 2
     assert summary["restart_requests_24h"] == 1
@@ -313,4 +360,11 @@ def test_supervisor_event_history_counts_durable_restart_windows(tmp_path) -> No
     assert summary["maximum_attestation_gap_seconds"] == 23400
     assert summary["overdue_attestation_gap_count"] == 1
     assert summary["last_attestation"]["coverage"] == 1.0
+    assert summary["backup_successes_total"] == 2
+    assert summary["backup_successes_24h"] == 1
+    assert summary["backup_failures_total"] == 1
+    assert summary["backup_failures_24h"] == 1
+    assert summary["maximum_backup_gap_seconds"] == 158400
+    assert summary["overdue_backup_gap_count"] == 1
+    assert summary["last_backup_event"]["event_type"] == "JOURNAL_BACKUP_FAILED"
     assert summary["last_event"]["event_type"] == "HEALTH_ATTESTATION"

@@ -78,6 +78,11 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
     hours. Checkpoint output includes attestation freshness, counts, maximum
     interval, and overdue historical gaps, providing positive evidence of
     continuous operation across a multi-month collection period.
+14. The live journal now receives a verified online backup at supervisor start
+    and every 24 hours. Fourteen copies are retained only after the new copy
+    passes SQLite `quick_check`; failures retry hourly and request operational
+    attention without stopping collection. Restore remains an explicit,
+    stopped-process incident action and is never automatic.
 
 ## Frozen research decision
 
@@ -128,5 +133,5 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **372 passed** and four existing FastAPI
+The last full suite completed with **374 passed** and four existing FastAPI
 deprecation warnings. No test failure was open at handoff.

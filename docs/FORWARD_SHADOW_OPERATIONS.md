@@ -35,6 +35,12 @@ risk, portfolio, or execution decisions.
     and observed hours, symbol count, missing count, and coverage. This bounded
     cadence provides positive long-run liveness evidence without copying every
     one-minute heartbeat.
+11. At supervisor start and every 24 hours, SQLite's online backup API creates
+    a crash-consistent journal copy under `data/shadow-journal-backups/`. The
+    copy must pass `PRAGMA quick_check` before atomic publication and before
+    retention removes anything. Fourteen verified copies are retained. A
+    failure leaves the collector active, becomes operational attention, and is
+    retried after one hour.
 
 Install or refresh the current-user scheduled task:
 
@@ -76,9 +82,20 @@ task instances.
 - health-attestation status includes its current age, 24-hour/seven-day counts,
   maximum observed interval, and the number of intervals exceeding the six-hour
   cadence plus a three-heartbeat tolerance.
+- `artifacts/shadow-supervisor/backup-status.json` and the heartbeat expose the
+  last verified backup, size, page count, age, retention count, and integrity
+  result. The audit retains backup successes, failures, and overdue intervals.
 - supervised collector stdout/stderr remain under `data/`.
+
+Backups are recovery artifacts, not alternate writable journals. Never replace
+the live database while the supervisor or collector is running. A restore is an
+explicit incident operation: first preserve the damaged source, stop the owned
+process tree, verify the selected copy read-only, and obtain user approval
+before replacement. The unit contract exercises an actual restore read.
 
 No local design can collect while the computer is powered off, guarantee an
 internet connection, or report an outage when the whole machine is offline.
 After a long power/network outage, recovered and unresolved gaps remain explicit.
 True off-machine alerting requires a separately authorized remote monitor.
+These local copies protect against journal corruption and accidental file
+damage, but do not by themselves guarantee off-machine disaster recovery.

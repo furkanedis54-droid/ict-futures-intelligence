@@ -16,9 +16,12 @@ import time
 from typing import Any, Sequence
 from uuid import uuid4
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "src"))
 
 from adapters.process_lock import SingleInstanceLock
+from scripts.shadow_journal_backup import create_verified_backup
 
 
 LOGGER = logging.getLogger("forward_shadow_supervisor")
@@ -32,6 +35,8 @@ class SupervisorPolicy:
     interval: str
     heartbeat_path: Path
     event_journal_path: Path
+    backup_directory: Path
+    backup_status_path: Path
     supervisor_log_path: Path
     collector_stdout_path: Path
     collector_stderr_path: Path
@@ -41,6 +46,9 @@ class SupervisorPolicy:
     panel_stale_after_seconds: int
     coverage_settle_seconds: int
     health_attestation_interval_seconds: int
+    backup_interval_seconds: int
+    backup_retry_seconds: int
+    backup_retention_count: int
     stale_checks_before_restart: int
     collector_stop_grace_seconds: int
     restart_backoff_seconds: int
@@ -67,6 +75,9 @@ def load_policy(root: Path, config_path: Path) -> SupervisorPolicy:
         "panel_stale_after_seconds",
         "coverage_settle_seconds",
         "health_attestation_interval_seconds",
+        "backup_interval_seconds",
+        "backup_retry_seconds",
+        "backup_retention_count",
         "stale_checks_before_restart",
         "collector_stop_grace_seconds",
         "restart_backoff_seconds",
@@ -80,6 +91,8 @@ def load_policy(root: Path, config_path: Path) -> SupervisorPolicy:
         interval=str(payload["interval"]),
         heartbeat_path=_resolve(root, payload["heartbeat_path"]),
         event_journal_path=_resolve(root, payload["event_journal_path"]),
+        backup_directory=_resolve(root, payload["backup_directory"]),
+        backup_status_path=_resolve(root, payload["backup_status_path"]),
         supervisor_log_path=_resolve(root, payload["supervisor_log_path"]),
         collector_stdout_path=_resolve(root, payload["collector_stdout_path"]),
         collector_stderr_path=_resolve(root, payload["collector_stderr_path"]),
@@ -91,6 +104,9 @@ def load_policy(root: Path, config_path: Path) -> SupervisorPolicy:
         health_attestation_interval_seconds=int(
             payload["health_attestation_interval_seconds"]
         ),
+        backup_interval_seconds=int(payload["backup_interval_seconds"]),
+        backup_retry_seconds=int(payload["backup_retry_seconds"]),
+        backup_retention_count=int(payload["backup_retention_count"]),
         stale_checks_before_restart=int(payload["stale_checks_before_restart"]),
         collector_stop_grace_seconds=int(payload["collector_stop_grace_seconds"]),
         restart_backoff_seconds=int(payload["restart_backoff_seconds"]),
@@ -321,6 +337,8 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
     previous_health_status: str | None = None
     previous_missing_symbols: tuple[str, ...] | None = None
     last_health_attestation_at: datetime | None = None
+    next_backup_attempt = 0.0
+    backup_status: dict[str, Any] = {"status": "NOT_ATTEMPTED"}
     stop_event = "SUPERVISOR_STOPPED"
     append_supervisor_event(
         policy.event_journal_path,
@@ -414,6 +432,55 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
                         },
                     )
                     previous_missing_symbols = missing_symbols
+            if time.monotonic() >= next_backup_attempt:
+                try:
+                    backup_status = create_verified_backup(
+                        policy.journal_path,
+                        policy.backup_directory,
+                        policy.backup_status_path,
+                        now=now,
+                        retention_count=policy.backup_retention_count,
+                    )
+                    next_backup_attempt = (
+                        time.monotonic() + policy.backup_interval_seconds
+                    )
+                    append_supervisor_event(
+                        policy.event_journal_path,
+                        event_type="JOURNAL_BACKUP_SUCCEEDED",
+                        session_id=session_id,
+                        occurred_at=now,
+                        details={
+                            "backup_path": backup_status["backup_path"],
+                            "size_bytes": backup_status["size_bytes"],
+                            "page_count": backup_status["page_count"],
+                            "quick_check": backup_status["quick_check"],
+                            "retained_backups": backup_status["retained_backups"],
+                            "removed_backups": backup_status["removed_backups"],
+                        },
+                    )
+                    LOGGER.info(
+                        "Verified journal backup created: %s",
+                        backup_status["backup_path"],
+                    )
+                except Exception as exc:
+                    next_backup_attempt = time.monotonic() + policy.backup_retry_seconds
+                    backup_status = {
+                        "schema_version": 1,
+                        "generated_at": now.isoformat(),
+                        "status": "FAILED",
+                        "error": f"{type(exc).__name__}: {exc}",
+                        "authority": "OBSERVATION_ONLY",
+                        "source_mutated": False,
+                    }
+                    _atomic_heartbeat(policy.backup_status_path, backup_status)
+                    append_supervisor_event(
+                        policy.event_journal_path,
+                        event_type="JOURNAL_BACKUP_FAILED",
+                        session_id=session_id,
+                        occurred_at=now,
+                        details={"error": backup_status["error"]},
+                    )
+                    LOGGER.exception("Journal backup failed; collector remains active")
             if (
                 last_health_attestation_at is None
                 or (now - last_health_attestation_at).total_seconds()
@@ -442,6 +509,10 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
                             health.get("latest_observed_missing_symbols", [])
                         ),
                         "coverage": health.get("latest_observed_coverage"),
+                        "journal_backup_status": backup_status.get("status"),
+                        "journal_backup_generated_at": backup_status.get(
+                            "generated_at"
+                        ),
                     },
                 )
                 last_health_attestation_at = now
@@ -470,6 +541,7 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
                 "consecutive_stale_checks": consecutive_stale,
                 "action": action,
                 "panel_health": health,
+                "journal_backup": backup_status,
                 "authority": "OBSERVATION_ONLY",
                 "real_order_submission": False,
                 "telegram_mutation": False,

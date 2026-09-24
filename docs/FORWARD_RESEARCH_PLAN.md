@@ -298,3 +298,9 @@ supervisor appends a health attestation at startup and every six hours with the
 current panel and exact-universe coverage evidence. The checkpoint exposes
 attestation freshness and overdue historical intervals, so months of apparent
 silence cannot be mistaken for uninterrupted healthy collection.
+
+Forward evidence durability is protected by a daily online SQLite backup with
+post-copy integrity verification and 14-copy retention. Backup failures are
+operational attention and retry hourly without stopping collection. This does
+not alter, backfill, or reinterpret any journal fact and does not constitute an
+off-machine disaster-recovery guarantee.

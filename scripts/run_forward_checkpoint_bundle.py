@@ -41,6 +41,7 @@ def supervisor_event_history(
     *,
     now: datetime,
     attestation_interval_seconds: int | None = None,
+    backup_interval_seconds: int | None = None,
     heartbeat_interval_seconds: int = 60,
 ) -> dict:
     """Summarize the append-only operational audit without changing health."""
@@ -66,6 +67,15 @@ def supervisor_event_history(
             ),
             "maximum_attestation_gap_seconds": None,
             "overdue_attestation_gap_count": 0,
+            "backup_successes_total": 0,
+            "backup_successes_24h": 0,
+            "backup_successes_7d": 0,
+            "backup_failures_total": 0,
+            "backup_failures_24h": 0,
+            "backup_failures_7d": 0,
+            "maximum_backup_gap_seconds": None,
+            "overdue_backup_gap_count": 0,
+            "last_backup_event": None,
             "session_count": 0,
             "last_event": None,
             "last_symbol_coverage": None,
@@ -107,6 +117,16 @@ def supervisor_event_history(
     ]
     attestations = [
         event for event in events if event.get("event_type") == "HEALTH_ATTESTATION"
+    ]
+    backup_successes = [
+        event
+        for event in events
+        if event.get("event_type") == "JOURNAL_BACKUP_SUCCEEDED"
+    ]
+    backup_failures = [
+        event
+        for event in events
+        if event.get("event_type") == "JOURNAL_BACKUP_FAILED"
     ]
 
     def recent_count(items: list[dict], hours: int) -> int:
@@ -181,6 +201,26 @@ def supervisor_event_history(
         attestation_status = "STALE"
     else:
         attestation_status = "FRESH"
+    maximum_backup_age_seconds = (
+        backup_interval_seconds + heartbeat_interval_seconds * 3
+        if backup_interval_seconds is not None else None
+    )
+    backup_gaps = [
+        (current["_occurred_at"] - previous["_occurred_at"]).total_seconds()
+        for previous, current in zip(backup_successes, backup_successes[1:])
+    ]
+    backup_events = sorted(
+        [*backup_successes, *backup_failures],
+        key=lambda event: event["_occurred_at"],
+    )
+    last_backup_event = None
+    if backup_events:
+        latest_backup_event = backup_events[-1]
+        last_backup_event = {
+            "event_type": latest_backup_event.get("event_type"),
+            "occurred_at": latest_backup_event.get("occurred_at"),
+            "details": latest_backup_event.get("details", {}),
+        }
     return {
         "status": "OK" if invalid_lines == 0 else "INVALID_LINES_PRESENT",
         "event_count": len(events),
@@ -202,6 +242,17 @@ def supervisor_event_history(
             gap > maximum_attestation_age_seconds
             for gap in attestation_gaps
         ) if maximum_attestation_age_seconds is not None else 0,
+        "backup_successes_total": len(backup_successes),
+        "backup_successes_24h": recent_count(backup_successes, 24),
+        "backup_successes_7d": recent_count(backup_successes, 24 * 7),
+        "backup_failures_total": len(backup_failures),
+        "backup_failures_24h": recent_count(backup_failures, 24),
+        "backup_failures_7d": recent_count(backup_failures, 24 * 7),
+        "maximum_backup_gap_seconds": max(backup_gaps, default=None),
+        "overdue_backup_gap_count": sum(
+            gap > maximum_backup_age_seconds for gap in backup_gaps
+        ) if maximum_backup_age_seconds is not None else 0,
+        "last_backup_event": last_backup_event,
         "session_count": len({event.get("session_id") for event in events}),
         "last_event": last_event,
         "last_symbol_coverage": last_symbol_coverage,
@@ -222,6 +273,7 @@ def supervisor_heartbeat(root: Path, *, now: datetime) -> dict:
             attestation_interval_seconds=int(
                 config["health_attestation_interval_seconds"]
             ),
+            backup_interval_seconds=int(config["backup_interval_seconds"]),
             heartbeat_interval_seconds=int(config["heartbeat_interval_seconds"]),
         )
         if event_path_value
@@ -247,6 +299,36 @@ def supervisor_heartbeat(root: Path, *, now: datetime) -> dict:
             and heartbeat.get("authority") == "OBSERVATION_ONLY"
             and heartbeat.get("real_order_submission") is False
         )
+        backup = heartbeat.get("journal_backup", {})
+        backup_maximum_age_seconds = (
+            int(config["backup_interval_seconds"])
+            + int(config["heartbeat_interval_seconds"]) * 3
+        )
+        try:
+            backup_generated_at = datetime.fromisoformat(
+                str(backup["generated_at"]).replace("Z", "+00:00")
+            )
+            backup_age_seconds = max(
+                0.0, (now - backup_generated_at).total_seconds()
+            )
+            backup_fresh = (
+                backup.get("status") == "VERIFIED"
+                and backup.get("quick_check") == "ok"
+                and backup.get("source_mutated") is False
+                and backup_age_seconds <= backup_maximum_age_seconds
+            )
+            backup_health = {
+                **backup,
+                "fresh": backup_fresh,
+                "age_seconds": backup_age_seconds,
+                "maximum_age_seconds": backup_maximum_age_seconds,
+            }
+        except (KeyError, TypeError, ValueError):
+            backup_health = {
+                "status": backup.get("status", "MISSING"),
+                "fresh": False,
+                "maximum_age_seconds": backup_maximum_age_seconds,
+            }
         return {
             "status": "FRESH" if fresh else "STALE_OR_STOPPED",
             "fresh": fresh,
@@ -278,6 +360,7 @@ def supervisor_heartbeat(root: Path, *, now: datetime) -> dict:
                     "latest_observed_settled"
                 ),
             },
+            "journal_backup": backup_health,
             "event_history": event_history,
         }
     except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
@@ -312,7 +395,10 @@ def summarize(reports: dict[str, dict], *, generated_at: str) -> dict:
         item["status"] == "FRESH" for item in freshness.values()
     )
     supervisor = reports["SUPERVISOR"]
-    collector_fresh = panels_fresh and bool(supervisor["fresh"])
+    backup_healthy = bool(
+        supervisor.get("journal_backup", {"fresh": True})["fresh"]
+    )
+    collector_fresh = panels_fresh and bool(supervisor["fresh"]) and backup_healthy
     return {
         "schema_version": 1,
         "mode": "READ_ONLY_FORWARD_MONITOR",
@@ -352,6 +438,7 @@ def summarize(reports: dict[str, dict], *, generated_at: str) -> dict:
             "panels_fresh": panels_fresh,
             "panels": freshness,
             "supervisor": supervisor,
+            "journal_backup_fresh": backup_healthy,
             "changes_trading_decisions": False,
         },
         "authority": {
@@ -436,6 +523,7 @@ Status: **{report['overall_status']}**
 - Supervisor restart requests (24h / 7d / total): {health['supervisor'].get('event_history', {}).get('restart_requests_24h', 0)} / {health['supervisor'].get('event_history', {}).get('restart_requests_7d', 0)} / {health['supervisor'].get('event_history', {}).get('restart_requests_total', 0)}
 - Symbol coverage disruptions (24h / 7d / total): {health['supervisor'].get('event_history', {}).get('coverage_disruptions_24h', 0)} / {health['supervisor'].get('event_history', {}).get('coverage_disruptions_7d', 0)} / {health['supervisor'].get('event_history', {}).get('coverage_disruptions_total', 0)}
 - Durable health attestation: {health['supervisor'].get('event_history', {}).get('attestation_status', 'NOT_CONFIGURED')} (age seconds: {health['supervisor'].get('event_history', {}).get('last_attestation_age_seconds')})
+- Verified journal backup: {health['supervisor'].get('journal_backup', {}).get('status', 'MISSING')} (age seconds: {health['supervisor'].get('journal_backup', {}).get('age_seconds')})
 - Core-60 complete-panel age: {health['panels']['core_60']['latest_complete_age_hours']}
 - 100-symbol complete-panel age: {health['panels']['cohort_100']['latest_complete_age_hours']}
 
