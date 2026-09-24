@@ -227,6 +227,12 @@ monitoring, adversarial tail execution, missing-not-at-random audits, and a
 bounded research budget. Resume EXP-0038 first; do not skip ahead to these
 outcome-bearing themes.
 
+The user's target requirement is also preserved in
+`docs/TARGET_AND_EXIT_RESEARCH.md`: avoid friction-dominated “sinek ısırığı”
+trades by defining TP from causal liquidity/structure destinations and net R.
+The current feasibility step records 2R/3R and target-room facts only; it must
+not select or optimize an exit before the outcome experiment is preregistered.
+
 1. Confirm `git status --short` is clean and `HEAD` equals `origin/main`.
 2. Inspect the scheduled task, supervisor heartbeat, exact process tree, and
    latest collector log. A fresh heartbeat plus a fresh complete 100-symbol

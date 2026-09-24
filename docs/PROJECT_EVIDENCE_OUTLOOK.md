@@ -79,3 +79,8 @@ threshold tuning and is defined in
 Its second layer adds falsification controls, stability plateaus, opportunity
 cost, venue portability, leverage-crowding metadata, edge-decay monitoring,
 adversarial tail tests, and conservative treatment of missing execution data.
+
+Target quality has its own saved protocol in
+[`TARGET_AND_EXIT_RESEARCH.md`](TARGET_AND_EXIT_RESEARCH.md). It prevents short,
+cost-dominated profit objectives without assuming that farther targets are
+automatically superior.

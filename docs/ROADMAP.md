@@ -399,3 +399,8 @@ After that blind checkpoint, strategy work follows the mechanism-level queue in
 entry timing, structural payoff geometry, executable net edge, portfolio
 contribution, regime durability, and capital scaling. Cosmetic threshold tuning
 and correlated vote stacking are not roadmap items.
+
+Exit development follows `TARGET_AND_EXIT_RESEARCH.md`. Fixed 2R/3R remain
+controls while causal opposing-liquidity destinations, intervening obstacles,
+net-R room, time expiry, and later partial/trailing policies are evaluated as
+separate arms. No target is moved or selected using future extrema.

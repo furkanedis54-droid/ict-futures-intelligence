@@ -63,6 +63,12 @@ raid-plus-zone invalidation, 2R, 3R, opposing-liquidity room, and later partial
 exit variants if the base signal has edge. Volatility remains a sanity check and
 cannot replace thesis invalidation.
 
+The detailed target hierarchy, anti-trivial-trade diagnostics, MFE/MAE usage,
+partial/trailing separation, and promotion gate are frozen in
+[`TARGET_AND_EXIT_RESEARCH.md`](TARGET_AND_EXIT_RESEARCH.md). The desired end
+state is not “always hold longer”; it is “trade only when a causally known,
+economically meaningful destination exists and the route remains executable.”
+
 ### MI-05 — execution-aware edge
 
 Estimate spread, slippage, depth, partial-fill, latency, missed-entry, and
