@@ -38,7 +38,9 @@ risk, portfolio, or execution decisions.
 11. At supervisor start and every 24 hours, SQLite's online backup API creates
     a crash-consistent journal copy under `data/shadow-journal-backups/`. The
     copy must pass `PRAGMA quick_check` before atomic publication and before
-    retention removes anything. Fourteen verified copies are retained. A
+    expose all 17 required forward tables. The restore probe records per-table
+    row counts, critical event-time watermarks, size, page count, and SHA-256
+    before retention removes anything. Fourteen verified copies are retained. A
     failure leaves the collector active, becomes operational attention, and is
     retried after one hour.
 
@@ -84,7 +86,9 @@ task instances.
   cadence plus a three-heartbeat tolerance.
 - `artifacts/shadow-supervisor/backup-status.json` and the heartbeat expose the
   last verified backup, size, page count, age, retention count, and integrity
-  result. The audit retains backup successes, failures, and overdue intervals.
+  result. Each checkpoint re-hashes the retained file and verifies that its
+  path remains inside the configured backup directory. The audit retains
+  backup successes, failures, and overdue intervals.
 - supervised collector stdout/stderr remain under `data/`.
 
 Backups are recovery artifacts, not alternate writable journals. Never replace

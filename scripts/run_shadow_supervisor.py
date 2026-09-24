@@ -454,6 +454,11 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
                             "size_bytes": backup_status["size_bytes"],
                             "page_count": backup_status["page_count"],
                             "quick_check": backup_status["quick_check"],
+                            "file_sha256": backup_status["file_sha256"],
+                            "restore_probe": backup_status["restore_probe"],
+                            "required_table_count": backup_status[
+                                "required_table_count"
+                            ],
                             "retained_backups": backup_status["retained_backups"],
                             "removed_backups": backup_status["removed_backups"],
                         },
@@ -465,7 +470,7 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
                 except Exception as exc:
                     next_backup_attempt = time.monotonic() + policy.backup_retry_seconds
                     backup_status = {
-                        "schema_version": 1,
+                        "schema_version": 2,
                         "generated_at": now.isoformat(),
                         "status": "FAILED",
                         "error": f"{type(exc).__name__}: {exc}",

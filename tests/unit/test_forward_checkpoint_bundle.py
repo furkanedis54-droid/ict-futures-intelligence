@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+import hashlib
 import json
 
 from scripts.run_forward_checkpoint_bundle import (
@@ -182,9 +183,14 @@ def test_supervisor_heartbeat_must_be_recent_and_observation_only(tmp_path) -> N
     config_dir.mkdir(parents=True)
     heartbeat_dir = tmp_path / "artifacts" / "shadow-supervisor"
     heartbeat_dir.mkdir(parents=True)
+    backup_dir = tmp_path / "data" / "shadow-journal-backups"
+    backup_dir.mkdir(parents=True)
+    backup_path = backup_dir / "trade_journal-20260921T003000Z.sqlite3"
+    backup_path.write_bytes(b"verified-backup")
     (config_dir / "forward_shadow_supervisor_v1.json").write_text(
         '{"heartbeat_path":"artifacts/shadow-supervisor/heartbeat.json",'
-        '"heartbeat_interval_seconds":60,"backup_interval_seconds":86400}',
+        '"heartbeat_interval_seconds":60,"backup_interval_seconds":86400,'
+        '"backup_directory":"data/shadow-journal-backups"}',
         encoding="utf-8",
     )
     (heartbeat_dir / "heartbeat.json").write_text(
@@ -198,10 +204,15 @@ def test_supervisor_heartbeat_must_be_recent_and_observation_only(tmp_path) -> N
             "restart_count": 0,
             "action": "MONITOR",
             "journal_backup": {
+                "schema_version": 2,
                 "generated_at": "2026-09-21T00:30:00+00:00",
                 "status": "VERIFIED",
                 "quick_check": "ok",
+                "restore_probe": "PASS",
                 "source_mutated": False,
+                "backup_path": str(backup_path),
+                "size_bytes": backup_path.stat().st_size,
+                "file_sha256": hashlib.sha256(backup_path.read_bytes()).hexdigest(),
             },
         }),
         encoding="utf-8",
@@ -214,6 +225,14 @@ def test_supervisor_heartbeat_must_be_recent_and_observation_only(tmp_path) -> N
     assert health["status"] == "FRESH"
     assert health["age_seconds"] == 120
     assert health["journal_backup"]["fresh"] is True
+    assert health["journal_backup"]["hash_matches"] is True
+
+    backup_path.write_bytes(b"tampered-backup")
+    tampered = supervisor_heartbeat(
+        tmp_path, now=datetime(2026, 9, 21, 1, 2, tzinfo=timezone.utc)
+    )
+    assert tampered["journal_backup"]["fresh"] is False
+    assert tampered["journal_backup"]["hash_matches"] is False
 
 
 def test_supervisor_event_history_counts_durable_restart_windows(tmp_path) -> None:

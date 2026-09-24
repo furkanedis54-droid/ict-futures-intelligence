@@ -83,6 +83,11 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
     passes SQLite `quick_check`; failures retry hourly and request operational
     attention without stopping collection. Restore remains an explicit,
     stopped-process incident action and is never automatic.
+15. Backup verification now proves restore readiness rather than only SQLite
+    syntax integrity: all 17 forward tables must exist; row counts and critical
+    time watermarks are recorded; SHA-256, size, and directory scope are
+    rechecked by every checkpoint. Post-creation tampering therefore requests
+    operational attention.
 
 ## Frozen research decision
 

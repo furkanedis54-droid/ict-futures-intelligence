@@ -300,7 +300,8 @@ attestation freshness and overdue historical intervals, so months of apparent
 silence cannot be mistaken for uninterrupted healthy collection.
 
 Forward evidence durability is protected by a daily online SQLite backup with
-post-copy integrity verification and 14-copy retention. Backup failures are
+post-copy integrity verification, required-table/row-count/watermark restore
+probe, SHA-256 fingerprinting, and 14-copy retention. Backup failures are
 operational attention and retry hourly without stopping collection. This does
 not alter, backfill, or reinterpret any journal fact and does not constitute an
 off-machine disaster-recovery guarantee.

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
+import hashlib
 import json
 from pathlib import Path
 import sqlite3
@@ -34,6 +35,14 @@ SUPERVISOR_CONFIG = "configs/operations/forward_shadow_supervisor_v1.json"
 
 def _json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def supervisor_event_history(
@@ -311,10 +320,28 @@ def supervisor_heartbeat(root: Path, *, now: datetime) -> dict:
             backup_age_seconds = max(
                 0.0, (now - backup_generated_at).total_seconds()
             )
+            configured_backup_directory = Path(config["backup_directory"])
+            if not configured_backup_directory.is_absolute():
+                configured_backup_directory = root / configured_backup_directory
+            configured_backup_directory = configured_backup_directory.resolve()
+            backup_path = Path(str(backup["backup_path"])).resolve()
+            path_scoped = backup_path.parent == configured_backup_directory
+            file_exists = path_scoped and backup_path.is_file()
+            size_matches = (
+                file_exists and backup_path.stat().st_size == int(backup["size_bytes"])
+            )
+            hash_matches = (
+                file_exists and _sha256(backup_path) == str(backup["file_sha256"])
+            )
             backup_fresh = (
-                backup.get("status") == "VERIFIED"
+                backup.get("schema_version") == 2
+                and backup.get("status") == "VERIFIED"
                 and backup.get("quick_check") == "ok"
+                and backup.get("restore_probe") == "PASS"
                 and backup.get("source_mutated") is False
+                and path_scoped
+                and size_matches
+                and hash_matches
                 and backup_age_seconds <= backup_maximum_age_seconds
             )
             backup_health = {
@@ -322,8 +349,12 @@ def supervisor_heartbeat(root: Path, *, now: datetime) -> dict:
                 "fresh": backup_fresh,
                 "age_seconds": backup_age_seconds,
                 "maximum_age_seconds": backup_maximum_age_seconds,
+                "path_scoped": path_scoped,
+                "file_exists": file_exists,
+                "size_matches": size_matches,
+                "hash_matches": hash_matches,
             }
-        except (KeyError, TypeError, ValueError):
+        except (KeyError, TypeError, ValueError, OSError):
             backup_health = {
                 "status": backup.get("status", "MISSING"),
                 "fresh": False,
