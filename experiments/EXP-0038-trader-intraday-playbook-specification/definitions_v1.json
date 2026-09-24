@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "contract_id": "exp0038-intraday-definitions-v1",
+  "experiment_id": "EXP-0038",
+  "authority": "OFFLINE_DEFINITION_PROTOTYPE_ONLY",
+  "status": "CAUSAL_CONTRACT_REGISTERED_VISUAL_FIELDS_BLOCKED",
+  "selection_policy": {
+    "outcome_blind": true,
+    "active_strategy_variant": null,
+    "selection_may_use_pnl": false,
+    "selection_basis": "source evidence and blind chart annotation only",
+    "production_or_forward_authority": false
+  },
+  "time_policy": {
+    "storage_timezone": "UTC",
+    "calendar_library": "IANA_ZONEINFO",
+    "market_time_field": "event_time",
+    "knowledge_time_field": "available_at",
+    "closed_bar_only": true,
+    "higher_timeframe_publishes_at_close": true,
+    "session_extrema_publish_at_session_close": true
+  },
+  "session_interpretations": [
+    {
+      "interpretation_id": "LONDON_OPEN_HOUR_V1",
+      "role": "DR_IDR_WINDOW_CANDIDATE",
+      "timezone": "Europe/London",
+      "local_start": "08:00:00",
+      "local_end": "09:00:00",
+      "source_status": "PROJECT_INFERENCE_FROM_FIRST_LONDON_HOUR",
+      "selected": false,
+      "available_at_rule": "LOCAL_END_CONVERTED_TO_UTC"
+    },
+    {
+      "interpretation_id": "TURKEY_1100_1200_V1",
+      "role": "DR_IDR_WINDOW_CANDIDATE",
+      "timezone": "Europe/Istanbul",
+      "local_start": "11:00:00",
+      "local_end": "12:00:00",
+      "source_status": "USER_SUMMARY_AND_ONE_SOURCE_CLOCK_EXAMPLE",
+      "selected": false,
+      "available_at_rule": "LOCAL_END_CONVERTED_TO_UTC"
+    }
+  ],
+  "observation_contracts": [
+    {
+      "name": "DirectionalBiasObservation",
+      "values": ["BULLISH", "BEARISH", "UNRESOLVED"],
+      "required_fields": ["symbol", "source_timeframe", "source_structure_ids", "event_time", "available_at", "provenance", "quality_status"],
+      "causal_rule": "Only confirmed swings and zones available by the decision timestamp may contribute."
+    },
+    {
+      "name": "SessionRangeObservation",
+      "values": ["COMPLETE", "INCOMPLETE", "UNAVAILABLE"],
+      "required_fields": ["symbol", "session_id", "timezone", "local_date", "start_utc", "end_utc", "wick_high", "wick_low", "body_high", "body_low", "event_time", "available_at", "provenance", "quality_status"],
+      "causal_rule": "Final extrema are unavailable before end_utc; available_at must be no earlier than end_utc."
+    },
+    {
+      "name": "LiquidityRaidObservation",
+      "values": ["HIGH_RAID", "LOW_RAID", "DUAL_RAID", "NO_RAID"],
+      "required_fields": ["symbol", "session_range_id", "raided_side", "raided_level", "extreme_price", "close_back_inside", "event_time", "available_at", "provenance", "quality_status"],
+      "causal_rule": "A raid is emitted only after the detecting bar closes and never changes when future bars are appended."
+    },
+    {
+      "name": "IntradayLocationObservation",
+      "values": ["FVG", "SUPPLY", "DEMAND", "DR_IDR_OVERLAP", "NONE"],
+      "required_fields": ["symbol", "location_id", "location_type", "lower", "upper", "created_at", "event_time", "available_at", "first_touch", "mitigation_status", "provenance", "quality_status"],
+      "causal_rule": "The location must be registered before touch; later outcome cannot create or resize it."
+    },
+    {
+      "name": "EntryConfirmationObservation",
+      "values": ["REACTION_5M", "WICK_REJECTION_5M", "REACTION_15M", "WICK_REJECTION_15M", "CHOCH_5M", "CHOCH_1M_LEGACY", "NONE"],
+      "required_fields": ["symbol", "base_opportunity_id", "route", "reference_structure_ids", "event_time", "available_at", "entry_price", "provenance", "quality_status"],
+      "causal_rule": "Confirmation exists only on a closed bar; one opportunity may expose route observations but may produce at most one attributed plan per frozen variant."
+    },
+    {
+      "name": "IntradayTradePlan",
+      "values": ["PROPOSED", "MISSED", "INVALIDATED", "EXPIRED", "NO_TRADE"],
+      "required_fields": ["symbol", "playbook_id", "entry_route", "entry_price", "structural_invalidation", "target_policy", "expires_at", "event_time", "available_at", "reason_codes", "provenance", "quality_status"],
+      "causal_rule": "The stop must express structural thesis invalidation; a volatility or zone-midpoint value cannot replace it."
+    }
+  ],
+  "registered_interpretation_variants": {
+    "dr_idr_bounds": [
+      {"variant_id": "DR_WICK_IDR_BODY_V1", "dr": "maximum high and minimum low of closed bars in the selected window", "idr": "maximum candle-body high and minimum candle-body low of the same bars", "status": "VISUAL_VERIFICATION_REQUIRED"}
+    ],
+    "liquidity_raid": [
+      {"variant_id": "WICK_THROUGH_LEVEL_V1", "rule": "closed detector bar trades strictly beyond the registered session level", "close_back_inside": "OBSERVED_NOT_REQUIRED", "status": "DEFINED"}
+    ],
+    "locations": [
+      {"variant_id": "EXISTING_CAUSAL_FVG_V1", "rule": "reuse the project's causal three-candle FVG identity", "status": "DEFINED_AS_PROJECT_VARIANT_NOT_EXACT_SOURCE_REPLICA"},
+      {"variant_id": "LAST_OPPOSING_BASE_SD_V1", "rule": "last opposing candle or contiguous base before a qualifying displacement", "status": "DISPLACEMENT_AND_BASE_BOUNDARIES_UNRESOLVED"}
+    ],
+    "entry_routes": [
+      {"variant_id": "CLOSED_REACTION_WICK_5M_15M_V1", "timeframes": ["5m", "15m"], "status": "WICK_THRESHOLDS_UNRESOLVED"},
+      {"variant_id": "CHOCH_5M_V1", "timeframes": ["5m"], "status": "SWING_AND_BREAK_RULE_UNRESOLVED"},
+      {"variant_id": "CHOCH_1M_LEGACY_V1", "timeframes": ["1m"], "status": "LEGACY_CHALLENGER_SWING_AND_BREAK_RULE_UNRESOLVED"}
+    ],
+    "targets": [
+      {"variant_id": "FIXED_2R_V1", "status": "DEFINED"},
+      {"variant_id": "FIXED_3R_V1", "status": "DEFINED"},
+      {"variant_id": "NEXT_OPPOSING_LIQUIDITY_V1", "status": "TARGET_PRIORITY_UNRESOLVED"}
+    ],
+    "risk": [
+      {"variant_id": "CONSTANT_THESIS_RISK_050_V1", "risk_fraction": "0.005", "status": "REQUIRED_INITIAL_SIGNAL_TEST"},
+      {"variant_id": "DAILY_TWO_LOSS_STOP_V1", "status": "DEFERRED_RISK_OVERLAY_DAY_BOUNDARY_UNRESOLVED"},
+      {"variant_id": "SUBJECTIVE_SETUP_SIZING", "status": "EXCLUDED_FROM_AUTOMATION"}
+    ]
+  },
+  "reason_codes": [
+    "BIAS_UNRESOLVED",
+    "COUNTERTREND_EXCLUDED",
+    "SESSION_NOT_CLOSED",
+    "SESSION_DEFINITION_UNRESOLVED",
+    "NO_LIQUIDITY_RAID",
+    "DUAL_RAID_AMBIGUOUS",
+    "LOCATION_NOT_REGISTERED",
+    "LOCATION_ALREADY_MITIGATED",
+    "NO_CLOSED_CONFIRMATION",
+    "STRUCTURAL_INVALIDATION_UNRESOLVED",
+    "INSUFFICIENT_ROOM_TO_TARGET",
+    "ENTRY_ALREADY_PASSED",
+    "DATA_GAP",
+    "NO_TRADE"
+  ],
+  "unresolved_fields": [
+    "selected DR/IDR clock interpretation",
+    "Asia-session timezone, start, and end",
+    "directional-bias owner timeframe",
+    "supply/demand base and displacement algorithm",
+    "wick rejection thresholds",
+    "CHoCH swing and close-versus-wick break algorithm",
+    "dual Asia-raid precedence",
+    "entry order type, expiry, and missed-entry rule",
+    "opposing-liquidity target priority",
+    "daily risk-overlay day boundary and payout-lock threshold"
+  ],
+  "gates": {
+    "definitions_prototype_authorized": true,
+    "outcome_replay_authorized": false,
+    "entry_ablation_authorized": false,
+    "risk_ablation_authorized": false,
+    "forward_shadow_authorized": false,
+    "production_authorized": false
+  }
+}

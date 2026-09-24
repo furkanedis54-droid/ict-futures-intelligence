@@ -1,13 +1,24 @@
 {
   "schema_version": 1,
   "experiment_id": "EXP-0038",
-  "status": "DATA_FEASIBILITY_PARTIAL_SOURCE_REVIEW_REQUIRED",
-  "generated_at": "2026-09-24T02:36:05.9083364Z",
-  "source_identity_available": false,
-  "source_link_available": false,
+  "status": "CAUSAL_DEFINITIONS_V1_REGISTERED_VISUAL_FIELDS_BLOCKED",
+  "generated_at": "2026-09-24T02:55:00Z",
+  "source_identity_available": true,
+  "source_link_available": true,
+  "source_audit_path": "experiments/EXP-0038-trader-intraday-playbook-specification/source_audit.json",
+  "definitions_contract_path": "experiments/EXP-0038-trader-intraday-playbook-specification/definitions_v1.json",
   "claimed_playbook_class": "ICT_ALIGNED_INTRADAY_LIQUIDITY_PLAYBOOK",
   "separate_from_frozen_htf_baseline": true,
-  "semantic_blocker_count": 10,
+  "definitions_validation": {
+    "status": "PASS",
+    "session_interpretation_count": 2,
+    "observation_contract_count": 6,
+    "unresolved_field_count": 10,
+    "outcome_blind_selection": true,
+    "dst_aware_london_calendar": true,
+    "explicit_event_and_availability_time": true,
+    "reason_codes_registered": 14
+  },
   "data_feasibility": {
     "btc_1m_rows": 89279,
     "btc_1m_first_event_time": "2026-07-18T03:33:00Z",
@@ -20,11 +31,12 @@
     "historical_quote_depth_dataset_available": false,
     "verdict": "BTC-only definitions prototype is feasible; multi-symbol cost-aware ablation is not yet feasible."
   },
-  "data_feasibility_audit_authorized": true,
+  "definitions_prototype_authorized": true,
+  "outcome_replay_authorized": false,
   "entry_ablation_authorized": false,
   "risk_ablation_authorized": false,
   "forward_shadow_authorized": false,
   "production_change_authorized": false,
   "strategy_decisions_changed": false,
-  "next_required_output": "Source-resolved causal definitions contract, followed by frozen multi-symbol minute-data acquisition"
+  "next_required_output": "Outcome-blind visual rule adjudication and blind BTC event annotation before implementing measurements"
 }

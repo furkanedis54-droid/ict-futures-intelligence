@@ -331,3 +331,9 @@ their rule conflicts. It nominates 5m/15m reaction as the default hypothesis,
 keeps 1m CHoCH as a legacy challenger, fixes initial signal risk at 0.5%, and
 flags FX/gold/index-to-crypto transfer as unproven. Exact visual definitions
 and crypto-specific OOS evidence still block implementation.
+
+EXP-0038 causal definitions v1 now registers timestamp/provenance contracts,
+reason codes, and outcome-blind clock interpretations. A DST test proves that
+Europe/London is converted causally rather than hard-coded as UTC. Ten visible
+semantic fields remain unresolved, so replay, ablation, shadow activation, and
+production authority remain fail-closed.

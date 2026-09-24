@@ -99,6 +99,26 @@ still required before the definitions contract can be frozen. Ambiguity will
 be represented as preregistered variants rather than resolved by inspecting
 which interpretation produced the best historical result.
 
+### Causal definitions v1 checkpoint
+
+`definitions_v1.json` registers six immutable observation contracts, fourteen
+reason codes, and two outcome-blind DR/IDR clock interpretations. Neither clock
+interpretation is active. The contract also makes ten remaining semantic gaps
+machine-visible and keeps replay, ablation, forward shadow, and production
+authority closed.
+
+The validator uses IANA time zones and verifies both winter and summer dates.
+For example, an 08:00 Europe/London session begins at 08:00 UTC in winter and
+07:00 UTC in summer. This prevents a fixed UTC hour from silently impersonating
+London local time. Every observation requires separate `event_time` and
+`available_at`, provenance, and quality status.
+
+The registered DR/IDR boundary formula, existing causal FVG, fixed 2R/3R
+targets, and 0.5% thesis risk are project-owned research variants—not claims
+that every discretionary source chart used the same formula. Supply/demand,
+wick, CHoCH, Asia hours, order expiry, dual-raid precedence, and liquidity-target
+priority remain explicitly blocked pending outcome-blind adjudication.
+
 ## Proposed machine contract
 
 The successor specification should produce immutable facts with both market

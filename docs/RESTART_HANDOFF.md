@@ -117,6 +117,11 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
     trend, timing, stop/target, and sizing conflicts. Most examples are outside
     crypto, so production remains frozen and exact visual semantics plus
     crypto-specific OOS evidence are still required.
+21. EXP-0038 definitions v1 registers six causal observation types, fourteen
+    reason codes, two unselected clock interpretations, and ten explicit
+    blockers. Its validator includes a London DST boundary test. This authorizes
+    definitions prototyping only; outcome replay and all runtime authority are
+    still disabled.
 
 ## Frozen research decision
 
