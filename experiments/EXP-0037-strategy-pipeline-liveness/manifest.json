@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0037",
+  "title": "Forward strategy-pipeline liveness proof",
+  "status": "REGISTERED_OPERATIONAL_OBSERVABILITY",
+  "registered_at": "2026-09-24T00:55:05.2211983Z",
+  "authority": "OBSERVATION_ONLY",
+  "parent_experiments": ["EXP-0022C", "EXP-0033", "EXP-0036"],
+  "journal_path": "data/trade_journal.sqlite3",
+  "cohort_manifest": "experiments/EXP-0022C-capacity-gated-forward-100/manifest.json",
+  "cohort_id": "EXP-0022C-FORWARD-100-V1",
+  "timeframe": "1h",
+  "policy_version": "exp0037-strategy-liveness-v1",
+  "strategy_policy_version": "exp0022-htf-strong-reclaim-v1",
+  "readiness": {
+    "minimum_complete_live_hours": 1,
+    "minimum_latest_symbol_coverage": 1.0,
+    "maximum_latest_complete_age_hours": 2.0,
+    "maximum_live_pipeline_errors": 0,
+    "maximum_live_source_not_ready": 0
+  },
+  "healthy_statuses": ["EVALUATED", "PREFILTER_NO_NEW_FVG"],
+  "invariants": [
+    "one immutable observation is expected per cohort symbol and closed hourly bar",
+    "PREFILTER_NO_NEW_FVG proves an intentional causal fast-path decision rather than a skipped pipeline",
+    "RECOVERED observations remain visible but cannot satisfy the live liveness gate",
+    "telemetry failure cannot change strategy, risk, portfolio, execution, notification, or order decisions",
+    "this gate proves evaluation activity and data coverage, not edge or profitability"
+  ]
+}

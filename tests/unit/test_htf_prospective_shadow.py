@@ -160,3 +160,72 @@ def test_active_candidate_forces_full_restore_even_without_new_fvg() -> None:
 
     assert strategy.calls == 1
     assert runner.htf_shadow_armed
+
+
+def test_strategy_liveness_records_intentional_prefilter_skip() -> None:
+    class FastStrategy:
+        supports_latest_entry_fast_path = True
+        policy_version = "strategy-v1"
+
+        def generate_signals(self, *_args, **_kwargs):
+            raise AssertionError("prefilter-clear hour must not run full strategy")
+
+    history = [hourly(index) for index in range(24)]
+    journal = SQLiteTradeJournal(":memory:")
+    runner = LiveRunner(
+        streamer=type("Streamer", (), {"symbols": ["BTCUSDT"]})(),
+        notifier=object(),
+        journal=journal,
+        strategy_evaluation_config={
+            "enabled": True,
+            "cohort_id": "COHORT-100",
+            "policy_version": "liveness-v1",
+        },
+    )
+    runner.htf_shadow_strategy = FastStrategy()
+    runner.candles_by_symbol["BTCUSDT"] = history
+    try:
+        runner._update_htf_prospective_shadow(history[-1])
+        rows = journal.all_htf_strategy_evaluations()
+    finally:
+        journal.close()
+
+    assert len(rows) == 1
+    assert rows[0]["status"] == "PREFILTER_NO_NEW_FVG"
+    assert rows[0]["quality"] == "LIVE"
+    assert rows[0]["strategy_policy_version"] == "strategy-v1"
+    assert runner.diagnostics["strategy_evaluation_observations"] == 1
+
+
+def test_strategy_liveness_persists_pipeline_error_without_raising() -> None:
+    class BrokenStrategy:
+        supports_latest_entry_fast_path = False
+        policy_version = "strategy-v1"
+
+        def generate_signals(self, *_args, **_kwargs):
+            raise RuntimeError("broken strategy")
+
+    history = [hourly(index) for index in range(48)]
+    journal = SQLiteTradeJournal(":memory:")
+    runner = LiveRunner(
+        streamer=type("Streamer", (), {"symbols": ["BTCUSDT"]})(),
+        notifier=object(),
+        journal=journal,
+        strategy_evaluation_config={
+            "enabled": True,
+            "cohort_id": "COHORT-100",
+            "policy_version": "liveness-v1",
+        },
+    )
+    runner.htf_shadow_strategy = BrokenStrategy()
+    runner.candles_by_symbol["BTCUSDT"] = history
+    try:
+        runner._update_htf_prospective_shadow(history[-1])
+        rows = journal.all_htf_strategy_evaluations()
+    finally:
+        journal.close()
+
+    assert len(rows) == 1
+    assert rows[0]["status"] == "PIPELINE_ERROR"
+    assert rows[0]["error_type"] == "RuntimeError"
+    assert runner.diagnostics["htf_shadow_failures"] == 1

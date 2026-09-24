@@ -272,6 +272,23 @@ the same candle; the cohort is part of the stable observation ID. This is not
 duplication within a sample: queries remain cohort-scoped, so the original
 60-symbol panel and expanded 100-symbol panel stay independently attributable.
 
+## Strategy-evaluation liveness contract
+
+`StrategyEvaluationObservation` is an append-only operational fact proving
+that the frozen HTF strategy path was visited for one registered symbol and
+closed hourly bar. It records event, availability, and observation timestamps;
+`LIVE` or `RECOVERED` quality; telemetry and strategy policy versions; active
+candidate, new-FVG, and generated-signal counts; and one explicit status.
+
+`EVALUATED` means the full strategy engine ran. `PREFILTER_NO_NEW_FVG` means the
+causal latest-bar fast path intentionally avoided a full scan. `SOURCE_NOT_READY`
+and `PIPELINE_ERROR` are unhealthy, attributable states. The stable identity is
+cohort + symbol + timeframe + event time + telemetry policy. Observation
+failure is isolated and cannot change candidate eligibility or any later-layer
+decision. This contract proves liveness, not edge or profitability.
+The supervisor grants this hourly panel a separate 4,500-second startup grace;
+the shorter return-panel health grace is unchanged.
+
 ## Two-stage notification decision contract
 
 `LifecycleNotificationDecision` is an immutable projection fact, not an order

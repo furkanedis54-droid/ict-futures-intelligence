@@ -16,6 +16,7 @@
   "supervisor_lock_path": "data/forward_shadow_supervisor.lock",
   "heartbeat_interval_seconds": 60,
   "collector_startup_grace_seconds": 1800,
+  "strategy_pipeline_startup_grace_seconds": 4500,
   "panel_stale_after_seconds": 9000,
   "coverage_settle_seconds": 180,
   "health_attestation_interval_seconds": 21600,

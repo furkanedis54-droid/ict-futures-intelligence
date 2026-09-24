@@ -63,6 +63,9 @@ from core.domain import (
     SignalSide,
     StrategyMetadataObservation,
     StrategyMetadataQuality,
+    StrategyEvaluationObservation,
+    StrategyEvaluationQuality,
+    StrategyEvaluationStatus,
     trade_signal_id,
 )
 from engine.backtest import ExecutionCostStressEngine, ProspectiveShadowTradeObserver
@@ -111,6 +114,7 @@ class LiveRunner:
         portfolio_dependence_config: dict | None = None,
         scheduling_config: dict | None = None,
         strategy_metadata_config: dict | None = None,
+        strategy_evaluation_config: dict | None = None,
         delivery_shadow_max_entry_distance_r: float = 0.25,
         delivery_shadow_validity_hours: float = 24.0,
         htf_shadow_config: dict | None = None,
@@ -223,6 +227,22 @@ class LiveRunner:
         self.strategy_metadata_pd_annotator = PDArrayQualityAnnotator()
         self.strategy_metadata_participation_annotator = ParticipationAnnotator()
         self.strategy_metadata_playbook_classifier = HTFPlaybookClassifier()
+        evaluation = strategy_evaluation_config or {"enabled": False}
+        if not isinstance(evaluation, dict):
+            raise TypeError("strategy_evaluation_config must be an object")
+        self.strategy_evaluation_enabled = bool(evaluation.get("enabled", False))
+        self.strategy_evaluation_cohort_id = str(
+            evaluation.get("cohort_id", "UNREGISTERED")
+        )
+        self.strategy_evaluation_policy_version = str(
+            evaluation.get("policy_version", "exp0037-strategy-liveness-v1")
+        )
+        if self.strategy_evaluation_enabled and (
+            not self.strategy_evaluation_cohort_id
+            or self.strategy_evaluation_cohort_id == "UNREGISTERED"
+            or not self.strategy_evaluation_policy_version
+        ):
+            raise ValueError("strategy evaluation observation config is invalid")
         self.htf_shadow_provenance: dict[str, object] = {}
         market_delivery = market_delivery_config or {
             "max_adverse_entry_drift_r": 0.1,
@@ -392,6 +412,8 @@ class LiveRunner:
             "htf_shadow_failures": 0,
             "strategy_metadata_observations": 0,
             "strategy_metadata_failures": 0,
+            "strategy_evaluation_observations": 0,
+            "strategy_evaluation_failures": 0,
             "htf_quote_actionable": 0,
             "htf_quote_missed": 0,
             "htf_quote_invalidated": 0,
@@ -1609,10 +1631,64 @@ class LiveRunner:
             )
             self._record_htf_cost_stress(plan, observation)
 
+    def _record_htf_strategy_evaluation(
+        self,
+        candle: Candlestick,
+        *,
+        recovery_mode: bool,
+        status: StrategyEvaluationStatus,
+        reason_code: str,
+        active_candidate_count: int,
+        new_entry_gap_count: int,
+        generated_signal_count: int,
+        error_type: str | None = None,
+    ) -> bool:
+        """Persist liveness telemetry without affecting the strategy path."""
+        if not self.strategy_evaluation_enabled or self.journal is None:
+            return False
+        try:
+            observation = StrategyEvaluationObservation(
+                cohort_id=self.strategy_evaluation_cohort_id,
+                symbol=candle.symbol,
+                timeframe=candle.timeframe,
+                event_time=candle.event_time,
+                available_at=candle.available_at,
+                observed_at=max(datetime.now(timezone.utc), candle.available_at),
+                quality=(
+                    StrategyEvaluationQuality.RECOVERED
+                    if recovery_mode else StrategyEvaluationQuality.LIVE
+                ),
+                status=status,
+                reason_code=reason_code,
+                active_candidate_count=active_candidate_count,
+                new_entry_gap_count=new_entry_gap_count,
+                generated_signal_count=generated_signal_count,
+                error_type=error_type,
+                strategy_policy_version=self.htf_shadow_strategy.policy_version,
+                policy_version=self.strategy_evaluation_policy_version,
+            )
+            _observation_id, inserted = self.journal.save_htf_strategy_evaluation(
+                observation
+            )
+            if inserted:
+                self.diagnostics["strategy_evaluation_observations"] += 1
+            return True
+        except Exception as exc:
+            self.diagnostics["strategy_evaluation_failures"] += 1
+            logger.warning(
+                "Strategy liveness observation failed without affecting %s: %s",
+                candle.symbol,
+                exc,
+            )
+            return False
+
     def _update_htf_prospective_shadow(
         self, candle: Candlestick, *, recovery_mode: bool = False
     ) -> None:
         """Advance the frozen HTF model without notification or trade authority."""
+        evaluation_recorded = False
+        active_candidate_count = 0
+        new_entry_gap_count = 0
         try:
             if candle.symbol not in self.htf_shadow_symbols:
                 return
@@ -1624,18 +1700,31 @@ class LiveRunner:
                 if item.available_at <= candle.available_at
             ]
             if not hourly or hourly[-1].available_at != candle.available_at:
+                evaluation_recorded = self._record_htf_strategy_evaluation(
+                    candle,
+                    recovery_mode=recovery_mode,
+                    status=StrategyEvaluationStatus.SOURCE_NOT_READY,
+                    reason_code="LATEST_HOURLY_SOURCE_MISMATCH",
+                    active_candidate_count=0,
+                    new_entry_gap_count=0,
+                    generated_signal_count=0,
+                )
                 return
             self._advance_htf_shadow_positions(hourly[-1])
             active_ids = (
                 self.journal.active_htf_shadow_base_ids(symbol=candle.symbol)
                 if self.journal else set()
             )
+            active_candidate_count = len(active_ids)
             evaluated_at = hourly[-1].available_at
             needs_restore = bool(active_ids.difference(self._htf_shadow_seen))
             latest_gaps = self.fvg_detector.detect_fvgs(
                 hourly[-3:], as_of=evaluated_at
             )
             has_new_entry_gap = any(
+                gap.created_at == evaluated_at for gap in latest_gaps
+            )
+            new_entry_gap_count = sum(
                 gap.created_at == evaluated_at for gap in latest_gaps
             )
             signals = ()
@@ -1663,6 +1752,39 @@ class LiveRunner:
                             (),
                         )
                     })
+                    evaluation_recorded = self._record_htf_strategy_evaluation(
+                        candle,
+                        recovery_mode=recovery_mode,
+                        status=StrategyEvaluationStatus.EVALUATED,
+                        reason_code=(
+                            "ACTIVE_CANDIDATE_RESTORE"
+                            if needs_restore else "LATEST_FVG_FULL_SCAN"
+                            if has_new_entry_gap else "FULL_SCAN_REQUIRED"
+                        ),
+                        active_candidate_count=active_candidate_count,
+                        new_entry_gap_count=new_entry_gap_count,
+                        generated_signal_count=len(signals),
+                    )
+                else:
+                    evaluation_recorded = self._record_htf_strategy_evaluation(
+                        candle,
+                        recovery_mode=recovery_mode,
+                        status=StrategyEvaluationStatus.SOURCE_NOT_READY,
+                        reason_code="DAILY_OR_4H_SOURCE_NOT_READY",
+                        active_candidate_count=active_candidate_count,
+                        new_entry_gap_count=new_entry_gap_count,
+                        generated_signal_count=0,
+                    )
+            else:
+                evaluation_recorded = self._record_htf_strategy_evaluation(
+                    candle,
+                    recovery_mode=recovery_mode,
+                    status=StrategyEvaluationStatus.PREFILTER_NO_NEW_FVG,
+                    reason_code="LATEST_FVG_PREFILTER_CLEAR",
+                    active_candidate_count=active_candidate_count,
+                    new_entry_gap_count=0,
+                    generated_signal_count=0,
+                )
             for signal in signals:
                 signal_id = trade_signal_id(signal)
                 if signal_id in self._htf_shadow_seen:
@@ -1739,6 +1861,17 @@ class LiveRunner:
                 self.htf_shadow_armed.pop(signal_id, None)
                 self.diagnostics["htf_shadow_terminal"] += 1
         except Exception as exc:
+            if not evaluation_recorded:
+                self._record_htf_strategy_evaluation(
+                    candle,
+                    recovery_mode=recovery_mode,
+                    status=StrategyEvaluationStatus.PIPELINE_ERROR,
+                    reason_code="HTF_STRATEGY_PIPELINE_ERROR",
+                    active_candidate_count=active_candidate_count,
+                    new_entry_gap_count=new_entry_gap_count,
+                    generated_signal_count=0,
+                    error_type=type(exc).__name__,
+                )
             self.diagnostics["htf_shadow_failures"] = int(
                 self.diagnostics.get("htf_shadow_failures", 0)
             ) + 1
@@ -2205,6 +2338,15 @@ def main() -> None:
     )
     if not isinstance(strategy_metadata_config, dict):
         parser.error("strategy_metadata_observation must be an object")
+    strategy_evaluation_config = shadow_config.get(
+        "strategy_evaluation_observation", {"enabled": False}
+    )
+    if not isinstance(strategy_evaluation_config, dict):
+        parser.error("strategy_evaluation_observation must be an object")
+    strategy_evaluation_config = dict(strategy_evaluation_config)
+    strategy_evaluation_config["cohort_id"] = shadow_config.get(
+        "cohort_id", "UNREGISTERED"
+    )
     instance_lock = SingleInstanceLock("data/live_runner.lock")
     try:
         instance_lock.acquire()
@@ -2258,6 +2400,7 @@ def main() -> None:
         portfolio_dependence_config=dependence_config,
         scheduling_config=scheduling_config,
         strategy_metadata_config=strategy_metadata_config,
+        strategy_evaluation_config=strategy_evaluation_config,
         htf_shadow_only=args.htf_shadow_only,
     )
     history_manifest = Path(shadow_config["htf_history_manifest"])

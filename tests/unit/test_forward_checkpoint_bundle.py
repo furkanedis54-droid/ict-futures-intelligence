@@ -83,6 +83,15 @@ def _reports(*, operational_ready: bool = False) -> dict:
             "status": "COLLECTING_FORWARD_CONTEXT_EVIDENCE",
             "ready_dimensions": 0,
         },
+        "EXP-0037": {
+            "status": "READY_STRATEGY_PIPELINE_LIVENESS",
+            "complete_live_hours": 1,
+            "latest_symbol_coverage": 1.0,
+            "latest_complete_event_time": "2026-09-21T00:00:00+00:00",
+            "latest_complete_age_hours": 1.0,
+            "latest_observed_missing_symbols": [],
+            "live_status_counts": {"PREFILTER_NO_NEW_FVG": 2},
+        },
     }
 
 
@@ -118,6 +127,20 @@ def test_stale_panel_requests_attention_without_changing_authority() -> None:
     assert report["overall_status"] == "OPERATIONAL_ATTENTION_REQUIRED"
     assert report["collector_health"]["fresh"] is False
     assert not any(report["authority"].values())
+
+
+def test_initial_strategy_panel_within_startup_grace_is_not_false_attention() -> None:
+    reports = _reports()
+    reports["EXP-0037"]["status"] = "COLLECTING_STRATEGY_PIPELINE_LIVENESS"
+    reports["EXP-0037"]["complete_live_hours"] = 0
+    reports["SUPERVISOR"]["strategy_pipeline_within_startup_grace"] = True
+
+    report = summarize(reports, generated_at="2026-09-21T01:00:00+00:00")
+
+    assert report["overall_status"] == "COLLECTING_FORWARD_EVIDENCE"
+    assert report["collector_health"]["fresh"] is True
+    assert report["collector_health"]["strategy_pipeline_fresh"] is False
+    assert report["collector_health"]["strategy_pipeline_initializing"] is True
 
 
 def test_missing_supervisor_heartbeat_requests_attention() -> None:

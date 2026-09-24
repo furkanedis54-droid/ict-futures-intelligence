@@ -18,6 +18,7 @@ from scripts.run_forward_stratified_attribution import evaluate as evaluate_attr
 from scripts.run_portfolio_dependence_readiness import run as evaluate_dependence
 from scripts.run_research_trial_ledger import evaluate as evaluate_trial_ledger
 from scripts.run_strategy_metadata_checkpoint import evaluate as evaluate_metadata
+from scripts.run_strategy_pipeline_liveness import evaluate as evaluate_strategy_liveness
 from scripts.run_twap_necessity_gate import evaluate as evaluate_twap
 from adapters.forward_shadow_report import build_forward_shadow_report
 
@@ -31,6 +32,7 @@ MANIFESTS = {
     "EXP-0034": "experiments/EXP-0034-forward-stratified-attribution/manifest.json",
     "EXP-0035": "experiments/EXP-0035-research-trial-ledger/manifest.json",
     "EXP-0036": "experiments/EXP-0036-forward-regime-session-stability/manifest.json",
+    "EXP-0037": "experiments/EXP-0037-strategy-pipeline-liveness/manifest.json",
 }
 SUPERVISOR_CONFIG = "configs/operations/forward_shadow_supervisor_v1.json"
 
@@ -373,6 +375,9 @@ def supervisor_heartbeat(root: Path, *, now: datetime) -> dict:
             "collector_pid": heartbeat.get("collector_pid"),
             "restart_count": heartbeat.get("restart_count"),
             "action": heartbeat.get("action"),
+            "strategy_pipeline_within_startup_grace": heartbeat.get(
+                "strategy_pipeline_within_startup_grace", False
+            ),
             "symbol_coverage": {
                 "latest_observed_event_time": heartbeat.get("panel_health", {}).get(
                     "latest_observed_event_time"
@@ -427,11 +432,28 @@ def summarize(reports: dict[str, dict], *, generated_at: str) -> dict:
     panels_fresh = all(
         item["status"] == "FRESH" for item in freshness.values()
     )
+    strategy_pipeline_fresh = (
+        reports["EXP-0037"]["status"] == "READY_STRATEGY_PIPELINE_LIVENESS"
+    )
     supervisor = reports["SUPERVISOR"]
+    strategy_pipeline_initializing = bool(
+        not strategy_pipeline_fresh
+        and reports["EXP-0037"]["status"]
+        == "COLLECTING_STRATEGY_PIPELINE_LIVENESS"
+        and supervisor.get("strategy_pipeline_within_startup_grace") is True
+    )
+    strategy_pipeline_healthy = (
+        strategy_pipeline_fresh or strategy_pipeline_initializing
+    )
     backup_healthy = bool(
         supervisor.get("journal_backup", {"fresh": True})["fresh"]
     )
-    collector_fresh = panels_fresh and bool(supervisor["fresh"]) and backup_healthy
+    collector_fresh = (
+        panels_fresh
+        and strategy_pipeline_healthy
+        and bool(supervisor["fresh"])
+        and backup_healthy
+    )
     return {
         "schema_version": 1,
         "mode": "READ_ONLY_FORWARD_MONITOR",
@@ -466,10 +488,21 @@ def summarize(reports: dict[str, dict], *, generated_at: str) -> dict:
             ],
             "ready_stratified_contrasts": reports["EXP-0034"]["ready_contrasts"],
             "ready_context_dimensions": reports["EXP-0036"]["ready_dimensions"],
+            "strategy_complete_live_hours": reports["EXP-0037"]["complete_live_hours"],
+            "strategy_latest_symbol_coverage": reports["EXP-0037"]["latest_symbol_coverage"],
         },
         "collector_health": {
             "fresh": collector_fresh,
             "panels_fresh": panels_fresh,
+            "strategy_pipeline_fresh": strategy_pipeline_fresh,
+            "strategy_pipeline_initializing": strategy_pipeline_initializing,
+            "strategy_pipeline": {
+                "status": reports["EXP-0037"]["status"],
+                "latest_complete_event_time": reports["EXP-0037"]["latest_complete_event_time"],
+                "latest_complete_age_hours": reports["EXP-0037"]["latest_complete_age_hours"],
+                "latest_observed_missing_symbols": reports["EXP-0037"]["latest_observed_missing_symbols"],
+                "live_status_counts": reports["EXP-0037"]["live_status_counts"],
+            },
             "panels": freshness,
             "supervisor": supervisor,
             "journal_backup_fresh": backup_healthy,
@@ -518,6 +551,12 @@ def collect(root: Path, *, generated_at: str | None = None) -> dict:
                 extension_symbols=set(cohort["extension_symbols"]),
             ),
             "EXP-0036": evaluate_context(connection, manifests["EXP-0036"]),
+            "EXP-0037": evaluate_strategy_liveness(
+                connection,
+                manifests["EXP-0037"],
+                expected_symbols=set(cohort["symbols_in_registration_rank_order"]),
+                now=evaluated_at,
+            ),
         }
     finally:
         connection.close()
@@ -555,6 +594,7 @@ Status: **{report['overall_status']}**
 - Complete 100-symbol panel hours: {evidence['cohort_100_panel_hours']}
 - 100-symbol panel coverage: {evidence['cohort_100_panel_coverage']:.1%}
 - Collector freshness: {'FRESH' if health['fresh'] else 'ATTENTION REQUIRED'}
+- Strategy pipeline freshness: {'FRESH' if health['strategy_pipeline_fresh'] else 'INITIALIZING' if health['strategy_pipeline_initializing'] else 'ATTENTION REQUIRED'}
 - Supervisor restart requests (24h / 7d / total): {health['supervisor'].get('event_history', {}).get('restart_requests_24h', 0)} / {health['supervisor'].get('event_history', {}).get('restart_requests_7d', 0)} / {health['supervisor'].get('event_history', {}).get('restart_requests_total', 0)}
 - Symbol coverage disruptions (24h / 7d / total): {health['supervisor'].get('event_history', {}).get('coverage_disruptions_24h', 0)} / {health['supervisor'].get('event_history', {}).get('coverage_disruptions_7d', 0)} / {health['supervisor'].get('event_history', {}).get('coverage_disruptions_total', 0)}
 - Durable health attestation: {health['supervisor'].get('event_history', {}).get('attestation_status', 'NOT_CONFIGURED')} (age seconds: {health['supervisor'].get('event_history', {}).get('last_attestation_age_seconds')})

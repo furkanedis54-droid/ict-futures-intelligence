@@ -10,6 +10,7 @@ from scripts.run_shadow_supervisor import (
     collector_command,
     load_policy,
     panel_health,
+    strategy_pipeline_health,
     supervision_action,
 )
 
@@ -38,6 +39,7 @@ def _policy_tree(tmp_path: Path) -> tuple[Path, object]:
         "supervisor_lock_path": "supervisor.lock",
         "heartbeat_interval_seconds": 60,
         "collector_startup_grace_seconds": 1800,
+        "strategy_pipeline_startup_grace_seconds": 4500,
         "panel_stale_after_seconds": 9000,
         "coverage_settle_seconds": 180,
         "health_attestation_interval_seconds": 21600,
@@ -87,6 +89,7 @@ def test_command_uses_frozen_universe_and_shadow_only(tmp_path: Path) -> None:
 
     command = collector_command(tmp_path, policy, python_executable="python")
 
+    assert policy.strategy_pipeline_startup_grace_seconds == 4500
     assert command[:6] == [
         "python", "-B", "-m", "src.cli.live_runner", "--symbols",
         "BTCUSDT",
@@ -161,6 +164,58 @@ def test_panel_health_uses_latest_complete_panel(tmp_path: Path) -> None:
     assert unsettled["latest_observed_missing_symbols"] == ["ETHUSDT"]
     assert unsettled["latest_observed_age_seconds"] == 120
     assert unsettled["latest_observed_settled"] is False
+
+
+def test_strategy_pipeline_health_requires_live_healthy_full_coverage(
+    tmp_path: Path,
+) -> None:
+    journal = tmp_path / "journal.sqlite3"
+    connection = sqlite3.connect(journal)
+    connection.execute(
+        """CREATE TABLE htf_strategy_evaluations (
+            cohort_id TEXT, symbol TEXT, event_time TEXT, available_at TEXT,
+            quality TEXT, status TEXT, policy_version TEXT,
+            strategy_policy_version TEXT
+        )"""
+    )
+    available = datetime(2026, 9, 21, 1, tzinfo=timezone.utc)
+    rows = [
+        (
+            "COHORT", "BTCUSDT", "2026-09-21T00:00:00+00:00",
+            available.isoformat(), "LIVE", "EVALUATED", "liveness-v1",
+            "strategy-v1",
+        ),
+        (
+            "COHORT", "ETHUSDT", "2026-09-21T00:00:00+00:00",
+            available.isoformat(), "LIVE", "PREFILTER_NO_NEW_FVG", "liveness-v1",
+            "strategy-v1",
+        ),
+        (
+            "COHORT", "BTCUSDT", "2026-09-21T01:00:00+00:00",
+            (available + timedelta(hours=1)).isoformat(), "LIVE", "PIPELINE_ERROR",
+            "liveness-v1", "strategy-v1",
+        ),
+    ]
+    connection.executemany(
+        "INSERT INTO htf_strategy_evaluations VALUES (?,?,?,?,?,?,?,?)", rows
+    )
+    connection.commit()
+    connection.close()
+
+    health = strategy_pipeline_health(
+        journal,
+        "COHORT",
+        ("BTCUSDT", "ETHUSDT"),
+        policy_version="liveness-v1",
+        strategy_policy_version="strategy-v1",
+        now=available + timedelta(hours=2),
+        stale_after_seconds=9000,
+    )
+
+    assert health["status"] == "FRESH"
+    assert health["latest_complete_event_time"] == "2026-09-21T00:00:00+00:00"
+    assert health["latest_observed_missing_symbols"] == ["ETHUSDT"]
+    assert health["latest_bad_statuses"] == {"PIPELINE_ERROR": 1}
 
 
 def test_supervisor_restarts_only_after_persistent_staleness() -> None:

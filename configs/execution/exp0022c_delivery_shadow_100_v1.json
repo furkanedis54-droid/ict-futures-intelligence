@@ -62,6 +62,14 @@
     "authority": "OBSERVATION_ONLY",
     "changes_strategy_decisions": false
   },
+  "strategy_evaluation_observation": {
+    "enabled": true,
+    "schema_version": 1,
+    "experiment_id": "EXP-0037",
+    "policy_version": "exp0037-strategy-liveness-v1",
+    "authority": "OBSERVATION_ONLY",
+    "changes_strategy_decisions": false
+  },
   "portfolio_dependence_observation": {
     "enabled": true,
     "policy_version": "portfolio-dependence-observation-v1",

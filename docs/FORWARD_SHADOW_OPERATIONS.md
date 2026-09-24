@@ -13,8 +13,11 @@ risk, portfolio, or execution decisions.
 4. The supervisor writes `artifacts/shadow-supervisor/heartbeat.json` atomically
    every minute.
 5. An exited collector is restarted. A running collector is restarted only
-   after the latest complete 100-symbol panel is more than 2.5 hours old for
-   three consecutive checks.
+   after either the latest complete 100-symbol return panel or the latest
+   healthy 100-symbol strategy-evaluation panel is more than 2.5 hours old for
+   three consecutive checks. The hourly strategy panel has an independent
+   4,500-second startup grace so a start just after an hourly close cannot
+   create a restart loop; the return-panel grace remains 1,800 seconds.
 6. Startup reconciliation retains `LIVE` versus `RECOVERED` provenance. A
    restart never turns recovered observations into live evidence.
 7. SQLite writes wait up to 30 seconds for transient read locks during large
@@ -38,7 +41,7 @@ risk, portfolio, or execution decisions.
 11. At supervisor start and every 24 hours, SQLite's online backup API creates
     a crash-consistent journal copy under `data/shadow-journal-backups/`. The
     copy must pass `PRAGMA quick_check` before atomic publication and before
-    expose all 17 required forward tables. The restore probe records per-table
+    expose all 18 required forward tables. The restore probe records per-table
     row counts, critical event-time watermarks, size, page count, and SHA-256
     before retention removes anything. Fourteen verified copies are retained. A
     failure leaves the collector active, becomes operational attention, and is
@@ -68,13 +71,16 @@ task instances.
 ## Health evidence
 
 - `scripts/run_forward_checkpoint_bundle.py` reports panel freshness and missing
-  symbols independently of process IDs.
+  symbols independently of process IDs. EXP-0037 separately proves that the
+  strategy pipeline itself visited all 100 symbols, distinguishing full scans,
+  intentional FVG-prefilter skips, missing sources, and pipeline errors.
 - Forward capture rates and the 30-confirmation operational gate use only
   confirmations observed `LIVE`. Replayed `RECOVERED` confirmations remain
   visible as a separate funnel-quality count and never produce a false
   `CONFIRMATION_WITHOUT_QUOTE` reconciliation issue.
 - `artifacts/shadow-supervisor/heartbeat.json` reports supervisor/collector PIDs,
-  restart count, current action, and last complete panel age.
+  restart count, current action, return-panel health, and strategy-pipeline
+  health.
 - `data/forward_shadow_supervisor.log` records restarts.
 - the JSONL operational audit provides cumulative session and restart history;
   the checkpoint bundle reports restart requests over 24 hours, seven days,

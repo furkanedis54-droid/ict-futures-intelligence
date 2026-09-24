@@ -4,7 +4,7 @@ Recorded: **2026-09-24 (Europe/Istanbul)**
 
 Branch: **main**
 
-Durable code checkpoint before this handoff update: **1c4d915**
+Durable code checkpoint before this handoff update: **a81f162**
 
 This file is the first operational reference after a terminal or agent-session
 restart. The detailed authoritative plans remain `ROADMAP.md`,
@@ -21,7 +21,8 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
 - Step 15 operational evidence, EXP-0028B dependence data, EXP-0030 execution
   evidence, EXP-0032 forward edge evidence, EXP-0033 metadata, and EXP-0034
   stratified attribution collect in parallel. EXP-0036 adds read-only
-  regime/session stability diagnostics. EXP-0035 maintains complete
+  regime/session stability diagnostics. EXP-0037 independently monitors
+  strategy-pipeline liveness. EXP-0035 maintains complete
   selection-risk accounting without changing the collector.
 - No forward edge, profitability, production-readiness, or live-trading claim
   is authorized.
@@ -85,7 +86,7 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
     attention without stopping collection. Restore remains an explicit,
     stopped-process incident action and is never automatic.
 15. Backup verification now proves restore readiness rather than only SQLite
-    syntax integrity: all 17 forward tables must exist; row counts and critical
+    syntax integrity: all 18 forward tables must exist; row counts and critical
     time watermarks are recorded; SHA-256, size, and directory scope are
     rechecked by every checkpoint. Post-creation tampering therefore requests
     operational attention.
@@ -93,8 +94,19 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
     UTC blocks, a 2 bps spread context, separate $1k/$10k/$50k depth routes,
     and causal expanding/non-expanding 24-hour volatility from existing journal
     facts. Small-arm outcomes remain hidden; no regime veto or challenger is
-    authorized. The trial ledger now classifies all 39 manifests and records
+    authorized. The trial ledger now classifies all 40 manifests and records
     18 planned forward descriptive questions.
+17. EXP-0037 adds one compact, immutable strategy-evaluation fact per
+    symbol/hour. It distinguishes a full evaluation, intentional latest-FVG
+    prefilter skip, missing causal source, and pipeline error. The supervisor
+    now requires both a fresh return panel and a fresh healthy strategy panel,
+    closing the failure mode where market data accumulates while strategy
+    evaluation silently stops.
+18. The strategy panel has an independent 4,500-second startup grace because
+    its first valid evidence arrives only after a natural H1 close. This avoids
+    a start-just-after-the-hour restart loop without weakening the 1,800-second
+    return-panel grace. Checkpoint output reports this bounded state as
+    `INITIALIZING`, not as false operational attention.
 
 ## Frozen research decision
 
@@ -114,12 +126,14 @@ ablation and chronological out-of-sample evidence.
 
 ## Runtime snapshot at handoff
 
-- Supervisor PID observed: `11176`
-- Collector PID observed: `24404`
-- Latest complete panel: `2026-09-23T23:00:00+00:00`, `100/100` symbols
-- Complete panel history: core-60 `89` hours; cohort-100 `88` hours
+- Supervisor PID observed: `11844`
+- Collector PID observed: `25092`
+- Latest complete panel: `2026-09-24T00:00:00+00:00`, `100/100` symbols
+- Complete panel history: core-60 `90` hours; cohort-100 `89` hours
 - Supervisor heartbeat and verified restore-ready journal backup: **FRESH**
 - Durable audit: zero restart requests and zero coverage disruptions in 24h
+- EXP-0037 strategy panel: **INITIALIZING** within its bounded startup grace;
+  the first 100-symbol live proof is expected at the next natural H1 close
 
 PIDs are ephemeral evidence, not configuration. After restart, verify the
 process tree and log before acting. Do not start a duplicate collector.
@@ -136,7 +150,7 @@ process tree and log before acting. Do not start a duplicate collector.
    fail-closed backstop.
 4. Run `scripts/run_forward_checkpoint_bundle.py` for one read-only snapshot of
    every active gate. It explicitly includes both EXP-0028 core-60 and
-   EXP-0028B 100-symbol dependence panels, plus EXP-0030/32/33/34/35/36 and
+   EXP-0028B 100-symbol dependence panels, plus EXP-0030/32/33/34/35/36/37 and
    the operational funnel. Its generated files live under ignored `artifacts/`.
 5. Preserve all SQLite facts. Do not reset, backfill as `LIVE`, or reinterpret
    recovered observations.
@@ -151,5 +165,5 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **378 passed** and four existing FastAPI
+The last full suite completed with **386 passed** and four existing FastAPI
 deprecation warnings. No test failure was open at handoff.

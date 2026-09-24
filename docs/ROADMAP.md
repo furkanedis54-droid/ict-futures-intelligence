@@ -309,3 +309,11 @@ capacity tiers remain separate, unavailable data is never backfilled from the
 future, and performance stays hidden until the frozen arm-quality gates pass.
 The diagnostic is read-only and cannot create a regime veto or modify the
 frozen forward strategy.
+
+EXP-0037 closes the long-run strategy-liveness blind spot. The collector now
+writes one immutable observation per symbol/hour stating whether the full HTF
+engine ran, the causal latest-FVG prefilter intentionally skipped it, source
+data was not ready, or the pipeline failed. The checkpoint and supervisor
+require a recent healthy 100-symbol strategy panel independently of the return
+panel; persistent staleness follows the existing fail-safe restart policy.
+This telemetry is observation-only and does not alter the frozen strategy.

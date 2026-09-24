@@ -20,6 +20,7 @@ from core.domain import (
     PortfolioExposure,
     PortfolioReturnObservation,
     StrategyMetadataObservation,
+    StrategyEvaluationObservation,
     ExecutionSchedulingDecision,
     L1ExecutionSnapshot,
     HTFShadowTradeObservation,
@@ -400,6 +401,32 @@ class SQLiteTradeJournal:
                     UNIQUE(confirmation_signal_id, policy_version)
                 )"""
             )
+            self.connection.execute(
+                """CREATE TABLE IF NOT EXISTS htf_strategy_evaluations (
+                    id TEXT PRIMARY KEY,
+                    cohort_id TEXT NOT NULL,
+                    symbol TEXT NOT NULL,
+                    timeframe TEXT NOT NULL,
+                    event_time TEXT NOT NULL,
+                    available_at TEXT NOT NULL,
+                    observed_at TEXT NOT NULL,
+                    quality TEXT NOT NULL CHECK(quality IN ('LIVE','RECOVERED')),
+                    status TEXT NOT NULL CHECK(status IN (
+                        'EVALUATED','PREFILTER_NO_NEW_FVG',
+                        'SOURCE_NOT_READY','PIPELINE_ERROR'
+                    )),
+                    reason_code TEXT NOT NULL,
+                    active_candidate_count INTEGER NOT NULL,
+                    new_entry_gap_count INTEGER NOT NULL,
+                    generated_signal_count INTEGER NOT NULL,
+                    error_type TEXT,
+                    strategy_policy_version TEXT NOT NULL,
+                    policy_version TEXT NOT NULL,
+                    schema_version INTEGER NOT NULL CHECK(schema_version=1),
+                    shadow INTEGER NOT NULL CHECK(shadow=1),
+                    UNIQUE(cohort_id, symbol, timeframe, event_time, policy_version)
+                )"""
+            )
             existing = {
                 row["name"]
                 for row in self.connection.execute("PRAGMA table_info(signals)")
@@ -430,6 +457,67 @@ class SQLiteTradeJournal:
                        CHECK(collection_quality IN ('LIVE','RECOVERED','UNKNOWN'))"""
                 )
             self.connection.commit()
+
+    def save_htf_strategy_evaluation(
+        self, observation: StrategyEvaluationObservation
+    ) -> tuple[str, bool]:
+        """Persist one immutable strategy-pipeline liveness fact."""
+        if not isinstance(observation, StrategyEvaluationObservation):
+            raise TypeError("observation must be a StrategyEvaluationObservation")
+        payload = (
+            observation.observation_id,
+            observation.cohort_id,
+            observation.symbol,
+            observation.timeframe,
+            observation.event_time.isoformat(),
+            observation.available_at.isoformat(),
+            observation.observed_at.isoformat(),
+            observation.quality.value,
+            observation.status.value,
+            observation.reason_code,
+            observation.active_candidate_count,
+            observation.new_entry_gap_count,
+            observation.generated_signal_count,
+            observation.error_type,
+            observation.strategy_policy_version,
+            observation.policy_version,
+            observation.schema_version,
+            1,
+        )
+        with self._lock:
+            cursor = self.connection.execute(
+                """INSERT OR IGNORE INTO htf_strategy_evaluations (
+                    id, cohort_id, symbol, timeframe, event_time, available_at,
+                    observed_at, quality, status, reason_code,
+                    active_candidate_count, new_entry_gap_count,
+                    generated_signal_count, error_type, strategy_policy_version,
+                    policy_version,
+                    schema_version, shadow
+                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                payload,
+            )
+            if cursor.rowcount != 1:
+                existing = self.connection.execute(
+                    "SELECT * FROM htf_strategy_evaluations WHERE id=?",
+                    (observation.observation_id,),
+                ).fetchone()
+                stable_indexes = tuple(index for index in range(18) if index != 6)
+                if tuple(existing[index] for index in stable_indexes) != tuple(
+                    payload[index] for index in stable_indexes
+                ):
+                    raise ValueError("immutable strategy evaluation conflicts")
+            self.connection.commit()
+        return observation.observation_id, cursor.rowcount == 1
+
+    def all_htf_strategy_evaluations(
+        self, limit: int = 20000
+    ) -> list[sqlite3.Row]:
+        limit = max(1, min(int(limit), 200000))
+        with self._lock:
+            return list(self.connection.execute(
+                """SELECT * FROM htf_strategy_evaluations
+                   ORDER BY event_time, symbol LIMIT ?""", (limit,)
+            ))
 
     def save_htf_strategy_metadata(
         self, observation: StrategyMetadataObservation

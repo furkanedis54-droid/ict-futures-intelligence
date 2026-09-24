@@ -245,6 +245,12 @@ rewrite the active forward baseline.
     from journal facts available by confirmation time. Playbooks and capacity
     tiers stay separate; unavailable labels and small arms remain visible but
     cannot produce a regime veto or production rule.
+    EXP-0037 adds an independent strategy-pipeline liveness proof. A fresh
+    return panel no longer suffices by itself: every symbol/hour must also show
+    either a full HTF evaluation or an intentional causal FVG-prefilter skip.
+    Source-not-ready and pipeline-error states are explicit and persistent;
+    the supervisor may restart only after the existing persistent-staleness
+    threshold. No strategy decision changes.
 26. **Limited live — explicit approval only.** Consider minimal risk only after
     all preceding gates pass, with a kill switch, exposure caps, reconciliation,
     and explicit user approval. No earlier step grants production authority.
@@ -253,7 +259,7 @@ rewrite the active forward baseline.
 
 On the next session, begin with [`RESTART_HANDOFF.md`](RESTART_HANDOFF.md), then
 resume the active **Step 15 operational checkpoint** and the registered
-EXP-0028B/EXP-0030/EXP-0032/EXP-0033/EXP-0034/EXP-0036 collection gates and
+EXP-0028B/EXP-0030/EXP-0032/EXP-0033/EXP-0034/EXP-0036/EXP-0037 collection gates and
 EXP-0035 trial accounting. Keep the Step 14 report
 read-only and do not reinterpret recovered observations as live evidence.
 Before changing or restarting the collector, verify the exact running process

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import json
@@ -43,6 +44,7 @@ class SupervisorPolicy:
     supervisor_lock_path: Path
     heartbeat_interval_seconds: int
     collector_startup_grace_seconds: int
+    strategy_pipeline_startup_grace_seconds: int
     panel_stale_after_seconds: int
     coverage_settle_seconds: int
     health_attestation_interval_seconds: int
@@ -72,6 +74,7 @@ def load_policy(root: Path, config_path: Path) -> SupervisorPolicy:
     numeric = (
         "heartbeat_interval_seconds",
         "collector_startup_grace_seconds",
+        "strategy_pipeline_startup_grace_seconds",
         "panel_stale_after_seconds",
         "coverage_settle_seconds",
         "health_attestation_interval_seconds",
@@ -99,6 +102,9 @@ def load_policy(root: Path, config_path: Path) -> SupervisorPolicy:
         supervisor_lock_path=_resolve(root, payload["supervisor_lock_path"]),
         heartbeat_interval_seconds=int(payload["heartbeat_interval_seconds"]),
         collector_startup_grace_seconds=int(payload["collector_startup_grace_seconds"]),
+        strategy_pipeline_startup_grace_seconds=int(
+            payload["strategy_pipeline_startup_grace_seconds"]
+        ),
         panel_stale_after_seconds=int(payload["panel_stale_after_seconds"]),
         coverage_settle_seconds=int(payload["coverage_settle_seconds"]),
         health_attestation_interval_seconds=int(
@@ -254,6 +260,126 @@ def panel_health(
     }
 
 
+def strategy_pipeline_health(
+    journal_path: Path,
+    cohort_id: str,
+    expected_symbols: Sequence[str],
+    *,
+    policy_version: str,
+    strategy_policy_version: str,
+    now: datetime,
+    stale_after_seconds: int,
+) -> dict[str, Any]:
+    """Require a recent healthy LIVE strategy visit for every cohort symbol."""
+    expected = tuple(dict.fromkeys(str(symbol) for symbol in expected_symbols))
+    if not expected:
+        raise ValueError("expected_symbols cannot be empty")
+    placeholders = ",".join("?" for _ in expected)
+    base = {
+        "cohort_id": cohort_id,
+        "expected_symbols": len(expected),
+        "stale_after_seconds": stale_after_seconds,
+        "policy_version": policy_version,
+        "strategy_policy_version": strategy_policy_version,
+    }
+    if not journal_path.exists():
+        return {**base, "status": "NO_JOURNAL", "stale": True}
+    connection = sqlite3.connect(
+        f"file:{journal_path.as_posix()}?mode=ro", uri=True, timeout=5
+    )
+    connection.row_factory = sqlite3.Row
+    try:
+        table = connection.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' "
+            "AND name='htf_strategy_evaluations'"
+        ).fetchone()
+        if table is None:
+            return {**base, "status": "NO_TABLE", "stale": True}
+        parameters = (
+            cohort_id, policy_version, strategy_policy_version, *expected,
+        )
+        latest = connection.execute(
+            f"""SELECT event_time, MAX(available_at) AS available_at
+                FROM htf_strategy_evaluations
+                WHERE cohort_id=? AND policy_version=?
+                  AND strategy_policy_version=?
+                  AND symbol IN ({placeholders})
+                GROUP BY event_time ORDER BY event_time DESC LIMIT 1""",
+            parameters,
+        ).fetchone()
+        latest_rows = [] if latest is None else list(connection.execute(
+            f"""SELECT symbol, quality, status
+                FROM htf_strategy_evaluations
+                WHERE cohort_id=? AND policy_version=?
+                  AND strategy_policy_version=? AND event_time=?
+                  AND symbol IN ({placeholders})""",
+            (
+                cohort_id, policy_version, strategy_policy_version,
+                latest["event_time"], *expected,
+            ),
+        ))
+        row = connection.execute(
+            f"""SELECT event_time, MAX(available_at) AS available_at,
+                       COUNT(DISTINCT symbol) AS symbol_count,
+                       SUM(CASE WHEN quality='LIVE' THEN 1 ELSE 0 END) AS live_rows,
+                       SUM(CASE WHEN status IN (
+                           'EVALUATED','PREFILTER_NO_NEW_FVG'
+                       ) THEN 1 ELSE 0 END) AS healthy_rows
+                FROM htf_strategy_evaluations
+                WHERE cohort_id=? AND policy_version=?
+                  AND strategy_policy_version=?
+                  AND symbol IN ({placeholders})
+                GROUP BY event_time
+                HAVING COUNT(DISTINCT symbol)>=?
+                   AND SUM(CASE WHEN quality='LIVE' THEN 1 ELSE 0 END)>=?
+                   AND SUM(CASE WHEN status IN (
+                       'EVALUATED','PREFILTER_NO_NEW_FVG'
+                   ) THEN 1 ELSE 0 END)>=?
+                ORDER BY event_time DESC LIMIT 1""",
+            (*parameters, len(expected), len(expected), len(expected)),
+        ).fetchone()
+    finally:
+        connection.close()
+    latest_symbols = {str(item["symbol"]) for item in latest_rows}
+    latest_bad_statuses = Counter(
+        str(item["status"])
+        for item in latest_rows
+        if item["status"] not in {"EVALUATED", "PREFILTER_NO_NEW_FVG"}
+    )
+    if row is None:
+        return {
+            **base,
+            "status": "NO_HEALTHY_COMPLETE_EVALUATION",
+            "stale": True,
+            "latest_observed_event_time": (
+                str(latest["event_time"]) if latest is not None else None
+            ),
+            "latest_observed_missing_symbols": sorted(set(expected) - latest_symbols),
+            "latest_observed_symbol_count": len(latest_symbols),
+            "latest_bad_statuses": dict(sorted(latest_bad_statuses.items())),
+        }
+    available_at = datetime.fromisoformat(
+        str(row["available_at"]).replace("Z", "+00:00")
+    )
+    age_seconds = max(0.0, (now - available_at).total_seconds())
+    stale = age_seconds > stale_after_seconds
+    return {
+        **base,
+        "status": "STALE" if stale else "FRESH",
+        "stale": stale,
+        "latest_complete_event_time": str(row["event_time"]),
+        "latest_complete_available_at": str(row["available_at"]),
+        "latest_complete_age_seconds": age_seconds,
+        "latest_observed_event_time": (
+            str(latest["event_time"]) if latest is not None else None
+        ),
+        "latest_observed_missing_symbols": sorted(set(expected) - latest_symbols),
+        "latest_observed_symbol_count": len(latest_symbols),
+        "latest_bad_statuses": dict(sorted(latest_bad_statuses.items())),
+        "symbol_count": int(row["symbol_count"]),
+    }
+
+
 def supervision_action(
     *,
     child_running: bool,
@@ -318,6 +444,11 @@ def _stop_child(child: subprocess.Popen[Any], grace_seconds: int) -> None:
 def run(root: Path, policy: SupervisorPolicy) -> int:
     config = json.loads(policy.collector_config.read_text(encoding="utf-8"))
     expected_symbols = tuple(config["htf_model"]["universe_symbols"])
+    evaluation_config = config.get("strategy_evaluation_observation", {})
+    if not evaluation_config.get("enabled", False):
+        raise ValueError("strategy_evaluation_observation must be enabled")
+    evaluation_policy_version = str(evaluation_config["policy_version"])
+    strategy_policy_version = "exp0022-htf-strong-reclaim-v1"
     command = collector_command(root, policy, python_executable=sys.executable)
     policy.supervisor_log_path.parent.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(
@@ -335,6 +466,7 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
     consecutive_stale = 0
     child_started = 0.0
     previous_health_status: str | None = None
+    previous_strategy_health_status: str | None = None
     previous_missing_symbols: tuple[str, ...] | None = None
     last_health_attestation_at: datetime | None = None
     next_backup_attempt = 0.0
@@ -396,6 +528,23 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
                     "stale": True,
                     "error": f"{type(exc).__name__}: {exc}",
                 }
+            try:
+                strategy_health = strategy_pipeline_health(
+                    policy.journal_path,
+                    policy.cohort_id,
+                    expected_symbols,
+                    policy_version=evaluation_policy_version,
+                    strategy_policy_version=strategy_policy_version,
+                    now=now,
+                    stale_after_seconds=policy.panel_stale_after_seconds,
+                )
+            except Exception as exc:
+                strategy_health = {
+                    "cohort_id": policy.cohort_id,
+                    "status": "HEALTH_CHECK_ERROR",
+                    "stale": True,
+                    "error": f"{type(exc).__name__}: {exc}",
+                }
             child_running = child.poll() is None
             health_status = str(health["status"])
             if health_status != previous_health_status:
@@ -411,6 +560,29 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
                     },
                 )
                 previous_health_status = health_status
+            strategy_health_status = str(strategy_health["status"])
+            if strategy_health_status != previous_strategy_health_status:
+                append_supervisor_event(
+                    policy.event_journal_path,
+                    event_type="STRATEGY_PIPELINE_HEALTH_CHANGED",
+                    session_id=session_id,
+                    occurred_at=now,
+                    details={
+                        "from_status": previous_strategy_health_status,
+                        "to_status": strategy_health_status,
+                        "stale": bool(strategy_health["stale"]),
+                        "latest_complete_event_time": strategy_health.get(
+                            "latest_complete_event_time"
+                        ),
+                        "missing_symbols": strategy_health.get(
+                            "latest_observed_missing_symbols", []
+                        ),
+                        "bad_statuses": strategy_health.get(
+                            "latest_bad_statuses", {}
+                        ),
+                    },
+                )
+                previous_strategy_health_status = strategy_health_status
             if health.get("latest_observed_settled"):
                 missing_symbols = tuple(health["latest_observed_missing_symbols"])
                 if missing_symbols != previous_missing_symbols:
@@ -501,6 +673,11 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
                         "collector_running": child_running,
                         "panel_health_status": health_status,
                         "panel_stale": bool(health["stale"]),
+                        "strategy_pipeline_health_status": strategy_health_status,
+                        "strategy_pipeline_stale": bool(strategy_health["stale"]),
+                        "strategy_pipeline_latest_complete_event_time": (
+                            strategy_health.get("latest_complete_event_time")
+                        ),
                         "latest_complete_event_time": health.get(
                             "latest_complete_event_time"
                         ),
@@ -521,17 +698,22 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
                     },
                 )
                 last_health_attestation_at = now
-            consecutive_stale = (
-                consecutive_stale + 1 if health["stale"] else 0
+            child_age_seconds = time.monotonic() - child_started
+            strategy_within_startup_grace = (
+                child_age_seconds < policy.strategy_pipeline_startup_grace_seconds
             )
+            strategy_stale_for_restart = bool(
+                strategy_health["stale"] and not strategy_within_startup_grace
+            )
+            combined_stale = bool(health["stale"] or strategy_stale_for_restart)
+            consecutive_stale = consecutive_stale + 1 if combined_stale else 0
             action = supervision_action(
                 child_running=child_running,
-                health_stale=bool(health["stale"]),
+                health_stale=combined_stale,
                 consecutive_stale_checks=consecutive_stale,
                 stale_checks_before_restart=policy.stale_checks_before_restart,
                 within_startup_grace=(
-                    time.monotonic() - child_started
-                    < policy.collector_startup_grace_seconds
+                    child_age_seconds < policy.collector_startup_grace_seconds
                 ),
             )
             _atomic_heartbeat(policy.heartbeat_path, {
@@ -546,6 +728,10 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
                 "consecutive_stale_checks": consecutive_stale,
                 "action": action,
                 "panel_health": health,
+                "strategy_pipeline_health": strategy_health,
+                "strategy_pipeline_within_startup_grace": (
+                    strategy_within_startup_grace
+                ),
                 "journal_backup": backup_status,
                 "authority": "OBSERVATION_ONLY",
                 "real_order_submission": False,
@@ -563,6 +749,7 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
                         "collector_pid": child.pid,
                         "collector_return_code": child.poll(),
                         "panel_health_status": health_status,
+                        "strategy_pipeline_health_status": strategy_health_status,
                         "consecutive_stale_checks": consecutive_stale,
                         "restart_count_before": restart_count,
                     },

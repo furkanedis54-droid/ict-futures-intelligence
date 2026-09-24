@@ -25,6 +25,7 @@ REQUIRED_FORWARD_TABLES = (
     "htf_shadow_trade_observations",
     "htf_shadow_trade_plans",
     "htf_strategy_metadata",
+    "htf_strategy_evaluations",
     "paper_order_events",
     "portfolio_return_observations",
     "portfolio_risk_decisions",
@@ -37,6 +38,7 @@ WATERMARK_FIELDS = {
     "htf_shadow_events": "decision_time",
     "collector_data_gaps": "detected_at",
     "htf_strategy_metadata": "observed_at",
+    "htf_strategy_evaluations": "event_time",
 }
 
 
