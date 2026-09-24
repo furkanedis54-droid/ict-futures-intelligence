@@ -186,6 +186,19 @@ independent playbooks and universe breadth, never by forcing trades or loosening
 identity gates. The detailed planning contract is
 [`OPPORTUNITY_FREQUENCY_GOVERNANCE.md`](OPPORTUNITY_FREQUENCY_GOVERNANCE.md).
 
+### MI-20 — interaction safety and complexity budget
+
+Treat each additional playbook, state, adapter, and portfolio policy as a new
+interaction surface, not as a free feature. Maintain an explicit playbook
+interaction matrix covering same-symbol agreement, opposite direction,
+simultaneous confirmation, reserved margin, later-layer veto, duplicate event,
+partial fill, cancel/reconnect, and terminal lifecycle ordering. Prove layer
+precedence and accounting invariants with deterministic scenario replay,
+property-oriented tests where suitable, and fault injection. A second playbook
+cannot share paper or live capital merely because it works alone; the combined
+system must pass these interaction tests and stay inside a documented
+complexity budget.
+
 ## Research budget and sequencing discipline
 
 - Keep at most one outcome-bearing challenger active per playbook family.
@@ -221,6 +234,8 @@ The highest-value additions are ordered as follows:
    sequential evidence is implemented before any recurring forward edge review.
 7. `MI-19` frequency governance accompanies blind feasibility and every later
    stage so neither dormancy nor spam is discovered only after promotion.
+8. `MI-20` interaction safety is mandatory before independently tested
+   playbooks share paper or live portfolio state.
 
 ## Anti-cosmetic decision rule
 
@@ -237,14 +252,17 @@ independent confirmations.
 ## Execution order from the current checkpoint
 
 1. Complete EXP-0038 ten-symbol outcome-blind trade-plan feasibility.
-2. Freeze the outcome protocol, costs, conflict ordering, and acceptance rule.
-3. Run entry-route and payoff arms on development time only for implementation
+2. Complete the roadmap-wide risk audit in `RISK_REGISTER.md` without opening
+   EXP-0038 outcomes or retuning its frozen definitions.
+3. Freeze the outcome protocol, costs, latency/friction margin, conflict
+   ordering, and acceptance rule.
+4. Run entry-route and payoff arms on development time only for implementation
    verification; do not promote from it.
-4. Evaluate one frozen candidate on chronological time OOS and the held-out
+5. Evaluate one frozen candidate on chronological time OOS and the held-out
    symbols with embargo where horizons overlap.
-5. Reject, revise through a newly registered hypothesis, or nominate exactly
+6. Reject, revise through a newly registered hypothesis, or nominate exactly
    one challenger for isolated forward shadow.
-6. Require operational quality, at least 50 closed forward trades for the first
+7. Require operational quality, at least 50 closed forward trades for the first
    edge review, stronger multi-regime evidence before capital scaling, demo
    venue reconciliation, and explicit user approval before any live authority.
 

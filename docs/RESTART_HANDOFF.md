@@ -221,6 +221,11 @@ process tree and log before acting. Do not start a duplicate collector.
   regime fragility, portfolio concentration, execution realism, operational
   failure, governance, and human-intervention risk. This audit must not use
   outcomes to retune EXP-0038 definitions.
+- The initial audit inventory now also preserves four explicit concerns:
+  irreducible novel-regime/model risk, a break-even live-friction margin,
+  outcome-blind design bias, and multi-playbook interaction/state-space risk.
+  `MI-20` makes deterministic interaction safety mandatory before separate
+  playbooks may share paper or live portfolio state.
 - **Parallel invariant:** the existing HTF shadow collector continues unchanged;
   EXP-0038 has no strategy, risk, portfolio, execution, Telegram, or order
   authority.
