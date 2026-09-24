@@ -374,3 +374,13 @@ ordering defects, malformed OHLCV rows, or availability-time violations. Six
 development and four held-out symbols were assigned before outcome access.
 The next step is multi-symbol blind event/funnel annotation; outcome replay and
 entry-route ablation remain closed.
+
+EXP-0038 multi-symbol blind annotation is complete. Across the fixed cohort it
+found 2,643 single-sided raid opportunities and at least one entry fact in
+2,509 (94.93%). Development and held-out incidence were 94.55% and 95.49%,
+respectively, confirming that definition saturation is not BTC-specific. The
+route and location counts overlap and cannot be stacked as confidence. Quality
+labels remain descriptive, no clock was selected, and no outcome was accessed.
+Before route ablation, the remaining daily-bias, structural invalidation,
+target-room, expiry, and missed-entry semantics require a blind feasibility
+contract.

@@ -1,0 +1,2430 @@
+{
+  "authority": "OFFLINE_OBSERVATION_ONLY",
+  "cohort_id": "exp0038-usdm-minute-cohort-v1",
+  "composite_score_computed": false,
+  "experiment_id": "EXP-0038",
+  "forward_shadow_changed": false,
+  "hard_gate_applied": false,
+  "held_out_usage": "BLIND_OBSERVABILITY_ONLY_NO_OUTCOMES_NO_THRESHOLD_CHANGES",
+  "input_hashes": {
+    "cohort_contract_sha256": "c85d1042ea007107d500985a991bbc2b47dc37500c08e96fa305d66301ec6fd8",
+    "cohort_manifest_sha256": "550eb11ba6ffd0bb59ad67f7f3c38bdaaf2c5ae431b00b380ed5eb2456c5cf42",
+    "definitions_sha256": "97d6fda80414ab42489e7f1424b21fa3df88f2e5e21b29f44ae2ba9a050fbb95",
+    "entry_semantics_sha256": "db63584d3efebb412f3fc22081105cd8289ec49e82e0975deb4c2e92cdce0a2c",
+    "quality_contract_sha256": "8049a89ae0c43264dc38fbf487f5dfcc7778464758ee3c8b566dbc4f8c9e57b1"
+  },
+  "outcomes_computed": false,
+  "partitions": {
+    "ALL": {
+      "base_opportunities": 2643,
+      "entry_fact_rate": "0.9493",
+      "entry_funnel_counts": {
+        "any_entry_fact": 2509,
+        "choch_1m_legacy": 2487,
+        "choch_5m": 2065,
+        "no_entry_fact": 134,
+        "opportunities_with_both_location_families": 2334,
+        "opportunities_with_fvg_touch": 2528,
+        "opportunities_with_order_block_touch": 2361,
+        "wick_rejection_15m": 1057,
+        "wick_rejection_5m": 2091
+      },
+      "excluded_dates": {
+        "DUAL_RAID_AMBIGUOUS": 685,
+        "INCOMPLETE_SESSION": 20,
+        "NO_RAID": 312
+      },
+      "quality_strata": {
+        "CAUSAL_FVG_V1:15m": {
+          "displacement_bands": {
+            "ELEVATED": 543,
+            "LOW": 609,
+            "TYPICAL": 854
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 1,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 66,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 1939
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 6,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 91,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 1909
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 315,
+            "GT_4H_LE_12H": 77,
+            "LE_4H": 1614
+          },
+          "opportunities_with_first_touch": 2006,
+          "prior_liquidity": {
+            "ABSENT": 667,
+            "PRESENT": 1339
+          }
+        },
+        "CAUSAL_FVG_V1:5m": {
+          "displacement_bands": {
+            "ELEVATED": 607,
+            "LOW": 759,
+            "TYPICAL": 1144
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 2,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 319,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 2189
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 2,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 318,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 2190
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 374,
+            "GT_4H_LE_12H": 95,
+            "LE_4H": 2041
+          },
+          "opportunities_with_first_touch": 2510,
+          "prior_liquidity": {
+            "ABSENT": 1021,
+            "PRESENT": 1489
+          }
+        },
+        "STRUCTURE_BREAK_ORDER_BLOCK_V1:15m": {
+          "displacement_bands": {
+            "ELEVATED": 464,
+            "LOW": 505,
+            "TYPICAL": 567
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 4,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 8,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 1524
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 8,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 27,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 1501
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 363,
+            "GT_4H_LE_12H": 99,
+            "LE_4H": 1074
+          },
+          "opportunities_with_first_touch": 1536,
+          "prior_liquidity": {
+            "ABSENT": 573,
+            "PRESENT": 963
+          }
+        },
+        "STRUCTURE_BREAK_ORDER_BLOCK_V1:5m": {
+          "displacement_bands": {
+            "ELEVATED": 557,
+            "LOW": 796,
+            "TYPICAL": 976
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 1,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 94,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 2234
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 6,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 160,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 2163
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 408,
+            "GT_4H_LE_12H": 125,
+            "LE_4H": 1796
+          },
+          "opportunities_with_first_touch": 2329,
+          "prior_liquidity": {
+            "ABSENT": 1124,
+            "PRESENT": 1205
+          }
+        }
+      },
+      "raid_day_classes": {
+        "DUAL": 685,
+        "HIGH_ONLY": 1250,
+        "LOW_ONLY": 1393,
+        "NO_RAID": 312
+      },
+      "symbol_count": 10,
+      "symbols": [
+        "BTCUSDT",
+        "ETHUSDT",
+        "BNBUSDT",
+        "SOLUSDT",
+        "XRPUSDT",
+        "ADAUSDT",
+        "DOGEUSDT",
+        "LINKUSDT",
+        "AVAXUSDT",
+        "LTCUSDT"
+      ]
+    },
+    "DEVELOPMENT": {
+      "base_opportunities": 1578,
+      "entry_fact_rate": "0.9455",
+      "entry_funnel_counts": {
+        "any_entry_fact": 1492,
+        "choch_1m_legacy": 1479,
+        "choch_5m": 1208,
+        "no_entry_fact": 86,
+        "opportunities_with_both_location_families": 1389,
+        "opportunities_with_fvg_touch": 1508,
+        "opportunities_with_order_block_touch": 1410,
+        "wick_rejection_15m": 612,
+        "wick_rejection_5m": 1230
+      },
+      "excluded_dates": {
+        "DUAL_RAID_AMBIGUOUS": 421,
+        "INCOMPLETE_SESSION": 12,
+        "NO_RAID": 185
+      },
+      "quality_strata": {
+        "CAUSAL_FVG_V1:15m": {
+          "displacement_bands": {
+            "ELEVATED": 312,
+            "LOW": 368,
+            "TYPICAL": 491
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 1,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 37,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 1133
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 5,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 52,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 1114
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 185,
+            "GT_4H_LE_12H": 45,
+            "LE_4H": 941
+          },
+          "opportunities_with_first_touch": 1171,
+          "prior_liquidity": {
+            "ABSENT": 419,
+            "PRESENT": 752
+          }
+        },
+        "CAUSAL_FVG_V1:5m": {
+          "displacement_bands": {
+            "ELEVATED": 352,
+            "LOW": 467,
+            "TYPICAL": 680
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 1,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 181,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 1317
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 1,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 177,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 1321
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 222,
+            "GT_4H_LE_12H": 55,
+            "LE_4H": 1222
+          },
+          "opportunities_with_first_touch": 1499,
+          "prior_liquidity": {
+            "ABSENT": 599,
+            "PRESENT": 900
+          }
+        },
+        "STRUCTURE_BREAK_ORDER_BLOCK_V1:15m": {
+          "displacement_bands": {
+            "ELEVATED": 266,
+            "LOW": 316,
+            "TYPICAL": 322
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 2,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 5,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 897
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 4,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 17,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 883
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 206,
+            "GT_4H_LE_12H": 62,
+            "LE_4H": 636
+          },
+          "opportunities_with_first_touch": 904,
+          "prior_liquidity": {
+            "ABSENT": 351,
+            "PRESENT": 553
+          }
+        },
+        "STRUCTURE_BREAK_ORDER_BLOCK_V1:5m": {
+          "displacement_bands": {
+            "ELEVATED": 330,
+            "LOW": 484,
+            "TYPICAL": 575
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 1,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 59,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 1329
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 1,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 104,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 1284
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 237,
+            "GT_4H_LE_12H": 72,
+            "LE_4H": 1080
+          },
+          "opportunities_with_first_touch": 1389,
+          "prior_liquidity": {
+            "ABSENT": 689,
+            "PRESENT": 700
+          }
+        }
+      },
+      "raid_day_classes": {
+        "DUAL": 421,
+        "HIGH_ONLY": 760,
+        "LOW_ONLY": 818,
+        "NO_RAID": 185
+      },
+      "symbol_count": 6,
+      "symbols": [
+        "BTCUSDT",
+        "ETHUSDT",
+        "BNBUSDT",
+        "SOLUSDT",
+        "XRPUSDT",
+        "ADAUSDT"
+      ]
+    },
+    "HELD_OUT": {
+      "base_opportunities": 1065,
+      "entry_fact_rate": "0.9549",
+      "entry_funnel_counts": {
+        "any_entry_fact": 1017,
+        "choch_1m_legacy": 1008,
+        "choch_5m": 857,
+        "no_entry_fact": 48,
+        "opportunities_with_both_location_families": 945,
+        "opportunities_with_fvg_touch": 1020,
+        "opportunities_with_order_block_touch": 951,
+        "wick_rejection_15m": 445,
+        "wick_rejection_5m": 861
+      },
+      "excluded_dates": {
+        "DUAL_RAID_AMBIGUOUS": 264,
+        "INCOMPLETE_SESSION": 8,
+        "NO_RAID": 127
+      },
+      "quality_strata": {
+        "CAUSAL_FVG_V1:15m": {
+          "displacement_bands": {
+            "ELEVATED": 231,
+            "LOW": 241,
+            "TYPICAL": 363
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 29,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 806
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 1,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 39,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 795
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 130,
+            "GT_4H_LE_12H": 32,
+            "LE_4H": 673
+          },
+          "opportunities_with_first_touch": 835,
+          "prior_liquidity": {
+            "ABSENT": 248,
+            "PRESENT": 587
+          }
+        },
+        "CAUSAL_FVG_V1:5m": {
+          "displacement_bands": {
+            "ELEVATED": 255,
+            "LOW": 292,
+            "TYPICAL": 464
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 1,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 138,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 872
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 1,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 141,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 869
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 152,
+            "GT_4H_LE_12H": 40,
+            "LE_4H": 819
+          },
+          "opportunities_with_first_touch": 1011,
+          "prior_liquidity": {
+            "ABSENT": 422,
+            "PRESENT": 589
+          }
+        },
+        "STRUCTURE_BREAK_ORDER_BLOCK_V1:15m": {
+          "displacement_bands": {
+            "ELEVATED": 198,
+            "LOW": 189,
+            "TYPICAL": 245
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 2,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 3,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 627
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 4,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 10,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 618
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 157,
+            "GT_4H_LE_12H": 37,
+            "LE_4H": 438
+          },
+          "opportunities_with_first_touch": 632,
+          "prior_liquidity": {
+            "ABSENT": 222,
+            "PRESENT": 410
+          }
+        },
+        "STRUCTURE_BREAK_ORDER_BLOCK_V1:5m": {
+          "displacement_bands": {
+            "ELEVATED": 227,
+            "LOW": 312,
+            "TYPICAL": 401
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 35,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 905
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 5,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 56,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 879
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 171,
+            "GT_4H_LE_12H": 53,
+            "LE_4H": 716
+          },
+          "opportunities_with_first_touch": 940,
+          "prior_liquidity": {
+            "ABSENT": 435,
+            "PRESENT": 505
+          }
+        }
+      },
+      "raid_day_classes": {
+        "DUAL": 264,
+        "HIGH_ONLY": 490,
+        "LOW_ONLY": 575,
+        "NO_RAID": 127
+      },
+      "symbol_count": 4,
+      "symbols": [
+        "DOGEUSDT",
+        "LINKUSDT",
+        "AVAXUSDT",
+        "LTCUSDT"
+      ]
+    }
+  },
+  "per_symbol": {
+    "ADAUSDT": {
+      "base_opportunities": 272,
+      "complete_asia_ranges": 364,
+      "dataset_rows": 525600,
+      "dataset_sha256": "cb323d6b7de10b7553c8073480cf29797cbac9472bc267dc1de4c108a6ba6599",
+      "entry_fact_rate": "0.9522",
+      "entry_funnel_counts": {
+        "any_entry_fact": 259,
+        "choch_1m_legacy": 256,
+        "choch_5m": 204,
+        "no_entry_fact": 13,
+        "opportunities_with_both_location_families": 240,
+        "opportunities_with_fvg_touch": 262,
+        "opportunities_with_order_block_touch": 243,
+        "wick_rejection_15m": 86,
+        "wick_rejection_5m": 201
+      },
+      "excluded_dates": {
+        "DUAL_RAID_AMBIGUOUS": 64,
+        "INCOMPLETE_SESSION": 2,
+        "NO_RAID": 28
+      },
+      "location_family_attribution": {
+        "CHOCH_1M_LEGACY": {
+          "CAUSAL_FVG_V1": 219,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 132
+        },
+        "CHOCH_5M": {
+          "CAUSAL_FVG_V1": 191,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 87
+        },
+        "WICK_REJECTION_15M": {
+          "CAUSAL_FVG_V1": 64,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 34
+        },
+        "WICK_REJECTION_5M": {
+          "CAUSAL_FVG_V1": 176,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 117
+        }
+      },
+      "london_interpretations": [
+        {
+          "asia_raid_available_by_range_close": 121,
+          "complete_ranges": 365,
+          "interpretation_id": "LONDON_OPEN_HOUR_V1",
+          "median_wick_width_bps": "90.8465",
+          "selected": false
+        },
+        {
+          "asia_raid_available_by_range_close": 158,
+          "complete_ranges": 365,
+          "interpretation_id": "TURKEY_1100_1200_V1",
+          "median_wick_width_bps": "90.9183",
+          "selected": false
+        }
+      ],
+      "partition": "DEVELOPMENT",
+      "quality_strata": {
+        "CAUSAL_FVG_V1:15m": {
+          "displacement_bands": {
+            "ELEVATED": 50,
+            "LOW": 52,
+            "TYPICAL": 82
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 3,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 181
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 10,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 174
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 27,
+            "GT_4H_LE_12H": 9,
+            "LE_4H": 148
+          },
+          "opportunities_with_first_touch": 184,
+          "prior_liquidity": {
+            "ABSENT": 77,
+            "PRESENT": 107
+          }
+        },
+        "CAUSAL_FVG_V1:5m": {
+          "displacement_bands": {
+            "ELEVATED": 66,
+            "LOW": 84,
+            "TYPICAL": 112
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 29,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 233
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 26,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 236
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 39,
+            "GT_4H_LE_12H": 5,
+            "LE_4H": 218
+          },
+          "opportunities_with_first_touch": 262,
+          "prior_liquidity": {
+            "ABSENT": 108,
+            "PRESENT": 154
+          }
+        },
+        "STRUCTURE_BREAK_ORDER_BLOCK_V1:15m": {
+          "displacement_bands": {
+            "ELEVATED": 44,
+            "LOW": 55,
+            "TYPICAL": 50
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 149
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 3,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 146
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 42,
+            "GT_4H_LE_12H": 11,
+            "LE_4H": 96
+          },
+          "opportunities_with_first_touch": 149,
+          "prior_liquidity": {
+            "ABSENT": 69,
+            "PRESENT": 80
+          }
+        },
+        "STRUCTURE_BREAK_ORDER_BLOCK_V1:5m": {
+          "displacement_bands": {
+            "ELEVATED": 60,
+            "LOW": 81,
+            "TYPICAL": 94
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 9,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 226
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 1,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 8,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 226
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 46,
+            "GT_4H_LE_12H": 11,
+            "LE_4H": 178
+          },
+          "opportunities_with_first_touch": 235,
+          "prior_liquidity": {
+            "ABSENT": 122,
+            "PRESENT": 113
+          }
+        }
+      },
+      "raid_day_classes": {
+        "DUAL": 64,
+        "HIGH_ONLY": 125,
+        "LOW_ONLY": 147,
+        "NO_RAID": 28
+      },
+      "raw_observability": {
+        "15m": {
+          "closed_bars": 35039,
+          "fvg_locations": 5997,
+          "mss_events": 1403,
+          "order_block_locations": 6416
+        },
+        "1m": {
+          "closed_bars": 525600,
+          "mss_events": 15049
+        },
+        "5m": {
+          "closed_bars": 105119,
+          "fvg_locations": 18033,
+          "mss_events": 3885,
+          "order_block_locations": 18037
+        }
+      }
+    },
+    "AVAXUSDT": {
+      "base_opportunities": 248,
+      "complete_asia_ranges": 364,
+      "dataset_rows": 525600,
+      "dataset_sha256": "eb1073190f12916b694f91811781e6b3a445dd8b18b7ce034f75d1b2a23b4c0d",
+      "entry_fact_rate": "0.9516",
+      "entry_funnel_counts": {
+        "any_entry_fact": 236,
+        "choch_1m_legacy": 233,
+        "choch_5m": 199,
+        "no_entry_fact": 12,
+        "opportunities_with_both_location_families": 223,
+        "opportunities_with_fvg_touch": 240,
+        "opportunities_with_order_block_touch": 223,
+        "wick_rejection_15m": 111,
+        "wick_rejection_5m": 199
+      },
+      "excluded_dates": {
+        "DUAL_RAID_AMBIGUOUS": 75,
+        "INCOMPLETE_SESSION": 2,
+        "NO_RAID": 41
+      },
+      "location_family_attribution": {
+        "CHOCH_1M_LEGACY": {
+          "CAUSAL_FVG_V1": 204,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 99
+        },
+        "CHOCH_5M": {
+          "CAUSAL_FVG_V1": 188,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 83
+        },
+        "WICK_REJECTION_15M": {
+          "CAUSAL_FVG_V1": 86,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 57
+        },
+        "WICK_REJECTION_5M": {
+          "CAUSAL_FVG_V1": 182,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 130
+        }
+      },
+      "london_interpretations": [
+        {
+          "asia_raid_available_by_range_close": 126,
+          "complete_ranges": 365,
+          "interpretation_id": "LONDON_OPEN_HOUR_V1",
+          "median_wick_width_bps": "80.9104",
+          "selected": false
+        },
+        {
+          "asia_raid_available_by_range_close": 160,
+          "complete_ranges": 365,
+          "interpretation_id": "TURKEY_1100_1200_V1",
+          "median_wick_width_bps": "81.8138",
+          "selected": false
+        }
+      ],
+      "partition": "HELD_OUT",
+      "quality_strata": {
+        "CAUSAL_FVG_V1:15m": {
+          "displacement_bands": {
+            "ELEVATED": 62,
+            "LOW": 59,
+            "TYPICAL": 73
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 8,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 186
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 12,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 182
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 27,
+            "GT_4H_LE_12H": 12,
+            "LE_4H": 155
+          },
+          "opportunities_with_first_touch": 194,
+          "prior_liquidity": {
+            "ABSENT": 64,
+            "PRESENT": 130
+          }
+        },
+        "CAUSAL_FVG_V1:5m": {
+          "displacement_bands": {
+            "ELEVATED": 67,
+            "LOW": 71,
+            "TYPICAL": 101
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 33,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 206
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 33,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 206
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 39,
+            "GT_4H_LE_12H": 15,
+            "LE_4H": 185
+          },
+          "opportunities_with_first_touch": 239,
+          "prior_liquidity": {
+            "ABSENT": 105,
+            "PRESENT": 134
+          }
+        },
+        "STRUCTURE_BREAK_ORDER_BLOCK_V1:15m": {
+          "displacement_bands": {
+            "ELEVATED": 41,
+            "LOW": 53,
+            "TYPICAL": 53
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 2,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 145
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 6,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 141
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 29,
+            "GT_4H_LE_12H": 11,
+            "LE_4H": 107
+          },
+          "opportunities_with_first_touch": 147,
+          "prior_liquidity": {
+            "ABSENT": 51,
+            "PRESENT": 96
+          }
+        },
+        "STRUCTURE_BREAK_ORDER_BLOCK_V1:5m": {
+          "displacement_bands": {
+            "ELEVATED": 59,
+            "LOW": 72,
+            "TYPICAL": 89
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 9,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 211
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 3,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 16,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 201
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 36,
+            "GT_4H_LE_12H": 11,
+            "LE_4H": 173
+          },
+          "opportunities_with_first_touch": 220,
+          "prior_liquidity": {
+            "ABSENT": 105,
+            "PRESENT": 115
+          }
+        }
+      },
+      "raid_day_classes": {
+        "DUAL": 75,
+        "HIGH_ONLY": 110,
+        "LOW_ONLY": 138,
+        "NO_RAID": 41
+      },
+      "raw_observability": {
+        "15m": {
+          "closed_bars": 35039,
+          "fvg_locations": 7214,
+          "mss_events": 1559,
+          "order_block_locations": 6966
+        },
+        "1m": {
+          "closed_bars": 525600,
+          "mss_events": 21162
+        },
+        "5m": {
+          "closed_bars": 105119,
+          "fvg_locations": 22959,
+          "mss_events": 4561,
+          "order_block_locations": 20787
+        }
+      }
+    },
+    "BNBUSDT": {
+      "base_opportunities": 256,
+      "complete_asia_ranges": 364,
+      "dataset_rows": 525600,
+      "dataset_sha256": "d1657da35fee908e41ddafcdf7218c5efb05bdbf0ba335b281df313454989561",
+      "entry_fact_rate": "0.9375",
+      "entry_funnel_counts": {
+        "any_entry_fact": 240,
+        "choch_1m_legacy": 236,
+        "choch_5m": 194,
+        "no_entry_fact": 16,
+        "opportunities_with_both_location_families": 222,
+        "opportunities_with_fvg_touch": 241,
+        "opportunities_with_order_block_touch": 227,
+        "wick_rejection_15m": 92,
+        "wick_rejection_5m": 204
+      },
+      "excluded_dates": {
+        "DUAL_RAID_AMBIGUOUS": 72,
+        "INCOMPLETE_SESSION": 2,
+        "NO_RAID": 36
+      },
+      "location_family_attribution": {
+        "CHOCH_1M_LEGACY": {
+          "CAUSAL_FVG_V1": 205,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 106
+        },
+        "CHOCH_5M": {
+          "CAUSAL_FVG_V1": 188,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 71
+        },
+        "WICK_REJECTION_15M": {
+          "CAUSAL_FVG_V1": 78,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 34
+        },
+        "WICK_REJECTION_5M": {
+          "CAUSAL_FVG_V1": 188,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 133
+        }
+      },
+      "london_interpretations": [
+        {
+          "asia_raid_available_by_range_close": 118,
+          "complete_ranges": 365,
+          "interpretation_id": "LONDON_OPEN_HOUR_V1",
+          "median_wick_width_bps": "51.0471",
+          "selected": false
+        },
+        {
+          "asia_raid_available_by_range_close": 148,
+          "complete_ranges": 365,
+          "interpretation_id": "TURKEY_1100_1200_V1",
+          "median_wick_width_bps": "54.2441",
+          "selected": false
+        }
+      ],
+      "partition": "DEVELOPMENT",
+      "quality_strata": {
+        "CAUSAL_FVG_V1:15m": {
+          "displacement_bands": {
+            "ELEVATED": 41,
+            "LOW": 63,
+            "TYPICAL": 86
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 1,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 3,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 186
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 2,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 4,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 184
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 37,
+            "GT_4H_LE_12H": 6,
+            "LE_4H": 147
+          },
+          "opportunities_with_first_touch": 190,
+          "prior_liquidity": {
+            "ABSENT": 73,
+            "PRESENT": 117
+          }
+        },
+        "CAUSAL_FVG_V1:5m": {
+          "displacement_bands": {
+            "ELEVATED": 46,
+            "LOW": 75,
+            "TYPICAL": 119
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 31,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 209
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 1,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 36,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 203
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 39,
+            "GT_4H_LE_12H": 6,
+            "LE_4H": 195
+          },
+          "opportunities_with_first_touch": 240,
+          "prior_liquidity": {
+            "ABSENT": 111,
+            "PRESENT": 129
+          }
+        },
+        "STRUCTURE_BREAK_ORDER_BLOCK_V1:15m": {
+          "displacement_bands": {
+            "ELEVATED": 44,
+            "LOW": 47,
+            "TYPICAL": 50
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 1,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 140
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 2,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 3,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 136
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 36,
+            "GT_4H_LE_12H": 5,
+            "LE_4H": 100
+          },
+          "opportunities_with_first_touch": 141,
+          "prior_liquidity": {
+            "ABSENT": 51,
+            "PRESENT": 90
+          }
+        },
+        "STRUCTURE_BREAK_ORDER_BLOCK_V1:5m": {
+          "displacement_bands": {
+            "ELEVATED": 52,
+            "LOW": 73,
+            "TYPICAL": 97
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 8,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 214
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 22,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 200
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 33,
+            "GT_4H_LE_12H": 8,
+            "LE_4H": 181
+          },
+          "opportunities_with_first_touch": 222,
+          "prior_liquidity": {
+            "ABSENT": 120,
+            "PRESENT": 102
+          }
+        }
+      },
+      "raid_day_classes": {
+        "DUAL": 72,
+        "HIGH_ONLY": 122,
+        "LOW_ONLY": 134,
+        "NO_RAID": 36
+      },
+      "raw_observability": {
+        "15m": {
+          "closed_bars": 35039,
+          "fvg_locations": 7772,
+          "mss_events": 1665,
+          "order_block_locations": 7403
+        },
+        "1m": {
+          "closed_bars": 525600,
+          "mss_events": 23911
+        },
+        "5m": {
+          "closed_bars": 105119,
+          "fvg_locations": 26070,
+          "mss_events": 4995,
+          "order_block_locations": 22466
+        }
+      }
+    },
+    "BTCUSDT": {
+      "base_opportunities": 261,
+      "complete_asia_ranges": 364,
+      "dataset_rows": 525600,
+      "dataset_sha256": "bce0c40061f2e71134e4e7f523ef7cba0ab74359bb3c3f243e1b95b1a03d6a68",
+      "entry_fact_rate": "0.9617",
+      "entry_funnel_counts": {
+        "any_entry_fact": 251,
+        "choch_1m_legacy": 247,
+        "choch_5m": 206,
+        "no_entry_fact": 10,
+        "opportunities_with_both_location_families": 239,
+        "opportunities_with_fvg_touch": 254,
+        "opportunities_with_order_block_touch": 242,
+        "wick_rejection_15m": 110,
+        "wick_rejection_5m": 214
+      },
+      "excluded_dates": {
+        "DUAL_RAID_AMBIGUOUS": 74,
+        "INCOMPLETE_SESSION": 2,
+        "NO_RAID": 29
+      },
+      "location_family_attribution": {
+        "CHOCH_1M_LEGACY": {
+          "CAUSAL_FVG_V1": 211,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 128
+        },
+        "CHOCH_5M": {
+          "CAUSAL_FVG_V1": 196,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 106
+        },
+        "WICK_REJECTION_15M": {
+          "CAUSAL_FVG_V1": 83,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 54
+        },
+        "WICK_REJECTION_5M": {
+          "CAUSAL_FVG_V1": 188,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 140
+        }
+      },
+      "london_interpretations": [
+        {
+          "asia_raid_available_by_range_close": 104,
+          "complete_ranges": 365,
+          "interpretation_id": "LONDON_OPEN_HOUR_V1",
+          "median_wick_width_bps": "45.4814",
+          "selected": false
+        },
+        {
+          "asia_raid_available_by_range_close": 140,
+          "complete_ranges": 365,
+          "interpretation_id": "TURKEY_1100_1200_V1",
+          "median_wick_width_bps": "48.2032",
+          "selected": false
+        }
+      ],
+      "partition": "DEVELOPMENT",
+      "quality_strata": {
+        "CAUSAL_FVG_V1:15m": {
+          "displacement_bands": {
+            "ELEVATED": 58,
+            "LOW": 63,
+            "TYPICAL": 80
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 7,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 194
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 2,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 11,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 188
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 29,
+            "GT_4H_LE_12H": 6,
+            "LE_4H": 166
+          },
+          "opportunities_with_first_touch": 201,
+          "prior_liquidity": {
+            "ABSENT": 68,
+            "PRESENT": 133
+          }
+        },
+        "CAUSAL_FVG_V1:5m": {
+          "displacement_bands": {
+            "ELEVATED": 72,
+            "LOW": 81,
+            "TYPICAL": 99
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 29,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 223
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 36,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 216
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 35,
+            "GT_4H_LE_12H": 3,
+            "LE_4H": 214
+          },
+          "opportunities_with_first_touch": 252,
+          "prior_liquidity": {
+            "ABSENT": 88,
+            "PRESENT": 164
+          }
+        },
+        "STRUCTURE_BREAK_ORDER_BLOCK_V1:15m": {
+          "displacement_bands": {
+            "ELEVATED": 50,
+            "LOW": 45,
+            "TYPICAL": 61
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 1,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 155
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 2,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 154
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 34,
+            "GT_4H_LE_12H": 14,
+            "LE_4H": 108
+          },
+          "opportunities_with_first_touch": 156,
+          "prior_liquidity": {
+            "ABSENT": 62,
+            "PRESENT": 94
+          }
+        },
+        "STRUCTURE_BREAK_ORDER_BLOCK_V1:5m": {
+          "displacement_bands": {
+            "ELEVATED": 54,
+            "LOW": 78,
+            "TYPICAL": 105
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 8,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 229
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 20,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 217
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 43,
+            "GT_4H_LE_12H": 11,
+            "LE_4H": 183
+          },
+          "opportunities_with_first_touch": 237,
+          "prior_liquidity": {
+            "ABSENT": 108,
+            "PRESENT": 129
+          }
+        }
+      },
+      "raid_day_classes": {
+        "DUAL": 74,
+        "HIGH_ONLY": 129,
+        "LOW_ONLY": 132,
+        "NO_RAID": 29
+      },
+      "raw_observability": {
+        "15m": {
+          "closed_bars": 35039,
+          "fvg_locations": 7372,
+          "mss_events": 1715,
+          "order_block_locations": 7274
+        },
+        "1m": {
+          "closed_bars": 525600,
+          "mss_events": 24474
+        },
+        "5m": {
+          "closed_bars": 105119,
+          "fvg_locations": 25906,
+          "mss_events": 5049,
+          "order_block_locations": 22068
+        }
+      }
+    },
+    "DOGEUSDT": {
+      "base_opportunities": 265,
+      "complete_asia_ranges": 364,
+      "dataset_rows": 525600,
+      "dataset_sha256": "7ef0e43e4b814c6ed1ed237c6990d9917972b37ba6e0c82574ed22a04502c3e7",
+      "entry_fact_rate": "0.9396",
+      "entry_funnel_counts": {
+        "any_entry_fact": 249,
+        "choch_1m_legacy": 246,
+        "choch_5m": 209,
+        "no_entry_fact": 16,
+        "opportunities_with_both_location_families": 233,
+        "opportunities_with_fvg_touch": 247,
+        "opportunities_with_order_block_touch": 236,
+        "wick_rejection_15m": 102,
+        "wick_rejection_5m": 210
+      },
+      "excluded_dates": {
+        "DUAL_RAID_AMBIGUOUS": 68,
+        "INCOMPLETE_SESSION": 2,
+        "NO_RAID": 31
+      },
+      "location_family_attribution": {
+        "CHOCH_1M_LEGACY": {
+          "CAUSAL_FVG_V1": 220,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 114
+        },
+        "CHOCH_5M": {
+          "CAUSAL_FVG_V1": 202,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 96
+        },
+        "WICK_REJECTION_15M": {
+          "CAUSAL_FVG_V1": 81,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 43
+        },
+        "WICK_REJECTION_5M": {
+          "CAUSAL_FVG_V1": 186,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 134
+        }
+      },
+      "london_interpretations": [
+        {
+          "asia_raid_available_by_range_close": 113,
+          "complete_ranges": 365,
+          "interpretation_id": "LONDON_OPEN_HOUR_V1",
+          "median_wick_width_bps": "75.3167",
+          "selected": false
+        },
+        {
+          "asia_raid_available_by_range_close": 152,
+          "complete_ranges": 365,
+          "interpretation_id": "TURKEY_1100_1200_V1",
+          "median_wick_width_bps": "75.0041",
+          "selected": false
+        }
+      ],
+      "partition": "HELD_OUT",
+      "quality_strata": {
+        "CAUSAL_FVG_V1:15m": {
+          "displacement_bands": {
+            "ELEVATED": 60,
+            "LOW": 64,
+            "TYPICAL": 79
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 7,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 196
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 1,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 8,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 194
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 33,
+            "GT_4H_LE_12H": 7,
+            "LE_4H": 163
+          },
+          "opportunities_with_first_touch": 203,
+          "prior_liquidity": {
+            "ABSENT": 49,
+            "PRESENT": 154
+          }
+        },
+        "CAUSAL_FVG_V1:5m": {
+          "displacement_bands": {
+            "ELEVATED": 61,
+            "LOW": 67,
+            "TYPICAL": 116
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 37,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 207
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 1,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 39,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 204
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 37,
+            "GT_4H_LE_12H": 10,
+            "LE_4H": 197
+          },
+          "opportunities_with_first_touch": 244,
+          "prior_liquidity": {
+            "ABSENT": 97,
+            "PRESENT": 147
+          }
+        },
+        "STRUCTURE_BREAK_ORDER_BLOCK_V1:15m": {
+          "displacement_bands": {
+            "ELEVATED": 58,
+            "LOW": 46,
+            "TYPICAL": 50
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 154
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 2,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 152
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 45,
+            "GT_4H_LE_12H": 8,
+            "LE_4H": 101
+          },
+          "opportunities_with_first_touch": 154,
+          "prior_liquidity": {
+            "ABSENT": 47,
+            "PRESENT": 107
+          }
+        },
+        "STRUCTURE_BREAK_ORDER_BLOCK_V1:5m": {
+          "displacement_bands": {
+            "ELEVATED": 52,
+            "LOW": 78,
+            "TYPICAL": 103
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 8,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 225
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 13,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 220
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 39,
+            "GT_4H_LE_12H": 14,
+            "LE_4H": 180
+          },
+          "opportunities_with_first_touch": 233,
+          "prior_liquidity": {
+            "ABSENT": 103,
+            "PRESENT": 130
+          }
+        }
+      },
+      "raid_day_classes": {
+        "DUAL": 68,
+        "HIGH_ONLY": 115,
+        "LOW_ONLY": 150,
+        "NO_RAID": 31
+      },
+      "raw_observability": {
+        "15m": {
+          "closed_bars": 35039,
+          "fvg_locations": 6689,
+          "mss_events": 1543,
+          "order_block_locations": 6767
+        },
+        "1m": {
+          "closed_bars": 525600,
+          "mss_events": 21336
+        },
+        "5m": {
+          "closed_bars": 105119,
+          "fvg_locations": 22242,
+          "mss_events": 4659,
+          "order_block_locations": 20343
+        }
+      }
+    },
+    "ETHUSDT": {
+      "base_opportunities": 271,
+      "complete_asia_ranges": 364,
+      "dataset_rows": 525600,
+      "dataset_sha256": "16420b7ccea15a4c62619a3623bdeb97520f08410be57e28cc4ad56c8ddf7b08",
+      "entry_fact_rate": "0.9557",
+      "entry_funnel_counts": {
+        "any_entry_fact": 259,
+        "choch_1m_legacy": 258,
+        "choch_5m": 198,
+        "no_entry_fact": 12,
+        "opportunities_with_both_location_families": 239,
+        "opportunities_with_fvg_touch": 257,
+        "opportunities_with_order_block_touch": 244,
+        "wick_rejection_15m": 116,
+        "wick_rejection_5m": 210
+      },
+      "excluded_dates": {
+        "DUAL_RAID_AMBIGUOUS": 64,
+        "INCOMPLETE_SESSION": 2,
+        "NO_RAID": 29
+      },
+      "location_family_attribution": {
+        "CHOCH_1M_LEGACY": {
+          "CAUSAL_FVG_V1": 226,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 134
+        },
+        "CHOCH_5M": {
+          "CAUSAL_FVG_V1": 188,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 93
+        },
+        "WICK_REJECTION_15M": {
+          "CAUSAL_FVG_V1": 96,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 56
+        },
+        "WICK_REJECTION_5M": {
+          "CAUSAL_FVG_V1": 189,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 148
+        }
+      },
+      "london_interpretations": [
+        {
+          "asia_raid_available_by_range_close": 96,
+          "complete_ranges": 365,
+          "interpretation_id": "LONDON_OPEN_HOUR_V1",
+          "median_wick_width_bps": "62.2444",
+          "selected": false
+        },
+        {
+          "asia_raid_available_by_range_close": 139,
+          "complete_ranges": 365,
+          "interpretation_id": "TURKEY_1100_1200_V1",
+          "median_wick_width_bps": "66.7617",
+          "selected": false
+        }
+      ],
+      "partition": "DEVELOPMENT",
+      "quality_strata": {
+        "CAUSAL_FVG_V1:15m": {
+          "displacement_bands": {
+            "ELEVATED": 53,
+            "LOW": 70,
+            "TYPICAL": 82
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 9,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 196
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 8,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 197
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 34,
+            "GT_4H_LE_12H": 8,
+            "LE_4H": 163
+          },
+          "opportunities_with_first_touch": 205,
+          "prior_liquidity": {
+            "ABSENT": 67,
+            "PRESENT": 138
+          }
+        },
+        "CAUSAL_FVG_V1:5m": {
+          "displacement_bands": {
+            "ELEVATED": 58,
+            "LOW": 78,
+            "TYPICAL": 117
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 31,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 222
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 29,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 224
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 37,
+            "GT_4H_LE_12H": 17,
+            "LE_4H": 199
+          },
+          "opportunities_with_first_touch": 253,
+          "prior_liquidity": {
+            "ABSENT": 107,
+            "PRESENT": 146
+          }
+        },
+        "STRUCTURE_BREAK_ORDER_BLOCK_V1:15m": {
+          "displacement_bands": {
+            "ELEVATED": 51,
+            "LOW": 65,
+            "TYPICAL": 49
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 1,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 1,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 163
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 2,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 163
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 34,
+            "GT_4H_LE_12H": 11,
+            "LE_4H": 120
+          },
+          "opportunities_with_first_touch": 165,
+          "prior_liquidity": {
+            "ABSENT": 59,
+            "PRESENT": 106
+          }
+        },
+        "STRUCTURE_BREAK_ORDER_BLOCK_V1:5m": {
+          "displacement_bands": {
+            "ELEVATED": 58,
+            "LOW": 84,
+            "TYPICAL": 101
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 1,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 12,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 230
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 18,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 225
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 42,
+            "GT_4H_LE_12H": 14,
+            "LE_4H": 187
+          },
+          "opportunities_with_first_touch": 243,
+          "prior_liquidity": {
+            "ABSENT": 127,
+            "PRESENT": 116
+          }
+        }
+      },
+      "raid_day_classes": {
+        "DUAL": 64,
+        "HIGH_ONLY": 140,
+        "LOW_ONLY": 131,
+        "NO_RAID": 29
+      },
+      "raw_observability": {
+        "15m": {
+          "closed_bars": 35039,
+          "fvg_locations": 6859,
+          "mss_events": 1695,
+          "order_block_locations": 6708
+        },
+        "1m": {
+          "closed_bars": 525600,
+          "mss_events": 24750
+        },
+        "5m": {
+          "closed_bars": 105119,
+          "fvg_locations": 23535,
+          "mss_events": 4895,
+          "order_block_locations": 20633
+        }
+      }
+    },
+    "LINKUSDT": {
+      "base_opportunities": 276,
+      "complete_asia_ranges": 364,
+      "dataset_rows": 525600,
+      "dataset_sha256": "ada972ecbd0a1d57333713455cf13bb7a15c9e07ef84252ad8ba2533ade38ca9",
+      "entry_fact_rate": "0.9638",
+      "entry_funnel_counts": {
+        "any_entry_fact": 266,
+        "choch_1m_legacy": 266,
+        "choch_5m": 228,
+        "no_entry_fact": 10,
+        "opportunities_with_both_location_families": 248,
+        "opportunities_with_fvg_touch": 267,
+        "opportunities_with_order_block_touch": 249,
+        "wick_rejection_15m": 121,
+        "wick_rejection_5m": 225
+      },
+      "excluded_dates": {
+        "DUAL_RAID_AMBIGUOUS": 62,
+        "INCOMPLETE_SESSION": 2,
+        "NO_RAID": 26
+      },
+      "location_family_attribution": {
+        "CHOCH_1M_LEGACY": {
+          "CAUSAL_FVG_V1": 230,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 119
+        },
+        "CHOCH_5M": {
+          "CAUSAL_FVG_V1": 217,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 111
+        },
+        "WICK_REJECTION_15M": {
+          "CAUSAL_FVG_V1": 103,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 45
+        },
+        "WICK_REJECTION_5M": {
+          "CAUSAL_FVG_V1": 206,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 135
+        }
+      },
+      "london_interpretations": [
+        {
+          "asia_raid_available_by_range_close": 115,
+          "complete_ranges": 365,
+          "interpretation_id": "LONDON_OPEN_HOUR_V1",
+          "median_wick_width_bps": "82.8157",
+          "selected": false
+        },
+        {
+          "asia_raid_available_by_range_close": 151,
+          "complete_ranges": 365,
+          "interpretation_id": "TURKEY_1100_1200_V1",
+          "median_wick_width_bps": "82.9121",
+          "selected": false
+        }
+      ],
+      "partition": "HELD_OUT",
+      "quality_strata": {
+        "CAUSAL_FVG_V1:15m": {
+          "displacement_bands": {
+            "ELEVATED": 55,
+            "LOW": 57,
+            "TYPICAL": 105
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 8,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 209
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 9,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 208
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 33,
+            "GT_4H_LE_12H": 7,
+            "LE_4H": 177
+          },
+          "opportunities_with_first_touch": 217,
+          "prior_liquidity": {
+            "ABSENT": 58,
+            "PRESENT": 159
+          }
+        },
+        "CAUSAL_FVG_V1:5m": {
+          "displacement_bands": {
+            "ELEVATED": 68,
+            "LOW": 79,
+            "TYPICAL": 119
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 35,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 231
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 33,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 233
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 34,
+            "GT_4H_LE_12H": 10,
+            "LE_4H": 222
+          },
+          "opportunities_with_first_touch": 266,
+          "prior_liquidity": {
+            "ABSENT": 110,
+            "PRESENT": 156
+          }
+        },
+        "STRUCTURE_BREAK_ORDER_BLOCK_V1:15m": {
+          "displacement_bands": {
+            "ELEVATED": 54,
+            "LOW": 51,
+            "TYPICAL": 66
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 1,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 170
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 3,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 168
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 39,
+            "GT_4H_LE_12H": 11,
+            "LE_4H": 121
+          },
+          "opportunities_with_first_touch": 171,
+          "prior_liquidity": {
+            "ABSENT": 59,
+            "PRESENT": 112
+          }
+        },
+        "STRUCTURE_BREAK_ORDER_BLOCK_V1:5m": {
+          "displacement_bands": {
+            "ELEVATED": 55,
+            "LOW": 84,
+            "TYPICAL": 109
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 11,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 237
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 1,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 17,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 230
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 45,
+            "GT_4H_LE_12H": 15,
+            "LE_4H": 188
+          },
+          "opportunities_with_first_touch": 248,
+          "prior_liquidity": {
+            "ABSENT": 108,
+            "PRESENT": 140
+          }
+        }
+      },
+      "raid_day_classes": {
+        "DUAL": 62,
+        "HIGH_ONLY": 136,
+        "LOW_ONLY": 140,
+        "NO_RAID": 26
+      },
+      "raw_observability": {
+        "15m": {
+          "closed_bars": 35039,
+          "fvg_locations": 7128,
+          "mss_events": 1597,
+          "order_block_locations": 7092
+        },
+        "1m": {
+          "closed_bars": 525600,
+          "mss_events": 22077
+        },
+        "5m": {
+          "closed_bars": 105119,
+          "fvg_locations": 23611,
+          "mss_events": 4831,
+          "order_block_locations": 21188
+        }
+      }
+    },
+    "LTCUSDT": {
+      "base_opportunities": 276,
+      "complete_asia_ranges": 364,
+      "dataset_rows": 525600,
+      "dataset_sha256": "4013892b5a0610c23dd1492b7daa3ab23cf4d7aba57e7a7724d3d1626eef84e5",
+      "entry_fact_rate": "0.9638",
+      "entry_funnel_counts": {
+        "any_entry_fact": 266,
+        "choch_1m_legacy": 263,
+        "choch_5m": 221,
+        "no_entry_fact": 10,
+        "opportunities_with_both_location_families": 241,
+        "opportunities_with_fvg_touch": 266,
+        "opportunities_with_order_block_touch": 243,
+        "wick_rejection_15m": 111,
+        "wick_rejection_5m": 227
+      },
+      "excluded_dates": {
+        "DUAL_RAID_AMBIGUOUS": 59,
+        "INCOMPLETE_SESSION": 2,
+        "NO_RAID": 29
+      },
+      "location_family_attribution": {
+        "CHOCH_1M_LEGACY": {
+          "CAUSAL_FVG_V1": 224,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 133
+        },
+        "CHOCH_5M": {
+          "CAUSAL_FVG_V1": 213,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 108
+        },
+        "WICK_REJECTION_15M": {
+          "CAUSAL_FVG_V1": 91,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 51
+        },
+        "WICK_REJECTION_5M": {
+          "CAUSAL_FVG_V1": 216,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 120
+        }
+      },
+      "london_interpretations": [
+        {
+          "asia_raid_available_by_range_close": 115,
+          "complete_ranges": 365,
+          "interpretation_id": "LONDON_OPEN_HOUR_V1",
+          "median_wick_width_bps": "68.3469",
+          "selected": false
+        },
+        {
+          "asia_raid_available_by_range_close": 146,
+          "complete_ranges": 365,
+          "interpretation_id": "TURKEY_1100_1200_V1",
+          "median_wick_width_bps": "67.9060",
+          "selected": false
+        }
+      ],
+      "partition": "HELD_OUT",
+      "quality_strata": {
+        "CAUSAL_FVG_V1:15m": {
+          "displacement_bands": {
+            "ELEVATED": 54,
+            "LOW": 61,
+            "TYPICAL": 106
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 6,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 215
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 10,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 211
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 37,
+            "GT_4H_LE_12H": 6,
+            "LE_4H": 178
+          },
+          "opportunities_with_first_touch": 221,
+          "prior_liquidity": {
+            "ABSENT": 77,
+            "PRESENT": 144
+          }
+        },
+        "CAUSAL_FVG_V1:5m": {
+          "displacement_bands": {
+            "ELEVATED": 59,
+            "LOW": 75,
+            "TYPICAL": 128
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 1,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 33,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 228
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 36,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 226
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 42,
+            "GT_4H_LE_12H": 5,
+            "LE_4H": 215
+          },
+          "opportunities_with_first_touch": 262,
+          "prior_liquidity": {
+            "ABSENT": 110,
+            "PRESENT": 152
+          }
+        },
+        "STRUCTURE_BREAK_ORDER_BLOCK_V1:15m": {
+          "displacement_bands": {
+            "ELEVATED": 45,
+            "LOW": 39,
+            "TYPICAL": 76
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 1,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 1,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 158
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 1,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 2,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 157
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 44,
+            "GT_4H_LE_12H": 7,
+            "LE_4H": 109
+          },
+          "opportunities_with_first_touch": 160,
+          "prior_liquidity": {
+            "ABSENT": 65,
+            "PRESENT": 95
+          }
+        },
+        "STRUCTURE_BREAK_ORDER_BLOCK_V1:5m": {
+          "displacement_bands": {
+            "ELEVATED": 61,
+            "LOW": 78,
+            "TYPICAL": 100
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 7,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 232
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 1,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 10,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 228
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 51,
+            "GT_4H_LE_12H": 13,
+            "LE_4H": 175
+          },
+          "opportunities_with_first_touch": 239,
+          "prior_liquidity": {
+            "ABSENT": 119,
+            "PRESENT": 120
+          }
+        }
+      },
+      "raid_day_classes": {
+        "DUAL": 59,
+        "HIGH_ONLY": 129,
+        "LOW_ONLY": 147,
+        "NO_RAID": 29
+      },
+      "raw_observability": {
+        "15m": {
+          "closed_bars": 35039,
+          "fvg_locations": 6915,
+          "mss_events": 1541,
+          "order_block_locations": 6950
+        },
+        "1m": {
+          "closed_bars": 525600,
+          "mss_events": 18293
+        },
+        "5m": {
+          "closed_bars": 105119,
+          "fvg_locations": 22279,
+          "mss_events": 4543,
+          "order_block_locations": 20095
+        }
+      }
+    },
+    "SOLUSDT": {
+      "base_opportunities": 248,
+      "complete_asia_ranges": 364,
+      "dataset_rows": 525600,
+      "dataset_sha256": "4fc6a718ae7f2262a0282386391279f84031a1769966a3b8f789992c893b6024",
+      "entry_fact_rate": "0.9516",
+      "entry_funnel_counts": {
+        "any_entry_fact": 236,
+        "choch_1m_legacy": 235,
+        "choch_5m": 198,
+        "no_entry_fact": 12,
+        "opportunities_with_both_location_families": 213,
+        "opportunities_with_fvg_touch": 235,
+        "opportunities_with_order_block_touch": 217,
+        "wick_rejection_15m": 96,
+        "wick_rejection_5m": 196
+      },
+      "excluded_dates": {
+        "DUAL_RAID_AMBIGUOUS": 77,
+        "INCOMPLETE_SESSION": 2,
+        "NO_RAID": 39
+      },
+      "location_family_attribution": {
+        "CHOCH_1M_LEGACY": {
+          "CAUSAL_FVG_V1": 210,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 115
+        },
+        "CHOCH_5M": {
+          "CAUSAL_FVG_V1": 187,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 90
+        },
+        "WICK_REJECTION_15M": {
+          "CAUSAL_FVG_V1": 81,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 38
+        },
+        "WICK_REJECTION_5M": {
+          "CAUSAL_FVG_V1": 173,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 128
+        }
+      },
+      "london_interpretations": [
+        {
+          "asia_raid_available_by_range_close": 108,
+          "complete_ranges": 365,
+          "interpretation_id": "LONDON_OPEN_HOUR_V1",
+          "median_wick_width_bps": "72.7896",
+          "selected": false
+        },
+        {
+          "asia_raid_available_by_range_close": 144,
+          "complete_ranges": 365,
+          "interpretation_id": "TURKEY_1100_1200_V1",
+          "median_wick_width_bps": "74.2977",
+          "selected": false
+        }
+      ],
+      "partition": "DEVELOPMENT",
+      "quality_strata": {
+        "CAUSAL_FVG_V1:15m": {
+          "displacement_bands": {
+            "ELEVATED": 62,
+            "LOW": 56,
+            "TYPICAL": 72
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 7,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 183
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 10,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 180
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 29,
+            "GT_4H_LE_12H": 11,
+            "LE_4H": 150
+          },
+          "opportunities_with_first_touch": 190,
+          "prior_liquidity": {
+            "ABSENT": 64,
+            "PRESENT": 126
+          }
+        },
+        "CAUSAL_FVG_V1:5m": {
+          "displacement_bands": {
+            "ELEVATED": 48,
+            "LOW": 74,
+            "TYPICAL": 111
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 1,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 19,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 213
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 24,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 209
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 32,
+            "GT_4H_LE_12H": 16,
+            "LE_4H": 185
+          },
+          "opportunities_with_first_touch": 233,
+          "prior_liquidity": {
+            "ABSENT": 87,
+            "PRESENT": 146
+          }
+        },
+        "STRUCTURE_BREAK_ORDER_BLOCK_V1:15m": {
+          "displacement_bands": {
+            "ELEVATED": 35,
+            "LOW": 45,
+            "TYPICAL": 59
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 1,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 138
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 1,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 2,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 136
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 27,
+            "GT_4H_LE_12H": 14,
+            "LE_4H": 98
+          },
+          "opportunities_with_first_touch": 139,
+          "prior_liquidity": {
+            "ABSENT": 50,
+            "PRESENT": 89
+          }
+        },
+        "STRUCTURE_BREAK_ORDER_BLOCK_V1:5m": {
+          "displacement_bands": {
+            "ELEVATED": 48,
+            "LOW": 83,
+            "TYPICAL": 84
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 10,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 205
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 16,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 199
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 33,
+            "GT_4H_LE_12H": 14,
+            "LE_4H": 168
+          },
+          "opportunities_with_first_touch": 215,
+          "prior_liquidity": {
+            "ABSENT": 99,
+            "PRESENT": 116
+          }
+        }
+      },
+      "raid_day_classes": {
+        "DUAL": 77,
+        "HIGH_ONLY": 113,
+        "LOW_ONLY": 135,
+        "NO_RAID": 39
+      },
+      "raw_observability": {
+        "15m": {
+          "closed_bars": 35039,
+          "fvg_locations": 6649,
+          "mss_events": 1618,
+          "order_block_locations": 6921
+        },
+        "1m": {
+          "closed_bars": 525600,
+          "mss_events": 21070
+        },
+        "5m": {
+          "closed_bars": 105119,
+          "fvg_locations": 21544,
+          "mss_events": 4611,
+          "order_block_locations": 20635
+        }
+      }
+    },
+    "XRPUSDT": {
+      "base_opportunities": 270,
+      "complete_asia_ranges": 364,
+      "dataset_rows": 525600,
+      "dataset_sha256": "b431bcbc22efbe308b2206017a7ba1a00d2769e54f392c262b423a4335349a04",
+      "entry_fact_rate": "0.9148",
+      "entry_funnel_counts": {
+        "any_entry_fact": 247,
+        "choch_1m_legacy": 247,
+        "choch_5m": 208,
+        "no_entry_fact": 23,
+        "opportunities_with_both_location_families": 236,
+        "opportunities_with_fvg_touch": 259,
+        "opportunities_with_order_block_touch": 237,
+        "wick_rejection_15m": 112,
+        "wick_rejection_5m": 205
+      },
+      "excluded_dates": {
+        "DUAL_RAID_AMBIGUOUS": 70,
+        "INCOMPLETE_SESSION": 2,
+        "NO_RAID": 24
+      },
+      "location_family_attribution": {
+        "CHOCH_1M_LEGACY": {
+          "CAUSAL_FVG_V1": 211,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 120
+        },
+        "CHOCH_5M": {
+          "CAUSAL_FVG_V1": 200,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 107
+        },
+        "WICK_REJECTION_15M": {
+          "CAUSAL_FVG_V1": 78,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 59
+        },
+        "WICK_REJECTION_5M": {
+          "CAUSAL_FVG_V1": 191,
+          "STRUCTURE_BREAK_ORDER_BLOCK_V1": 126
+        }
+      },
+      "london_interpretations": [
+        {
+          "asia_raid_available_by_range_close": 128,
+          "complete_ranges": 365,
+          "interpretation_id": "LONDON_OPEN_HOUR_V1",
+          "median_wick_width_bps": "67.1661",
+          "selected": false
+        },
+        {
+          "asia_raid_available_by_range_close": 167,
+          "complete_ranges": 365,
+          "interpretation_id": "TURKEY_1100_1200_V1",
+          "median_wick_width_bps": "67.0932",
+          "selected": false
+        }
+      ],
+      "partition": "DEVELOPMENT",
+      "quality_strata": {
+        "CAUSAL_FVG_V1:15m": {
+          "displacement_bands": {
+            "ELEVATED": 48,
+            "LOW": 64,
+            "TYPICAL": 89
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 8,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 193
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 1,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 9,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 191
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 29,
+            "GT_4H_LE_12H": 5,
+            "LE_4H": 167
+          },
+          "opportunities_with_first_touch": 201,
+          "prior_liquidity": {
+            "ABSENT": 70,
+            "PRESENT": 131
+          }
+        },
+        "CAUSAL_FVG_V1:5m": {
+          "displacement_bands": {
+            "ELEVATED": 62,
+            "LOW": 75,
+            "TYPICAL": 122
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 42,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 217
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 26,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 233
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 40,
+            "GT_4H_LE_12H": 8,
+            "LE_4H": 211
+          },
+          "opportunities_with_first_touch": 259,
+          "prior_liquidity": {
+            "ABSENT": 98,
+            "PRESENT": 161
+          }
+        },
+        "STRUCTURE_BREAK_ORDER_BLOCK_V1:15m": {
+          "displacement_bands": {
+            "ELEVATED": 42,
+            "LOW": 59,
+            "TYPICAL": 53
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 2,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 152
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_DR": 1,
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 5,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 148
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 33,
+            "GT_4H_LE_12H": 7,
+            "LE_4H": 114
+          },
+          "opportunities_with_first_touch": 154,
+          "prior_liquidity": {
+            "ABSENT": 60,
+            "PRESENT": 94
+          }
+        },
+        "STRUCTURE_BREAK_ORDER_BLOCK_V1:5m": {
+          "displacement_bands": {
+            "ELEVATED": 58,
+            "LOW": 85,
+            "TYPICAL": 94
+          },
+          "dr_idr_relationship": {
+            "LONDON_OPEN_HOUR_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 12,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 225
+            },
+            "TURKEY_1100_1200_V1": {
+              "CREATED_IN_WINDOW_OVERLAPS_IDR": 20,
+              "OUTSIDE_OR_CREATED_ELSEWHERE": 217
+            }
+          },
+          "freshness_age_bands": {
+            "GT_12H_LE_24H": 40,
+            "GT_4H_LE_12H": 14,
+            "LE_4H": 183
+          },
+          "opportunities_with_first_touch": 237,
+          "prior_liquidity": {
+            "ABSENT": 113,
+            "PRESENT": 124
+          }
+        }
+      },
+      "raid_day_classes": {
+        "DUAL": 70,
+        "HIGH_ONLY": 131,
+        "LOW_ONLY": 139,
+        "NO_RAID": 24
+      },
+      "raw_observability": {
+        "15m": {
+          "closed_bars": 35039,
+          "fvg_locations": 7014,
+          "mss_events": 1598,
+          "order_block_locations": 7168
+        },
+        "1m": {
+          "closed_bars": 525600,
+          "mss_events": 21950
+        },
+        "5m": {
+          "closed_bars": 105119,
+          "fvg_locations": 23018,
+          "mss_events": 4695,
+          "order_block_locations": 21597
+        }
+      }
+    }
+  },
+  "production_authorized": false,
+  "schema_version": 1,
+  "status": "MULTI_SYMBOL_BLIND_FUNNEL_COMPLETE",
+  "strategy_decisions_changed": false,
+  "trade_plans_computed": false,
+  "variant_selected": false,
+  "window": {
+    "common_window_required": true,
+    "end_utc": "2026-09-18T03:32:00Z",
+    "expected_minutes_per_symbol": 525600,
+    "start_utc": "2025-09-18T03:32:00Z"
+  }
+}

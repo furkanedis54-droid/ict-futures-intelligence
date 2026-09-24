@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from bisect import bisect_right
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
@@ -75,10 +76,10 @@ class Opportunity:
     window_end: datetime
 
 
-def to_candles(bars: Iterable[MinuteBar]) -> list[Candlestick]:
+def to_candles(bars: Iterable[MinuteBar], *, symbol: str = "BTCUSDT") -> list[Candlestick]:
     return [
         Candlestick(
-            symbol="BTCUSDT",
+            symbol=symbol,
             timeframe="1m",
             event_time=bar.event_time,
             available_at=bar.available_at,
@@ -153,11 +154,12 @@ def _resolve_locations(
     locations: list[ResearchLocation], candles: list[Candlestick]
 ) -> list[ResearchLocation]:
     resolved: list[ResearchLocation] = []
+    available_times = [candle.available_at for candle in candles]
     for location in locations:
         current = location
-        for candle in candles:
-            if candle.available_at <= location.created_at:
-                continue
+        start = bisect_right(available_times, location.created_at)
+        for position in range(start, len(candles)):
+            candle = candles[position]
             low = Decimal(str(candle.low))
             high = Decimal(str(candle.high))
             close = Decimal(str(candle.close))
@@ -191,11 +193,12 @@ def opportunities(
     sessions = definitions["session_interpretations"]
     asia = next(item for item in sessions if item.get("selected_for_blind_annotation") is True)
     evaluated_at = max(bar.available_at for bar in bars)
+    bar_index = {bar.event_time: bar for bar in bars}
     result: list[Opportunity] = []
     excluded = {"DUAL_RAID_AMBIGUOUS": 0, "NO_RAID": 0, "INCOMPLETE_SESSION": 0}
     for local_date in _local_dates(bars, asia["timezone"]):
         session_range = build_session_range(
-            bars, local_date, asia, evaluated_at=evaluated_at
+            bars, local_date, asia, evaluated_at=evaluated_at, bar_index=bar_index
         )
         if session_range is None:
             excluded["INCOMPLETE_SESSION"] += 1
@@ -205,6 +208,7 @@ def opportunities(
             session_range,
             observation_end_utc=_observation_end(local_date, asia),
             evaluated_at=evaluated_at,
+            bar_index=bar_index,
         )
         if len(facts) == 2:
             excluded["DUAL_RAID_AMBIGUOUS"] += 1
@@ -364,10 +368,11 @@ def _route_summary(
     return {"counts": counters, "location_family_attribution": attribution}
 
 
-def evaluate_funnel(
-    bars: tuple[MinuteBar, ...], definitions: dict[str, Any]
+def prepare_funnel_inputs(
+    bars: tuple[MinuteBar, ...], *, symbol: str = "BTCUSDT"
 ) -> dict[str, Any]:
-    one_minute = to_candles(bars)
+    """Build reusable causal structure/location facts for blind reports."""
+    one_minute = to_candles(bars, symbol=symbol)
     aggregator = TimeframeAggregator()
     candles_by_timeframe = {
         "1m": one_minute,
@@ -389,13 +394,42 @@ def evaluate_funnel(
             "closed_bars": len(candles),
             "fvg_locations": len(fvgs),
             "order_block_locations": len(blocks),
-            "mss_events": sum(event.break_type is StructureBreakType.MSS for event in breaks_by_timeframe[timeframe]),
+            "mss_events": sum(
+                event.break_type is StructureBreakType.MSS
+                for event in breaks_by_timeframe[timeframe]
+            ),
         }
     raw_counts["1m"] = {
         "closed_bars": len(one_minute),
-        "mss_events": sum(event.break_type is StructureBreakType.MSS for event in breaks_by_timeframe["1m"]),
+        "mss_events": sum(
+            event.break_type is StructureBreakType.MSS
+            for event in breaks_by_timeframe["1m"]
+        ),
     }
-    opportunity_set, excluded = opportunities(bars, definitions)
+    return {
+        "candles_by_timeframe": candles_by_timeframe,
+        "breaks_by_timeframe": breaks_by_timeframe,
+        "locations_by_timeframe": locations_by_timeframe,
+        "raw_counts": raw_counts,
+    }
+
+
+def evaluate_funnel(
+    bars: tuple[MinuteBar, ...],
+    definitions: dict[str, Any],
+    *,
+    symbol: str | None = None,
+    dataset_path: Path | None = None,
+    prepared: dict[str, Any] | None = None,
+    opportunity_bundle: tuple[list[Opportunity], dict[str, int]] | None = None,
+) -> dict[str, Any]:
+    source_path = dataset_path or ROOT / "data/btc_1m.csv"
+    current = prepared or prepare_funnel_inputs(bars, symbol=symbol or "BTCUSDT")
+    candles_by_timeframe = current["candles_by_timeframe"]
+    breaks_by_timeframe = current["breaks_by_timeframe"]
+    locations_by_timeframe = current["locations_by_timeframe"]
+    raw_counts = current["raw_counts"]
+    opportunity_set, excluded = opportunity_bundle or opportunities(bars, definitions)
     summary = _route_summary(
         opportunity_set,
         candles_by_timeframe,
@@ -411,11 +445,12 @@ def evaluate_funnel(
         "status": "BLIND_ENTRY_FACT_FUNNEL_COMPLETE_SATURATION_REVIEW_REQUIRED",
         "authority": "OFFLINE_OBSERVATION_ONLY",
         "input_hashes": {
-            "dataset_sha256": _sha256(ROOT / "data/btc_1m.csv"),
+            "dataset_sha256": _sha256(source_path),
             "definitions_sha256": _sha256(DEFINITIONS_PATH),
             "entry_semantics_sha256": _sha256(SEMANTICS_PATH),
         },
         "dataset_rows": len(bars),
+        **({"symbol": symbol} if symbol is not None else {}),
         "base_opportunities": len(opportunity_set),
         "base_opportunity_rule": "single-sided first Asia raid; dual-raid dates excluded",
         "excluded_dates": excluded,
@@ -423,7 +458,11 @@ def evaluate_funnel(
         "funnel": summary,
         "entry_fact_rate": format(entry_fact_rate, "f"),
         "saturation_review_required": entry_fact_rate >= Decimal("0.90"),
-        "architectural_interpretation": "The registered location and confirmation facts are observable but nearly universal in this BTC sample. This is not edge evidence. Do not tune thresholds or reveal outcomes; add source-backed freshness, displacement, prior-liquidity, and DR/IDR-overlap quality labels without making them hard gates.",
+        "architectural_interpretation": (
+            "The registered location and confirmation facts are observable but nearly universal in this BTC sample. This is not edge evidence. Do not tune thresholds or reveal outcomes; add source-backed freshness, displacement, prior-liquidity, and DR/IDR-overlap quality labels without making them hard gates."
+            if symbol is None
+            else "The registered location and confirmation facts are observable. This is not edge evidence. Do not tune thresholds or reveal outcomes from this report."
+        ),
         "outcome_or_trade_plan_outputs_computed": False,
         "variant_selected": False,
         "strategy_decisions_changed": False,

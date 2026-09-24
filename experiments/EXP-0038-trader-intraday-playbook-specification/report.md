@@ -1,6 +1,6 @@
 # EXP-0038 — Trader Intraday Playbook Specification Audit
 
-Status: **MULTI_SYMBOL_MINUTE_COHORT_VALID_BLIND_REANNOTATION_NEXT**
+Status: **MULTI_SYMBOL_BLIND_FUNNEL_COMPLETE_TRADE_PLAN_SEMANTICS_NEXT**
 
 - Source identity/link available: **Yes - Yusuf Trades**
 - Audited public videos: **12 catalogued; 11 caption-supported, 1 visual follow-up pending**
@@ -98,6 +98,27 @@ and the acquisition script can reconstruct and revalidate them. This step does
 not authorize outcomes or route ablation. Next, the existing blind annotation
 must be generalized from hard-coded BTC to this cohort and its cross-symbol
 funnel density must be measured without PnL.
+
+That blind generalization is complete. The common one-year cohort produced
+2,643 single-sided raid opportunities: 1,578 in the six development symbols
+and 1,065 in the four held-out symbols. At least one entry fact appeared in
+2,509 opportunities (94.93%). Development incidence was 94.55% and held-out
+incidence 95.49%, so the earlier saturation diagnosis generalizes beyond BTC.
+
+The 1m legacy MSS route appeared in 2,487 opportunities, 5m MSS in 2,065, 5m
+wick rejection in 2,091, and 15m wick rejection in 1,057. FVG touches appeared
+in 2,528 opportunities and order-block touches in 2,361. These overlapping
+counts are observability facts and must not be added as confidence votes.
+
+Quality labels remained separate. At-most-four-hour freshness covered 2,041 of
+2,510 5m FVG first touches and 1,796 of 2,329 5m order-block first touches.
+Displacement and preceding-liquidity partitions remained more balanced. DR/IDR
+overlap remained a minority and did not select either clock interpretation.
+No outcome, trade plan, composite, hard gate, or runtime decision was produced.
+
+The next blind dependency is not a performance replay. Daily trend-alignment,
+structural entry/invalidation, target-room, expiry, and missed-entry semantics
+must be frozen and their feasibility measured before route outcomes are opened.
 
 A BTC-only definitions prototype is feasible with the current local dataset.
 A cost-aware multi-symbol ablation is not yet feasible and must not be inferred

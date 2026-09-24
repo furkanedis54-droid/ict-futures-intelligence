@@ -252,7 +252,25 @@ BTC, ETH, BNB, SOL, XRP, and ADA form the development-symbol set. DOGE, LINK,
 AVAX, and LTC are held out before any outcomes are available. The data removes
 the earlier multi-symbol minute-coverage blocker but does not solve historical
 quote/depth reconstruction, survivorship bias, or the unresolved playbook
-semantics. The next authorized operation is blind cross-symbol annotation only.
+semantics.
+
+The authorized cross-symbol blind operation is now complete. The cohort
+generated 2,643 single-sided raid opportunities, of which 2,509 had at least
+one registered location/confirmation fact. The resulting 94.93% incidence
+closely matched between development (94.55%) and held-out symbols (95.49%).
+This supports machine observability but confirms that the current entry
+vocabulary remains too broad to define a selective setup on its own.
+
+Five-minute FVG first touches were observed in 2,510 opportunities and 5m
+order-block first touches in 2,329. At-most-four-hour freshness covered 81.31%
+and 77.12% of those touches, respectively. Displacement and prior-liquidity
+partitions were less concentrated. The London and Turkey DR/IDR interpretations
+remain unselected because frequency cannot establish semantic correctness.
+
+No held-out outcome was read and no threshold, route, symbol, score, or hard
+gate was selected. Before entry-route ablation, a successor blind contract must
+resolve and test the availability of Daily trend alignment, executable entry,
+structural thesis invalidation, 2R/3R room, expiry, and missed-entry behavior.
 
 ### Phase C — blind event annotation
 

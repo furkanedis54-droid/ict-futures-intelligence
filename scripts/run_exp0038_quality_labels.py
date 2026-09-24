@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from bisect import bisect_right
 from collections import Counter
 from decimal import Decimal
 from statistics import median
@@ -28,6 +29,7 @@ try:
         opportunities,
         raw_fvg_locations,
         raw_order_block_locations,
+        prepare_funnel_inputs,
         structure_events,
         to_candles,
     )
@@ -46,6 +48,7 @@ except ModuleNotFoundError:  # Direct ``python scripts/...`` execution.
         opportunities,
         raw_fvg_locations,
         raw_order_block_locations,
+        prepare_funnel_inputs,
         structure_events,
         to_candles,
     )
@@ -85,8 +88,11 @@ def _true_range(candle: Candlestick, previous: Candlestick) -> Decimal:
 def displacement_band(
     location: ResearchLocation,
     candles: list[Candlestick],
+    indexes: dict[Any, int] | None = None,
 ) -> str:
-    indexes = {candle.event_time: index for index, candle in enumerate(candles)}
+    indexes = indexes or {
+        candle.event_time: index for index, candle in enumerate(candles)
+    }
     index = indexes.get(location.impulse_event_time)
     if index is None or index < 21:
         return "UNAVAILABLE"
@@ -111,27 +117,30 @@ def prior_liquidity_label(
     location: ResearchLocation,
     candles: list[Candlestick],
     swings: list[Any],
+    indexes: dict[Any, int] | None = None,
+    swing_timelines: dict[Any, tuple[list[Any], list[Any]]] | None = None,
 ) -> str:
-    indexes = {candle.event_time: index for index, candle in enumerate(candles)}
-    creation_index = next(
-        (index for index, candle in enumerate(candles) if candle.available_at == location.created_at),
-        None,
-    )
+    indexes = indexes or {
+        candle.available_at: index for index, candle in enumerate(candles)
+    }
+    creation_index = indexes.get(location.created_at)
     if creation_index is None or creation_index < 1:
         return "UNAVAILABLE"
     start = max(0, creation_index - 11)
     required_type = SwingType.SWING_LOW if location.direction == "BULLISH" else SwingType.SWING_HIGH
+    if swing_timelines is None:
+        eligible_swings = sorted(
+            (swing for swing in swings if swing.swing_type is required_type),
+            key=lambda item: (item.confirmed_at, item.bar_index),
+        )
+        confirmed_times = [swing.confirmed_at for swing in eligible_swings]
+    else:
+        confirmed_times, eligible_swings = swing_timelines[required_type]
     for candle in candles[start : creation_index + 1]:
-        eligible = [
-            swing
-            for swing in swings
-            if swing.swing_type is required_type
-            and swing.confirmed_at <= candle.event_time
-            and swing.event_time < candle.event_time
-        ]
-        if not eligible:
+        position = bisect_right(confirmed_times, candle.event_time) - 1
+        if position < 0:
             continue
-        latest = max(eligible, key=lambda item: (item.bar_index, item.confirmed_at))
+        latest = eligible_swings[position]
         if location.direction == "BULLISH":
             if candle.low < latest.price and candle.close >= latest.price:
                 return "PRESENT"
@@ -160,35 +169,59 @@ def dr_idr_label(
 
 
 def annotate_quality(
-    bars: tuple[MinuteBar, ...], definitions: dict[str, Any]
+    bars: tuple[MinuteBar, ...],
+    definitions: dict[str, Any],
+    *,
+    symbol: str | None = None,
+    dataset_path: Any = DATASET_PATH,
+    prepared: dict[str, Any] | None = None,
+    opportunity_bundle: tuple[list[Any], dict[str, int]] | None = None,
 ) -> dict[str, Any]:
-    one_minute = to_candles(bars)
-    aggregator = TimeframeAggregator()
-    candles_by_timeframe = {
-        timeframe: aggregator.aggregate_candles(one_minute, timeframe)
-        for timeframe in ("5m", "15m")
-    }
+    current = prepared or prepare_funnel_inputs(bars, symbol=symbol or "BTCUSDT")
+    candles_by_timeframe = current["candles_by_timeframe"]
     swings_by_timeframe = {
         timeframe: SwingDetector(2, 2).detect_swings(candles)
         for timeframe, candles in candles_by_timeframe.items()
+        if timeframe in ("5m", "15m")
     }
-    locations_by_timeframe = {}
-    for timeframe, candles in candles_by_timeframe.items():
-        breaks = structure_events(candles)
-        locations_by_timeframe[timeframe] = [
-            *raw_fvg_locations(candles),
-            *raw_order_block_locations(candles, breaks),
-        ]
-    opportunity_set, excluded = opportunities(bars, definitions)
+    event_indexes = {
+        timeframe: {candle.event_time: index for index, candle in enumerate(candles)}
+        for timeframe, candles in candles_by_timeframe.items()
+        if timeframe in ("5m", "15m")
+    }
+    available_indexes = {
+        timeframe: {candle.available_at: index for index, candle in enumerate(candles)}
+        for timeframe, candles in candles_by_timeframe.items()
+        if timeframe in ("5m", "15m")
+    }
+    swing_timelines = {}
+    for timeframe, swings in swings_by_timeframe.items():
+        swing_timelines[timeframe] = {}
+        for swing_type in (SwingType.SWING_LOW, SwingType.SWING_HIGH):
+            ordered = sorted(
+                (swing for swing in swings if swing.swing_type is swing_type),
+                key=lambda item: (item.confirmed_at, item.bar_index),
+            )
+            swing_timelines[timeframe][swing_type] = (
+                [swing.confirmed_at for swing in ordered],
+                ordered,
+            )
+    locations_by_timeframe = current["locations_by_timeframe"]
+    opportunity_set, excluded = opportunity_bundle or opportunities(bars, definitions)
     london_candidates = [
         item for item in definitions["session_interpretations"]
         if item["role"] == "DR_IDR_WINDOW_CANDIDATE"
     ]
     evaluated_at = max(bar.available_at for bar in bars)
+    bar_index = {bar.event_time: bar for bar in bars}
     session_ranges = {
         candidate["interpretation_id"]: {
             local_date: build_session_range(
-                bars, local_date, candidate, evaluated_at=evaluated_at
+                bars,
+                local_date,
+                candidate,
+                evaluated_at=evaluated_at,
+                bar_index=bar_index,
             )
             for local_date in _local_dates(bars, candidate["timezone"])
         }
@@ -223,11 +256,17 @@ def annotate_quality(
                 )
                 touch_count += 1
                 freshness[freshness_band(location, touch)] += 1
-                displacement[displacement_band(location, candles_by_timeframe[timeframe])] += 1
+                displacement[displacement_band(
+                    location,
+                    candles_by_timeframe[timeframe],
+                    event_indexes[timeframe],
+                )] += 1
                 liquidity[prior_liquidity_label(
                     location,
                     candles_by_timeframe[timeframe],
                     swings_by_timeframe[timeframe],
+                    available_indexes[timeframe],
+                    swing_timelines[timeframe],
                 )] += 1
                 for candidate in london_candidates:
                     clock_id = candidate["interpretation_id"]
@@ -252,12 +291,13 @@ def annotate_quality(
         "status": "BLIND_QUALITY_LABELS_COMPLETE",
         "authority": "OFFLINE_DESCRIPTIVE_LABELS_ONLY",
         "input_hashes": {
-            "dataset_sha256": _sha256(DATASET_PATH),
+            "dataset_sha256": _sha256(dataset_path),
             "definitions_sha256": _sha256(DEFINITIONS_PATH),
             "entry_semantics_sha256": _sha256(ENTRY_SEMANTICS_PATH),
             "quality_contract_sha256": _sha256(QUALITY_PATH),
         },
         "base_opportunities": len(opportunity_set),
+        **({"symbol": symbol} if symbol is not None else {}),
         "excluded_dates": excluded,
         "unit": "first causal touch per opportunity, location family, and timeframe",
         "strata": strata,

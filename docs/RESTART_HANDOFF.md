@@ -148,6 +148,13 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
     BTC/ETH/BNB/SOL/XRP/ADA are development symbols; DOGE/LINK/AVAX/LTC are
     held out. The tracked manifest freezes every local ignored CSV by SHA-256.
     Outcome access is still disabled; resume with multi-symbol blind annotation.
+27. Multi-symbol blind annotation is complete: 2,643 single-sided opportunities
+    and 2,509 with an entry fact (94.93%). Development was 94.55% and held-out
+    95.49%, confirming cross-symbol saturation without revealing outcomes.
+    Per-symbol checkpointing is hash-scoped and restart-safe. No route, clock,
+    label, or symbol was selected. Next freeze daily trend alignment plus entry,
+    structural invalidation, target-room, expiry, and missed-entry semantics;
+    do not open PnL yet.
 
 ## Frozen research decision
 
@@ -169,12 +176,12 @@ ablation and chronological out-of-sample evidence.
 
 - Supervisor PID observed: `11844`
 - Collector PID observed: `25092`
-- Latest complete panel: `2026-09-24T05:00:00+00:00`, `100/100` symbols
-- Complete panel history: core-60 `95` hours; cohort-100 `94` hours
+- Latest complete panel: `2026-09-24T06:00:00+00:00`, `100/100` symbols
+- Complete panel history: core-60 `96` hours; cohort-100 `95` hours
 - Supervisor heartbeat and verified restore-ready journal backup: **FRESH**
 - Durable audit: zero restart requests and zero coverage disruptions in 24h
 - EXP-0037 strategy panel: **FRESH** with `100/100` symbol coverage across
-  five complete hours (`81 EVALUATED`, `419 PREFILTER_NO_NEW_FVG`, zero errors)
+  six complete hours (`94 EVALUATED`, `506 PREFILTER_NO_NEW_FVG`, zero errors)
 - Forward funnel: `4 ARMED`, `1 RECOVERED CONFIRMED`, `0` genuine LIVE
   confirmations; recovered facts do not enter capture-rate gates.
 
@@ -208,5 +215,5 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **414 passed** and four existing FastAPI
+The last full suite completed with **417 passed** and four existing FastAPI
 deprecation warnings. No test failure was open at handoff.

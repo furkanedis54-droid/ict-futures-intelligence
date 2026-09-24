@@ -9,11 +9,11 @@ from __future__ import annotations
 import csv
 import json
 from dataclasses import dataclass
-from datetime import date, datetime, time, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 from statistics import median
-from typing import Any, Iterable
+from typing import Any, Iterable, Mapping
 from zoneinfo import ZoneInfo
 
 try:
@@ -93,17 +93,26 @@ def build_session_range(
     session: dict[str, Any],
     *,
     evaluated_at: datetime,
+    bar_index: Mapping[datetime, MinuteBar] | None = None,
 ) -> SessionRange | None:
     start_utc, end_utc = session_bounds_utc(local_date, session)
     if evaluated_at < end_utc:
         return None
-    selected = tuple(bar for bar in bars if start_utc <= bar.event_time < end_utc)
     expected_count = int((end_utc - start_utc).total_seconds() // 60)
-    expected_times = {
+    expected_times = tuple(
         datetime.fromtimestamp(start_utc.timestamp() + 60 * index, timezone.utc)
         for index in range(expected_count)
-    }
-    if len(selected) != expected_count or {bar.event_time for bar in selected} != expected_times:
+    )
+    if bar_index is None:
+        selected = tuple(bar for bar in bars if start_utc <= bar.event_time < end_utc)
+        if len(selected) != expected_count:
+            return None
+        selected_by_time = {bar.event_time: bar for bar in selected}
+    else:
+        selected_by_time = bar_index
+    try:
+        selected = tuple(selected_by_time[event_time] for event_time in expected_times)
+    except KeyError:
         return None
     available_at = max(end_utc, max(bar.available_at for bar in selected))
     if evaluated_at < available_at:
@@ -128,10 +137,21 @@ def first_raids(
     *,
     observation_end_utc: datetime,
     evaluated_at: datetime,
+    bar_index: Mapping[datetime, MinuteBar] | None = None,
 ) -> tuple[RaidFact, ...]:
     high_raid = None
     low_raid = None
-    for bar in bars:
+    if bar_index is None:
+        candidates = bars
+    else:
+        count = int((observation_end_utc - session_range.end_utc).total_seconds() // 60)
+        candidates = (
+            bar_index.get(session_range.end_utc + timedelta(minutes=index))
+            for index in range(count)
+        )
+    for bar in candidates:
+        if bar is None:
+            continue
         if not (session_range.end_utc <= bar.event_time < observation_end_utc):
             continue
         if bar.available_at > evaluated_at:
@@ -179,11 +199,16 @@ def _median_bps(widths: list[Decimal]) -> str | None:
 
 
 def annotate(
-    bars: tuple[MinuteBar, ...], definitions: dict[str, Any]
+    bars: tuple[MinuteBar, ...],
+    definitions: dict[str, Any],
+    *,
+    symbol: str | None = None,
+    dataset_path: Path = DATA_PATH,
 ) -> dict[str, Any]:
     if not bars:
         raise ValueError("at least one bar is required")
     evaluated_at = max(bar.available_at for bar in bars)
+    bar_index = {bar.event_time: bar for bar in bars}
     sessions = definitions["session_interpretations"]
     asia = next(
         item for item in sessions if item.get("selected_for_blind_annotation") is True
@@ -195,7 +220,7 @@ def annotate(
     raid_facts: dict[date, tuple[RaidFact, ...]] = {}
     for local_date in dates:
         session_range = build_session_range(
-            bars, local_date, asia, evaluated_at=evaluated_at
+            bars, local_date, asia, evaluated_at=evaluated_at, bar_index=bar_index
         )
         if session_range is None:
             continue
@@ -205,6 +230,7 @@ def annotate(
             session_range,
             observation_end_utc=_observation_end(local_date, asia),
             evaluated_at=evaluated_at,
+            bar_index=bar_index,
         )
 
     raid_classes = {"HIGH_ONLY": 0, "LOW_ONLY": 0, "DUAL": 0, "NO_RAID": 0}
@@ -229,7 +255,7 @@ def annotate(
         widths_bps: list[Decimal] = []
         for local_date in dates:
             current = build_session_range(
-                bars, local_date, candidate, evaluated_at=evaluated_at
+                bars, local_date, candidate, evaluated_at=evaluated_at, bar_index=bar_index
             )
             if current is None:
                 continue
@@ -261,7 +287,8 @@ def annotate(
         "status": "BLIND_BASE_EVENT_ANNOTATION_COMPLETE",
         "authority": "OFFLINE_OBSERVATION_ONLY",
         "dataset": {
-            "path": str(DATA_PATH).replace("\\", "/"),
+            **({"symbol": symbol} if symbol is not None else {}),
+            "path": str(dataset_path).replace("\\", "/"),
             "rows": len(bars),
             "first_event_time": bars[0].event_time.isoformat(),
             "last_event_time": bars[-1].event_time.isoformat(),
