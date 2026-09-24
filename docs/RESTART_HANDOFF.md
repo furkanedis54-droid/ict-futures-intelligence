@@ -240,6 +240,18 @@ and adds sequential-evidence discipline for recurring forward reviews. It is a
 future research contract; the current queued EXP-0038 feasibility task remains
 first.
 
+Opportunity-supply requirements are saved in
+`docs/OPPORTUNITY_FREQUENCY_GOVERNANCE.md`. The project must avoid both a
+one-or-two-trades-per-year primary engine and a saturated spam funnel. Frequency
+is created through the 100-symbol universe and independent playbooks, never by
+forcing a trade. The next blind feasibility report must include annualized-
+equivalent stage counts, interarrival time, longest drought, and concentration.
+
+Persistent agent continuity is anchored by `AGENTS.md` and
+`docs/PROJECT_ARCHITECT_MEMORY.md`. Every new terminal/session must read that
+memory and this handoff, revalidate Git/runtime facts, and resume the exact
+queued task.
+
 1. Confirm `git status --short` is clean and `HEAD` equals `origin/main`.
 2. Inspect the scheduled task, supervisor heartbeat, exact process tree, and
    latest collector log. A fresh heartbeat plus a fresh complete 100-symbol

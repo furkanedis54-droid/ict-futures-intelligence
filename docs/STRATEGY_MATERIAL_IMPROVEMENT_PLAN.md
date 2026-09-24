@@ -177,6 +177,15 @@ sample gates, and investigate time-uniform inference only when dependence and
 trial-family assumptions are satisfied. Early safety rejection is allowed;
 automatic early live promotion is not.
 
+### MI-19 — opportunity frequency governance
+
+Balance deployability against selectivity at every funnel stage. A dormant
+model may be retained as a niche sleeve, while a saturated or duplicate funnel
+is treated as spam risk. Create system-level opportunity continuity through
+independent playbooks and universe breadth, never by forcing trades or loosening
+identity gates. The detailed planning contract is
+[`OPPORTUNITY_FREQUENCY_GOVERNANCE.md`](OPPORTUNITY_FREQUENCY_GOVERNANCE.md).
+
 ## Research budget and sequencing discipline
 
 - Keep at most one outcome-bearing challenger active per playbook family.
@@ -210,6 +219,8 @@ The highest-value additions are ordered as follows:
    price-action edge exists. They must not be used to rescue a weak signal.
 6. `MI-17` thesis integrity is designed alongside every playbook; `MI-18`
    sequential evidence is implemented before any recurring forward edge review.
+7. `MI-19` frequency governance accompanies blind feasibility and every later
+   stage so neither dormancy nor spam is discovered only after promotion.
 
 ## Anti-cosmetic decision rule
 

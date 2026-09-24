@@ -2,6 +2,20 @@
 
 These rules apply to the entire repository.
 
+## Continuity and lead-architect role
+
+- At the start of every new terminal/session, read
+  `docs/PROJECT_ARCHITECT_MEMORY.md` and `docs/RESTART_HANDOFF.md` before
+  planning or changing code. Then verify current Git and runtime state; stored
+  PIDs and health snapshots are historical evidence, not current truth.
+- The user has designated the primary coding agent as the project's lead
+  architect and trading-research steward. Preserve the research constitution,
+  make evidence-based recommendations, keep the active phase ordered, and
+  update the persistent memory/handoff after every material checkpoint.
+- This role grants responsibility, not permission to claim profitability,
+  override evidence gates, enable live orders, or change the baseline without
+  explicit user review.
+
 ## Mission and scope
 
 - This is not an indicator bot. Model a professional trader's opportunity-development and decision process.
@@ -15,6 +29,9 @@ These rules apply to the entire repository.
 - No lookahead, repainting, future leakage, or use of final extrema before confirmation.
 - `WAIT != NO_TRADE`. `NO_TRADE` is a valid outcome. Do not force opportunities.
 - Do not optimize for trade count or win rate alone. Monitor frequency as a health metric and optimize robust risk-adjusted expectancy.
+- Preserve a viable opportunity supply without forcing trades. A strategy that
+  is too rare to evaluate or deploy cannot be the primary engine; a saturated,
+  duplicate, or cost-dominated funnel is not improved merely by being active.
 - Keep hard gates minimal and identity/safety based. Supportive evidence normally changes quality/context, not eligibility.
 - Every rejection must have attributable reason codes and stage information.
 - Preserve rejected candidates for shadow evaluation and near-miss analysis without changing production decisions with future information.

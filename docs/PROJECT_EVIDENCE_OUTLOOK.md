@@ -90,3 +90,9 @@ decision rather than a missing signal. See
 [`THESIS_INTEGRITY_AND_ABSTENTION.md`](THESIS_INTEGRITY_AND_ABSTENTION.md) for
 the causal thesis graph, rejected-candidate ledger, and sequential forward
 evidence rules.
+
+Opportunity frequency is governed separately in
+[`OPPORTUNITY_FREQUENCY_GOVERNANCE.md`](OPPORTUNITY_FREQUENCY_GOVERNANCE.md).
+The primary engine must be frequent enough to evaluate and deploy, while rare
+robust models remain optional sleeves and high-count cost-dominated models are
+classified as spam rather than progress.

@@ -411,3 +411,9 @@ identity through execution, while `WAIT`, `NO_TRADE`, missing data, vetoes, and
 missed entries remain distinct. Rejected candidates stay in shadow for
 counterfactual study; repeated forward reviews require frozen sequential
 evidence rules before they can influence promotion.
+
+`OPPORTUNITY_FREQUENCY_GOVERNANCE.md` makes opportunity supply a visible
+deployability constraint. The system must not converge to a one-or-two-trade-
+per-year primary strategy or to duplicate trade spam. Blind reports include
+stage counts, interarrival/drought, and concentration; breadth and independent
+playbooks provide frequency without weakening setup identity.
