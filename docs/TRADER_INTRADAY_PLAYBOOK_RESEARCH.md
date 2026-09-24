@@ -241,6 +241,19 @@ and no matching historical quote/depth series exists for minute-level fill
 reconstruction. Data acquisition must be separately versioned and hashed; 1H
 bars must never stand in for missing intrabar order.
 
+The registered data dependency is now materialized separately from that legacy
+BTC prototype. The frozen Binance USD-M cohort contains BTC, ETH, BNB, SOL,
+XRP, ADA, DOGE, LINK, AVAX, and LTC from `2025-09-18T03:32:00Z` through the
+last open at `2026-09-18T03:31:00Z`. Every symbol has 525,600 closed 1m bars;
+all 5,256,000 rows pass exact-window, gap, duplicate, order, OHLCV,
+availability-time, and hash validation.
+
+BTC, ETH, BNB, SOL, XRP, and ADA form the development-symbol set. DOGE, LINK,
+AVAX, and LTC are held out before any outcomes are available. The data removes
+the earlier multi-symbol minute-coverage blocker but does not solve historical
+quote/depth reconstruction, survivorship bias, or the unresolved playbook
+semantics. The next authorized operation is blind cross-symbol annotation only.
+
 ### Phase C — blind event annotation
 
 Measure funnel density before PnL:

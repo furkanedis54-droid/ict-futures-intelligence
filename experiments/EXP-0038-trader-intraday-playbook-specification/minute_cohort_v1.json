@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "contract_id": "exp0038-usdm-minute-cohort-v1",
+  "experiment_id": "EXP-0038",
+  "status": "REGISTERED_BEFORE_OUTCOME_ACCESS",
+  "authority": "RESEARCH_DATA_ACQUISITION_ONLY",
+  "venue": "BINANCE_USD_M_FUTURES",
+  "instrument_type": "USDT_PERPETUAL",
+  "timeframe": "1m",
+  "source": {
+    "adapter": "scripts.fetch_binance_data.fetch_klines_between",
+    "endpoint": "https://fapi.binance.com/fapi/v1/klines",
+    "closed_bars_only": true,
+    "interval_semantics": "[start_utc, end_utc)",
+    "availability_rule": "available_at equals event_time plus one minute"
+  },
+  "window": {
+    "start_utc": "2025-09-18T03:32:00Z",
+    "end_utc": "2026-09-18T03:32:00Z",
+    "expected_minutes_per_symbol": 525600,
+    "common_window_required": true
+  },
+  "selection": {
+    "method": "fixed liquid major and established altcoin USD-M perpetual cohort selected before outcomes",
+    "symbols": [
+      "BTCUSDT",
+      "ETHUSDT",
+      "BNBUSDT",
+      "SOLUSDT",
+      "XRPUSDT",
+      "ADAUSDT",
+      "DOGEUSDT",
+      "LINKUSDT",
+      "AVAXUSDT",
+      "LTCUSDT"
+    ],
+    "development_symbols": ["BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT", "ADAUSDT"],
+    "held_out_symbols": ["DOGEUSDT", "LINKUSDT", "AVAXUSDT", "LTCUSDT"],
+    "membership_frozen": true,
+    "survivorship_limitation": "The fixed current-contract cohort cannot establish delisted-contract or market-wide external validity."
+  },
+  "quality_requirements": {
+    "exact_common_window": true,
+    "duplicate_timestamps_allowed": 0,
+    "missing_minutes_allowed": 0,
+    "out_of_order_rows_allowed": 0,
+    "malformed_ohlcv_rows_allowed": 0,
+    "negative_volume_rows_allowed": 0,
+    "timestamp_alignment": "UTC minute",
+    "file_sha256_required": true,
+    "atomic_publish_required": true
+  },
+  "gates": {
+    "download_authorized": true,
+    "blind_annotation_authorized_after_validation": true,
+    "outcome_replay_authorized": false,
+    "entry_route_ablation_authorized": false,
+    "forward_shadow_authorized": false,
+    "production_authorized": false
+  }
+}

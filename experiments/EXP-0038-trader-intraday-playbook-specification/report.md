@@ -1,6 +1,6 @@
 # EXP-0038 — Trader Intraday Playbook Specification Audit
 
-Status: **BLIND_QUALITY_LABELS_COMPLETE_DATA_EXPANSION_REQUIRED**
+Status: **MULTI_SYMBOL_MINUTE_COHORT_VALID_BLIND_REANNOTATION_NEXT**
 
 - Source identity/link available: **Yes - Yusuf Trades**
 - Audited public videos: **12 catalogued; 11 caption-supported, 1 visual follow-up pending**
@@ -84,6 +84,20 @@ the source-clock ambiguity, so neither clock was selected. No labels were
 combined into a score, no hard gate was applied, and no outcome was accessed.
 The 43 BTC opportunities are too small for credible multi-arm outcome claims;
 versioned multi-symbol minute data is required before entry-route ablation.
+
+That data dependency is now satisfied. A frozen Binance USD-M 1m cohort covers
+BTC, ETH, BNB, SOL, XRP, ADA, DOGE, LINK, AVAX, and LTC over the same half-open
+UTC interval from 2025-09-18 03:32 through 2026-09-18 03:32. Each symbol has
+525,600 closed bars; all 5,256,000 rows passed exact-window, duplicate, gap,
+ordering, OHLC, volume, availability-time, and SHA-256 checks.
+
+The first six symbols are frozen as development assets and DOGE, LINK, AVAX,
+and LTC as held-out assets before any outcome access. The CSV files are local
+ignored research inputs; the tracked immutable manifest freezes their hashes
+and the acquisition script can reconstruct and revalidate them. This step does
+not authorize outcomes or route ablation. Next, the existing blind annotation
+must be generalized from hard-coded BTC to this cohort and its cross-symbol
+funnel density must be measured without PnL.
 
 A BTC-only definitions prototype is feasible with the current local dataset.
 A cost-aware multi-symbol ablation is not yet feasible and must not be inferred

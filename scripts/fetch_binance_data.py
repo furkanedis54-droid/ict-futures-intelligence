@@ -1,4 +1,4 @@
-"""Download closed Binance spot klines into the project's causal CSV format.
+"""Download closed Binance spot or USD-M klines into the causal CSV format.
 
 The Binance public REST endpoint returns candle open times and OHLCV values.
 This script deliberately derives ``available_at`` from the open time plus the
@@ -73,13 +73,50 @@ def fetch_klines(
     current = now or datetime.now(timezone.utc)
     if current.tzinfo is None or current.utcoffset() != timedelta(0):
         raise ValueError("now must be timezone-aware UTC")
-    duration = INTERVALS[interval]
     start = current - timedelta(days=days)
+    return fetch_klines_between(
+        symbol,
+        interval,
+        start,
+        current,
+        market=market,
+    )
+
+
+def fetch_klines_between(
+    symbol: str,
+    interval: str,
+    start: datetime,
+    end: datetime,
+    *,
+    market: str = "spot",
+    max_attempts: int = 4,
+) -> list[list[Any]]:
+    """Fetch a fixed UTC half-open interval of fully closed klines."""
+    if not symbol or symbol.upper() != symbol:
+        raise ValueError("symbol must be a non-empty uppercase Binance symbol")
+    if interval not in INTERVALS:
+        raise ValueError(f"unsupported interval: {interval}")
+    if market not in API_URLS:
+        raise ValueError(f"unsupported market: {market}")
+    if not isinstance(max_attempts, int) or isinstance(max_attempts, bool) or max_attempts < 1:
+        raise ValueError("max_attempts must be a positive integer")
+    for name, value in (("start", start), ("end", end)):
+        if value.tzinfo is None or value.utcoffset() != timedelta(0):
+            raise ValueError(f"{name} must be timezone-aware UTC")
+    if start >= end:
+        raise ValueError("start must be earlier than end")
+
+    duration = INTERVALS[interval]
     start_ms = int(start.timestamp() * 1000)
-    end_ms = int(current.timestamp() * 1000)
+    end_ms = int(end.timestamp() * 1000)
+    duration_ms = int(duration.total_seconds() * 1000)
+    if start_ms % duration_ms or end_ms % duration_ms:
+        raise ValueError("start and end must align to interval boundaries")
     cursor = start_ms
     rows: list[list[Any]] = []
     seen_open_times: set[int] = set()
+    limit = 1500 if market == "usdm" else 1000
 
     while cursor < end_ms:
         query = urlencode(
@@ -87,16 +124,27 @@ def fetch_klines(
                 "symbol": symbol,
                 "interval": interval,
                 "startTime": cursor,
-                "endTime": end_ms,
-                "limit": 1000,
+                "endTime": end_ms - 1,
+                "limit": limit,
             }
         )
         request = Request(
             f"{API_URLS[market]}?{query}",
             headers={"User-Agent": "ict-futures-intelligence/1.0"},
         )
-        with urlopen(request, timeout=30) as response:
-            payload = json.loads(response.read().decode("utf-8"))
+        for attempt in range(max_attempts):
+            try:
+                with urlopen(request, timeout=30) as response:
+                    payload = json.loads(response.read().decode("utf-8"))
+                break
+            except HTTPError as exc:
+                retryable = exc.code == 429 or exc.code >= 500
+                if not retryable or attempt + 1 == max_attempts:
+                    raise
+            except (URLError, TimeoutError, OSError):
+                if attempt + 1 == max_attempts:
+                    raise
+            time.sleep(min(2 ** attempt, 8))
         if not isinstance(payload, list):
             raise ValueError("Binance response must be a kline list")
         if not payload:
@@ -108,7 +156,7 @@ def fetch_klines(
                 raise ValueError("Binance returned a malformed kline")
             open_ms = int(item[0])
             last_open_ms = open_ms
-            close_boundary_ms = open_ms + int(duration.total_seconds() * 1000)
+            close_boundary_ms = open_ms + duration_ms
             if (
                 start_ms <= open_ms < end_ms
                 and close_boundary_ms <= end_ms
@@ -118,11 +166,11 @@ def fetch_klines(
                 seen_open_times.add(open_ms)
         if last_open_ms is None:
             break
-        next_cursor = last_open_ms + int(duration.total_seconds() * 1000)
+        next_cursor = last_open_ms + duration_ms
         if next_cursor <= cursor:
             raise RuntimeError("Binance pagination did not advance")
         cursor = next_cursor
-        if len(payload) < 1000:
+        if len(payload) < limit:
             break
         time.sleep(0.1)
 

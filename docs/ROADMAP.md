@@ -365,3 +365,12 @@ No composite, hard gate, outcome, or runtime change was introduced. The current
 43-opportunity BTC-only population is insufficient for credible multi-arm
 outcome attribution; the next research dependency is versioned multi-symbol
 minute data, not retrospective threshold selection.
+
+The EXP-0038 minute dependency is now materialized as a frozen 10-symbol
+Binance USD-M cohort. BTC, ETH, BNB, SOL, XRP, ADA, DOGE, LINK, AVAX, and LTC
+each contain exactly 525,600 closed 1m bars over one common 365-day interval,
+for 5,256,000 rows total. Independent validation found zero gaps, duplicates,
+ordering defects, malformed OHLCV rows, or availability-time violations. Six
+development and four held-out symbols were assigned before outcome access.
+The next step is multi-symbol blind event/funnel annotation; outcome replay and
+entry-route ablation remain closed.

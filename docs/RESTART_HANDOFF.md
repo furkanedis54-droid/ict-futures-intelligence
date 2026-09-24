@@ -142,6 +142,12 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
     are more balanced, and clock-sensitive DR/IDR counts do not select a clock.
     The next dependency is versioned multi-symbol 1m data before any credible
     entry-route or label-outcome ablation.
+26. The EXP-0038 multi-symbol minute cohort is materialized and independently
+    valid: 10 Binance USD-M perpetual symbols, 525,600 closed 1m bars each,
+    5,256,000 total rows, and zero detected gaps/duplicates/order/OHLCV defects.
+    BTC/ETH/BNB/SOL/XRP/ADA are development symbols; DOGE/LINK/AVAX/LTC are
+    held out. The tracked manifest freezes every local ignored CSV by SHA-256.
+    Outcome access is still disabled; resume with multi-symbol blind annotation.
 
 ## Frozen research decision
 
@@ -163,12 +169,12 @@ ablation and chronological out-of-sample evidence.
 
 - Supervisor PID observed: `11844`
 - Collector PID observed: `25092`
-- Latest complete panel: `2026-09-24T03:00:00+00:00`, `100/100` symbols
-- Complete panel history: core-60 `93` hours; cohort-100 `92` hours
+- Latest complete panel: `2026-09-24T05:00:00+00:00`, `100/100` symbols
+- Complete panel history: core-60 `95` hours; cohort-100 `94` hours
 - Supervisor heartbeat and verified restore-ready journal backup: **FRESH**
 - Durable audit: zero restart requests and zero coverage disruptions in 24h
 - EXP-0037 strategy panel: **FRESH** with `100/100` symbol coverage across
-  three complete hours (`50 EVALUATED`, `250 PREFILTER_NO_NEW_FVG`, zero errors)
+  five complete hours (`81 EVALUATED`, `419 PREFILTER_NO_NEW_FVG`, zero errors)
 - Forward funnel: `4 ARMED`, `1 RECOVERED CONFIRMED`, `0` genuine LIVE
   confirmations; recovered facts do not enter capture-rate gates.
 
@@ -202,5 +208,5 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **409 passed** and four existing FastAPI
+The last full suite completed with **414 passed** and four existing FastAPI
 deprecation warnings. No test failure was open at handoff.
