@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0038",
+  "title": "Trader-supplied London DR/IDR and Asia-liquidity intraday playbook specification audit",
+  "status": "PREREGISTERED_SPECIFICATION_AUDIT",
+  "registered_at": "2026-09-24T02:32:18.7833619Z",
+  "authority": "OFFLINE_RESEARCH_ONLY",
+  "parent_experiments": ["EXP-0023", "EXP-0024", "EXP-0027", "EXP-0035"],
+  "source_basis": {
+    "type": "USER_SUPPLIED_SUMMARY",
+    "source_link_received": false,
+    "source_identity_received": false,
+    "verbatim_rulebook_received": false,
+    "consequence": "The supplied claims may define the research hypothesis, but unresolved semantics cannot be silently inferred or implemented."
+  },
+  "research_identity": "Separate ICT-aligned intraday liquidity playbook; not a feature, score, or implicit replacement for the frozen HTF baseline.",
+  "claimed_sequence": [
+    "derive Daily directional bias from causal supply/demand context",
+    "do not trade against the declared Daily bias",
+    "form a London DR/IDR reference range",
+    "observe an Asia-session high or low liquidity raid",
+    "wait for price to return to a registered imbalance or supply/demand area",
+    "require a closed wick-rejection candle and/or causal 1m or 5m structure shift",
+    "place the stop beyond structural thesis invalidation and target approximately 2R to 3R"
+  ],
+  "semantic_blockers": [
+    "DR and IDR boundary formula, body-versus-wick convention, and breakout/retest rule",
+    "timezone of the stated 11:00-12:00 window and daylight-saving treatment",
+    "Asia-session start, end, and exchange-day convention",
+    "objective causal construction and invalidation of supply/demand zones",
+    "CHoCH swing algorithm, close-versus-wick break, and 1m/5m precedence",
+    "whether wick close is mandatory, alternative, or only contextual",
+    "entry price, order type, expiry, and missed-entry behavior",
+    "priority when Asia high and low are both raided",
+    "daily payout-lock threshold and reset timezone",
+    "risk claim conflict between 0.5%, 0.5-0.75%, and 1%"
+  ],
+  "frozen_research_order": [
+    "SOURCE_AND_SEMANTIC_AUDIT",
+    "CAUSAL_DATA_FEASIBILITY",
+    "BLIND_EVENT_ANNOTATION",
+    "ENTRY_ROUTE_ABLATION",
+    "CHRONOLOGICAL_OUT_OF_SAMPLE_REPLAY",
+    "FORWARD_SHADOW_OBSERVATION",
+    "RISK_OVERLAY_ABLATION",
+    "USER_REVIEW_BEFORE_ANY_BASELINE_CHANGE"
+  ],
+  "invariants": [
+    "No current collector, baseline strategy, risk, portfolio, execution, notification, or order decision changes in EXP-0038.",
+    "Europe/London calendar time and UTC event timestamps must be stored together; a fixed UTC hour cannot impersonate London time across DST.",
+    "Daily and session facts publish only after their source interval closes.",
+    "A swing, zone, CHoCH, or liquidity raid is unavailable until its causal confirmation timestamp.",
+    "The new playbook and incumbent HTF playbooks keep separate funnels, outcomes, and promotion decisions.",
+    "Risk overlays are tested only after signal-edge analysis and cannot rescue a negative entry model.",
+    "No result from development data can directly authorize production promotion."
+  ],
+  "decision_rule": "EXP-0038 may only produce an implementable definitions contract, data-feasibility verdict, and a preregistered successor experiment. If any identity-defining semantic remains unresolved, status stays SPECIFICATION_REVIEW_REQUIRED. Production behavior remains frozen."
+}

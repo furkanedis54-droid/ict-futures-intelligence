@@ -5,7 +5,7 @@
     "no_unknown_experiment_ids": true,
     "non_negative_trial_counts": true
   },
-  "classified_count": 40,
+  "classified_count": 41,
   "duplicate_classifications": [],
   "experiment_id": "EXP-0035",
   "families": [
@@ -79,8 +79,8 @@
       "planned_forward_descriptive_questions": 12
     }
   ],
-  "generated_at": "2026-09-24T00:59:58.894460+00:00",
-  "manifest_count": 40,
+  "generated_at": "2026-09-24T02:36:05.983249+00:00",
+  "manifest_count": 41,
   "pbo_deferred_reason": "No validated, comparable strategy-by-time-block return matrix exists; counts are search-exposure accounting, not independent trials.",
   "pbo_estimate": null,
   "promotion_authorized": false,

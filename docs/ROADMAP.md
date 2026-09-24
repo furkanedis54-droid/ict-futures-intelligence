@@ -317,3 +317,11 @@ data was not ready, or the pipeline failed. The checkpoint and supervisor
 require a recent healthy 100-symbol strategy panel independently of the return
 panel; persistent staleness follows the existing fail-safe restart policy.
 This telemetry is observation-only and does not alter the frozen strategy.
+
+EXP-0038 registers a trader-supplied intraday liquidity playbook without
+changing that strategy. Daily directional bias, London DR/IDR, Asia liquidity
+raids, supply/demand or imbalance returns, wick rejection, and 1m/5m CHoCH are
+treated as one separate ICT playbook, not as extra votes in the HTF score. Its
+source semantics and minute-data feasibility must be resolved before any
+ablation. A successful later candidate still requires chronological OOS and an
+isolated forward shadow before user-reviewed promotion.

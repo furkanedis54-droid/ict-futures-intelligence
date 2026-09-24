@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0038",
+  "status": "DATA_FEASIBILITY_PARTIAL_SOURCE_REVIEW_REQUIRED",
+  "generated_at": "2026-09-24T02:36:05.9083364Z",
+  "source_identity_available": false,
+  "source_link_available": false,
+  "claimed_playbook_class": "ICT_ALIGNED_INTRADAY_LIQUIDITY_PLAYBOOK",
+  "separate_from_frozen_htf_baseline": true,
+  "semantic_blocker_count": 10,
+  "data_feasibility": {
+    "btc_1m_rows": 89279,
+    "btc_1m_first_event_time": "2026-07-18T03:33:00Z",
+    "btc_1m_last_event_time": "2026-09-18T03:31:00Z",
+    "btc_1m_duplicate_timestamps": 0,
+    "btc_1m_gap_count": 0,
+    "btc_1m_missing_minutes": 0,
+    "causal_5m_aggregation_possible": true,
+    "multi_symbol_1m_dataset_available": false,
+    "historical_quote_depth_dataset_available": false,
+    "verdict": "BTC-only definitions prototype is feasible; multi-symbol cost-aware ablation is not yet feasible."
+  },
+  "data_feasibility_audit_authorized": true,
+  "entry_ablation_authorized": false,
+  "risk_ablation_authorized": false,
+  "forward_shadow_authorized": false,
+  "production_change_authorized": false,
+  "strategy_decisions_changed": false,
+  "next_required_output": "Source-resolved causal definitions contract, followed by frozen multi-symbol minute-data acquisition"
+}

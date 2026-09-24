@@ -114,10 +114,22 @@ risk. Use the trial ledger and a combinatorially symmetric or comparable
 time-ordered robustness analysis before calling any apparent winner stable.
 EXP-0035 classifies every registered experiment and preserves baselines,
 failures, and inconclusive searches. The initial complete ledger records 46
-observed candidate configurations, 8 observed descriptive questions, and 6
+observed candidate configurations, 8 observed descriptive questions, and 18
 separately preregistered forward questions. These are search-exposure counts,
 not independent tests. A PBO estimate remains explicitly unavailable until a
 validated comparable strategy-by-time-block return matrix exists.
+
+### SR-07 — trader-supplied intraday liquidity playbook — specification audit
+
+EXP-0038 registers the supplied Daily-bias, London DR/IDR, Asia-liquidity,
+supply/demand, wick, and 1m/5m CHoCH method as a separate ICT-aligned intraday
+playbook. It is not merged into the frozen HTF baseline. The source identity,
+timezone, DST behavior, zone construction, CHoCH semantics, entry order,
+stop/target rule, and contradictory 0.5%-1% risk claims must be resolved before
+implementation. The ordered protocol is source audit, data feasibility, blind
+event annotation, entry-route ablation, chronological OOS replay, isolated
+forward shadow, and only then risk-overlay ablation. See
+[`TRADER_INTRADAY_PLAYBOOK_RESEARCH.md`](TRADER_INTRADAY_PLAYBOOK_RESEARCH.md).
 
 ## Promotion gate
 

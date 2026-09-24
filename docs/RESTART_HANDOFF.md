@@ -4,7 +4,7 @@ Recorded: **2026-09-24 (Europe/Istanbul)**
 
 Branch: **main**
 
-Durable code checkpoint before this handoff update: **c984250**
+Durable code checkpoint before this handoff update: **b6c75bd**
 
 This file is the first operational reference after a terminal or agent-session
 restart. The detailed authoritative plans remain `ROADMAP.md`,
@@ -94,7 +94,7 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
     UTC blocks, a 2 bps spread context, separate $1k/$10k/$50k depth routes,
     and causal expanding/non-expanding 24-hour volatility from existing journal
     facts. Small-arm outcomes remain hidden; no regime veto or challenger is
-    authorized. The trial ledger now classifies all 40 manifests and records
+    authorized. The trial ledger now classifies all 41 manifests and records
     18 planned forward descriptive questions.
 17. EXP-0037 adds one compact, immutable strategy-evaluation fact per
     symbol/hour. It distinguishes a full evaluation, intentional latest-FVG
@@ -107,6 +107,11 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
     a start-just-after-the-hour restart loop without weakening the 1,800-second
     return-panel grace. Checkpoint output reports this bounded state as
     `INITIALIZING`, not as false operational attention.
+19. EXP-0038 registers the user-supplied Daily-bias, London DR/IDR,
+    Asia-liquidity, supply/demand, wick, and 1m/5m CHoCH method as a separate
+    intraday ICT playbook specification audit. It changes no running decision.
+    Source semantics and minute-data feasibility precede any ablation; risk
+    overlays are evaluated only after signal evidence.
 
 ## Frozen research decision
 
