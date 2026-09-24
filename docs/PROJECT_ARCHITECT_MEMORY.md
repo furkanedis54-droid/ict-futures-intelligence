@@ -53,9 +53,11 @@ or materially revising strategies.
 - The 360 valid route/location variants remain overlapping research arms; 265
   have at least 2R opposing-Asia room. No outcome, fill, route/target selection,
   risk sizing, forward activation, or edge claim was opened.
-- Current queued task is the roadmap-wide risk audit in `docs/RISK_REGISTER.md`.
-  Only after it closes may the chronological OOS outcome protocol be
-  preregistered; PnL remains closed during the audit.
+- The initial roadmap-wide risk audit is complete in
+  `docs/ROADMAP_RISK_AUDIT.md`. Current queued work is RA-01 through RA-04:
+  end-to-end causality, minute anomaly audit, experiment-family/interaction
+  freeze, and executable OOS protocol. Only after all four close may the
+  chronological OOS experiment be preregistered; PnL remains closed.
 
 ## Last known shadow evidence — must be revalidated
 
@@ -98,7 +100,7 @@ Read these authoritative documents rather than reconstructing plans from chat:
 - `docs/ROADMAP.md` — active phase and ordered project roadmap.
 - `docs/RESTART_HANDOFF.md` — latest exact work queue and runtime handoff.
 - `docs/STRATEGY_RESEARCH_PROGRAM.md` — candidate and promotion program.
-- `docs/STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md` — MI-01 through MI-19 material
+- `docs/STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md` — MI-01 through MI-20 material
   mechanisms, anti-cosmetic gate, falsification, robustness, execution, and
   sequential evidence.
 - `docs/TARGET_AND_EXIT_RESEARCH.md` — structural target hierarchy and
@@ -111,6 +113,8 @@ Read these authoritative documents rather than reconstructing plans from chat:
 - `docs/PROJECT_EVIDENCE_OUTLOOK.md` — honest readiness and evidence ladder.
 - `docs/RISK_REGISTER.md` — cross-cutting risk findings and the mandatory
   post-EXP-0038-feasibility roadmap-wide risk audit.
+- `docs/ROADMAP_RISK_AUDIT.md` — completed initial phase/experiment risk audit
+  and the four pre-outcome assurance packages.
 
 ## Permanent architectural judgment
 

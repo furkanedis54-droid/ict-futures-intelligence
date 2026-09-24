@@ -168,6 +168,11 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
     hours and maximum drought is 434.57 hours. The 360 valid plan variants are
     overlapping route arms, not independent trades. No outcome or fill was
     computed and the roadmap-wide risk audit is now the exact queued task.
+30. The initial roadmap-wide risk audit is complete. It found no reason to
+    discard the architecture, but keeps EXP-0038 outcomes closed behind RA-01
+    end-to-end causality, RA-02 minute anomaly audit, RA-03 experiment-family
+    and interaction freeze, and RA-04 executable OOS protocol. Paper/live risks
+    remain assigned to later readiness gates.
 
 ## Frozen research decision
 
@@ -213,15 +218,12 @@ process tree and log before acting. Do not start a duplicate collector.
 - **Completed checkpoint:** EXP-0038 ten-symbol outcome-blind trade-plan
   feasibility is valid; outcomes, fills, selection, sizing, and runtime remain
   closed.
-- **Current queued task:** perform the roadmap-wide risk audit preserved in
-  `docs/RISK_REGISTER.md` before advancing into outcome-driven work. Review
-  every completed and planned stage for data integrity, causality, sample and
-  regime fragility, portfolio concentration, execution realism, operational
-  failure, governance, and human-intervention risk. This audit must not use
-  outcomes to retune EXP-0038 definitions.
-- **Following conditional task:** only if the risk audit closes the blockers
-  required before outcome access, preregister the chronological OOS outcome
-  experiment before opening any PnL.
+- **Current queued task:** implement RA-01, the complete EXP-0038 derived-fact
+  causality matrix and end-to-end prefix/boundary proof, without outcomes.
+- **Following tasks:** RA-02 minute-data anomaly audit, RA-03 experiment-family
+  and interaction freeze, then RA-04 executable OOS protocol.
+- **Following conditional task:** only after RA-01–04 close, preregister the
+  chronological OOS outcome experiment before opening any PnL.
 - The initial audit inventory now also preserves four explicit concerns:
   irreducible novel-regime/model risk, a break-even live-friction margin,
   outcome-blind design bias, and multi-playbook interaction/state-space risk.

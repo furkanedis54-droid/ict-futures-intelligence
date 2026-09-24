@@ -5,7 +5,14 @@ silently degrade forward collection, or make an apparently valid trade plan
 unexecutable. It complements `RISK_CONSTITUTION.md`; it does not authorize a
 strategy, production, risk-limit, or live-trading change.
 
-Last updated: **2026-09-24**
+Last updated: **2026-09-25**
+
+The initial roadmap-wide audit was completed on **2026-09-25** and is recorded
+in `ROADMAP_RISK_AUDIT.md`. The audit identified four pre-outcome assurance
+packages: RA-01 end-to-end causality, RA-02 anomaly/data-quality review, RA-03
+experiment-family and interaction freeze, and RA-04 executable OOS protocol.
+Other open risks remain attached to their paper, live, scaling, or continuous
+operations gates rather than blocking unrelated offline research.
 
 ## Review order
 

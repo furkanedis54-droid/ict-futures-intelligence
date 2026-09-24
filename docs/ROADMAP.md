@@ -407,6 +407,13 @@ and human-intervention failure modes with explicit evidence-to-close. It is a
 review gate, not permission to retune definitions from outcomes or alter the
 running HTF shadow strategy.
 
+That initial roadmap-wide audit is now complete in
+`ROADMAP_RISK_AUDIT.md`. It does not authorize outcomes: RA-01 end-to-end
+causality, RA-02 anomaly/data quality, RA-03 experiment-family/interaction
+freeze, and RA-04 executable OOS protocol remain mandatory before any EXP-0038
+performance field is opened. Paper/live-only controls remain attached to their
+later readiness gates and do not silently become strategy filters.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio
