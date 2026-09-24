@@ -76,3 +76,6 @@ outcome experiment be considered.
 The subsequent strategy-development queue deliberately excludes cosmetic
 threshold tuning and is defined in
 [`STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`](STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md).
+Its second layer adds falsification controls, stability plateaus, opportunity
+cost, venue portability, leverage-crowding metadata, edge-decay monitoring,
+adversarial tail tests, and conservative treatment of missing execution data.

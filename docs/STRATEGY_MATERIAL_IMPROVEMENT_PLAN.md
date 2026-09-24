@@ -92,6 +92,101 @@ drawdown de-risking as capital-path policies. Scaling follows paper, minimum
 live risk, and explicit review stages with a tested kill switch; account count
 never justifies higher aggregate correlated risk.
 
+### MI-09 — falsification and negative controls
+
+Require the claimed mechanism to beat preregistered placebo variants, not just
+zero return. Examples include time-shifted confirmations, wrong-session ranges,
+direction-swapped raids, ordinary BOS substituted for CHoCH, and matched random
+eligible timestamps. These controls may diagnose whether session/liquidity
+semantics add information; they can never become tradable variants themselves.
+
+### MI-10 — parameter topology and rule compression
+
+Inspect whether performance occupies a broad, economically coherent region or
+a single sharp parameter peak. Prefer the simplest rule inside a stable plateau,
+then freeze it. If nearby reasonable definitions collapse, classify the idea as
+fragile rather than selecting the best coordinate. Complexity must earn its
+place through OOS net improvement, not in-sample fit.
+
+### MI-11 — opportunity cost and concurrency
+
+Measure what happens when valid candidates overlap. Compare first-arrival,
+highest-quality, playbook-priority, and portfolio-fit allocation policies on the
+same timestamped candidate set. Include capital tied up, skipped alternatives,
+correlated exposure, and queue latency. This is a portfolio decision and may
+not rewrite which candidates the strategy produced.
+
+### MI-12 — venue and instrument portability
+
+Test whether the mechanism survives independently sourced candles and trading
+rules from another credible venue before calling it a crypto-market edge. Keep
+contract type, funding, tick/step size, mark/index price, and listing history
+explicit. Cross-venue disagreement is a quality or external-validity finding,
+not permission to select the venue with the best outcome.
+
+### MI-13 — leverage-crowding and relative-strength context
+
+Only after the price-action playbook is frozen, investigate whether causal
+funding, basis, open-interest change, liquidation activity, and BTC/ETH-relative
+strength answer distinct leverage-crowding or leadership questions. Start as
+separate metadata families. They require coverage, timestamp, redundancy, and
+ablation evidence before they may rank or veto anything.
+
+### MI-14 — edge decay and change detection
+
+Define forward-only degradation monitoring for expectancy, capture quality,
+slippage, adverse excursion, symbol concentration, and setup population drift.
+Use warning and pause zones with minimum sample requirements. A degradation
+alarm may freeze scaling or request review; it may not automatically retune the
+strategy on the same recent losses.
+
+### MI-15 — adversarial execution and tail survival
+
+Replay ambiguous stop/target ordering pessimistically, widen latency and spread,
+remove top-of-book liquidity, cluster losing trades, shock correlations, and
+model exchange interruption or stale mark data. Evaluate risk of ruin and
+recovery time, not only average drawdown. A strategy that survives only under
+benign ordering or continuous liquidity is not eligible for live promotion.
+
+### MI-16 — missing-not-at-random data audit
+
+Treat missing quote, depth, funding, or venue events as potentially informative.
+Compare failure periods with volatility, load, symbol, and venue state; never
+assume missing execution evidence is a normal fill. Define conservative bounds
+and fail closed when the unknown could reverse the decision.
+
+## Research budget and sequencing discipline
+
+- Keep at most one outcome-bearing challenger active per playbook family.
+- Place every tested variant and negative control in the trial ledger before
+  results are read.
+- Use cheap outcome-blind feasibility checks to eliminate impossible ideas
+  before spending held-out data.
+- Give every experiment a stop rule, decision owner, maximum permitted variants,
+  and an explicit `ACCEPT`, `REJECT`, or `INCONCLUSIVE` terminal outcome.
+- Do not reopen a held-out sample after rejection. A changed hypothesis needs a
+  new untouched time block, symbol group, or genuine forward cohort.
+- Reserve the four held-out EXP-0038 symbols for the frozen candidate; do not
+  consume them while exploring definitions on development symbols.
+
+This budget is intentionally restrictive. More ideas increase research value
+only when their search exposure remains visible and bounded.
+
+## Priority after the current EXP-0038 checkpoint
+
+The highest-value additions are ordered as follows:
+
+1. `MI-09` falsification controls and `MI-10` stability topology, because they
+   test whether an apparent edge is a real mechanism or a lucky specification.
+2. `MI-03` entry timing and `MI-04` payoff geometry, because they directly shape
+   executable expectancy without adding unrelated indicators.
+3. `MI-05`, `MI-11`, and `MI-15`, because costs, concurrency, and tails decide
+   whether a backtest can become a capital-preserving system.
+4. `MI-12` portability and `MI-16` missingness, because external validity and
+   incomplete data can invalidate apparently strong results.
+5. `MI-13` alternative context and `MI-14` decay monitoring only after a base
+   price-action edge exists. They must not be used to rescue a weak signal.
+
 ## Anti-cosmetic decision rule
 
 A candidate is not promoted merely because win rate, trade count, or one
@@ -121,3 +216,13 @@ independent confirmations.
 This plan runs beside the long-lived shadow collection. Waiting for forward
 sample growth does not pause causal research, but historical research can never
 backfill or impersonate genuine forward evidence.
+
+The falsification layer is consistent with White's Reality Check and Hansen's
+Superior Predictive Ability framework: the relevant question is whether the
+best searched candidate is genuinely superior to a registered benchmark after
+selection exposure, not whether one isolated backtest looks attractive.
+
+Primary references:
+
+- Halbert White, [A Reality Check for Data Snooping](https://doi.org/10.1111/1468-0262.00152).
+- Peter R. Hansen, [A Test for Superior Predictive Ability](https://doi.org/10.1198/073500105000000063).

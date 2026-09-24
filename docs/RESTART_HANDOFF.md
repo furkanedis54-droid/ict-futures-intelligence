@@ -220,7 +220,12 @@ process tree and log before acting. Do not start a duplicate collector.
 
 The material strategy-development program is saved in
 `docs/STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`. It is a research queue, not
-permission to modify the running baseline.
+permission to modify the running baseline. The expanded queue now includes
+falsification/placebo controls, parameter-topology stability, concurrency and
+opportunity cost, cross-venue portability, leverage-crowding context, edge-decay
+monitoring, adversarial tail execution, missing-not-at-random audits, and a
+bounded research budget. Resume EXP-0038 first; do not skip ahead to these
+outcome-bearing themes.
 
 1. Confirm `git status --short` is clean and `HEAD` equals `origin/main`.
 2. Inspect the scheduled task, supervisor heartbeat, exact process tree, and
