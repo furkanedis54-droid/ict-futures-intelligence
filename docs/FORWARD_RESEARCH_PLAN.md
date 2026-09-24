@@ -292,3 +292,9 @@ changes are durable operational events; they do not alter the strategy or
 independently bypass the existing persistent-staleness restart policy. A frozen
 three-minute settlement window keeps normal sequential arrival of the 100
 hourly rows from being classified as a coverage disruption.
+
+Positive long-run liveness is retained separately from transition events. The
+supervisor appends a health attestation at startup and every six hours with the
+current panel and exact-universe coverage evidence. The checkpoint exposes
+attestation freshness and overdue historical intervals, so months of apparent
+silence cannot be mistaken for uninterrupted healthy collection.

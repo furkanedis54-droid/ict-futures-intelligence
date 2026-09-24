@@ -74,6 +74,10 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
     durable events, and the checkpoint summarizes coverage disruptions over
     24 hours, seven days, and retained history. Coverage events wait for a
     three-minute settlement window to avoid transient hourly-arrival noise.
+13. A durable health attestation is written at supervisor startup and every six
+    hours. Checkpoint output includes attestation freshness, counts, maximum
+    interval, and overdue historical gaps, providing positive evidence of
+    continuous operation across a multi-month collection period.
 
 ## Frozen research decision
 

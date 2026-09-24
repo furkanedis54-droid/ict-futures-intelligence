@@ -30,6 +30,11 @@ risk, portfolio, or execution decisions.
    `SYMBOL_COVERAGE_CHANGED` event, including recovery to full coverage, only
    after a three-minute panel-settlement window prevents in-flight hourly rows
    from creating false disruption history.
+10. Every six hours, and immediately after each supervisor or collector start,
+    a durable `HEALTH_ATTESTATION` records collector state, panel health, latest complete
+    and observed hours, symbol count, missing count, and coverage. This bounded
+    cadence provides positive long-run liveness evidence without copying every
+    one-minute heartbeat.
 
 Install or refresh the current-user scheduled task:
 
@@ -68,6 +73,9 @@ task instances.
   and the complete retained history, plus malformed-line detection.
 - the same audit reports symbol-coverage disruptions over 24 hours, seven days,
   and retained history, together with the most recent missing-symbol set.
+- health-attestation status includes its current age, 24-hour/seven-day counts,
+  maximum observed interval, and the number of intervals exceeding the six-hour
+  cadence plus a three-heartbeat tolerance.
 - supervised collector stdout/stderr remain under `data/`.
 
 No local design can collect while the computer is powered off, guarantee an

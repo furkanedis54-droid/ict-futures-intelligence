@@ -250,16 +250,51 @@ def test_supervisor_event_history_counts_durable_restart_windows(tmp_path) -> No
                 "coverage": 1.0,
             },
         },
+        {
+            "schema_version": 1,
+            "occurred_at": (now - timedelta(hours=7)).isoformat(),
+            "event_type": "HEALTH_ATTESTATION",
+            "session_id": "session-1",
+            "authority": "OBSERVATION_ONLY",
+            "details": {
+                "collector_running": True,
+                "panel_health_status": "FRESH",
+                "latest_complete_event_time": "2026-09-24T04:00:00+00:00",
+                "observed_symbol_count": 2,
+                "missing_symbol_count": 0,
+                "coverage": 1.0,
+            },
+        },
+        {
+            "schema_version": 1,
+            "occurred_at": (now - timedelta(minutes=30)).isoformat(),
+            "event_type": "HEALTH_ATTESTATION",
+            "session_id": "session-1",
+            "authority": "OBSERVATION_ONLY",
+            "details": {
+                "collector_running": True,
+                "panel_health_status": "FRESH",
+                "latest_complete_event_time": "2026-09-24T11:00:00+00:00",
+                "observed_symbol_count": 2,
+                "missing_symbol_count": 0,
+                "coverage": 1.0,
+            },
+        },
     ]
     journal.write_text(
         "\n".join(json.dumps(event) for event in events) + "\nnot-json\n",
         encoding="utf-8",
     )
 
-    summary = supervisor_event_history(journal, now=now)
+    summary = supervisor_event_history(
+        journal,
+        now=now,
+        attestation_interval_seconds=21600,
+        heartbeat_interval_seconds=60,
+    )
 
     assert summary["status"] == "INVALID_LINES_PRESENT"
-    assert summary["event_count"] == 5
+    assert summary["event_count"] == 7
     assert summary["invalid_line_count"] == 1
     assert summary["restart_requests_total"] == 2
     assert summary["restart_requests_24h"] == 1
@@ -270,4 +305,12 @@ def test_supervisor_event_history_counts_durable_restart_windows(tmp_path) -> No
     assert summary["coverage_disruptions_7d"] == 1
     assert summary["last_symbol_coverage"]["missing_symbols"] == []
     assert summary["last_symbol_coverage"]["coverage"] == 1.0
-    assert summary["last_event"]["event_type"] == "SYMBOL_COVERAGE_CHANGED"
+    assert summary["attestations_24h"] == 2
+    assert summary["attestations_7d"] == 2
+    assert summary["attestation_status"] == "FRESH"
+    assert summary["last_attestation_age_seconds"] == 1800
+    assert summary["maximum_attestation_age_seconds"] == 21780
+    assert summary["maximum_attestation_gap_seconds"] == 23400
+    assert summary["overdue_attestation_gap_count"] == 1
+    assert summary["last_attestation"]["coverage"] == 1.0
+    assert summary["last_event"]["event_type"] == "HEALTH_ATTESTATION"

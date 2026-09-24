@@ -40,6 +40,7 @@ class SupervisorPolicy:
     collector_startup_grace_seconds: int
     panel_stale_after_seconds: int
     coverage_settle_seconds: int
+    health_attestation_interval_seconds: int
     stale_checks_before_restart: int
     collector_stop_grace_seconds: int
     restart_backoff_seconds: int
@@ -65,6 +66,7 @@ def load_policy(root: Path, config_path: Path) -> SupervisorPolicy:
         "collector_startup_grace_seconds",
         "panel_stale_after_seconds",
         "coverage_settle_seconds",
+        "health_attestation_interval_seconds",
         "stale_checks_before_restart",
         "collector_stop_grace_seconds",
         "restart_backoff_seconds",
@@ -86,6 +88,9 @@ def load_policy(root: Path, config_path: Path) -> SupervisorPolicy:
         collector_startup_grace_seconds=int(payload["collector_startup_grace_seconds"]),
         panel_stale_after_seconds=int(payload["panel_stale_after_seconds"]),
         coverage_settle_seconds=int(payload["coverage_settle_seconds"]),
+        health_attestation_interval_seconds=int(
+            payload["health_attestation_interval_seconds"]
+        ),
         stale_checks_before_restart=int(payload["stale_checks_before_restart"]),
         collector_stop_grace_seconds=int(payload["collector_stop_grace_seconds"]),
         restart_backoff_seconds=int(payload["restart_backoff_seconds"]),
@@ -315,6 +320,7 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
     child_started = 0.0
     previous_health_status: str | None = None
     previous_missing_symbols: tuple[str, ...] | None = None
+    last_health_attestation_at: datetime | None = None
     stop_event = "SUPERVISOR_STOPPED"
     append_supervisor_event(
         policy.event_journal_path,
@@ -341,6 +347,7 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
                 )
                 child_started = time.monotonic()
                 consecutive_stale = 0
+                last_health_attestation_at = None
                 LOGGER.info("Collector started; pid=%s restart_count=%s", child.pid, restart_count)
                 append_supervisor_event(
                     policy.event_journal_path,
@@ -407,6 +414,37 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
                         },
                     )
                     previous_missing_symbols = missing_symbols
+            if (
+                last_health_attestation_at is None
+                or (now - last_health_attestation_at).total_seconds()
+                >= policy.health_attestation_interval_seconds
+            ):
+                append_supervisor_event(
+                    policy.event_journal_path,
+                    event_type="HEALTH_ATTESTATION",
+                    session_id=session_id,
+                    occurred_at=now,
+                    details={
+                        "collector_pid": child.pid,
+                        "collector_running": child_running,
+                        "panel_health_status": health_status,
+                        "panel_stale": bool(health["stale"]),
+                        "latest_complete_event_time": health.get(
+                            "latest_complete_event_time"
+                        ),
+                        "latest_observed_event_time": health.get(
+                            "latest_observed_event_time"
+                        ),
+                        "observed_symbol_count": health.get(
+                            "latest_observed_symbol_count"
+                        ),
+                        "missing_symbol_count": len(
+                            health.get("latest_observed_missing_symbols", [])
+                        ),
+                        "coverage": health.get("latest_observed_coverage"),
+                    },
+                )
+                last_health_attestation_at = now
             consecutive_stale = (
                 consecutive_stale + 1 if health["stale"] else 0
             )

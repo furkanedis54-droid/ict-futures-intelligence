@@ -36,7 +36,13 @@ def _json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def supervisor_event_history(path: Path, *, now: datetime) -> dict:
+def supervisor_event_history(
+    path: Path,
+    *,
+    now: datetime,
+    attestation_interval_seconds: int | None = None,
+    heartbeat_interval_seconds: int = 60,
+) -> dict:
     """Summarize the append-only operational audit without changing health."""
     if not path.exists():
         return {
@@ -49,6 +55,17 @@ def supervisor_event_history(path: Path, *, now: datetime) -> dict:
             "coverage_disruptions_total": 0,
             "coverage_disruptions_24h": 0,
             "coverage_disruptions_7d": 0,
+            "attestations_24h": 0,
+            "attestations_7d": 0,
+            "attestation_status": "JOURNAL_MISSING",
+            "last_attestation": None,
+            "last_attestation_age_seconds": None,
+            "maximum_attestation_age_seconds": (
+                attestation_interval_seconds + heartbeat_interval_seconds * 3
+                if attestation_interval_seconds is not None else None
+            ),
+            "maximum_attestation_gap_seconds": None,
+            "overdue_attestation_gap_count": 0,
             "session_count": 0,
             "last_event": None,
             "last_symbol_coverage": None,
@@ -88,6 +105,9 @@ def supervisor_event_history(path: Path, *, now: datetime) -> dict:
         for event in coverage_events
         if int(event.get("details", {}).get("missing_count", 0)) > 0
     ]
+    attestations = [
+        event for event in events if event.get("event_type") == "HEALTH_ATTESTATION"
+    ]
 
     def recent_count(items: list[dict], hours: int) -> int:
         return sum(
@@ -116,6 +136,51 @@ def supervisor_event_history(path: Path, *, now: datetime) -> dict:
             "observed_symbol_count": details.get("observed_symbol_count"),
             "coverage": details.get("coverage"),
         }
+    maximum_attestation_age_seconds = (
+        attestation_interval_seconds + heartbeat_interval_seconds * 3
+        if attestation_interval_seconds is not None else None
+    )
+    attestation_gaps = [
+        (current["_occurred_at"] - previous["_occurred_at"]).total_seconds()
+        for previous, current in zip(attestations, attestations[1:])
+    ]
+    last_attestation = None
+    last_attestation_age_seconds = None
+    if attestations:
+        latest_attestation = attestations[-1]
+        details = latest_attestation.get("details", {})
+        last_attestation_age_seconds = max(
+            0.0, (now - latest_attestation["_occurred_at"]).total_seconds()
+        )
+        last_attestation = {
+            "occurred_at": latest_attestation.get("occurred_at"),
+            "panel_health_status": details.get("panel_health_status"),
+            "collector_running": details.get("collector_running"),
+            "latest_complete_event_time": details.get(
+                "latest_complete_event_time"
+            ),
+            "observed_symbol_count": details.get("observed_symbol_count"),
+            "missing_symbol_count": details.get("missing_symbol_count"),
+            "coverage": details.get("coverage"),
+        }
+    if not attestations:
+        attestation_status = "MISSING"
+    elif (
+        last_attestation is not None
+        and (
+            last_attestation["collector_running"] is not True
+            or last_attestation["panel_health_status"] != "FRESH"
+        )
+    ):
+        attestation_status = "DEGRADED"
+    elif (
+        maximum_attestation_age_seconds is not None
+        and last_attestation_age_seconds is not None
+        and last_attestation_age_seconds > maximum_attestation_age_seconds
+    ):
+        attestation_status = "STALE"
+    else:
+        attestation_status = "FRESH"
     return {
         "status": "OK" if invalid_lines == 0 else "INVALID_LINES_PRESENT",
         "event_count": len(events),
@@ -126,6 +191,17 @@ def supervisor_event_history(path: Path, *, now: datetime) -> dict:
         "coverage_disruptions_total": len(coverage_disruptions),
         "coverage_disruptions_24h": recent_count(coverage_disruptions, 24),
         "coverage_disruptions_7d": recent_count(coverage_disruptions, 24 * 7),
+        "attestations_24h": recent_count(attestations, 24),
+        "attestations_7d": recent_count(attestations, 24 * 7),
+        "attestation_status": attestation_status,
+        "last_attestation": last_attestation,
+        "last_attestation_age_seconds": last_attestation_age_seconds,
+        "maximum_attestation_age_seconds": maximum_attestation_age_seconds,
+        "maximum_attestation_gap_seconds": max(attestation_gaps, default=None),
+        "overdue_attestation_gap_count": sum(
+            gap > maximum_attestation_age_seconds
+            for gap in attestation_gaps
+        ) if maximum_attestation_age_seconds is not None else 0,
         "session_count": len({event.get("session_id") for event in events}),
         "last_event": last_event,
         "last_symbol_coverage": last_symbol_coverage,
@@ -140,7 +216,14 @@ def supervisor_heartbeat(root: Path, *, now: datetime) -> dict:
     heartbeat_path = root / config["heartbeat_path"]
     event_path_value = config.get("event_journal_path")
     event_history = (
-        supervisor_event_history(root / event_path_value, now=now)
+        supervisor_event_history(
+            root / event_path_value,
+            now=now,
+            attestation_interval_seconds=int(
+                config["health_attestation_interval_seconds"]
+            ),
+            heartbeat_interval_seconds=int(config["heartbeat_interval_seconds"]),
+        )
         if event_path_value
         else {"status": "NOT_CONFIGURED"}
     )
@@ -352,6 +435,7 @@ Status: **{report['overall_status']}**
 - Collector freshness: {'FRESH' if health['fresh'] else 'ATTENTION REQUIRED'}
 - Supervisor restart requests (24h / 7d / total): {health['supervisor'].get('event_history', {}).get('restart_requests_24h', 0)} / {health['supervisor'].get('event_history', {}).get('restart_requests_7d', 0)} / {health['supervisor'].get('event_history', {}).get('restart_requests_total', 0)}
 - Symbol coverage disruptions (24h / 7d / total): {health['supervisor'].get('event_history', {}).get('coverage_disruptions_24h', 0)} / {health['supervisor'].get('event_history', {}).get('coverage_disruptions_7d', 0)} / {health['supervisor'].get('event_history', {}).get('coverage_disruptions_total', 0)}
+- Durable health attestation: {health['supervisor'].get('event_history', {}).get('attestation_status', 'NOT_CONFIGURED')} (age seconds: {health['supervisor'].get('event_history', {}).get('last_attestation_age_seconds')})
 - Core-60 complete-panel age: {health['panels']['core_60']['latest_complete_age_hours']}
 - 100-symbol complete-panel age: {health['panels']['cohort_100']['latest_complete_age_hours']}
 

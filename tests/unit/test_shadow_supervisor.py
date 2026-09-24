@@ -38,6 +38,7 @@ def _policy_tree(tmp_path: Path) -> tuple[Path, object]:
         "collector_startup_grace_seconds": 1800,
         "panel_stale_after_seconds": 9000,
         "coverage_settle_seconds": 180,
+        "health_attestation_interval_seconds": 21600,
         "stale_checks_before_restart": 3,
         "collector_stop_grace_seconds": 30,
         "restart_backoff_seconds": 15,
