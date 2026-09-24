@@ -199,6 +199,12 @@ cannot share paper or live capital merely because it works alone; the combined
 system must pass these interaction tests and stay inside a documented
 complexity budget.
 
+MI-05 and MI-15 must also distinguish a nominally favorable passive fill from
+an adversely selected fill. Short-horizon post-fill markout, quote age, spread
+expansion, book depletion, and realized adverse excursion are required before
+passive limit or TWAP routing can be promoted. Price touch alone remains
+insufficient evidence of either entry or exit fill.
+
 ## Research budget and sequencing discipline
 
 - Keep at most one outcome-bearing challenger active per playbook family.
@@ -236,6 +242,11 @@ The highest-value additions are ordered as follows:
    stage so neither dormancy nor spam is discovered only after promotion.
 8. `MI-20` interaction safety is mandatory before independently tested
    playbooks share paper or live portfolio state.
+
+Infrastructure, collateral-mode, custody, venue, and regulatory risks are
+tracked in `RISK_REGISTER.md`. They are readiness gates rather than alpha
+features and must not be used to alter an outcome experiment or rescue a weak
+signal.
 
 ## Anti-cosmetic decision rule
 

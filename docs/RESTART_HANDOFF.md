@@ -226,6 +226,11 @@ process tree and log before acting. Do not start a duplicate collector.
   outcome-blind design bias, and multi-playbook interaction/state-space risk.
   `MI-20` makes deterministic interaction safety mandatory before separate
   playbooks may share paper or live portfolio state.
+- The inventory additionally records toxic/passive fills, order-book vacuums,
+  effective-sample and multiple-testing loss, cross-margin/liquidation,
+  compounding drift, resource/database/socket/clock failures, and
+  venue/custody/regulatory dependency. These are assigned to readiness gates;
+  they do not displace the queued EXP-0038 blind feasibility work.
 - **Parallel invariant:** the existing HTF shadow collector continues unchanged;
   EXP-0038 has no strategy, risk, portfolio, execution, Telegram, or order
   authority.
