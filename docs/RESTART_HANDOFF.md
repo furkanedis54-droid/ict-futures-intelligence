@@ -201,6 +201,27 @@ process tree and log before acting. Do not start a duplicate collector.
 
 ## Resume sequence
 
+### Exact saved work queue
+
+- **Completed checkpoint:** commit `5a3ba2d` froze and validated EXP-0038
+  trade-plan semantics. Tests: `422 passed`. It is pushed to `origin/main`.
+- **Current queued task — not yet executed:** implement and run the EXP-0038
+  ten-symbol blind trade-plan feasibility annotator. It may read only causal
+  facts needed for Daily alignment, reference-entry availability, structural
+  validity, 2R/3R room labels, and terminal lifecycle reasons. It must not read
+  subsequent trade outcomes or select a route, target, clock, label, or symbol.
+- **Following conditional task:** if the feasibility contract and prefix tests
+  pass, preregister the chronological OOS outcome experiment before opening any
+  PnL. If feasibility fails, fix the definition/data defect without outcome
+  access and repeat the blind audit.
+- **Parallel invariant:** the existing HTF shadow collector continues unchanged;
+  EXP-0038 has no strategy, risk, portfolio, execution, Telegram, or order
+  authority.
+
+The material strategy-development program is saved in
+`docs/STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`. It is a research queue, not
+permission to modify the running baseline.
+
 1. Confirm `git status --short` is clean and `HEAD` equals `origin/main`.
 2. Inspect the scheduled task, supervisor heartbeat, exact process tree, and
    latest collector log. A fresh heartbeat plus a fresh complete 100-symbol

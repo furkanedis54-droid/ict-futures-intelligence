@@ -393,3 +393,9 @@ the opposite Asia boundary is a descriptive room label rather than a hard gate.
 The next step is ten-symbol blind trade-plan feasibility annotation. Outcome
 replay, route selection, risk sizing, forward activation, and production remain
 closed.
+
+After that blind checkpoint, strategy work follows the mechanism-level queue in
+`STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
+entry timing, structural payoff geometry, executable net edge, portfolio
+contribution, regime durability, and capital scaling. Cosmetic threshold tuning
+and correlated vote stacking are not roadmap items.

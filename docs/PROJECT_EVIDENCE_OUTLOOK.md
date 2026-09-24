@@ -72,3 +72,7 @@ accessing outcomes. Report the Daily-aligned population, structurally valid
 plans, room labels, and terminal lifecycle reasons by development/held-out
 symbol group. Only after that audit passes may a separately preregistered
 outcome experiment be considered.
+
+The subsequent strategy-development queue deliberately excludes cosmetic
+threshold tuning and is defined in
+[`STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`](STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md).

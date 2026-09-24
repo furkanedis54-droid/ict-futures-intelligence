@@ -167,3 +167,9 @@ following are true:
 Failure is a retained research result, not a reason to retune the same sample.
 This program feeds the post-experiment planning gate; it does not pre-commit
 the later plan or grant live-order authority.
+
+Material, mechanism-level strategy research after the current blind feasibility
+step is governed by
+[`STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`](STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md).
+That queue rejects small retrospective threshold adjustments and preserves the
+current baseline as champion until the full evidence gate is passed.
