@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "contract_id": "exp0038-trade-plan-semantics-v1",
+  "experiment_id": "EXP-0038",
+  "status": "VALID_FOR_BLIND_FEASIBILITY_ONLY",
+  "authority": "OFFLINE_BLIND_TRADE_PLAN_FEASIBILITY_ONLY",
+  "source_relationship": "PROJECT_OWNED_CAUSAL_OPERATIONALIZATION_NOT_EXACT_CREATOR_REPLICA",
+  "principles": {
+    "outcome_blind": true,
+    "closed_bar_only": true,
+    "daily_trend_is_identity_context": true,
+    "unresolved_daily_trend_means_no_trade_plan": true,
+    "reference_entry_is_not_a_fill_claim": true,
+    "structural_invalidation_owns_stop": true,
+    "volatility_cannot_replace_stop": true,
+    "target_arms_are_not_selected": true,
+    "missed_is_terminal_do_not_chase": true
+  },
+  "daily_trend": {
+    "timeframe": "1d",
+    "calendar": "UTC",
+    "aggregation_source": "closed contiguous 1m bars",
+    "swing_rule": "strict 2-left/2-right confirmed swing",
+    "bullish": "latest two confirmed swing highs are rising and latest two confirmed swing lows are rising",
+    "bearish": "latest two confirmed swing highs are falling and latest two confirmed swing lows are falling",
+    "otherwise": "UNRESOLVED",
+    "availability": "each swing is unavailable until the right-window final Daily bar closes",
+    "alignment": "LOW raid requires BULLISH; HIGH raid requires BEARISH",
+    "staleness_treatment": "record age as context; no post-outcome freshness threshold is authorized"
+  },
+  "reference_entry": {
+    "routes": ["WICK_REJECTION_5M", "WICK_REJECTION_15M", "CHOCH_5M", "CHOCH_1M_LEGACY"],
+    "confirmation_time": "registered route confirmation available_at",
+    "price": "open of the first contiguous 1m bar whose event_time equals confirmation available_at",
+    "order_semantics": "REFERENCE_MARKET_ENTRY",
+    "execution_warning": "historical 1m open is a causal reference price, not a guaranteed market fill; spread, latency, slippage, depth, fees, and funding remain unavailable",
+    "selection": "first eligible confirmation per base opportunity, route, location family, and location timeframe"
+  },
+  "structural_invalidation": {
+    "bullish": "minimum of known first-raid extreme and touched location lower boundary",
+    "bearish": "maximum of known first-raid extreme and touched location upper boundary",
+    "venue_rounding": "later execution adapter rounds outward only; it may veto but cannot move the thesis stop inward",
+    "invalid_plan": "entry must be strictly above bullish invalidation or strictly below bearish invalidation"
+  },
+  "targets": {
+    "mechanical_arms_r": ["2", "3"],
+    "bullish_formula": "entry + R_multiple * (entry - invalidation)",
+    "bearish_formula": "entry - R_multiple * (invalidation - entry)",
+    "known_room_reference": "opposite Asia range boundary known at raid time",
+    "room_labels": ["LT_2R", "GE_2R_LT_3R", "GE_3R", "UNAVAILABLE"],
+    "hard_room_gate_authorized": false,
+    "target_arm_selection_authorized": false
+  },
+  "lifecycle": {
+    "window_end": "17:00:00 Europe/London on the opportunity local date",
+    "PROPOSED": "reference entry minute has not opened before assessed_at and plan is structurally valid",
+    "MISSED": "reference entry minute opened before assessed_at; terminal and do_not_chase=true",
+    "INVALIDATED": "known structural invalidation is reached before a reachable entry",
+    "EXPIRED": "no eligible reference entry exists strictly before window_end",
+    "NO_TRADE": "daily trend is unresolved/misaligned or structural plan is invalid",
+    "priority": ["DATA_UNAVAILABLE", "INVALIDATED", "EXPIRED", "MISSED", "PROPOSED"]
+  },
+  "risk_context": {
+    "research_thesis_risk_fraction": "0.005",
+    "sizing_authorized": false,
+    "daily_loss_stop_authorized": false,
+    "note": "Risk overlays are tested only after signal edge; this field preserves the source-aligned baseline without sizing a trade."
+  },
+  "reason_codes": [
+    "DAILY_TREND_UNRESOLVED",
+    "DAILY_TREND_MISALIGNED",
+    "REFERENCE_ENTRY_MINUTE_UNAVAILABLE",
+    "REFERENCE_ENTRY_AFTER_WINDOW",
+    "STRUCTURAL_INVALIDATION_WRONG_SIDE",
+    "INVALIDATED_BEFORE_ENTRY",
+    "DO_NOT_CHASE_MISSED",
+    "OPPOSITE_ASIA_BOUNDARY_UNAVAILABLE",
+    "HISTORICAL_EXECUTION_COSTS_UNAVAILABLE"
+  ],
+  "gates": {
+    "blind_feasibility_annotation_authorized": true,
+    "trade_fill_simulation_authorized": false,
+    "outcome_replay_authorized": false,
+    "route_or_target_selection_authorized": false,
+    "risk_ablation_authorized": false,
+    "forward_shadow_authorized": false,
+    "production_authorized": false
+  }
+}

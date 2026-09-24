@@ -272,6 +272,27 @@ gate was selected. Before entry-route ablation, a successor blind contract must
 resolve and test the availability of Daily trend alignment, executable entry,
 structural thesis invalidation, 2R/3R room, expiry, and missed-entry behavior.
 
+### Trade-plan semantics v1
+
+That successor contract is now frozen. Daily direction is derived only from
+closed UTC Daily bars and strict 2-left/2-right confirmed swings: both the last
+two highs and lows must rise for bullish structure or fall for bearish
+structure. Anything else is `UNRESOLVED`; a low raid aligns only with bullish
+structure and a high raid only with bearish structure.
+
+The reference entry is the first contiguous 1m open at the registered route's
+confirmation `available_at`. It is a causal research price, not a fill claim.
+Bullish invalidation is the lower of the known raid extreme and touched
+location lower boundary; bearish invalidation is the higher equivalent. The
+2R and 3R exits are independent, unselected arms. Opposite-Asia-boundary room
+is recorded as context and cannot exclude a plan in this pass.
+
+The lifecycle fails closed. Missing data, prior invalidation, and expiry take
+precedence; a reference entry whose minute has already opened becomes terminal
+`MISSED` with `do_not_chase=true`. The contract authorizes only blind feasibility
+annotation. It does not authorize fills, outcomes, route/target selection,
+sizing, forward shadow, or production behavior.
+
 ### Phase C — blind event annotation
 
 Measure funnel density before PnL:

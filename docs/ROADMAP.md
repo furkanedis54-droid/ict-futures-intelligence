@@ -384,3 +384,12 @@ labels remain descriptive, no clock was selected, and no outcome was accessed.
 Before route ablation, the remaining daily-bias, structural invalidation,
 target-room, expiry, and missed-entry semantics require a blind feasibility
 contract.
+
+That contract is now valid. EXP-0038 uses closed UTC Daily bars and confirmed
+strict swings for trend alignment, a causal 1m reference price at confirmation
+availability, structural thesis invalidation, unselected 2R/3R target arms, and
+terminal `MISSED`/`EXPIRED` states. The reference price is not a fill claim and
+the opposite Asia boundary is a descriptive room label rather than a hard gate.
+The next step is ten-symbol blind trade-plan feasibility annotation. Outcome
+replay, route selection, risk sizing, forward activation, and production remain
+closed.

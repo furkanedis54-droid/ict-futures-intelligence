@@ -1,18 +1,19 @@
 # EXP-0038 — Trader Intraday Playbook Specification Audit
 
-Status: **MULTI_SYMBOL_BLIND_FUNNEL_COMPLETE_TRADE_PLAN_SEMANTICS_NEXT**
+Status: **TRADE_PLAN_SEMANTICS_V1_VALID_BLIND_FEASIBILITY_NEXT**
 
 - Source identity/link available: **Yes - Yusuf Trades**
 - Audited public videos: **12 catalogued; 11 caption-supported, 1 visual follow-up pending**
 - Research identity: separate ICT-aligned intraday liquidity playbook
-- Semantic blockers: **11**
+- Source-semantic ambiguities retained: **11**
 - Causal observation contracts: **6**
 - Registered reason codes: **14**
 - Session interpretations: **3; one Asia annotation hypothesis and two unselected London candidates**
 - BTC 1m data: **89,279 continuous rows; 0 gaps; 0 duplicates**
 - Coverage: **2026-07-18T03:33:00Z to 2026-09-18T03:31:00Z**
 - Causal 5m aggregation: **FEASIBLE**
-- Multi-symbol 1m and historical quote/depth: **NOT AVAILABLE**
+- Multi-symbol 1m: **10 symbols; 5,256,000 validated rows**
+- Historical quote/depth: **NOT AVAILABLE**
 - Entry/risk ablation: **NOT YET AUTHORIZED**
 - Forward shadow or production change: **NOT AUTHORIZED**
 
@@ -20,8 +21,9 @@ The channel audit confirms the broad sequence of higher-timeframe structure,
 liquidity, supply/demand or imbalance location, and lower-timeframe reaction.
 It also reveals material conflicts: 1m is used in older examples but discouraged
 in the dedicated entry lesson; trend alignment is emphasized but countertrend
-examples exist; risk varies from 0.5%-0.75% guidance to a 1% walkthrough. Exact
-DR/IDR, Asia-session, zone, wick, and CHoCH algorithms remain incomplete.
+examples exist; risk varies from 0.5%-0.75% guidance to a 1% walkthrough. Those
+source ambiguities remain visible even where project-owned causal research
+definitions have now been frozen; they are not presented as an exact replica.
 
 The demonstrations are primarily FX, gold, and index examples. Their reported
 results are not evidence for crypto perpetuals. `source_audit.json` therefore
@@ -116,9 +118,23 @@ Displacement and preceding-liquidity partitions remained more balanced. DR/IDR
 overlap remained a minority and did not select either clock interpretation.
 No outcome, trade plan, composite, hard gate, or runtime decision was produced.
 
-The next blind dependency is not a performance replay. Daily trend-alignment,
-structural entry/invalidation, target-room, expiry, and missed-entry semantics
-must be frozen and their feasibility measured before route outcomes are opened.
+That blind trade-plan contract is now frozen. Daily trend uses only confirmed
+strict 2-left/2-right Daily swings aggregated from contiguous minute bars. A
+low raid requires bullish structure and a high raid requires bearish structure;
+mixed or incomplete swing sequences fail closed as `UNRESOLVED`.
+
+Each route's reference entry is the first contiguous 1m open at its registered
+confirmation availability time. It is explicitly not a historical fill claim.
+The stop is the farther thesis boundary formed by the first-raid extreme and
+the touched location edge. Fixed 2R and 3R targets remain parallel, unselected
+research arms. Opposite-Asia-boundary room is descriptive and cannot gate a
+plan. `MISSED` is terminal and forbids chasing; data absence, invalidation, and
+expiry take fail-closed precedence.
+
+The next operation is still outcome blind: annotate the ten-symbol cohort with
+Daily-alignment, structural-validity, target-room, expiry, and missed-entry
+feasibility. No PnL, route/target winner, fill simulation, sizing, forward
+shadow activation, or production authority is opened by this contract.
 
 A BTC-only definitions prototype is feasible with the current local dataset.
 A cost-aware multi-symbol ablation is not yet feasible and must not be inferred

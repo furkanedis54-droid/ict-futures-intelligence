@@ -155,6 +155,12 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
     label, or symbol was selected. Next freeze daily trend alignment plus entry,
     structural invalidation, target-room, expiry, and missed-entry semantics;
     do not open PnL yet.
+28. EXP-0038 trade-plan semantics v1 is now frozen and valid. It defines causal
+    confirmed-Daily trend alignment, a non-fill 1m reference entry, structural
+    thesis invalidation, parallel unselected 2R/3R targets, descriptive target
+    room, and fail-closed `MISSED`/`EXPIRED` lifecycle states. The next task is
+    ten-symbol blind feasibility annotation; outcomes and execution remain
+    unauthorized.
 
 ## Frozen research decision
 
@@ -179,11 +185,16 @@ ablation and chronological out-of-sample evidence.
 - Latest complete panel: `2026-09-24T06:00:00+00:00`, `100/100` symbols
 - Complete panel history: core-60 `96` hours; cohort-100 `95` hours
 - Supervisor heartbeat and verified restore-ready journal backup: **FRESH**
-- Durable audit: zero restart requests and zero coverage disruptions in 24h
+- Durable audit: zero restart requests and zero coverage disruptions in 24h;
+  all `274` recorded data gaps are fully recovered and unresolved count is zero
 - EXP-0037 strategy panel: **FRESH** with `100/100` symbol coverage across
   six complete hours (`94 EVALUATED`, `506 PREFILTER_NO_NEW_FVG`, zero errors)
 - Forward funnel: `4 ARMED`, `1 RECOVERED CONFIRMED`, `0` genuine LIVE
   confirmations; recovered facts do not enter capture-rate gates.
+- Read-only checkpoint generated at `2026-09-24T07:59:13Z`; collector,
+  strategy pipeline, health attestation, and verified restore-ready backup are
+  all fresh. One retained backup-failure event is historical; the latest backup
+  is verified with `quick_check=ok` and `restore_probe=PASS`.
 
 PIDs are ephemeral evidence, not configuration. After restart, verify the
 process tree and log before acting. Do not start a duplicate collector.
@@ -204,7 +215,9 @@ process tree and log before acting. Do not start a duplicate collector.
    the operational funnel. Its generated files live under ignored `artifacts/`.
 5. Preserve all SQLite facts. Do not reset, backfill as `LIVE`, or reinterpret
    recovered observations.
-6. Continue monitoring and reliability work. Prepare no SR-03 challenger or
+6. Run EXP-0038 ten-symbol blind trade-plan feasibility annotation without
+   reading outcomes or selecting a route, clock, target, label, or symbol.
+7. Continue monitoring and reliability work. Prepare no SR-03 challenger or
    EXP-0036-derived regime veto until the corresponding preregistered evidence
    gates permit descriptive review and a separate ablation is registered.
 
@@ -215,5 +228,5 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **417 passed** and four existing FastAPI
+The last full suite completed with **422 passed** and four existing FastAPI
 deprecation warnings. No test failure was open at handoff.

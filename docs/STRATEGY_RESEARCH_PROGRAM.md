@@ -39,6 +39,18 @@ allowed.
    intraday periodicity, so pooled averages can conceal unstable conditions.
 5. Never turn the best in-sample subgroup into a rule. A candidate must survive
    a frozen out-of-sample comparison and then genuine forward observation.
+6. Once a comparable return matrix exists, report a multiple-testing-adjusted
+   performance diagnostic such as Deflated Sharpe and a minimum track-record
+   length. Neither measure may be computed early from incomparable variants.
+7. Stress sequence risk with block resampling only after the chronological OOS
+   series is frozen. Preserve dependence, costs, and trade clustering; do not
+   use shuffled trades to manufacture confidence.
+8. Maintain champion/challenger separation. A challenger never overwrites the
+   baseline, and capital can scale only through explicit paper, minimum-live,
+   and review checkpoints with a kill switch.
+9. Before external-validity claims, audit survivorship and delisting exposure;
+   a present-day liquid universe must not impersonate the historical tradable
+   universe.
 
 These controls respond directly to the documented risk of backtest overfitting
 and repeated strategy selection described by Bailey et al. in
@@ -47,6 +59,11 @@ the time-series leakage controls discussed in the
 [SMARTboost validation design](https://academic.oup.com/jfec/article/23/3/nbae028/7901240),
 and the importance of explicit trading-cost modeling in
 [Carrasco and Kon\u00e9](https://academic.oup.com/jfec/advance-article-abstract/doi/10.1093/jjfinec/nbad015/7176024).
+Multiple-testing-adjusted performance and minimum-track-record diagnostics are
+motivated by [The Deflated Sharpe Ratio](https://doi.org/10.2139/ssrn.2460551),
+while the trial ledger also addresses the repeated-testing problem documented
+in [Backtesting](https://www.nber.org/papers/w20592). These diagnostics quantify
+uncertainty; they do not convert a weak or data-mined strategy into evidence.
 The session/regime diagnostic is motivated by documented crypto-market
 periodicity in
 [Periodicity in Cryptocurrency Volatility and Liquidity](https://arxiv.org/abs/2109.12142).
@@ -123,10 +140,11 @@ validated comparable strategy-by-time-block return matrix exists.
 
 EXP-0038 registers the supplied Daily-bias, London DR/IDR, Asia-liquidity,
 supply/demand, wick, and 1m/5m CHoCH method as a separate ICT-aligned intraday
-playbook. It is not merged into the frozen HTF baseline. The source identity,
-timezone, DST behavior, zone construction, CHoCH semantics, entry order,
-stop/target rule, and contradictory 0.5%-1% risk claims must be resolved before
-implementation. The ordered protocol is source audit, data feasibility, blind
+playbook. It is not merged into the frozen HTF baseline. Source conflicts and
+the contradictory 0.5%-1% risk claims remain explicit instead of being silently
+guessed. The ten-symbol minute cohort, blind funnel, quality labels, and causal
+trade-plan semantics are now valid; no outcome has been opened. The ordered
+protocol is source audit, data feasibility, blind
 event annotation, entry-route ablation, chronological OOS replay, isolated
 forward shadow, and only then risk-overlay ablation. See
 [`TRADER_INTRADAY_PLAYBOOK_RESEARCH.md`](TRADER_INTRADAY_PLAYBOOK_RESEARCH.md).
