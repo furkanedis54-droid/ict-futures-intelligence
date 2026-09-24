@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0038",
+  "audit_version": "yusuf-trades-source-audit-v1",
+  "audited_at": "2026-09-24",
+  "channel": {
+    "name": "Yusuf Trades",
+    "url": "https://www.youtube.com/@yusuftrades007"
+  },
+  "method": {
+    "evidence": "Public video metadata and Turkish automatic captions were reviewed. Timestamps are approximate because the captions are machine generated.",
+    "limits": [
+      "Chart drawings, indicator settings, and rules conveyed only visually are not treated as fully specified by captions.",
+      "Creator-reported payouts, win rates, and performance are claims, not independently verified edge evidence.",
+      "Most demonstrated markets are FX, gold, or indices; transfer to crypto perpetuals is unproven."
+    ]
+  },
+  "sources": [
+    {"video_id": "847JO17DysE", "title": "Market Yapısı ve Trend (Bölüm 1)", "published": "2026-01-31", "url": "https://www.youtube.com/watch?v=847JO17DysE", "key_segments_seconds": [[343, 414], [630, 658], [784, 794]], "use": "higher-timeframe direction, HH/HL and LH/LL structure, CHoCH and BOS vocabulary"},
+    {"video_id": "8KlLpq7J9e8", "title": "Likidite (Bölüm 2)", "published": "2026-02-01", "url": "https://www.youtube.com/watch?v=8KlLpq7J9e8", "key_segments_seconds": [[1494, 1630], [1794, 1913], [2033, 2117]], "use": "prior-high/low liquidity and Asia accumulation-manipulation-distribution context"},
+    {"video_id": "3WO_2UsiaUc", "title": "Imbalance (Bölüm 3)", "published": "2026-02-02", "url": "https://www.youtube.com/watch?v=3WO_2UsiaUc", "key_segments_seconds": [[285, 322], [600, 606], [931, 1048]], "use": "imbalance/FVG location and midpoint reaction examples"},
+    {"video_id": "1NjVgVziKag", "title": "Supply Demand (Bölüm 4)", "published": "2026-02-04", "url": "https://www.youtube.com/watch?v=1NjVgVziKag", "key_segments_seconds": [[210, 282], [1544, 1686], [1833, 1910], [2356, 2547]], "use": "zone construction, freshness, departure, liquidity and trend-relative targets"},
+    {"video_id": "At6FY0z0aN4", "title": "DR/IDR (Bölüm 5)", "published": "2026-02-06", "url": "https://www.youtube.com/watch?v=At6FY0z0aN4", "key_segments_seconds": [[91, 124], [160, 192], [206, 218], [1040, 1049]], "use": "London defining-range context and DR/IDR-contained supply/demand"},
+    {"video_id": "PXZe_8bCi_M", "title": "İşleme Giriş (Bölüm 6)", "published": "2026-02-17", "url": "https://www.youtube.com/watch?v=PXZe_8bCi_M", "key_segments_seconds": [[329, 423], [628, 698], [1224, 1265], [1315, 1467]], "use": "5m/15m reaction or wick confirmation, optional CHoCH route, stops and liquidity targets"},
+    {"video_id": "uyyzhbElVmk", "title": "5.024$'lık Payout'un Arkasındaki Strateji ve Risk Yönetimi", "published": "2025-11-22", "url": "https://www.youtube.com/watch?v=uyyzhbElVmk", "key_segments_seconds": [[293, 410], [439, 500], [531, 560], [658, 668]], "use": "0.5%-0.75% stated risk range, two-loss daily stop, drawdown de-risking and setup sequence"},
+    {"video_id": "4CIGRF3z5Ak", "title": "DR/IDR Stratejisi Nedir ? Günü belirleyen yapı", "published": "2025-11-14", "url": "https://www.youtube.com/watch?v=4CIGRF3z5Ak", "key_segments_seconds": [[29, 66], [104, 143], [267, 289]], "use": "earlier DR/IDR explanation and London-clock ambiguity"},
+    {"video_id": "6yB4h89WHIc", "title": "Bir Haftada 20.000$ Nasıl Kazandım ? (stratejim)", "published": "2026-03-20", "url": "https://www.youtube.com/watch?v=6yB4h89WHIc", "key_segments_seconds": [[74, 146], [173, 223], [551, 577]], "use": "recent application of Asia manipulation plus supply/demand and DR/IDR"},
+    {"video_id": "mmbB9C6N2JQ", "title": "11.700 Dolar Kazandığım İşlemlere İşte Böyle Giriyorum", "published": "2026-03-03", "url": "https://www.youtube.com/watch?v=mmbB9C6N2JQ", "key_segments_seconds": [[57, 105], [198, 236], [248, 258], [374, 391]], "use": "applied trade walkthroughs and conflicting 1% risk example"},
+    {"video_id": "zSjQxPkLerA", "title": "Supply Demand Türleri (Reversal ve Continuation)", "published": "2026-03-30", "url": "https://www.youtube.com/watch?v=zSjQxPkLerA", "key_segments_seconds": [[721, 732], [750, 792], [876, 915], [941, 968]], "use": "separation of reversal and continuation zone identities"},
+    {"video_id": "hQeOoGj4kKI", "title": "Geçerli Supply & Demand Alanları Nasıl Belirlenir", "published": "2026-09-19", "url": "https://www.youtube.com/watch?v=hQeOoGj4kKI", "use": "catalogued for follow-up visual review; captions were unavailable during this audit"}
+  ],
+  "evidence_matrix": [
+    {"rule": "direction_context", "source_result": "The creator repeatedly derives direction from market structure and recommends trading with the higher-timeframe trend, but the referenced timeframe varies and countertrend examples also appear.", "status": "PARTIALLY_RESOLVED", "research_treatment": "Start with a strict trend-aligned arm matching the user-supplied hypothesis. Keep countertrend trades outside that population and, if studied later, register them as a separate playbook."},
+    {"rule": "london_dr_idr", "source_result": "The range is associated with the first London hour and zones formed inside it. The videos use Turkish clock examples that are internally ambiguous and do not freeze a DST-safe formula or body-versus-wick distinction.", "status": "UNRESOLVED", "research_treatment": "Use a named Europe/London calendar only after the visual settings are independently frozen; never hard-code one UTC or Turkey hour."},
+    {"rule": "asia_liquidity", "source_result": "Asia is treated as an accumulation range whose high or low may be raided before distribution, but exact session boundaries and dual-raid precedence are not specified in speech.", "status": "PARTIALLY_RESOLVED", "research_treatment": "Do not compute a final Asia high/low before the preregistered session closes. Session boundaries remain a definitions blocker."},
+    {"rule": "supply_demand_location", "source_result": "Zones are generally the last opposing candle or base before a strong move, including the wick. Freshness, strong departure, prior liquidity, and reaction in the preferred half are recurring quality ideas, but multi-candle boundaries and thresholds remain discretionary.", "status": "PARTIALLY_RESOLVED", "research_treatment": "Separate deterministic zone identity from quality labels; do not let correlated quality evidence double count."},
+    {"rule": "imbalance_location", "source_result": "Imbalance is used synonymously with FVG/price void and its midpoint is often highlighted. The spoken examples do not provide one complete deterministic three-candle formula.", "status": "PARTIALLY_RESOLVED", "research_treatment": "Reuse the project's causal FVG contract as one explicit variant; do not claim it exactly reproduces every discretionary chart example."},
+    {"rule": "entry_confirmation", "source_result": "Older material shows 1m or 5m structure-flip entries. The dedicated later entry lesson explicitly discourages relying on 1m and prefers 5m/15m reaction or wick confirmation; CHoCH is a route, not a universal requirement.", "status": "SOURCE_CONFLICT", "research_treatment": "Preregister separate 5m/15m wick-reaction and causal CHoCH routes on the same opportunities. Treat 1m as a legacy challenger, not the default."},
+    {"rule": "stop_and_target", "source_result": "Examples place stops beyond a reaction swing or sometimes around a zone midpoint, while targets use liquidity, an opposing zone, or roughly 1R-3R and occasionally more.", "status": "SOURCE_CONFLICT", "research_treatment": "The project will accept only structural thesis invalidation for stops. Fixed-R and liquidity targets must be separate, frozen exit variants."},
+    {"rule": "risk", "source_result": "One risk lesson recommends 0.5% for normal setups, up to 0.75% for preferred setups, stopping after two daily losses, and reducing to 0.25% after several losing days. Another walkthrough reports using 1%.", "status": "SOURCE_CONFLICT", "research_treatment": "Test signal quality at constant 0.5% thesis risk. Subjective confidence sizing is excluded; daily-stop and de-risk overlays wait until signal evidence exists."},
+    {"rule": "daily_profit_lock", "source_result": "The audited sources did not yield a deterministic payout or daily-profit lock threshold and reset contract.", "status": "UNRESOLVED", "research_treatment": "Exclude from the signal experiment; a later risk overlay requires an explicit threshold and timezone."},
+    {"rule": "market_transfer", "source_result": "The demonstrations are dominated by FX, gold, and index charts, while the project trades crypto perpetuals.", "status": "HIGH_EXTERNAL_VALIDITY_RISK", "research_treatment": "No creator-reported result transfers to crypto. Require crypto-specific causal replay, held-out symbols, cost stress, and forward shadow evidence."}
+  ],
+  "unsupported_performance_claims": [
+    "The DR/IDR lesson mentions a 70%-80% historical success claim but also says the exact underlying source could not be found.",
+    "Payout screenshots and selected walkthroughs do not establish expectancy, drawdown, sample representativeness, or reproducibility."
+  ],
+  "audit_verdict": "SOURCE_IDENTIFIED_SEMANTICS_PARTIAL_IMPLEMENTATION_BLOCKED",
+  "production_authorized": false,
+  "shadow_strategy_changed": false
+}

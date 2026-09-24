@@ -325,3 +325,9 @@ treated as one separate ICT playbook, not as extra votes in the HTF score. Its
 source semantics and minute-data feasibility must be resolved before any
 ablation. A successful later candidate still requires chronological OOS and an
 isolated forward shadow before user-reviewed promotion.
+
+The Yusuf Trades source audit now catalogs 12 relevant videos and preserves
+their rule conflicts. It nominates 5m/15m reaction as the default hypothesis,
+keeps 1m CHoCH as a legacy challenger, fixes initial signal risk at 0.5%, and
+flags FX/gold/index-to-crypto transfer as unproven. Exact visual definitions
+and crypto-specific OOS evidence still block implementation.

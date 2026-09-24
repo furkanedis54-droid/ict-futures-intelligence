@@ -33,24 +33,71 @@ hide whether any result came from HTF structure or session timing.
    behavioral risk, but they are portfolio/risk overlays rather than proof of
    signal edge.
 
+## Source audit: Yusuf Trades
+
+The user identified [Yusuf Trades](https://www.youtube.com/@yusuftrades007) as
+the source. Public metadata and Turkish automatic captions from the six-part
+education series, risk lesson, strategy walkthroughs, and supply/demand
+follow-up were audited on 2026-09-24. The machine-readable evidence matrix is
+preserved in `experiments/EXP-0038-trader-intraday-playbook-specification/source_audit.json`.
+
+The audit supports the broad process, not the performance claims:
+
+- [Market structure](https://www.youtube.com/watch?v=847JO17DysE) defines trend
+  through confirmed swings and separates CHoCH from continuation BOS.
+- [Liquidity](https://www.youtube.com/watch?v=8KlLpq7J9e8) treats the Asia range
+  as accumulation whose high or low can be raided before distribution.
+- [Supply/demand](https://www.youtube.com/watch?v=1NjVgVziKag) repeatedly uses
+  freshness, departure strength, preceding liquidity, and reaction location as
+  quality context, while leaving several chart-drawing choices discretionary.
+- [DR/IDR](https://www.youtube.com/watch?v=At6FY0z0aN4) is a London-session
+  location context for supply/demand, not a stand-alone entry trigger.
+- The dedicated [entry lesson](https://www.youtube.com/watch?v=PXZe_8bCi_M)
+  favors 5m/15m reaction or wick evidence and warns that waiting for 1m can miss
+  trades. This conflicts with an older [risk walkthrough](https://www.youtube.com/watch?v=uyyzhbElVmk)
+  that demonstrates 1m/5m structure-flip entries.
+- The risk lesson recommends 0.5% for ordinary setups, a stated ceiling of
+  0.75%, stopping after two daily losses, and reducing risk after a multi-day
+  losing run. A later [trade walkthrough](https://www.youtube.com/watch?v=mmbB9C6N2JQ)
+  reports 1% risk, so sizing is not a single stable source rule.
+
+Selected examples, payout evidence, and the video's unverified 70%-80% DR/IDR
+claim are not treated as statistical evidence. Most examples are FX, gold, or
+indices, creating a high external-validity risk for a crypto-perpetual system.
+
+### Architectural interpretation
+
+The first research identity is a strict trend-aligned intraday arm because that
+matches the user-supplied thesis and the creator's repeated general guidance.
+Countertrend examples remain visible but belong to a separately registered
+playbook with closer opposing-zone targets. They will not be pooled.
+
+The default entry hypothesis is now 5m/15m closed reaction or wick confirmation.
+A causal CHoCH route is a separate ablation, and 1m is retained only as a legacy
+challenger. Signal tests use constant 0.5% thesis risk. Subjective A+ sizing,
+daily loss stops, drawdown de-risking, and profit locks are later risk overlays;
+they cannot manufacture signal edge.
+
 ## What cannot yet be coded honestly
 
 | Claim | Missing operational definition | Failure if guessed |
 | --- | --- | --- |
-| Daily supply/demand trend | zone construction, pivot confirmation, mitigation and invalidation | hindsight zones and repainting |
-| London 11:00–12:00 DR/IDR | source timezone, DST, range body/wick formula, breakout rule | testing the wrong hour/range |
+| Higher-timeframe supply/demand trend | exact timeframe, zone construction, pivot confirmation, mitigation and invalidation | hindsight zones and repainting |
+| London DR/IDR | internally ambiguous clock examples, DST, range body/wick formula, breakout rule | testing the wrong hour/range |
 | Asia high/low sweep | session calendar and whether wick or close constitutes a raid | future session extrema leakage |
 | Wick confirmation | wick/body ratio, close location and direction | arbitrary pattern mining |
-| 1m/5m CHoCH | swing algorithm, close/wick break and timeframe precedence | inconsistent entries |
+| 5m/15m reaction and CHoCH | wick criteria, swing algorithm, close/wick break and route precedence | inconsistent entries |
 | Supply/demand or imbalance return | overlap rule and first/any retest | multiple unregistered choices |
 | Structural stop | raid extreme, zone edge, confirming swing, and buffer | outcome-dependent stop selection |
 | 2R–3R target | fixed 2R, fixed 3R, partials, or opposing liquidity | hidden exit optimization |
 | Daily shutdown | timezone, two-loss definition, payout threshold and open-position handling | path-dependent ambiguity |
-| 0.5%–1% risk | account-count claim conflicts with per-trade limits | leverage comparison disguised as alpha |
+| 0.5%–1% risk | subjective setup sizing conflicts with fixed-risk evidence and a 1% walkthrough | leverage comparison disguised as alpha |
+| Market transfer | creator examples are mostly FX, gold, and indices | importing venue-specific behavior into crypto |
 
-The trader's original link, channel/video identity, or verbatim rule sheet is
-therefore required before the definitions contract can be frozen. The supplied
-summary remains the registered hypothesis and will not be silently expanded.
+The source identity is now resolved, but a chart-level visual specification is
+still required before the definitions contract can be frozen. Ambiguity will
+be represented as preregistered variants rather than resolved by inspecting
+which interpretation produced the best historical result.
 
 ## Proposed machine contract
 
@@ -65,8 +112,9 @@ time and availability time:
   status, and confirmation time;
 - `IntradayLocationObservation`: registered zone/FVG ID, first-touch flag,
   mitigation state, and overlap distance;
-- `EntryConfirmationObservation`: `WICK_REJECTION`, `CHOCH_1M`, `CHOCH_5M`,
-  or a preregistered controlled combination;
+- `EntryConfirmationObservation`: `REACTION_5M`, `WICK_REJECTION_5M`,
+  `REACTION_15M`, `WICK_REJECTION_15M`, `CHOCH_5M`, or a preregistered legacy
+  `CHOCH_1M` challenger;
 - `IntradayTradePlan`: entry, structural invalidation, target rule, expiry,
   missed-entry rule, costs, and complete provenance.
 
@@ -122,10 +170,10 @@ definitions produce a usable population. It cannot select a winner.
 
 On the identical preregistered base opportunity population, compare:
 
-1. closed wick rejection only;
-2. 1m CHoCH only;
-3. 5m CHoCH only;
-4. a controlled confirmation rule frozen before results.
+1. closed 5m/15m reaction or wick rejection;
+2. 5m CHoCH only;
+3. legacy 1m CHoCH only;
+4. a controlled combination frozen before results.
 
 Every route uses the same Daily bias, session/raid identity, location,
 structural invalidation, target rule, costs, and maximum one trade per base

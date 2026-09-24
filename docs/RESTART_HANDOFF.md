@@ -112,6 +112,11 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
     intraday ICT playbook specification audit. It changes no running decision.
     Source semantics and minute-data feasibility precede any ablation; risk
     overlays are evaluated only after signal evidence.
+20. The Yusuf Trades channel and 12 relevant videos are now catalogued for
+    EXP-0038. Caption evidence confirms the broad playbook but exposes entry,
+    trend, timing, stop/target, and sizing conflicts. Most examples are outside
+    crypto, so production remains frozen and exact visual semantics plus
+    crypto-specific OOS evidence are still required.
 
 ## Frozen research decision
 
