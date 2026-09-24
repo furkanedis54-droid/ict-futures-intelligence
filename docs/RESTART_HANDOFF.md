@@ -231,6 +231,12 @@ process tree and log before acting. Do not start a duplicate collector.
   compounding drift, resource/database/socket/clock failures, and
   venue/custody/regulatory dependency. These are assigned to readiness gates;
   they do not displace the queued EXP-0038 blind feasibility work.
+- Existing code already delays strict 2-left/2-right swings until the final
+  right-hand bar is available, has closed-bar/future-suffix invariance tests,
+  and tests London winter/summer DST conversion. The risk register now
+  requires a complete EXP-0038 derived-fact causality matrix before outcomes,
+  a shared weighted API/order throttler before demo/live use, transition-day
+  session tests, and an explicit last/mark/index trigger-source contract.
 - **Parallel invariant:** the existing HTF shadow collector continues unchanged;
   EXP-0038 has no strategy, risk, portfolio, execution, Telegram, or order
   authority.

@@ -205,6 +205,12 @@ expansion, book depletion, and realized adverse excursion are required before
 passive limit or TWAP routing can be promoted. Price touch alone remains
 insufficient evidence of either entry or exit fill.
 
+Execution evidence must keep strategy observation price, last trade, bid/ask,
+mark price, index price, and the venue-configured stop/trigger source distinct.
+The demo reconciliation gate must verify the configured trigger basis and
+exercise cases where last and mark cross a level at different times; an
+unverified price source fails closed.
+
 ## Research budget and sequencing discipline
 
 - Keep at most one outcome-bearing challenger active per playbook family.
