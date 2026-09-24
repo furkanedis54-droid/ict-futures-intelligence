@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0038",
+  "status": "BLIND_ENTRY_FACT_FUNNEL_COMPLETE_SATURATION_REVIEW_REQUIRED",
+  "authority": "OFFLINE_OBSERVATION_ONLY",
+  "input_hashes": {
+    "dataset_sha256": "8a5fd370da657ff23ff4f7c17e9c204575a1ca85eae7c9b694837e53a3d36ec9",
+    "definitions_sha256": "97d6fda80414ab42489e7f1424b21fa3df88f2e5e21b29f44ae2ba9a050fbb95",
+    "entry_semantics_sha256": "db63584d3efebb412f3fc22081105cd8289ec49e82e0975deb4c2e92cdce0a2c"
+  },
+  "dataset_rows": 89279,
+  "base_opportunities": 43,
+  "base_opportunity_rule": "single-sided first Asia raid; dual-raid dates excluded",
+  "excluded_dates": {
+    "DUAL_RAID_AMBIGUOUS": 14,
+    "INCOMPLETE_SESSION": 2,
+    "NO_RAID": 4
+  },
+  "raw_observability": {
+    "1m": {"closed_bars": 89279, "mss_events": 3660},
+    "5m": {"closed_bars": 17855, "fvg_locations": 5397, "order_block_locations": 3778, "mss_events": 857},
+    "15m": {"closed_bars": 5951, "fvg_locations": 1479, "order_block_locations": 1257, "mss_events": 286}
+  },
+  "funnel": {
+    "counts": {
+      "opportunities_with_fvg_touch": 43,
+      "opportunities_with_order_block_touch": 41,
+      "opportunities_with_both_location_families": 41,
+      "wick_rejection_5m": 37,
+      "wick_rejection_15m": 20,
+      "choch_5m": 37,
+      "choch_1m_legacy": 41,
+      "any_entry_fact": 41,
+      "no_entry_fact": 2
+    },
+    "location_family_attribution": {
+      "WICK_REJECTION_5M": {"CAUSAL_FVG_V1": 34, "STRUCTURE_BREAK_ORDER_BLOCK_V1": 21},
+      "WICK_REJECTION_15M": {"CAUSAL_FVG_V1": 14, "STRUCTURE_BREAK_ORDER_BLOCK_V1": 10},
+      "CHOCH_5M": {"CAUSAL_FVG_V1": 36, "STRUCTURE_BREAK_ORDER_BLOCK_V1": 18},
+      "CHOCH_1M_LEGACY": {"CAUSAL_FVG_V1": 39, "STRUCTURE_BREAK_ORDER_BLOCK_V1": 21}
+    }
+  },
+  "entry_fact_rate": "0.9535",
+  "saturation_review_required": true,
+  "architectural_interpretation": "The registered location and confirmation facts are observable but nearly universal in this BTC sample. This is not edge evidence. Do not tune thresholds or reveal outcomes; add source-backed freshness, displacement, prior-liquidity, and DR/IDR-overlap quality labels without making them hard gates.",
+  "outcome_or_trade_plan_outputs_computed": false,
+  "variant_selected": false,
+  "strategy_decisions_changed": false,
+  "forward_shadow_changed": false,
+  "production_authorized": false
+}

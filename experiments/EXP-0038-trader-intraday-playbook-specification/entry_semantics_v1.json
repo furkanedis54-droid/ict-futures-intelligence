@@ -71,6 +71,8 @@
     "required_break_type": "MSS",
     "required_direction": "mapped from the single-sided Asia raid",
     "location_overlap_before_break_required": true,
+    "choch_5m_location_timeframe": "5m",
+    "choch_1m_legacy_location_timeframes": ["5m", "15m"],
     "raid_available_before_or_at_break_confirmation": true,
     "confirmation_available_at": "MSS breaking candle close"
   },

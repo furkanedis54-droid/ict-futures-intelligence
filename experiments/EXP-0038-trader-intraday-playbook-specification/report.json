@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "experiment_id": "EXP-0038",
-  "status": "ENTRY_SEMANTICS_V1_REGISTERED",
+  "status": "BLIND_ENTRY_FACT_FUNNEL_COMPLETE_SATURATION_REVIEW_REQUIRED",
   "generated_at": "2026-09-24T02:55:00Z",
   "source_identity_available": true,
   "source_link_available": true,
@@ -42,6 +42,21 @@
     "controlled_union_enabled": false,
     "outcome_fields_computed": false
   },
+  "entry_funnel": {
+    "report_path": "experiments/EXP-0038-trader-intraday-playbook-specification/entry_funnel_report.json",
+    "base_opportunities": 43,
+    "fvg_touch": 43,
+    "order_block_touch": 41,
+    "wick_rejection_5m": 37,
+    "wick_rejection_15m": 20,
+    "choch_5m": 37,
+    "choch_1m_legacy": 41,
+    "any_entry_fact": 41,
+    "no_entry_fact": 2,
+    "entry_fact_rate": "0.9535",
+    "saturation_review_required": true,
+    "outcomes_computed": false
+  },
   "data_feasibility": {
     "btc_1m_rows": 89279,
     "btc_1m_first_event_time": "2026-07-18T03:33:00Z",
@@ -61,5 +76,5 @@
   "forward_shadow_authorized": false,
   "production_change_authorized": false,
   "strategy_decisions_changed": false,
-  "next_required_output": "Extend the BTC blind funnel with separately attributed FVG/order-block location, wick, and MSS facts; still without trade plans or outcomes"
+  "next_required_output": "Add source-backed freshness, displacement, prior-liquidity, and DR/IDR-overlap quality labels without hard gating or outcome access"
 }

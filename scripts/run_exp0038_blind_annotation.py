@@ -36,6 +36,7 @@ class MinuteBar:
     high: Decimal
     low: Decimal
     close: Decimal
+    volume: Decimal = Decimal("0")
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,6 +81,7 @@ def load_bars(path: Path = DATA_PATH) -> tuple[MinuteBar, ...]:
                 high=Decimal(row["high"]),
                 low=Decimal(row["low"]),
                 close=Decimal(row["close"]),
+                volume=Decimal(row["volume"]),
             )
             for row in rows
         )

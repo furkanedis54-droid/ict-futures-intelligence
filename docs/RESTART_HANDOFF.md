@@ -131,6 +131,11 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
     freezes a 1.0 wick/body rule, and maps CHoCH only to close-confirmed MSS over
     strict 2-left/2-right swings. Complete 5m aggregation is now supported, but
     no trade-plan or outcome authority was added.
+24. EXP-0038's blind entry-fact funnel is complete: 41/43 single-sided BTC raid
+    opportunities produced at least one location/confirmation fact. The 95.35%
+    incidence is a saturation warning, not a win rate. Outcomes remain hidden;
+    the next step adds freshness, displacement, prior-liquidity, and DR/IDR
+    overlap as descriptive labels without hard gates.
 
 ## Frozen research decision
 

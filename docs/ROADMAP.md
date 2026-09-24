@@ -350,3 +350,8 @@ CHoCH. Generic discretionary reaction and correlated vote stacking are banned.
 The data layer can now causally aggregate complete 1m bars into 5m bars. Only
 blind entry-fact annotation is authorized next; trade plans and outcomes remain
 closed.
+
+The blind entry-fact extension found at least one location/confirmation fact in
+41 of 43 single-sided BTC raid opportunities. This is classified as definition
+saturation, not edge. Threshold mining and outcome access remain prohibited;
+the next pass adds source-backed quality labels without gating the population.

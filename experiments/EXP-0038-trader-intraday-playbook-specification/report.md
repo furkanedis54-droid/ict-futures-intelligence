@@ -1,6 +1,6 @@
 # EXP-0038 — Trader Intraday Playbook Specification Audit
 
-Status: **ENTRY_SEMANTICS_V1_REGISTERED**
+Status: **BLIND_ENTRY_FACT_FUNNEL_COMPLETE_SATURATION_REVIEW_REQUIRED**
 
 - Source identity/link available: **Yes - Yusuf Trades**
 - Audited public videos: **12 catalogued; 11 caption-supported, 1 visual follow-up pending**
@@ -59,6 +59,18 @@ The two location families may share provenance but cannot create two confidence
 votes. Wick and CHoCH remain independent ablation arms, and a controlled union
 is disabled. This authorizes blind fact annotation only—not entry prices, trade
 plans, outcomes, sizing, shadow activation, or production changes.
+
+The blind extension found 43 single-sided raid opportunities after excluding
+14 dual-raid, 4 no-raid, and 2 incomplete dates. FVG first-touch facts appeared
+in 43/43 opportunities and order-block first touches in 41/43. Five-minute wick
+and MSS facts each appeared in 37/43, the 15m wick route in 20/43, and the legacy
+1m MSS route in 41/43. At least one entry fact appeared in 41/43 (95.35%).
+
+This is an observability result, not a performance result. The funnel is too
+saturated for these facts to define a selective setup identity on their own.
+No threshold will be tightened after seeing this density. The next blind pass
+adds source-backed freshness, displacement, preceding-liquidity, and DR/IDR
+overlap as descriptive quality labels—not hard gates—before any outcome access.
 
 A BTC-only definitions prototype is feasible with the current local dataset.
 A cost-aware multi-symbol ablation is not yet feasible and must not be inferred

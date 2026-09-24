@@ -155,6 +155,21 @@ fewer but reproducible facts before considering looser definitions. A future
 ablation may test another frozen threshold, but the same historical outcomes
 cannot be used to invent it.
 
+### Blind entry-fact funnel result
+
+The extended BTC annotation retained 43 single-sided raid opportunities. A
+causal FVG first touch occurred in all 43 and an order-block first touch in 41.
+Five-minute wick and MSS facts each appeared in 37, 15m wick in 20, and legacy
+1m MSS in 41. Overall, 41/43 opportunities had at least one entry fact.
+
+This 95.35% incidence is a saturation warning, not a success rate. It says the
+base location and confirmation vocabulary is observable but insufficiently
+selective as a standalone setup identity. My architectural decision is to keep
+all thresholds frozen, continue withholding outcomes, and add the source-backed
+zone-quality dimensions—freshness, displacement, prior liquidity, and DR/IDR
+overlap—as labels first. Only a preregistered later analysis may decide whether
+any label deserves an ablation.
+
 ## Proposed machine contract
 
 The successor specification should produce immutable facts with both market
