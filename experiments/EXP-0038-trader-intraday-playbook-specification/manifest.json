@@ -2,7 +2,7 @@
   "schema_version": 1,
   "experiment_id": "EXP-0038",
   "title": "Trader-supplied London DR/IDR and Asia-liquidity intraday playbook specification audit",
-  "status": "BLIND_ENTRY_FACT_FUNNEL_COMPLETE_SATURATION_REVIEW_REQUIRED",
+  "status": "BLIND_QUALITY_LABELS_COMPLETE_DATA_EXPANSION_REQUIRED",
   "registered_at": "2026-09-24T02:32:18.7833619Z",
   "authority": "OFFLINE_RESEARCH_ONLY",
   "parent_experiments": ["EXP-0023", "EXP-0024", "EXP-0027", "EXP-0035"],
@@ -46,6 +46,17 @@
     "any_entry_fact": 41,
     "entry_fact_rate": "0.9535",
     "saturation_review_required": true,
+    "outcomes_computed": false
+  },
+  "quality_labels": {
+    "contract": "experiments/EXP-0038-trader-intraday-playbook-specification/quality_labels_v1.json",
+    "runner": "scripts/run_exp0038_quality_labels.py",
+    "validator": "scripts/validate_exp0038_quality_labels.py",
+    "report": "experiments/EXP-0038-trader-intraday-playbook-specification/quality_label_report.json",
+    "status": "VALID",
+    "dimensions": ["freshness", "displacement", "prior_liquidity", "dr_idr_relationship"],
+    "hard_gate_applied": false,
+    "composite_score_computed": false,
     "outcomes_computed": false
   },
   "research_identity": "Separate ICT-aligned intraday liquidity playbook; not a feature, score, or implicit replacement for the frozen HTF baseline.",

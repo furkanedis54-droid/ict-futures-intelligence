@@ -1,6 +1,6 @@
 # EXP-0038 — Trader Intraday Playbook Specification Audit
 
-Status: **BLIND_ENTRY_FACT_FUNNEL_COMPLETE_SATURATION_REVIEW_REQUIRED**
+Status: **BLIND_QUALITY_LABELS_COMPLETE_DATA_EXPANSION_REQUIRED**
 
 - Source identity/link available: **Yes - Yusuf Trades**
 - Audited public videos: **12 catalogued; 11 caption-supported, 1 visual follow-up pending**
@@ -68,9 +68,22 @@ and MSS facts each appeared in 37/43, the 15m wick route in 20/43, and the legac
 
 This is an observability result, not a performance result. The funnel is too
 saturated for these facts to define a selective setup identity on their own.
-No threshold will be tightened after seeing this density. The next blind pass
-adds source-backed freshness, displacement, preceding-liquidity, and DR/IDR
-overlap as descriptive quality labels—not hard gates—before any outcome access.
+No threshold was tightened after seeing this density.
+
+The next blind pass is complete. It labels the first causal touch for each
+location family and timeframe by freshness, departure displacement, preceding
+liquidity, and DR/IDR relationship. Most locations were at most four hours old:
+37/43 for 5m FVG, 36/40 for 15m FVG, 34/40 for 5m order blocks, and 19/26 for
+15m order blocks. Freshness is therefore descriptive but not selective in this
+sample. Displacement and preceding-liquidity labels split the population more
+evenly and remain candidates for a later preregistered single-label analysis.
+
+DR/IDR creation overlap was rare under the London-open interpretation and more
+common under the literal Turkey-clock interpretation. Frequency cannot resolve
+the source-clock ambiguity, so neither clock was selected. No labels were
+combined into a score, no hard gate was applied, and no outcome was accessed.
+The 43 BTC opportunities are too small for credible multi-arm outcome claims;
+versioned multi-symbol minute data is required before entry-route ablation.
 
 A BTC-only definitions prototype is feasible with the current local dataset.
 A cost-aware multi-symbol ablation is not yet feasible and must not be inferred

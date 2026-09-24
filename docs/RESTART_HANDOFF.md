@@ -134,8 +134,14 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
 24. EXP-0038's blind entry-fact funnel is complete: 41/43 single-sided BTC raid
     opportunities produced at least one location/confirmation fact. The 95.35%
     incidence is a saturation warning, not a win rate. Outcomes remain hidden;
-    the next step adds freshness, displacement, prior-liquidity, and DR/IDR
-    overlap as descriptive labels without hard gates.
+    no retrospective threshold was added.
+25. EXP-0038's first-touch quality pass is complete. Freshness, displacement,
+    prior-liquidity, and DR/IDR relationship remain separate descriptive labels;
+    there is no score, hard gate, outcome access, or runtime authority. Most
+    locations are no older than four hours, displacement and prior-liquidity
+    are more balanced, and clock-sensitive DR/IDR counts do not select a clock.
+    The next dependency is versioned multi-symbol 1m data before any credible
+    entry-route or label-outcome ablation.
 
 ## Frozen research decision
 
@@ -157,12 +163,14 @@ ablation and chronological out-of-sample evidence.
 
 - Supervisor PID observed: `11844`
 - Collector PID observed: `25092`
-- Latest complete panel: `2026-09-24T01:00:00+00:00`, `100/100` symbols
-- Complete panel history: core-60 `91` hours; cohort-100 `90` hours
+- Latest complete panel: `2026-09-24T03:00:00+00:00`, `100/100` symbols
+- Complete panel history: core-60 `93` hours; cohort-100 `92` hours
 - Supervisor heartbeat and verified restore-ready journal backup: **FRESH**
 - Durable audit: zero restart requests and zero coverage disruptions in 24h
-- EXP-0037 strategy panel: **FRESH** with `100/100` LIVE observations in its
-  first complete hour (`15 EVALUATED`, `85 PREFILTER_NO_NEW_FVG`, zero errors)
+- EXP-0037 strategy panel: **FRESH** with `100/100` symbol coverage across
+  three complete hours (`50 EVALUATED`, `250 PREFILTER_NO_NEW_FVG`, zero errors)
+- Forward funnel: `4 ARMED`, `1 RECOVERED CONFIRMED`, `0` genuine LIVE
+  confirmations; recovered facts do not enter capture-rate gates.
 
 PIDs are ephemeral evidence, not configuration. After restart, verify the
 process tree and log before acting. Do not start a duplicate collector.
@@ -194,5 +202,5 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **386 passed** and four existing FastAPI
+The last full suite completed with **409 passed** and four existing FastAPI
 deprecation warnings. No test failure was open at handoff.

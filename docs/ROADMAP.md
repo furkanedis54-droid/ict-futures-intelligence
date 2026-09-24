@@ -354,4 +354,14 @@ closed.
 The blind entry-fact extension found at least one location/confirmation fact in
 41 of 43 single-sided BTC raid opportunities. This is classified as definition
 saturation, not edge. Threshold mining and outcome access remain prohibited;
-the next pass adds source-backed quality labels without gating the population.
+the next pass added source-backed quality labels without gating the population.
+
+EXP-0038 quality-label annotation is now complete for the first causal touch of
+each FVG/order-block and 5m/15m stratum. Freshness was highly concentrated at
+four hours or less, while displacement and preceding-liquidity labels divided
+the sample more evenly. DR/IDR overlap differed materially between the two
+unselected clock interpretations, so event frequency cannot choose the clock.
+No composite, hard gate, outcome, or runtime change was introduced. The current
+43-opportunity BTC-only population is insufficient for credible multi-arm
+outcome attribution; the next research dependency is versioned multi-symbol
+minute data, not retrospective threshold selection.

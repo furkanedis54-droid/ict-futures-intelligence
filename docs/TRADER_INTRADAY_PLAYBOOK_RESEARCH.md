@@ -170,6 +170,25 @@ zone-quality dimensions—freshness, displacement, prior liquidity, and DR/IDR
 overlap—as labels first. Only a preregistered later analysis may decide whether
 any label deserves an ablation.
 
+### Blind quality-label result
+
+The label contract is now frozen and executed on the same 43 single-sided raid
+opportunities. It evaluates only the first causal touch per location family and
+timeframe. No label changes eligibility and no composite score is calculated.
+
+Freshness at four hours or less covered 37/43 5m FVG touches, 36/40 15m FVG
+touches, 34/40 5m order-block touches, and 19/26 15m order-block touches. It is
+therefore common context, not a useful standalone selector in this sample.
+Displacement and prior-liquidity labels produced less concentrated partitions,
+but their relationship to outcomes remains deliberately unknown.
+
+DR/IDR overlap counts changed materially with the clock interpretation. The
+literal Turkey window produced more overlaps than the London-open window, but
+that fact is not evidence that its source interpretation is correct or that it
+performs better. Both clocks remain unselected. With only 43 BTC opportunities,
+subdividing routes and quality labels would yield fragile cells; multi-symbol
+minute data must be versioned before any outcome-bearing ablation is credible.
+
 ## Proposed machine contract
 
 The successor specification should produce immutable facts with both market

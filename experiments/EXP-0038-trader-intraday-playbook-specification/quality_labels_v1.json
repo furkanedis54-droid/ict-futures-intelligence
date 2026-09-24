@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "contract_id": "exp0038-quality-labels-v1",
+  "experiment_id": "EXP-0038",
+  "authority": "OFFLINE_DESCRIPTIVE_LABELS_ONLY",
+  "status": "QUALITY_LABELS_V1_REGISTERED",
+  "principles": {
+    "outcome_blind": true,
+    "hard_gate_authorized": false,
+    "composite_score_authorized": false,
+    "confidence_vote_authorized": false,
+    "labels_remain_separate_information_questions": true,
+    "same_outcomes_cannot_define_new_thresholds": true
+  },
+  "unit": "first causal touch per opportunity, location family, and timeframe",
+  "timeframes": ["5m", "15m"],
+  "labels": {
+    "freshness": {
+      "first_touch_required": true,
+      "age_bands_hours": {
+        "LE_4H": ["0", "4"],
+        "GT_4H_LE_12H": ["4", "12"],
+        "GT_12H_LE_24H": ["12", "24"]
+      },
+      "maximum_location_age_hours": "24"
+    },
+    "displacement": {
+      "measure": "absolute impulse candle body divided by median true range of the preceding 20 closed same-timeframe bars",
+      "lookback_bars": 20,
+      "bands": {
+        "LOW": "ratio < 0.75",
+        "TYPICAL": "0.75 <= ratio < 1.50",
+        "ELEVATED": "ratio >= 1.50",
+        "UNAVAILABLE": "fewer than 20 prior bars or zero median true range"
+      }
+    },
+    "prior_liquidity": {
+      "lookback_bars": 12,
+      "swing_rule": "strict 2-left/2-right swing confirmed before the sweeping bar opens",
+      "bullish_location": "wick below latest eligible swing low and close back at or above it",
+      "bearish_location": "wick above latest eligible swing high and close back at or below it",
+      "values": ["PRESENT", "ABSENT", "UNAVAILABLE"]
+    },
+    "dr_idr_relationship": {
+      "clock_interpretations": ["LONDON_OPEN_HOUR_V1", "TURKEY_1100_1200_V1"],
+      "reported_independently": true,
+      "values": [
+        "CREATED_IN_WINDOW_FULLY_INSIDE_DR",
+        "CREATED_IN_WINDOW_OVERLAPS_DR",
+        "CREATED_IN_WINDOW_OVERLAPS_IDR",
+        "OUTSIDE_OR_CREATED_ELSEWHERE",
+        "SESSION_UNAVAILABLE"
+      ]
+    }
+  },
+  "gates": {
+    "blind_quality_annotation_authorized": true,
+    "quality_gate_authorized": false,
+    "entry_route_selection_authorized": false,
+    "outcome_replay_authorized": false,
+    "forward_shadow_authorized": false,
+    "production_authorized": false
+  }
+}

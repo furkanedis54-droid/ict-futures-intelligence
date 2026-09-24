@@ -1,0 +1,67 @@
+{
+  "authority": "OFFLINE_DESCRIPTIVE_LABELS_ONLY",
+  "base_opportunities": 43,
+  "composite_score_computed": false,
+  "excluded_dates": {
+    "DUAL_RAID_AMBIGUOUS": 14,
+    "INCOMPLETE_SESSION": 2,
+    "NO_RAID": 4
+  },
+  "experiment_id": "EXP-0038",
+  "forward_shadow_changed": false,
+  "hard_gate_applied": false,
+  "input_hashes": {
+    "dataset_sha256": "8a5fd370da657ff23ff4f7c17e9c204575a1ca85eae7c9b694837e53a3d36ec9",
+    "definitions_sha256": "97d6fda80414ab42489e7f1424b21fa3df88f2e5e21b29f44ae2ba9a050fbb95",
+    "entry_semantics_sha256": "db63584d3efebb412f3fc22081105cd8289ec49e82e0975deb4c2e92cdce0a2c",
+    "quality_contract_sha256": "8049a89ae0c43264dc38fbf487f5dfcc7778464758ee3c8b566dbc4f8c9e57b1"
+  },
+  "outcomes_computed": false,
+  "production_authorized": false,
+  "schema_version": 1,
+  "status": "BLIND_QUALITY_LABELS_COMPLETE",
+  "strata": {
+    "CAUSAL_FVG_V1:15m": {
+      "displacement_bands": {"ELEVATED": 9, "LOW": 14, "TYPICAL": 17},
+      "dr_idr_relationship": {
+        "LONDON_OPEN_HOUR_V1": {"CREATED_IN_WINDOW_OVERLAPS_IDR": 1, "OUTSIDE_OR_CREATED_ELSEWHERE": 39},
+        "TURKEY_1100_1200_V1": {"CREATED_IN_WINDOW_OVERLAPS_IDR": 7, "OUTSIDE_OR_CREATED_ELSEWHERE": 33}
+      },
+      "freshness_age_bands": {"GT_12H_LE_24H": 3, "GT_4H_LE_12H": 1, "LE_4H": 36},
+      "opportunities_with_first_touch": 40,
+      "prior_liquidity": {"ABSENT": 13, "PRESENT": 27}
+    },
+    "CAUSAL_FVG_V1:5m": {
+      "displacement_bands": {"ELEVATED": 15, "LOW": 13, "TYPICAL": 15},
+      "dr_idr_relationship": {
+        "LONDON_OPEN_HOUR_V1": {"CREATED_IN_WINDOW_OVERLAPS_IDR": 3, "OUTSIDE_OR_CREATED_ELSEWHERE": 40},
+        "TURKEY_1100_1200_V1": {"CREATED_IN_WINDOW_OVERLAPS_IDR": 12, "OUTSIDE_OR_CREATED_ELSEWHERE": 31}
+      },
+      "freshness_age_bands": {"GT_12H_LE_24H": 5, "GT_4H_LE_12H": 1, "LE_4H": 37},
+      "opportunities_with_first_touch": 43,
+      "prior_liquidity": {"ABSENT": 22, "PRESENT": 21}
+    },
+    "STRUCTURE_BREAK_ORDER_BLOCK_V1:15m": {
+      "displacement_bands": {"ELEVATED": 7, "LOW": 11, "TYPICAL": 8},
+      "dr_idr_relationship": {
+        "LONDON_OPEN_HOUR_V1": {"OUTSIDE_OR_CREATED_ELSEWHERE": 26},
+        "TURKEY_1100_1200_V1": {"OUTSIDE_OR_CREATED_ELSEWHERE": 26}
+      },
+      "freshness_age_bands": {"GT_12H_LE_24H": 5, "GT_4H_LE_12H": 2, "LE_4H": 19},
+      "opportunities_with_first_touch": 26,
+      "prior_liquidity": {"ABSENT": 9, "PRESENT": 17}
+    },
+    "STRUCTURE_BREAK_ORDER_BLOCK_V1:5m": {
+      "displacement_bands": {"ELEVATED": 13, "LOW": 9, "TYPICAL": 18},
+      "dr_idr_relationship": {
+        "LONDON_OPEN_HOUR_V1": {"CREATED_IN_WINDOW_OVERLAPS_IDR": 2, "OUTSIDE_OR_CREATED_ELSEWHERE": 38},
+        "TURKEY_1100_1200_V1": {"CREATED_IN_WINDOW_OVERLAPS_IDR": 8, "OUTSIDE_OR_CREATED_ELSEWHERE": 32}
+      },
+      "freshness_age_bands": {"GT_12H_LE_24H": 6, "LE_4H": 34},
+      "opportunities_with_first_touch": 40,
+      "prior_liquidity": {"ABSENT": 18, "PRESENT": 22}
+    }
+  },
+  "strategy_decisions_changed": false,
+  "unit": "first causal touch per opportunity, location family, and timeframe"
+}

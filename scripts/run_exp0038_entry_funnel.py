@@ -61,6 +61,7 @@ class ResearchLocation:
     upper: Decimal
     created_at: datetime
     source_event_time: datetime
+    impulse_event_time: datetime
     first_touch_at: datetime | None = None
     resolved_at: datetime | None = None
 
@@ -93,7 +94,7 @@ def to_candles(bars: Iterable[MinuteBar]) -> list[Candlestick]:
 
 def raw_fvg_locations(candles: list[Candlestick]) -> list[ResearchLocation]:
     locations: list[ResearchLocation] = []
-    for first, _, third in zip(candles, candles[1:], candles[2:]):
+    for first, second, third in zip(candles, candles[1:], candles[2:]):
         if third.low > first.high:
             locations.append(ResearchLocation(
                 family="CAUSAL_FVG_V1",
@@ -103,6 +104,7 @@ def raw_fvg_locations(candles: list[Candlestick]) -> list[ResearchLocation]:
                 upper=Decimal(str(third.low)),
                 created_at=third.available_at,
                 source_event_time=third.event_time,
+                impulse_event_time=second.event_time,
             ))
         elif third.high < first.low:
             locations.append(ResearchLocation(
@@ -113,6 +115,7 @@ def raw_fvg_locations(candles: list[Candlestick]) -> list[ResearchLocation]:
                 upper=Decimal(str(first.low)),
                 created_at=third.available_at,
                 source_event_time=third.event_time,
+                impulse_event_time=second.event_time,
             ))
     return _resolve_locations(locations, candles)
 
@@ -141,6 +144,7 @@ def raw_order_block_locations(
             upper=Decimal(str(source.high)),
             created_at=event.confirmed_at,
             source_event_time=source.event_time,
+            impulse_event_time=event.breaking_candle.event_time,
         ))
     return _resolve_locations(locations, candles)
 
