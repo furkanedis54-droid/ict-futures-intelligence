@@ -4,7 +4,7 @@ Recorded: **2026-09-24 (Europe/Istanbul)**
 
 Branch: **main**
 
-Durable code checkpoint before this handoff update: **a81f162**
+Durable code checkpoint before this handoff update: **c984250**
 
 This file is the first operational reference after a terminal or agent-session
 restart. The detailed authoritative plans remain `ROADMAP.md`,
@@ -128,12 +128,12 @@ ablation and chronological out-of-sample evidence.
 
 - Supervisor PID observed: `11844`
 - Collector PID observed: `25092`
-- Latest complete panel: `2026-09-24T00:00:00+00:00`, `100/100` symbols
-- Complete panel history: core-60 `90` hours; cohort-100 `89` hours
+- Latest complete panel: `2026-09-24T01:00:00+00:00`, `100/100` symbols
+- Complete panel history: core-60 `91` hours; cohort-100 `90` hours
 - Supervisor heartbeat and verified restore-ready journal backup: **FRESH**
 - Durable audit: zero restart requests and zero coverage disruptions in 24h
-- EXP-0037 strategy panel: **INITIALIZING** within its bounded startup grace;
-  the first 100-symbol live proof is expected at the next natural H1 close
+- EXP-0037 strategy panel: **FRESH** with `100/100` LIVE observations in its
+  first complete hour (`15 EVALUATED`, `85 PREFILTER_NO_NEW_FVG`, zero errors)
 
 PIDs are ephemeral evidence, not configuration. After restart, verify the
 process tree and log before acting. Do not start a duplicate collector.
