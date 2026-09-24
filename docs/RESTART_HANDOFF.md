@@ -1,10 +1,10 @@
 # Restart Handoff
 
-Recorded: **2026-09-21 (Europe/Istanbul)**
+Recorded: **2026-09-24 (Europe/Istanbul)**
 
 Branch: **main**
 
-Durable code checkpoint before this handoff update: **c4a33d6**
+Durable code checkpoint before this handoff update: **1c4d915**
 
 This file is the first operational reference after a terminal or agent-session
 restart. The detailed authoritative plans remain `ROADMAP.md`,
@@ -20,7 +20,8 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
   submission are disabled.
 - Step 15 operational evidence, EXP-0028B dependence data, EXP-0030 execution
   evidence, EXP-0032 forward edge evidence, EXP-0033 metadata, and EXP-0034
-  stratified attribution collect in parallel. EXP-0035 maintains complete
+  stratified attribution collect in parallel. EXP-0036 adds read-only
+  regime/session stability diagnostics. EXP-0035 maintains complete
   selection-risk accounting without changing the collector.
 - No forward edge, profitability, production-readiness, or live-trading claim
   is authorized.
@@ -88,6 +89,12 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
     time watermarks are recorded; SHA-256, size, and directory scope are
     rechecked by every checkpoint. Post-creation tampering therefore requests
     operational attention.
+16. EXP-0036 preregisters SR-05 before any eligible outcome. It derives fixed
+    UTC blocks, a 2 bps spread context, separate $1k/$10k/$50k depth routes,
+    and causal expanding/non-expanding 24-hour volatility from existing journal
+    facts. Small-arm outcomes remain hidden; no regime veto or challenger is
+    authorized. The trial ledger now classifies all 39 manifests and records
+    18 planned forward descriptive questions.
 
 ## Frozen research decision
 
@@ -101,13 +108,18 @@ EXP-0034 forward evidence. EXP-0034 compares only:
 
 and always within each named playbook separately.
 
+EXP-0036 is diagnostic only. Do not turn its best future context bucket into a
+filter, sizing rule, session rule, or veto without a separately preregistered
+ablation and chronological out-of-sample evidence.
+
 ## Runtime snapshot at handoff
 
-- Launcher PID observed: `10908`
-- Worker PID observed: `3120`
-- Warm-up: `100/100` symbols and `10,000` closed candles, zero failures
-- Stream: Binance kline WebSocket connected for 100 symbols
-- Current log: `data/htf_shadow_collector_100_exp0033.stderr.log`
+- Supervisor PID observed: `11176`
+- Collector PID observed: `24404`
+- Latest complete panel: `2026-09-23T23:00:00+00:00`, `100/100` symbols
+- Complete panel history: core-60 `89` hours; cohort-100 `88` hours
+- Supervisor heartbeat and verified restore-ready journal backup: **FRESH**
+- Durable audit: zero restart requests and zero coverage disruptions in 24h
 
 PIDs are ephemeral evidence, not configuration. After restart, verify the
 process tree and log before acting. Do not start a duplicate collector.
@@ -124,12 +136,13 @@ process tree and log before acting. Do not start a duplicate collector.
    fail-closed backstop.
 4. Run `scripts/run_forward_checkpoint_bundle.py` for one read-only snapshot of
    every active gate. It explicitly includes both EXP-0028 core-60 and
-   EXP-0028B 100-symbol dependence panels, plus EXP-0030/32/33/34/35 and the
-   operational funnel. Its generated files live under ignored `artifacts/`.
+   EXP-0028B 100-symbol dependence panels, plus EXP-0030/32/33/34/35/36 and
+   the operational funnel. Its generated files live under ignored `artifacts/`.
 5. Preserve all SQLite facts. Do not reset, backfill as `LIVE`, or reinterpret
    recovered observations.
-6. Continue monitoring and reliability work. Prepare no SR-03 challenger until
-   EXP-0034's preregistered evidence gate permits descriptive review.
+6. Continue monitoring and reliability work. Prepare no SR-03 challenger or
+   EXP-0036-derived regime veto until the corresponding preregistered evidence
+   gates permit descriptive review and a separate ablation is registered.
 
 The supervisor event audit is sparse by design: it records process starts,
 panel-health transitions, restart requests, and graceful stops, but not routine
@@ -138,5 +151,5 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **374 passed** and four existing FastAPI
+The last full suite completed with **378 passed** and four existing FastAPI
 deprecation warnings. No test failure was open at handoff.

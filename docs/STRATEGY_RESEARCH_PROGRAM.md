@@ -2,7 +2,7 @@
 
 Status: **candidate program; no production promotion authority**
 
-Last updated: **2026-09-21**
+Last updated: **2026-09-24**
 
 ## Objective
 
@@ -91,12 +91,21 @@ If sufficient forward samples confirm different behavior, evaluate trend
 continuation and HTF liquidity reversal independently. Do not pool their
 thresholds, expectancy, or promotion decisions.
 
-### SR-05 — regime and session stability
+### SR-05 — regime and session stability — preregistered; collecting
 
 Label causal session, spread/depth, and volatility conditions to locate
 fragility. Begin with observation and interaction diagnostics. A regime veto
 requires separate ablation evidence and must not be inferred from a small bad
 cluster.
+
+EXP-0036 freezes this diagnostic before any post-registration closed trade. It
+derives four six-hour UTC clock blocks, a 2 bps L1 spread contrast, separate
+depth-route labels for the $1k/$10k/$50k tiers, and expanding versus
+non-expanding 24-hour realized volatility. Volatility uses only 48 contiguous
+`LIVE` hourly returns actually observed by the confirmation timestamp; later
+recovery cannot relabel a trade. Playbooks and capacity tiers stay separate,
+arm outcomes remain hidden behind sample-quality gates, and the experiment has
+no authority to create a regime veto, challenger, score, or production change.
 
 ### SR-06 — selection-bias audit — trial accounting implemented; PBO deferred
 

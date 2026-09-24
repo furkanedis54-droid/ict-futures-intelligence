@@ -234,11 +234,17 @@ rewrite the active forward baseline.
     extension-40 remain attributable. The report cannot nominate a label or
     modify the baseline.
     EXP-0035 adds a complete trial ledger so failed and inconclusive research
-    cannot disappear from selection-risk accounting. All 38 experiment
+    cannot disappear from selection-risk accounting. All 39 experiment
     manifests are classified; 46 observed configurations, 8 observed
-    descriptive questions, and 6 planned forward questions are recorded.
+    descriptive questions, and 18 planned forward questions are recorded.
     They are not treated as independent tests. PBO remains deferred until a
     validated comparable time-block return matrix exists.
+    EXP-0036 preregisters SR-05 without changing collection or decisions. It
+    derives fixed UTC blocks, a frozen L1 spread contrast, separate depth-route
+    context for $1k/$10k/$50k, and a causal 24-hour volatility-change label
+    from journal facts available by confirmation time. Playbooks and capacity
+    tiers stay separate; unavailable labels and small arms remain visible but
+    cannot produce a regime veto or production rule.
 26. **Limited live — explicit approval only.** Consider minimal risk only after
     all preceding gates pass, with a kill switch, exposure caps, reconciliation,
     and explicit user approval. No earlier step grants production authority.
@@ -247,8 +253,8 @@ rewrite the active forward baseline.
 
 On the next session, begin with [`RESTART_HANDOFF.md`](RESTART_HANDOFF.md), then
 resume the active **Step 15 operational checkpoint** and the registered
-EXP-0028B/EXP-0030/EXP-0032/EXP-0033/EXP-0034 collection gates and EXP-0035
-trial accounting. Keep the Step 14 report
+EXP-0028B/EXP-0030/EXP-0032/EXP-0033/EXP-0034/EXP-0036 collection gates and
+EXP-0035 trial accounting. Keep the Step 14 report
 read-only and do not reinterpret recovered observations as live evidence.
 Before changing or restarting the collector, verify the exact running process
 and command line; do not assume a remembered PID is still valid. Preserve all

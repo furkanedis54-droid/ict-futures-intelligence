@@ -300,3 +300,12 @@ separates observed configurations from descriptive and future-forward
 questions. The ledger exposes prior search without pretending its counts are
 independent tests. Probability of backtest overfitting remains unestimated
 until a validated strategy-by-time-block return matrix exists.
+
+EXP-0036 preregisters the SR-05 forward context-stability diagnostic before any
+eligible outcome exists. It uses existing append-only journal facts to label
+fixed UTC blocks, L1 spread context, capacity-specific depth routes, and a
+strictly causal 24-hour volatility-change state. Playbooks and $1k/$10k/$50k
+capacity tiers remain separate, unavailable data is never backfilled from the
+future, and performance stays hidden until the frozen arm-quality gates pass.
+The diagnostic is read-only and cannot create a regime veto or modify the
+frozen forward strategy.

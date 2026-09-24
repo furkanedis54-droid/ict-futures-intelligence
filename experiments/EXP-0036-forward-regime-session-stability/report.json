@@ -1,0 +1,627 @@
+{
+  "checks": {
+    "all_named_playbooks_populated": false,
+    "at_least_one_ready_dimension": false,
+    "minimum_closed_forward_trades": false,
+    "minimum_context_coverage": false,
+    "minimum_metadata_coverage": false
+  },
+  "closed_forward_trades": 0,
+  "context_attributed_closed_trades": 0,
+  "coverage": {
+    "depth_10000_usdt": null,
+    "depth_1000_usdt": null,
+    "depth_50000_usdt": null,
+    "metadata": null,
+    "spread": null,
+    "utc_block": null,
+    "volatility": null
+  },
+  "experiment_id": "EXP-0036",
+  "feature_nomination_authorized": false,
+  "generated_at": "2026-09-24T00:38:43.267696+00:00",
+  "playbooks": {
+    "HTF_LIQUIDITY_REVERSAL": {
+      "closed_trades": 0,
+      "dimensions": {
+        "DEPTH_ROUTE_10000_USDT": {
+          "arms": {
+            "DIRECT_MARKET": {
+              "checks": {
+                "maximum_single_symbol_fraction": false,
+                "minimum_first_half": false,
+                "minimum_second_half": false,
+                "minimum_symbols": false,
+                "minimum_trades": false
+              },
+              "count": 0,
+              "maximum_single_symbol_fraction": null,
+              "performance": null,
+              "ready": false,
+              "symbols": {}
+            },
+            "TWAP_CANDIDATE": {
+              "checks": {
+                "maximum_single_symbol_fraction": false,
+                "minimum_first_half": false,
+                "minimum_second_half": false,
+                "minimum_symbols": false,
+                "minimum_trades": false
+              },
+              "count": 0,
+              "maximum_single_symbol_fraction": null,
+              "performance": null,
+              "ready": false,
+              "symbols": {}
+            },
+            "VETO_INSUFFICIENT_DEPTH": {
+              "checks": {
+                "maximum_single_symbol_fraction": false,
+                "minimum_first_half": false,
+                "minimum_second_half": false,
+                "minimum_symbols": false,
+                "minimum_trades": false
+              },
+              "count": 0,
+              "maximum_single_symbol_fraction": null,
+              "performance": null,
+              "ready": false,
+              "symbols": {}
+            }
+          },
+          "available_count": 0,
+          "promotion_authorized": false,
+          "ready_arms": 0,
+          "status": "WAIT_SAMPLE",
+          "unavailable_count": 0
+        },
+        "DEPTH_ROUTE_1000_USDT": {
+          "arms": {
+            "DIRECT_MARKET": {
+              "checks": {
+                "maximum_single_symbol_fraction": false,
+                "minimum_first_half": false,
+                "minimum_second_half": false,
+                "minimum_symbols": false,
+                "minimum_trades": false
+              },
+              "count": 0,
+              "maximum_single_symbol_fraction": null,
+              "performance": null,
+              "ready": false,
+              "symbols": {}
+            },
+            "TWAP_CANDIDATE": {
+              "checks": {
+                "maximum_single_symbol_fraction": false,
+                "minimum_first_half": false,
+                "minimum_second_half": false,
+                "minimum_symbols": false,
+                "minimum_trades": false
+              },
+              "count": 0,
+              "maximum_single_symbol_fraction": null,
+              "performance": null,
+              "ready": false,
+              "symbols": {}
+            },
+            "VETO_INSUFFICIENT_DEPTH": {
+              "checks": {
+                "maximum_single_symbol_fraction": false,
+                "minimum_first_half": false,
+                "minimum_second_half": false,
+                "minimum_symbols": false,
+                "minimum_trades": false
+              },
+              "count": 0,
+              "maximum_single_symbol_fraction": null,
+              "performance": null,
+              "ready": false,
+              "symbols": {}
+            }
+          },
+          "available_count": 0,
+          "promotion_authorized": false,
+          "ready_arms": 0,
+          "status": "WAIT_SAMPLE",
+          "unavailable_count": 0
+        },
+        "DEPTH_ROUTE_50000_USDT": {
+          "arms": {
+            "DIRECT_MARKET": {
+              "checks": {
+                "maximum_single_symbol_fraction": false,
+                "minimum_first_half": false,
+                "minimum_second_half": false,
+                "minimum_symbols": false,
+                "minimum_trades": false
+              },
+              "count": 0,
+              "maximum_single_symbol_fraction": null,
+              "performance": null,
+              "ready": false,
+              "symbols": {}
+            },
+            "TWAP_CANDIDATE": {
+              "checks": {
+                "maximum_single_symbol_fraction": false,
+                "minimum_first_half": false,
+                "minimum_second_half": false,
+                "minimum_symbols": false,
+                "minimum_trades": false
+              },
+              "count": 0,
+              "maximum_single_symbol_fraction": null,
+              "performance": null,
+              "ready": false,
+              "symbols": {}
+            },
+            "VETO_INSUFFICIENT_DEPTH": {
+              "checks": {
+                "maximum_single_symbol_fraction": false,
+                "minimum_first_half": false,
+                "minimum_second_half": false,
+                "minimum_symbols": false,
+                "minimum_trades": false
+              },
+              "count": 0,
+              "maximum_single_symbol_fraction": null,
+              "performance": null,
+              "ready": false,
+              "symbols": {}
+            }
+          },
+          "available_count": 0,
+          "promotion_authorized": false,
+          "ready_arms": 0,
+          "status": "WAIT_SAMPLE",
+          "unavailable_count": 0
+        },
+        "SPREAD_CONTEXT": {
+          "arms": {
+            "ABOVE_2_BPS": {
+              "checks": {
+                "maximum_single_symbol_fraction": false,
+                "minimum_first_half": false,
+                "minimum_second_half": false,
+                "minimum_symbols": false,
+                "minimum_trades": false
+              },
+              "count": 0,
+              "maximum_single_symbol_fraction": null,
+              "performance": null,
+              "ready": false,
+              "symbols": {}
+            },
+            "AT_OR_BELOW_2_BPS": {
+              "checks": {
+                "maximum_single_symbol_fraction": false,
+                "minimum_first_half": false,
+                "minimum_second_half": false,
+                "minimum_symbols": false,
+                "minimum_trades": false
+              },
+              "count": 0,
+              "maximum_single_symbol_fraction": null,
+              "performance": null,
+              "ready": false,
+              "symbols": {}
+            }
+          },
+          "available_count": 0,
+          "promotion_authorized": false,
+          "ready_arms": 0,
+          "status": "WAIT_SAMPLE",
+          "unavailable_count": 0
+        },
+        "UTC_BLOCK": {
+          "arms": {
+            "UTC_00_06": {
+              "checks": {
+                "maximum_single_symbol_fraction": false,
+                "minimum_first_half": false,
+                "minimum_second_half": false,
+                "minimum_symbols": false,
+                "minimum_trades": false
+              },
+              "count": 0,
+              "maximum_single_symbol_fraction": null,
+              "performance": null,
+              "ready": false,
+              "symbols": {}
+            },
+            "UTC_06_12": {
+              "checks": {
+                "maximum_single_symbol_fraction": false,
+                "minimum_first_half": false,
+                "minimum_second_half": false,
+                "minimum_symbols": false,
+                "minimum_trades": false
+              },
+              "count": 0,
+              "maximum_single_symbol_fraction": null,
+              "performance": null,
+              "ready": false,
+              "symbols": {}
+            },
+            "UTC_12_18": {
+              "checks": {
+                "maximum_single_symbol_fraction": false,
+                "minimum_first_half": false,
+                "minimum_second_half": false,
+                "minimum_symbols": false,
+                "minimum_trades": false
+              },
+              "count": 0,
+              "maximum_single_symbol_fraction": null,
+              "performance": null,
+              "ready": false,
+              "symbols": {}
+            },
+            "UTC_18_24": {
+              "checks": {
+                "maximum_single_symbol_fraction": false,
+                "minimum_first_half": false,
+                "minimum_second_half": false,
+                "minimum_symbols": false,
+                "minimum_trades": false
+              },
+              "count": 0,
+              "maximum_single_symbol_fraction": null,
+              "performance": null,
+              "ready": false,
+              "symbols": {}
+            }
+          },
+          "available_count": 0,
+          "promotion_authorized": false,
+          "ready_arms": 0,
+          "status": "WAIT_SAMPLE",
+          "unavailable_count": 0
+        },
+        "VOLATILITY_STATE": {
+          "arms": {
+            "EXPANDING_24H": {
+              "checks": {
+                "maximum_single_symbol_fraction": false,
+                "minimum_first_half": false,
+                "minimum_second_half": false,
+                "minimum_symbols": false,
+                "minimum_trades": false
+              },
+              "count": 0,
+              "maximum_single_symbol_fraction": null,
+              "performance": null,
+              "ready": false,
+              "symbols": {}
+            },
+            "NON_EXPANDING_24H": {
+              "checks": {
+                "maximum_single_symbol_fraction": false,
+                "minimum_first_half": false,
+                "minimum_second_half": false,
+                "minimum_symbols": false,
+                "minimum_trades": false
+              },
+              "count": 0,
+              "maximum_single_symbol_fraction": null,
+              "performance": null,
+              "ready": false,
+              "symbols": {}
+            }
+          },
+          "available_count": 0,
+          "promotion_authorized": false,
+          "ready_arms": 0,
+          "status": "WAIT_SAMPLE",
+          "unavailable_count": 0
+        }
+      },
+      "status": "WAIT_SAMPLE"
+    },
+    "TREND_CONTINUATION": {
+      "closed_trades": 0,
+      "dimensions": {
+        "DEPTH_ROUTE_10000_USDT": {
+          "arms": {
+            "DIRECT_MARKET": {
+              "checks": {
+                "maximum_single_symbol_fraction": false,
+                "minimum_first_half": false,
+                "minimum_second_half": false,
+                "minimum_symbols": false,
+                "minimum_trades": false
+              },
+              "count": 0,
+              "maximum_single_symbol_fraction": null,
+              "performance": null,
+              "ready": false,
+              "symbols": {}
+            },
+            "TWAP_CANDIDATE": {
+              "checks": {
+                "maximum_single_symbol_fraction": false,
+                "minimum_first_half": false,
+                "minimum_second_half": false,
+                "minimum_symbols": false,
+                "minimum_trades": false
+              },
+              "count": 0,
+              "maximum_single_symbol_fraction": null,
+              "performance": null,
+              "ready": false,
+              "symbols": {}
+            },
+            "VETO_INSUFFICIENT_DEPTH": {
+              "checks": {
+                "maximum_single_symbol_fraction": false,
+                "minimum_first_half": false,
+                "minimum_second_half": false,
+                "minimum_symbols": false,
+                "minimum_trades": false
+              },
+              "count": 0,
+              "maximum_single_symbol_fraction": null,
+              "performance": null,
+              "ready": false,
+              "symbols": {}
+            }
+          },
+          "available_count": 0,
+          "promotion_authorized": false,
+          "ready_arms": 0,
+          "status": "WAIT_SAMPLE",
+          "unavailable_count": 0
+        },
+        "DEPTH_ROUTE_1000_USDT": {
+          "arms": {
+            "DIRECT_MARKET": {
+              "checks": {
+                "maximum_single_symbol_fraction": false,
+                "minimum_first_half": false,
+                "minimum_second_half": false,
+                "minimum_symbols": false,
+                "minimum_trades": false
+              },
+              "count": 0,
+              "maximum_single_symbol_fraction": null,
+              "performance": null,
+              "ready": false,
+              "symbols": {}
+            },
+            "TWAP_CANDIDATE": {
+              "checks": {
+                "maximum_single_symbol_fraction": false,
+                "minimum_first_half": false,
+                "minimum_second_half": false,
+                "minimum_symbols": false,
+                "minimum_trades": false
+              },
+              "count": 0,
+              "maximum_single_symbol_fraction": null,
+              "performance": null,
+              "ready": false,
+              "symbols": {}
+            },
+            "VETO_INSUFFICIENT_DEPTH": {
+              "checks": {
+                "maximum_single_symbol_fraction": false,
+                "minimum_first_half": false,
+                "minimum_second_half": false,
+                "minimum_symbols": false,
+                "minimum_trades": false
+              },
+              "count": 0,
+              "maximum_single_symbol_fraction": null,
+              "performance": null,
+              "ready": false,
+              "symbols": {}
+            }
+          },
+          "available_count": 0,
+          "promotion_authorized": false,
+          "ready_arms": 0,
+          "status": "WAIT_SAMPLE",
+          "unavailable_count": 0
+        },
+        "DEPTH_ROUTE_50000_USDT": {
+          "arms": {
+            "DIRECT_MARKET": {
+              "checks": {
+                "maximum_single_symbol_fraction": false,
+                "minimum_first_half": false,
+                "minimum_second_half": false,
+                "minimum_symbols": false,
+                "minimum_trades": false
+              },
+              "count": 0,
+              "maximum_single_symbol_fraction": null,
+              "performance": null,
+              "ready": false,
+              "symbols": {}
+            },
+            "TWAP_CANDIDATE": {
+              "checks": {
+                "maximum_single_symbol_fraction": false,
+                "minimum_first_half": false,
+                "minimum_second_half": false,
+                "minimum_symbols": false,
+                "minimum_trades": false
+              },
+              "count": 0,
+              "maximum_single_symbol_fraction": null,
+              "performance": null,
+              "ready": false,
+              "symbols": {}
+            },
+            "VETO_INSUFFICIENT_DEPTH": {
+              "checks": {
+                "maximum_single_symbol_fraction": false,
+                "minimum_first_half": false,
+                "minimum_second_half": false,
+                "minimum_symbols": false,
+                "minimum_trades": false
+              },
+              "count": 0,
+              "maximum_single_symbol_fraction": null,
+              "performance": null,
+              "ready": false,
+              "symbols": {}
+            }
+          },
+          "available_count": 0,
+          "promotion_authorized": false,
+          "ready_arms": 0,
+          "status": "WAIT_SAMPLE",
+          "unavailable_count": 0
+        },
+        "SPREAD_CONTEXT": {
+          "arms": {
+            "ABOVE_2_BPS": {
+              "checks": {
+                "maximum_single_symbol_fraction": false,
+                "minimum_first_half": false,
+                "minimum_second_half": false,
+                "minimum_symbols": false,
+                "minimum_trades": false
+              },
+              "count": 0,
+              "maximum_single_symbol_fraction": null,
+              "performance": null,
+              "ready": false,
+              "symbols": {}
+            },
+            "AT_OR_BELOW_2_BPS": {
+              "checks": {
+                "maximum_single_symbol_fraction": false,
+                "minimum_first_half": false,
+                "minimum_second_half": false,
+                "minimum_symbols": false,
+                "minimum_trades": false
+              },
+              "count": 0,
+              "maximum_single_symbol_fraction": null,
+              "performance": null,
+              "ready": false,
+              "symbols": {}
+            }
+          },
+          "available_count": 0,
+          "promotion_authorized": false,
+          "ready_arms": 0,
+          "status": "WAIT_SAMPLE",
+          "unavailable_count": 0
+        },
+        "UTC_BLOCK": {
+          "arms": {
+            "UTC_00_06": {
+              "checks": {
+                "maximum_single_symbol_fraction": false,
+                "minimum_first_half": false,
+                "minimum_second_half": false,
+                "minimum_symbols": false,
+                "minimum_trades": false
+              },
+              "count": 0,
+              "maximum_single_symbol_fraction": null,
+              "performance": null,
+              "ready": false,
+              "symbols": {}
+            },
+            "UTC_06_12": {
+              "checks": {
+                "maximum_single_symbol_fraction": false,
+                "minimum_first_half": false,
+                "minimum_second_half": false,
+                "minimum_symbols": false,
+                "minimum_trades": false
+              },
+              "count": 0,
+              "maximum_single_symbol_fraction": null,
+              "performance": null,
+              "ready": false,
+              "symbols": {}
+            },
+            "UTC_12_18": {
+              "checks": {
+                "maximum_single_symbol_fraction": false,
+                "minimum_first_half": false,
+                "minimum_second_half": false,
+                "minimum_symbols": false,
+                "minimum_trades": false
+              },
+              "count": 0,
+              "maximum_single_symbol_fraction": null,
+              "performance": null,
+              "ready": false,
+              "symbols": {}
+            },
+            "UTC_18_24": {
+              "checks": {
+                "maximum_single_symbol_fraction": false,
+                "minimum_first_half": false,
+                "minimum_second_half": false,
+                "minimum_symbols": false,
+                "minimum_trades": false
+              },
+              "count": 0,
+              "maximum_single_symbol_fraction": null,
+              "performance": null,
+              "ready": false,
+              "symbols": {}
+            }
+          },
+          "available_count": 0,
+          "promotion_authorized": false,
+          "ready_arms": 0,
+          "status": "WAIT_SAMPLE",
+          "unavailable_count": 0
+        },
+        "VOLATILITY_STATE": {
+          "arms": {
+            "EXPANDING_24H": {
+              "checks": {
+                "maximum_single_symbol_fraction": false,
+                "minimum_first_half": false,
+                "minimum_second_half": false,
+                "minimum_symbols": false,
+                "minimum_trades": false
+              },
+              "count": 0,
+              "maximum_single_symbol_fraction": null,
+              "performance": null,
+              "ready": false,
+              "symbols": {}
+            },
+            "NON_EXPANDING_24H": {
+              "checks": {
+                "maximum_single_symbol_fraction": false,
+                "minimum_first_half": false,
+                "minimum_second_half": false,
+                "minimum_symbols": false,
+                "minimum_trades": false
+              },
+              "count": 0,
+              "maximum_single_symbol_fraction": null,
+              "performance": null,
+              "ready": false,
+              "symbols": {}
+            }
+          },
+          "available_count": 0,
+          "promotion_authorized": false,
+          "ready_arms": 0,
+          "status": "WAIT_SAMPLE",
+          "unavailable_count": 0
+        }
+      },
+      "status": "WAIT_SAMPLE"
+    }
+  },
+  "promotion_authorized": false,
+  "ready_dimensions": 0,
+  "regime_veto_authorized": false,
+  "schema_version": 1,
+  "status": "COLLECTING_FORWARD_CONTEXT_EVIDENCE",
+  "strategy_decisions_changed": false
+}

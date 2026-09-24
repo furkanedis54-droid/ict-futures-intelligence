@@ -79,6 +79,10 @@ def _reports(*, operational_ready: bool = False) -> dict:
         "EXP-0035": {
             "status": "SELECTION_RISK_ACCOUNTING_READY_PBO_DEFERRED",
         },
+        "EXP-0036": {
+            "status": "COLLECTING_FORWARD_CONTEXT_EVIDENCE",
+            "ready_dimensions": 0,
+        },
     }
 
 

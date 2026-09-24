@@ -43,6 +43,13 @@
       "experiments": [
         {"experiment_id": "EXP-0034", "candidate_configurations": 0, "descriptive_questions": 6, "evidence_state": "PREREGISTERED_FORWARD"}
       ]
+    },
+    {
+      "family_id": "FORWARD_CONTEXT_STABILITY_DIAGNOSTICS",
+      "sample_relationship": "twelve preregistered playbook-specific context questions on future EXP-0036 outcomes; depth capacity tiers remain separate",
+      "experiments": [
+        {"experiment_id": "EXP-0036", "candidate_configurations": 0, "descriptive_questions": 12, "evidence_state": "PREREGISTERED_FORWARD"}
+      ]
     }
   ],
   "non_selection_experiments": [

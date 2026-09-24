@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0036",
+  "title": "Forward regime, session, and execution-context stability",
+  "status": "PREREGISTERED_FORWARD_DIAGNOSTIC",
+  "registered_at": "2026-09-24T00:31:14.9800033Z",
+  "authority": "OBSERVATION_ONLY",
+  "parent_experiments": ["EXP-0028B", "EXP-0030", "EXP-0033", "EXP-0034"],
+  "journal_path": "data/trade_journal.sqlite3",
+  "cohort_manifest": "experiments/EXP-0022C-capacity-gated-forward-100/manifest.json",
+  "metadata_policy_version": "exp0033-forward-strategy-metadata-v1",
+  "market_delivery_policy_version": "exp0022-market-delivery-v1",
+  "scheduling_policy_version": "large-order-scheduling-shadow-v1",
+  "return_cohort_id": "EXP-0022C-FORWARD-100-V1",
+  "return_timeframe": "1h",
+  "return_policy_version": "portfolio-dependence-observation-v1",
+  "named_playbooks": ["TREND_CONTINUATION", "HTF_LIQUIDITY_REVERSAL"],
+  "context_contract": {
+    "utc_blocks": [
+      {"label": "UTC_00_06", "start_hour": 0, "end_hour": 6},
+      {"label": "UTC_06_12", "start_hour": 6, "end_hour": 12},
+      {"label": "UTC_12_18", "start_hour": 12, "end_hour": 18},
+      {"label": "UTC_18_24", "start_hour": 18, "end_hour": 24}
+    ],
+    "spread_threshold_bps": 2.0,
+    "spread_labels": ["AT_OR_BELOW_2_BPS", "ABOVE_2_BPS"],
+    "depth_reference_notionals_usdt": [1000.0, 10000.0, 50000.0],
+    "depth_labels": ["DIRECT_MARKET", "TWAP_CANDIDATE", "VETO_INSUFFICIENT_DEPTH"],
+    "volatility_lookback_hours": 48,
+    "volatility_recent_hours": 24,
+    "volatility_labels": ["EXPANDING_24H", "NON_EXPANDING_24H"],
+    "maximum_context_capture_lag_seconds": 30.0
+  },
+  "readiness": {
+    "minimum_closed_forward_trades": 50,
+    "minimum_context_coverage": 0.95,
+    "minimum_closed_per_named_playbook": 12,
+    "minimum_closed_per_context_arm": 6,
+    "minimum_symbols_per_context_arm": 3,
+    "maximum_single_symbol_fraction": 0.4,
+    "minimum_trades_per_chronological_half": 3
+  },
+  "reporting_rules": [
+    "playbooks and capacity tiers are never pooled",
+    "UTC blocks are fixed clock buckets and are not optimized market-session claims",
+    "spread and volatility cutoffs are frozen before any post-registration outcome",
+    "volatility uses only 48 contiguous LIVE hourly returns observed by confirmation time",
+    "context-arm performance remains hidden until its sample-quality gates pass",
+    "unavailable context is counted and never imputed from later recovery",
+    "no best-context search, composite score, threshold tuning, or regime veto is allowed"
+  ],
+  "invariants": [
+    "analysis is read-only and cannot change strategy, risk, portfolio, execution, or notification decisions",
+    "only post-registration closed trades with LIVE EXP-0033 metadata enter the attributed sample",
+    "context labels use facts available at or immediately captured after the confirmation and before the outcome",
+    "readiness opens descriptive review only and cannot nominate or promote a rule"
+  ]
+}

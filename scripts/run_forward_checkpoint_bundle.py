@@ -13,6 +13,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts.run_forward_edge_readiness import evaluate as evaluate_edge
+from scripts.run_forward_regime_session_stability import evaluate as evaluate_context
 from scripts.run_forward_stratified_attribution import evaluate as evaluate_attribution
 from scripts.run_portfolio_dependence_readiness import run as evaluate_dependence
 from scripts.run_research_trial_ledger import evaluate as evaluate_trial_ledger
@@ -29,6 +30,7 @@ MANIFESTS = {
     "EXP-0033": "experiments/EXP-0033-forward-strategy-metadata/manifest.json",
     "EXP-0034": "experiments/EXP-0034-forward-stratified-attribution/manifest.json",
     "EXP-0035": "experiments/EXP-0035-research-trial-ledger/manifest.json",
+    "EXP-0036": "experiments/EXP-0036-forward-regime-session-stability/manifest.json",
 }
 SUPERVISOR_CONFIG = "configs/operations/forward_shadow_supervisor_v1.json"
 
@@ -463,6 +465,7 @@ def summarize(reports: dict[str, dict], *, generated_at: str) -> dict:
                 "live_metadata_capture_rate"
             ],
             "ready_stratified_contrasts": reports["EXP-0034"]["ready_contrasts"],
+            "ready_context_dimensions": reports["EXP-0036"]["ready_dimensions"],
         },
         "collector_health": {
             "fresh": collector_fresh,
@@ -514,6 +517,7 @@ def collect(root: Path, *, generated_at: str | None = None) -> dict:
                 core_symbols=set(cohort["nested_core_symbols"]),
                 extension_symbols=set(cohort["extension_symbols"]),
             ),
+            "EXP-0036": evaluate_context(connection, manifests["EXP-0036"]),
         }
     finally:
         connection.close()

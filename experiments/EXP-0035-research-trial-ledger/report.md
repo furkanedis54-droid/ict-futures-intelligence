@@ -2,10 +2,10 @@
 
 Status: **SELECTION_RISK_ACCOUNTING_READY_PBO_DEFERRED**
 
-- Classified manifests: 38 / 38
+- Classified manifests: 39 / 39
 - Observed candidate configurations: 46
 - Observed descriptive questions: 8
-- Planned forward descriptive questions: 6
+- Planned forward descriptive questions: 18
 - PBO estimate: **DEFERRED**
 - Promotion authorized: **False**
 
@@ -17,6 +17,7 @@ Status: **SELECTION_RISK_ACCOUNTING_READY_PBO_DEFERRED**
 | `HTF_SWING_DESIGN_SELECTION` | 12 | 0 | 0 |
 | `HTF_DESCRIPTIVE_FEATURE_EXPLORATION` | 0 | 8 | 0 |
 | `FORWARD_SINGLE_LABEL_ATTRIBUTION` | 0 | 0 | 6 |
+| `FORWARD_CONTEXT_STABILITY_DIAGNOSTICS` | 0 | 0 | 12 |
 
 ## Integrity checks
 
