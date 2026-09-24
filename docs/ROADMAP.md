@@ -343,3 +343,10 @@ high/low raids. It found 61 complete Asia ranges and retained both London clock
 interpretations without choosing a winner. No trade or outcome fields were
 computed. Supply/demand, wick, and CHoCH rules must be adjudicated before the
 funnel can extend beyond base events.
+
+EXP-0038 entry semantics v1 now freezes two separately attributed location
+families, an objective wick morphology, and a close-confirmed MSS definition of
+CHoCH. Generic discretionary reaction and correlated vote stacking are banned.
+The data layer can now causally aggregate complete 1m bars into 5m bars. Only
+blind entry-fact annotation is authorized next; trade plans and outcomes remain
+closed.

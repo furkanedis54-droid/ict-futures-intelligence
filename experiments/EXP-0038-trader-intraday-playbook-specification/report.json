@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "experiment_id": "EXP-0038",
-  "status": "BLIND_BASE_EVENT_ANNOTATION_COMPLETE",
+  "status": "ENTRY_SEMANTICS_V1_REGISTERED",
   "generated_at": "2026-09-24T02:55:00Z",
   "source_identity_available": true,
   "source_link_available": true,
@@ -29,6 +29,19 @@
     "outcome_or_strategy_outputs_computed": false,
     "variant_selected": false
   },
+  "entry_semantics": {
+    "status": "PASS",
+    "location_families": ["CAUSAL_FVG_V1", "STRUCTURE_BREAK_ORDER_BLOCK_V1"],
+    "wick_routes": ["WICK_REJECTION_5M", "WICK_REJECTION_15M"],
+    "choch_routes": ["CHOCH_5M", "CHOCH_1M_LEGACY"],
+    "generic_reaction_route_excluded": true,
+    "swing_rule": "strict 2-left/2-right",
+    "choch_rule": "close-confirmed MSS only; BOS is not CHoCH",
+    "minimum_wick_to_body_ratio": "1.0",
+    "correlated_location_vote_stacking": false,
+    "controlled_union_enabled": false,
+    "outcome_fields_computed": false
+  },
   "data_feasibility": {
     "btc_1m_rows": 89279,
     "btc_1m_first_event_time": "2026-07-18T03:33:00Z",
@@ -48,5 +61,5 @@
   "forward_shadow_authorized": false,
   "production_change_authorized": false,
   "strategy_decisions_changed": false,
-  "next_required_output": "Outcome-blind supply/demand, wick, and CHoCH rule adjudication before extending the annotation funnel"
+  "next_required_output": "Extend the BTC blind funnel with separately attributed FVG/order-block location, wick, and MSS facts; still without trade plans or outcomes"
 }

@@ -85,6 +85,32 @@ def test_incomplete_period_is_omitted() -> None:
     assert result == []
 
 
+def test_five_minute_aggregation_is_supported_for_intraday_research() -> None:
+    start = START
+    source = [
+        Candlestick(
+            symbol="BTCUSDT",
+            timeframe="1m",
+            event_time=start + timedelta(minutes=index),
+            available_at=start + timedelta(minutes=index + 1),
+            open=100.0 + index,
+            high=101.0 + index,
+            low=99.0 + index,
+            close=100.5 + index,
+            volume=1.0,
+        )
+        for index in range(5)
+    ]
+
+    result = TimeframeAggregator().aggregate_candles(source, "5m")
+
+    assert len(result) == 1
+    assert result[0].event_time == start
+    assert result[0].available_at == start + timedelta(minutes=5)
+    assert result[0].open == 100.0
+    assert result[0].close == 104.5
+
+
 def test_full_base_count_is_still_omitted_before_htf_close() -> None:
     source = four_hour_source()
     source[-1] = replace(

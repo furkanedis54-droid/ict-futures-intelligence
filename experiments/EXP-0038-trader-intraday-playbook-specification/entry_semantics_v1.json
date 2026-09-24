@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "contract_id": "exp0038-entry-semantics-v1",
+  "experiment_id": "EXP-0038",
+  "authority": "OFFLINE_BLIND_ANNOTATION_ONLY",
+  "status": "ENTRY_SEMANTICS_V1_REGISTERED",
+  "source_relationship": "PROJECT_OWNED_OPERATIONALIZATION_NOT_EXACT_CREATOR_REPLICA",
+  "principles": {
+    "outcome_blind": true,
+    "closed_bar_only": true,
+    "generic_discretionary_reaction_route_allowed": false,
+    "location_families_are_separately_attributed": true,
+    "correlated_location_families_create_extra_votes": false,
+    "entry_routes_are_independent_ablation_arms": true,
+    "controlled_union_enabled": false
+  },
+  "direction_mapping": {
+    "LOW_RAID": "BULLISH",
+    "HIGH_RAID": "BEARISH",
+    "DUAL_RAID": "AMBIGUOUS_NO_ENTRY_ROUTE"
+  },
+  "location_families": [
+    {
+      "family_id": "CAUSAL_FVG_V1",
+      "implementation": "engine.imbalance.FVGDetector",
+      "timeframes": ["5m", "15m"],
+      "creation": "three-candle gap becomes available only at bar-three close",
+      "bounds": "existing FairValueGap top_price and bottom_price",
+      "direction_alignment": "bullish FVG for LOW_RAID and bearish FVG for HIGH_RAID",
+      "eligibility": "location created no later than confirmation bar event_time and first causal touch only"
+    },
+    {
+      "family_id": "STRUCTURE_BREAK_ORDER_BLOCK_V1",
+      "implementation": "engine.imbalance.OrderBlockDetector",
+      "timeframes": ["5m", "15m"],
+      "creation": "last opposing candle before an already confirmed close-based BOS or MSS",
+      "bounds": "full source-candle high and low including wicks",
+      "direction_alignment": "bullish OB for LOW_RAID and bearish OB for HIGH_RAID",
+      "eligibility": "block created no later than confirmation bar event_time, ACTIVE before touch, and first causal touch only",
+      "note": "This is the project's deterministic supply/demand proxy, not a claim that it reproduces every discretionary source zone."
+    }
+  ],
+  "structure": {
+    "swing_implementation": "engine.structure.SwingDetector",
+    "left_bars": 2,
+    "right_bars": 2,
+    "strict_extrema": true,
+    "swing_available_at": "right-window final bar close",
+    "break_implementation": "engine.structure.StructureBreakDetector",
+    "break_price": "candle close strictly beyond latest eligible confirmed swing",
+    "choch_mapping": "StructureBreakType.MSS",
+    "bos_is_entry_choch": false,
+    "primary_timeframe": "5m",
+    "legacy_challenger_timeframe": "1m"
+  },
+  "wick_rejection": {
+    "routes": ["WICK_REJECTION_5M", "WICK_REJECTION_15M"],
+    "minimum_wick_to_body_ratio": "1.0",
+    "zero_body_allowed": false,
+    "bullish_wick": "min(open, close) - low",
+    "bearish_wick": "high - max(open, close)",
+    "close_location_rule": "bullish close at or above candle midpoint; bearish close at or below candle midpoint",
+    "location_overlap_required": true,
+    "aligned_location_required": true,
+    "location_must_exist_by": "confirmation bar event_time",
+    "raid_must_exist_by": "confirmation bar available_at",
+    "confirmation_available_at": "confirmation bar close"
+  },
+  "choch_confirmation": {
+    "routes": ["CHOCH_5M", "CHOCH_1M_LEGACY"],
+    "required_break_type": "MSS",
+    "required_direction": "mapped from the single-sided Asia raid",
+    "location_overlap_before_break_required": true,
+    "raid_available_before_or_at_break_confirmation": true,
+    "confirmation_available_at": "MSS breaking candle close"
+  },
+  "opportunity_policy": {
+    "window_end": "17:00:00 Europe/London on the same local date",
+    "one_base_opportunity_per_raid_side_per_local_date": true,
+    "dual_raid_entry_policy": "NO_ENTRY_ROUTE_UNTIL_PRECEDENCE_IS_PREREGISTERED",
+    "same_bar_wick_and_choch": "record both route facts but do not create a union or choose a winner",
+    "location_overlap": "candle high >= location lower and candle low <= location upper"
+  },
+  "reason_codes": [
+    "DUAL_RAID_AMBIGUOUS",
+    "NO_ALIGNED_LOCATION",
+    "LOCATION_CREATED_AFTER_CONFIRMATION_BAR_OPEN",
+    "LOCATION_ALREADY_RESOLVED",
+    "WICK_BODY_ZERO",
+    "WICK_RATIO_BELOW_MINIMUM",
+    "WICK_CLOSE_WRONG_HALF",
+    "NO_CLOSE_CONFIRMED_MSS",
+    "BOS_NOT_CHOCH",
+    "CONFIRMATION_AFTER_WINDOW",
+    "NO_ENTRY_ROUTE"
+  ],
+  "forbidden": [
+    "future-extrema swing confirmation",
+    "intrabar CHoCH before the breaking candle closes",
+    "location creation after observing its reaction",
+    "adding FVG and order-block overlap as independent confidence votes",
+    "selecting a route using PnL, MFE, MAE, or future returns",
+    "subjective A+ sizing"
+  ],
+  "gates": {
+    "blind_entry_fact_annotation_authorized": true,
+    "trade_plan_generation_authorized": false,
+    "outcome_replay_authorized": false,
+    "risk_ablation_authorized": false,
+    "forward_shadow_authorized": false,
+    "production_authorized": false
+  }
+}

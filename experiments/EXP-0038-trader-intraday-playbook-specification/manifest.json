@@ -2,7 +2,7 @@
   "schema_version": 1,
   "experiment_id": "EXP-0038",
   "title": "Trader-supplied London DR/IDR and Asia-liquidity intraday playbook specification audit",
-  "status": "BLIND_BASE_EVENT_ANNOTATION_COMPLETE",
+  "status": "ENTRY_SEMANTICS_V1_REGISTERED",
   "registered_at": "2026-09-24T02:32:18.7833619Z",
   "authority": "OFFLINE_RESEARCH_ONLY",
   "parent_experiments": ["EXP-0023", "EXP-0024", "EXP-0027", "EXP-0035"],
@@ -29,6 +29,14 @@
     "scope": "SESSION_RANGES_AND_FIRST_ASIA_RAIDS_ONLY",
     "outcome_or_strategy_outputs_computed": false,
     "variant_selected": false
+  },
+  "entry_semantics": {
+    "contract": "experiments/EXP-0038-trader-intraday-playbook-specification/entry_semantics_v1.json",
+    "validator": "scripts/validate_exp0038_entry_semantics.py",
+    "status": "VALID",
+    "generic_reaction_route_allowed": false,
+    "blind_entry_fact_annotation_authorized": true,
+    "trade_plan_or_outcome_authorized": false
   },
   "research_identity": "Separate ICT-aligned intraday liquidity playbook; not a feature, score, or implicit replacement for the frozen HTF baseline.",
   "claimed_sequence": [

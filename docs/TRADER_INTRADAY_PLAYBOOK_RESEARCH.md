@@ -134,6 +134,27 @@ and appending future bars cannot revise a published range or first raid fact.
 The next extension must first freeze supply/demand, wick, and CHoCH semantics
 without consulting subsequent returns.
 
+### Entry semantics v1
+
+That freeze is now complete as a project-owned operationalization. Causal FVG
+and close-confirmed order block are separate location families; their overlap
+does not create extra confidence. The order block is the full range of the last
+opposing candle before a confirmed BOS/MSS and is explicitly only a deterministic
+proxy for the creator's broader discretionary supply/demand concept.
+
+The generic `REACTION` route was removed because it could not be falsified.
+Wick rejection requires a non-zero candle body, a rejection wick at least as
+large as the body, a close in the directional half, and an aligned location
+known by the confirmation bar's open. CHoCH uses strict 2-left/2-right swings
+and only a close-confirmed MSS; ordinary continuation BOS cannot masquerade as
+CHoCH. Five-minute CHoCH is primary and one-minute CHoCH remains the legacy
+challenger. No controlled union is enabled.
+
+This is deliberately conservative. My architectural preference is to accept
+fewer but reproducible facts before considering looser definitions. A future
+ablation may test another frozen threshold, but the same historical outcomes
+cannot be used to invent it.
+
 ## Proposed machine contract
 
 The successor specification should produce immutable facts with both market

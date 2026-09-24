@@ -1,6 +1,6 @@
 # EXP-0038 — Trader Intraday Playbook Specification Audit
 
-Status: **BLIND_BASE_EVENT_ANNOTATION_COMPLETE**
+Status: **ENTRY_SEMANTICS_V1_REGISTERED**
 
 - Source identity/link available: **Yes - Yusuf Trades**
 - Audited public videos: **12 catalogued; 11 caption-supported, 1 visual follow-up pending**
@@ -46,6 +46,19 @@ Both London interpretations remain unselected. The open-hour interpretation
 had an Asia raid available by range close on 18 dates and the literal Turkey
 11:00-12:00 interpretation on 32 dates. This difference cannot select a clock:
 no entry, stop, target, PnL, future return, MFE/MAE, or winner label was computed.
+
+Entry semantics v1 now maps deterministic supply/demand research to the
+existing close-confirmed order-block contract and keeps it separate from the
+causal three-candle FVG family. A generic discretionary `REACTION` route is
+excluded. Wick confirmation requires a non-zero body, rejection wick at least
+equal to body, a directional-half close, and overlap with a direction-aligned
+location known by the bar open. CHoCH is strictly a close-confirmed MSS over a
+strict 2-left/2-right swing; BOS is not relabeled as CHoCH.
+
+The two location families may share provenance but cannot create two confidence
+votes. Wick and CHoCH remain independent ablation arms, and a controlled union
+is disabled. This authorizes blind fact annotation only—not entry prices, trade
+plans, outcomes, sizing, shadow activation, or production changes.
 
 A BTC-only definitions prototype is feasible with the current local dataset.
 A cost-aware multi-symbol ablation is not yet feasible and must not be inferred

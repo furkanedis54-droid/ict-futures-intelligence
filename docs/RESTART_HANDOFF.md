@@ -126,6 +126,11 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
     records complete Asia and DR/IDR ranges plus first raid facts, fails closed
     on missing minutes, and is prefix-stable. The report contains no entries or
     outcome fields and selects neither London clock interpretation.
+23. EXP-0038 entry semantics v1 removes the unfalsifiable generic reaction
+    route, separates FVG from the project order-block supply/demand proxy,
+    freezes a 1.0 wick/body rule, and maps CHoCH only to close-confirmed MSS over
+    strict 2-left/2-right swings. Complete 5m aggregation is now supported, but
+    no trade-plan or outcome authority was added.
 
 ## Frozen research decision
 

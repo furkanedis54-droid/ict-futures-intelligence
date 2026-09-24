@@ -13,6 +13,7 @@ class TimeframeAggregator:
     """Build UTC-aligned HTF candles only after their periods have closed."""
 
     _TARGET_SECONDS = {
+        "5m": 5 * 60,
         "15m": 15 * 60,
         "1h": 60 * 60,
         "4h": 4 * 60 * 60,
