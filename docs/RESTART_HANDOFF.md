@@ -122,6 +122,10 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
     blockers. Its validator includes a London DST boundary test. This authorizes
     definitions prototyping only; outcome replay and all runtime authority are
     still disabled.
+22. EXP-0038 now has a deterministic BTC-only blind base-event annotator. It
+    records complete Asia and DR/IDR ranges plus first raid facts, fails closed
+    on missing minutes, and is prefix-stable. The report contains no entries or
+    outcome fields and selects neither London clock interpretation.
 
 ## Frozen research decision
 

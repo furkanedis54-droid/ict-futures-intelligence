@@ -337,3 +337,9 @@ reason codes, and outcome-blind clock interpretations. A DST test proves that
 Europe/London is converted causally rather than hard-coded as UTC. Ten visible
 semantic fields remain unresolved, so replay, ablation, shadow activation, and
 production authority remain fail-closed.
+
+The first outcome-blind BTC annotation is complete for session ranges and Asia
+high/low raids. It found 61 complete Asia ranges and retained both London clock
+interpretations without choosing a winner. No trade or outcome fields were
+computed. Supply/demand, wick, and CHoCH rules must be adjudicated before the
+funnel can extend beyond base events.

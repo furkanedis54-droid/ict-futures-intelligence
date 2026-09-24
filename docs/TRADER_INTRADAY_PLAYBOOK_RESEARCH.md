@@ -119,6 +119,21 @@ that every discretionary source chart used the same formula. Supply/demand,
 wick, CHoCH, Asia hours, order expiry, dual-raid precedence, and liquidity-target
 priority remain explicitly blocked pending outcome-blind adjudication.
 
+### Blind base-event annotation
+
+The first measurement pass uses the project-owned 00:00-08:00 Europe/London
+Asia hypothesis and observes first high/low raids only until 17:00 local time.
+It produced 61 complete Asia ranges from the BTC minute dataset: 22 high-only,
+21 low-only, 14 dual-raid, and 4 no-raid dates. Both candidate London clocks
+produced 62 complete ranges. Neither was selected.
+
+The annotation deliberately omits entries, stops, targets, outcomes, PnL,
+future returns, MFE/MAE, and variant rankings. Tests prove that an incomplete
+session fails closed, final extrema cannot publish before all source bars close,
+and appending future bars cannot revise a published range or first raid fact.
+The next extension must first freeze supply/demand, wick, and CHoCH semantics
+without consulting subsequent returns.
+
 ## Proposed machine contract
 
 The successor specification should produce immutable facts with both market

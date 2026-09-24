@@ -22,6 +22,18 @@
   },
   "session_interpretations": [
     {
+      "interpretation_id": "ASIA_0000_0800_LONDON_V1",
+      "role": "ASIA_RANGE_ANNOTATION_HYPOTHESIS",
+      "timezone": "Europe/London",
+      "local_start": "00:00:00",
+      "local_end": "08:00:00",
+      "source_status": "PROJECT_OWNED_OUTCOME_BLIND_MEASUREMENT_HYPOTHESIS",
+      "selected": false,
+      "selected_for_blind_annotation": true,
+      "available_at_rule": "LOCAL_END_CONVERTED_TO_UTC",
+      "raid_observation_end_local": "17:00:00"
+    },
+    {
       "interpretation_id": "LONDON_OPEN_HOUR_V1",
       "role": "DR_IDR_WINDOW_CANDIDATE",
       "timezone": "Europe/London",
@@ -125,7 +137,7 @@
   ],
   "unresolved_fields": [
     "selected DR/IDR clock interpretation",
-    "Asia-session timezone, start, and end",
+    "source-exact Asia-session timezone, start, and end; the registered 00:00-08:00 Europe/London window is only a project-owned blind-annotation hypothesis",
     "directional-bias owner timeframe",
     "supply/demand base and displacement algorithm",
     "wick rejection thresholds",

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "experiment_id": "EXP-0038",
-  "status": "CAUSAL_DEFINITIONS_V1_REGISTERED_VISUAL_FIELDS_BLOCKED",
+  "status": "BLIND_BASE_EVENT_ANNOTATION_COMPLETE",
   "generated_at": "2026-09-24T02:55:00Z",
   "source_identity_available": true,
   "source_link_available": true,
@@ -11,13 +11,23 @@
   "separate_from_frozen_htf_baseline": true,
   "definitions_validation": {
     "status": "PASS",
-    "session_interpretation_count": 2,
+    "session_interpretation_count": 3,
     "observation_contract_count": 6,
     "unresolved_field_count": 10,
     "outcome_blind_selection": true,
     "dst_aware_london_calendar": true,
     "explicit_event_and_availability_time": true,
     "reason_codes_registered": 14
+  },
+  "blind_annotation": {
+    "report_path": "experiments/EXP-0038-trader-intraday-playbook-specification/blind_annotation_report.json",
+    "complete_asia_ranges": 61,
+    "asia_days_with_any_raid": 57,
+    "asia_dual_raid_days": 14,
+    "asia_no_raid_days": 4,
+    "complete_ranges_per_london_interpretation": 62,
+    "outcome_or_strategy_outputs_computed": false,
+    "variant_selected": false
   },
   "data_feasibility": {
     "btc_1m_rows": 89279,
@@ -38,5 +48,5 @@
   "forward_shadow_authorized": false,
   "production_change_authorized": false,
   "strategy_decisions_changed": false,
-  "next_required_output": "Outcome-blind visual rule adjudication and blind BTC event annotation before implementing measurements"
+  "next_required_output": "Outcome-blind supply/demand, wick, and CHoCH rule adjudication before extending the annotation funnel"
 }

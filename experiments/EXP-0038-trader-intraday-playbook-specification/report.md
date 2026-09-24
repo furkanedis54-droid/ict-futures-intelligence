@@ -1,6 +1,6 @@
 # EXP-0038 — Trader Intraday Playbook Specification Audit
 
-Status: **CAUSAL_DEFINITIONS_V1_REGISTERED_VISUAL_FIELDS_BLOCKED**
+Status: **BLIND_BASE_EVENT_ANNOTATION_COMPLETE**
 
 - Source identity/link available: **Yes - Yusuf Trades**
 - Audited public videos: **12 catalogued; 11 caption-supported, 1 visual follow-up pending**
@@ -8,7 +8,7 @@ Status: **CAUSAL_DEFINITIONS_V1_REGISTERED_VISUAL_FIELDS_BLOCKED**
 - Semantic blockers: **11**
 - Causal observation contracts: **6**
 - Registered reason codes: **14**
-- Outcome-blind clock interpretations: **2; neither selected**
+- Session interpretations: **3; one Asia annotation hypothesis and two unselected London candidates**
 - BTC 1m data: **89,279 continuous rows; 0 gaps; 0 duplicates**
 - Coverage: **2026-07-18T03:33:00Z to 2026-09-18T03:31:00Z**
 - Causal 5m aggregation: **FEASIBLE**
@@ -34,6 +34,18 @@ fail-closed research gates. The validator proves that London calendar windows
 change UTC offset across DST and that no active strategy variant or outcome
 replay can be enabled while the ten identity-defining fields remain unresolved.
 This is a definitions artifact, not a signal implementation.
+
+The first BTC-only blind annotation now covers 61 complete project-hypothesis
+Asia ranges and 62 complete ranges for each London interpretation. Fifty-seven
+Asia dates raided at least one side before 17:00 London: 22 high-only, 21
+low-only, 14 dual-raid, and 4 no-raid. First raids closed back inside the range
+on 12 of 36 high raids and 13 of 35 low raids. These are event-density facts,
+not setup success or edge measurements.
+
+Both London interpretations remain unselected. The open-hour interpretation
+had an Asia raid available by range close on 18 dates and the literal Turkey
+11:00-12:00 interpretation on 32 dates. This difference cannot select a clock:
+no entry, stop, target, PnL, future return, MFE/MAE, or winner label was computed.
 
 A BTC-only definitions prototype is feasible with the current local dataset.
 A cost-aware multi-symbol ablation is not yet feasible and must not be inferred

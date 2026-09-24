@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0038",
+  "status": "BLIND_BASE_EVENT_ANNOTATION_COMPLETE",
+  "authority": "OFFLINE_OBSERVATION_ONLY",
+  "dataset": {
+    "path": "data/btc_1m.csv",
+    "rows": 89279,
+    "first_event_time": "2026-07-18T03:33:00+00:00",
+    "last_event_time": "2026-09-18T03:31:00+00:00",
+    "evaluated_at": "2026-09-18T03:32:00+00:00"
+  },
+  "asia_hypothesis": {
+    "interpretation_id": "ASIA_0000_0800_LONDON_V1",
+    "complete_ranges": 61,
+    "incomplete_or_boundary_dates": 2,
+    "first_high_raid_facts": 36,
+    "first_low_raid_facts": 35,
+    "raid_day_classes": {
+      "HIGH_ONLY": 22,
+      "LOW_ONLY": 21,
+      "DUAL": 14,
+      "NO_RAID": 4
+    },
+    "first_raid_close_back_inside": {
+      "HIGH": 12,
+      "LOW": 13
+    }
+  },
+  "london_interpretations": [
+    {
+      "interpretation_id": "LONDON_OPEN_HOUR_V1",
+      "complete_ranges": 62,
+      "asia_raid_available_by_range_close": 18,
+      "median_wick_width_bps": "32.4473",
+      "selected": false
+    },
+    {
+      "interpretation_id": "TURKEY_1100_1200_V1",
+      "complete_ranges": 62,
+      "asia_raid_available_by_range_close": 32,
+      "median_wick_width_bps": "37.9415",
+      "selected": false
+    }
+  ],
+  "outcome_or_strategy_outputs_computed": false,
+  "excluded_measurements": [
+    "entries",
+    "stops",
+    "targets",
+    "pnl",
+    "future_returns",
+    "mfe_mae",
+    "variant_selection"
+  ],
+  "strategy_decisions_changed": false,
+  "forward_shadow_changed": false,
+  "production_authorized": false
+}
