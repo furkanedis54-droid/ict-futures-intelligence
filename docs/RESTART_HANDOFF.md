@@ -214,6 +214,13 @@ process tree and log before acting. Do not start a duplicate collector.
   pass, preregister the chronological OOS outcome experiment before opening any
   PnL. If feasibility fails, fix the definition/data defect without outcome
   access and repeat the blind audit.
+- **Following mandatory architecture checkpoint:** after completing the blind
+  feasibility checkpoint, perform the roadmap-wide risk audit preserved in
+  `docs/RISK_REGISTER.md` before advancing into outcome-driven work. Review
+  every completed and planned stage for data integrity, causality, sample and
+  regime fragility, portfolio concentration, execution realism, operational
+  failure, governance, and human-intervention risk. This audit must not use
+  outcomes to retune EXP-0038 definitions.
 - **Parallel invariant:** the existing HTF shadow collector continues unchanged;
   EXP-0038 has no strategy, risk, portfolio, execution, Telegram, or order
   authority.

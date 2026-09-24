@@ -53,7 +53,9 @@ or materially revising strategies.
   and frequency/drought/concentration diagnostics. It must not read subsequent
   outcomes or select a route, target, clock, quality label, or symbol.
 - If feasibility passes, preregister the chronological OOS outcome experiment
-  before opening PnL. If it fails, fix causal definitions/data without outcomes.
+  only after completing the roadmap-wide risk audit in
+  `docs/RISK_REGISTER.md`, and before opening PnL. If feasibility fails, fix
+  causal definitions/data without outcomes and then perform the same audit.
 
 ## Last known shadow evidence — must be revalidated
 
@@ -107,6 +109,8 @@ Read these authoritative documents rather than reconstructing plans from chat:
   requirements and frequency diagnostics.
 - `docs/FORWARD_SHADOW_OPERATIONS.md` — supervised shadow operations.
 - `docs/PROJECT_EVIDENCE_OUTLOOK.md` — honest readiness and evidence ladder.
+- `docs/RISK_REGISTER.md` — cross-cutting risk findings and the mandatory
+  post-EXP-0038-feasibility roadmap-wide risk audit.
 
 ## Permanent architectural judgment
 

@@ -394,6 +394,14 @@ The next step is ten-symbol blind trade-plan feasibility annotation. Outcome
 replay, route selection, risk sizing, forward activation, and production remain
 closed.
 
+Immediately after that blind feasibility checkpoint, complete the
+roadmap-wide audit defined in `RISK_REGISTER.md` before outcome-driven EXP-0038
+work advances. The audit covers completed and planned stages and records data,
+causality, statistical, regime, portfolio, execution, operational, governance,
+and human-intervention failure modes with explicit evidence-to-close. It is a
+review gate, not permission to retune definitions from outcomes or alter the
+running HTF shadow strategy.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio
