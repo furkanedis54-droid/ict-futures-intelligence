@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0045",
+  "registered_at": "2026-09-25T20:40:00Z",
+  "status": "FROZEN_BEFORE_100_SYMBOL_ANNOTATION",
+  "authority": "OUTCOME_BLIND_FUNNEL_AND_PAYOFF_GEOMETRY_ONLY",
+  "source_manifest": {
+    "path": "experiments/EXP-0022C-capacity-gated-forward-100/manifest.json",
+    "sha256": "e783fd49c6905cd057905326e601081c37ae1b4387ac98bfe77ae7658454b061"
+  },
+  "causal_semantics": {
+    "path": "experiments/EXP-0045-d1-dealing-range-value-repricing-charter/causal_semantics_v1.json",
+    "sha256": "7d196b5b97dbea04f11e2f028685e2ab41273b6d84f3482caeac7a46dba2c9bc"
+  },
+  "partition_rule": {
+    "ordering": "IMMUTABLE_EXP0022C_REGISTRATION_LIQUIDITY_RANK",
+    "held_out_assignment": "EVERY_FIFTH_RANK_ONE_BASED",
+    "development_count": 80,
+    "held_out_count": 20,
+    "uses_price_results": false,
+    "uses_candidate_counts": false
+  },
+  "count_windows": {
+    "development_oos_start_utc": "2026-03-22T00:00:00Z",
+    "held_out_start_utc": "2024-09-20T09:00:00Z",
+    "entry_end_utc_exclusive": "2026-08-19T03:00:00Z",
+    "derivation": "Unchanged EXP-0040/0042/0044 count windows and 720-hour terminal buffer; not selected from EXP-0045 counts."
+  },
+  "causal_reconstruction": {
+    "source_timeframe": "1h",
+    "aggregation": "UTC_ALIGNED_TIMEFRAME_AGGREGATOR_TO_4H_AND_1D_CLOSED_BARS",
+    "swing_detector_left_bars": 2,
+    "swing_detector_right_bars": 2,
+    "daily_structure_overlap_resolution": true,
+    "fvg_detector": "THREE_CANDLE_CLOSED_BAR_FVG_DETECTOR",
+    "hourly_continuity_required": true,
+    "missing_or_hash_mismatched_symbol": "DATA_UNAVAILABLE_NEVER_IMPUTE_OR_DROP_SILENTLY"
+  },
+  "funnel_unit": {
+    "unit": "ONE_CAUSAL_CLOSED_4H_IMPULSE_FVG_LIFECYCLE",
+    "primary_key": "SYMBOL_PLUS_DIRECTION_PLUS_DAILY_RANGE_ENDPOINT_EVENT_TIMES_PLUS_4H_IMPULSE_EVENT_TIME_PLUS_4H_FVG_CREATED_AT",
+    "maximum_primary_candidate_per_key": 1,
+    "stages": [
+      "4H_BARS_WITH_DAILY_DIRECTION",
+      "4H_BARS_WITH_CAUSAL_DAILY_RANGE",
+      "INTERNAL_4H_DISPLACEMENTS",
+      "IMPULSE_OWNED_DIRECTIONAL_4H_FVGS",
+      "VALUE_LOCATED_OWNED_4H_FVGS",
+      "FIRST_PARTIAL_REPRICINGS",
+      "H1_REJECTION_CONFIRMATIONS",
+      "STRUCTURALLY_VALID_PLANS",
+      "POST_SLIPPAGE_RR_ELIGIBLE_PLANS"
+    ],
+    "monotonicity": "EACH_STAGE_COUNT_LTE_PREVIOUS_STAGE_COUNT",
+    "terminal_reconciliation": "EVERY_INTERNAL_4H_DISPLACEMENT_HAS_EXACTLY_ONE_TERMINAL_LIFECYCLE_OR_DATA_UNAVAILABLE_REASON",
+    "duplicates": "PRIMARY_KEY_MUST_BE_UNIQUE_REPEATED_REJECTIONS_NEVER_INCREASE_N"
+  },
+  "sample_gates_for_later_outcome_protocol": {
+    "development_post_slippage_rr_eligible_plans_gte": 30,
+    "development_symbol_count_gte": 4,
+    "development_max_single_symbol_share_lte": "0.40",
+    "held_out_post_slippage_rr_eligible_plans_gte": 20,
+    "held_out_symbol_count_gte": 2,
+    "held_out_max_single_symbol_share_lte": "0.70"
+  },
+  "geometry": {
+    "adverse_slippage_fraction": "0.0002",
+    "minimum_live_rr": "1.5",
+    "stop": "EXACT_OWNED_4H_FVG_DISTAL_EDGE",
+    "target": "NEAREST_SAME_DIRECTION_DAILY_SWING_BEYOND_ENTRY_CONFIRMED_AT_ENTRY",
+    "distributions": [
+      "RAW_RR",
+      "POST_SLIPPAGE_LIVE_RR",
+      "STRUCTURAL_RISK_BPS",
+      "DESTINATION_ROOM_BPS",
+      "CONFIRMATION_TO_ENTRY_GAP_BPS",
+      "FVG_WIDTH_BPS",
+      "VALUE_HALF_DEPTH"
+    ],
+    "selection_use": "NONE_COUNTS_AND_DISTRIBUTIONS_ONLY"
+  },
+  "negative_controls": {
+    "wrong_value_half": "COUNT_MATCHED_OWNED_FVGS_WHOLLY_IN_THE_OPPOSITE_VALUE_HALF_WITHOUT_PROMOTION",
+    "equilibrium_spanning": "COUNT_SEPARATELY_NOT_PRIMARY_OR_WRONG_HALF",
+    "stale_second_repricing": "NOT_ANNOTATED_UNTIL_A_SEPARATE_EXACT_EPISODE_SEMANTIC_IS_PREREGISTERED",
+    "policy": "DESCRIPTIVE_FALSIFICATION_ONLY_NEVER_REPLACE_THE_PRIMARY_CANDIDATE"
+  },
+  "overlap_measurement": {
+    "same_symbol_same_4h_impulse_or_confirmation": true,
+    "incumbent_sweep_reclaim": "CAUSAL_SAME_BAR_PREDICATE",
+    "exp0040_breakout_retest": "RERUN_FROZEN_OUTCOME_BLIND_ANNOTATOR_AND_COMPARE_4H_EVENT",
+    "exp0042_daily_fvg": "RERUN_FROZEN_OUTCOME_BLIND_ANNOTATOR_AND_COMPARE_4H_EVENT",
+    "exp0044_external_reversal": "RERUN_FROZEN_OUTCOME_BLIND_ANNOTATOR_AND_COMPARE_4H_EVENT",
+    "exp0038_london_asia": "EVENT_COVERAGE_UNAVAILABLE_OUTSIDE_FROZEN_10_SYMBOL_1M_COHORT",
+    "policy": "TAG_AND_COUNT_ONLY_NEVER_EXCLUDE"
+  },
+  "overlap_source_pins": {
+    "exp0040_annotator": {
+      "path": "scripts/run_exp0040_blind_feasibility.py",
+      "sha256": "baca708ee5bdbad7d826795850384587f340c0a973eca621d221272f5b038e3b"
+    },
+    "exp0042_annotator": {
+      "path": "scripts/run_exp0042_cohort100_blind.py",
+      "sha256": "52be9ba28e51e0bf2bc89740341cd509e76ff08f8e3bf193defd9a48c5526c21"
+    },
+    "exp0044_causal_semantics": {
+      "path": "experiments/EXP-0044-d1-external-liquidity-reversal-charter/causal_semantics_v1.json",
+      "sha256": "a8b2e21bd04cb35ea9ea29f71305546e284bafaee7fa42253d70f05de67c4607"
+    },
+    "exp0044_annotator": {
+      "path": "scripts/run_exp0044_cohort100_blind.py",
+      "sha256": "8fa449801bdc20b98a4859d10d006b918e5da12809da6bd0767583ddfbc4b45a"
+    }
+  },
+  "prefix_audit": {
+    "symbols": ["BTCUSDT", "ETHUSDT", "XRPUSDT"],
+    "cutoff_fractions": ["0.50", "0.75"],
+    "comparison": "TERMINAL_FACTS_AVAILABLE_BY_CUTOFF_MUST_EQUAL_FULL_RUN_FACTS_WITH_SAME_PRIMARY_KEY_AND_TERMINAL_TIMESTAMP",
+    "minimum_comparable_terminal_facts": 1,
+    "outcomes_used": false
+  },
+  "required_outputs": [
+    "STAGE_LIFECYCLE_AND_REASON_COUNTS_WITH_RECONCILIATION",
+    "POST_SLIPPAGE_PLAN_COUNTS_BY_FROZEN_PARTITION",
+    "PAYOFF_GEOMETRY_DISTRIBUTIONS_WITHOUT_OUTCOMES",
+    "INTERARRIVAL_AND_MAXIMUM_DROUGHT",
+    "SYMBOL_SIDE_AND_TIMESTAMP_CLUSTER_CONCENTRATION",
+    "WRONG_HALF_AND_EQUILIBRIUM_SPAN_CONTROL_COUNTS",
+    "PRIOR_PLAYBOOK_OVERLAP_COUNTS_AND_COVERAGE",
+    "MISSING_DATA_AND_DISCONTINUITY_ATTRIBUTION",
+    "PREFIX_INVARIANCE",
+    "DATASET_AND_CONTRACT_HASH_VERIFICATION"
+  ],
+  "decision_rule": {
+    "all_sample_breadth_concentration_and_integrity_gates_pass": "MAY_FREEZE_A_SEPARATE_OUTCOME_PROTOCOL_WITHOUT_AUTOMATIC_PROMOTION",
+    "any_gate_fails": "BLIND_FEASIBILITY_BLOCKED_NO_OUTCOME_PROTOCOL_NO_SAME_POPULATION_REPAIR",
+    "outcome_protocol_on_pass": "MUST_BE_HASH_BOUND_AND_FROZEN_BEFORE_ANY_EXIT_OR_RETURN_READ"
+  },
+  "prohibitions": [
+    "No exit path, PnL, return, win rate, expectancy, profit factor, MFE, MAE, funding, or label outcome may be read or computed.",
+    "No partition, threshold, range, value-half, stop, target, confirmation, expiry, slippage, or cost rule may change after annotation.",
+    "No symbol, side, regime, geometry bucket, control, or overlap class may be removed because its count is low or high.",
+    "No negative-control or overlap tag may change primary eligibility.",
+    "A failed supply or integrity gate blocks outcomes and cannot be repaired on this population.",
+    "No runtime, baseline, risk, portfolio, Telegram, execution, or live-order behavior changes."
+  ],
+  "outcomes_accessed": false,
+  "write_once_annotation_authorized": true,
+  "annotation_executed": false,
+  "runtime_change_authorized": false,
+  "live_order_authorized": false
+}

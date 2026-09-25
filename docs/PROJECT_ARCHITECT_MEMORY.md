@@ -233,6 +233,19 @@ or materially revising strategies.
   Timestamp boundaries, long/short symmetry, deduplication, geometry, and
   future-suffix invariance pass. No cohort annotation or outcome was read. Next
   is the write-once 100-symbol blind protocol.
+- EXP-0045's write-once blind protocol is now frozen before annotation. It
+  pins the EXP-0022C manifest and causal semantics, keeps the immutable 80/20
+  rank partition and unchanged count windows, and preserves 30 development/20
+  held-out post-slippage 1.5R gates plus breadth and concentration limits. All
+  funnel stages share one causal 4H impulse/FVG lifecycle unit; counts must be
+  monotone, primary keys unique, and every displacement terminally reconciled.
+  Geometry, drought, timestamp clustering, hourly continuity, missing data,
+  hashes, tag-only prior-playbook overlap, and six prefix comparisons are
+  required. Wrong-half and equilibrium-spanning populations are descriptive
+  controls only. The stale-second-repricing control is deferred because its
+  episode semantics are not yet registered; it cannot be invented from counts.
+  Exactly one outcome-blind annotation is next. Exit paths, returns, runtime,
+  baseline, and live-order authority remain closed.
 
 ## Continuous architectural oversight mandate
 

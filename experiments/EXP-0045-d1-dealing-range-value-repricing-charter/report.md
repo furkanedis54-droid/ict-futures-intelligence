@@ -1,6 +1,6 @@
 # EXP-0045 — D1 Dealing-Range Value Repricing Charter
 
-Status: **CAUSAL_SEMANTICS_FROZEN_BEFORE_BLIND_PROTOCOL**
+Status: **BLIND_PROTOCOL_FROZEN_BEFORE_ANNOTATION**
 
 EXP-0045 registers one symmetric, outcome-blind ICT continuation question. The
 candidate begins only after the latest confirmed Daily direction and a causal
@@ -52,3 +52,24 @@ exact expiry, direction/range invalidation, payoff geometry, long/short
 symmetry, stable deduplication, and future-suffix invariance. No outcome or
 cohort annotation was opened. The next gate is a write-once outcome-blind
 100-symbol protocol; runtime and production authority remain closed.
+
+That 100-symbol protocol is now frozen before annotation. It pins the EXP-0022C
+manifest and causal semantics, preserves the immutable registration-rank 80/20
+partition, and reuses the unchanged count windows, 0.0002 adverse slippage,
+1.5R threshold, 30/20 eligible-plan gates, breadth limits, and concentration
+limits. No observed EXP-0045 count selected any of these rules.
+
+Every funnel stage uses one consistent unit: a causal closed-4H impulse/FVG
+lifecycle. Stage counts must be monotone, primary keys unique, and every
+internal displacement must reconcile to exactly one terminal lifecycle or
+`DATA_UNAVAILABLE` reason. Geometry includes raw/live RR, structural risk,
+destination room, confirmation gap, FVG width, and value-half depth without
+reading any exit path or return.
+
+The wrong-value-half and equilibrium-spanning populations are descriptive
+controls only. A stale second-repricing control is explicitly deferred because
+its episode boundary has not been separately preregistered; it cannot be
+invented after seeing counts. Prefix checks, hourly continuity, hash checks,
+timestamp clustering, drought, prior-playbook overlap, and missing-data
+attribution are mandatory. The exact write-once annotation is authorized but
+has not run; outcome, runtime, baseline, and live-order authority remain closed.

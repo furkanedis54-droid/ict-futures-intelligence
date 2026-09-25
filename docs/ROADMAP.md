@@ -654,6 +654,17 @@ long/short symmetry, distal-stop/causal-target geometry, adverse-slippage RR,
 deduplication, and future-suffix invariance. No cohort data or outcome was
 opened. The next gate is to freeze the write-once 100-symbol blind protocol.
 
+That protocol is now frozen before annotation. It preserves the hash-pinned
+EXP-0022C cohort, registration-rank 80/20 split, unchanged count windows,
+30-development/20-held-out post-slippage 1.5R gates, breadth/concentration
+limits, and outcome prohibition. Every funnel stage uses the same causal 4H
+impulse/FVG lifecycle unit and must reconcile monotonically to a unique
+terminal reason. Geometry, drought, timestamp clustering, wrong-half and
+equilibrium-span controls, missing data, prior-playbook overlap, dataset hashes,
+and six real prefix comparisons are mandatory. The fuzzy stale-second-
+repricing control is deferred rather than defined after counts. The next gate
+is the single write-once 100-symbol annotation; no exit or return may be read.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio

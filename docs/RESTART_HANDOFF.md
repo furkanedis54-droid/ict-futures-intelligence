@@ -427,10 +427,18 @@ process tree and log before acting. Do not start a duplicate collector.
   expiry terminates the lifecycle. Exact distal stop, causal same-direction
   Daily target, post-slippage 1.5R, long/short symmetry, deduplication, and
   future-suffix invariance are tested. No cohort annotation or outcome opened.
-- **Current queued gate:** freeze EXP-0045's write-once outcome-blind 100-symbol
-  protocol, pinning datasets/semantics, immutable partitions, funnel and
-  payoff-geometry counts, breadth/concentration/drought, continuity, prefix,
-  and overlap checks before any annotation. Runtime and baseline remain closed.
+- **Completed checkpoint:** EXP-0045's write-once outcome-blind 100-symbol
+  protocol is frozen. It pins cohort/semantics hashes, the immutable 80/20 rank
+  split, unchanged count windows, 30/20 post-slippage 1.5R supply gates,
+  breadth/concentration, and one consistent 4H impulse/FVG funnel unit. Unique
+  keys, monotone stages, terminal-reason reconciliation, geometry, drought,
+  timestamp clustering, hourly continuity, missing data, overlap tags, and six
+  prefix checks are mandatory. Wrong-half and equilibrium-span controls cannot
+  change eligibility; stale second repricing is deferred until separately
+  defined. No outcome was opened.
+- **Current queued gate:** implement and run the single hash-bound EXP-0045
+  outcome-blind 100-symbol annotation, then validate and reconcile its immutable
+  report. Do not read exits/returns or repair a failed gate on this population.
 - **Parallel task:** keep the HTF forward operational/edge program collecting
   and continue read-only health checks. Do not consume EXP-0038 held-out symbols
   or use a risk overlay to rescue its negative development signal.
@@ -516,8 +524,8 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **541 passed** after the EXP-0045 causal
-semantics and prefix-invariance tests. The suite has four existing
+The last full suite completed with **545 passed** after the EXP-0045 frozen
+100-symbol blind protocol and its drift/authority tests. The suite has four existing
 FastAPI deprecation warnings and no failures.
 The blind validator additionally compared **83** real BTC prefix-terminal facts
 without mismatch. No test failure is open.

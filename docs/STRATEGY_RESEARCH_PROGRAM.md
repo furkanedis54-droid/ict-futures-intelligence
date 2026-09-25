@@ -211,7 +211,19 @@ at/outside the frozen range, missing H1 continuity, or the reused 24-hour
 expiry also terminates the lifecycle. Distal FVG stop, causal same-direction
 Daily target, post-slippage 1.5R, long/short symmetry, and future-suffix
 invariance are tested. The next gate is the outcome-blind 100-symbol protocol;
-no annotation or outcome is yet authorized.
+no annotation has yet run and no outcome is authorized.
+
+The 100-symbol protocol is now frozen. It reuses the hash-pinned EXP-0022C
+cohort, immutable rank-based 80/20 partition, unchanged count windows, and the
+30/20 post-slippage 1.5R supply gates. A single causal 4H impulse/FVG lifecycle
+is the unit at every monotone funnel stage; unique keys and terminal-reason
+reconciliation prevent duplicate or mixed-denominator counts. Geometry,
+breadth, concentration, timestamp clustering, drought, continuity, hashes,
+prefix invariance, and tag-only prior-playbook overlap are mandatory. Wrong
+value half and equilibrium spanning are descriptive controls. Stale second
+repricing remains deferred until separately defined, so it cannot be mined
+from observed counts. The next gate is one write-once blind annotation; exits,
+returns, and runtime changes remain forbidden.
 
 ## Promotion gate
 
