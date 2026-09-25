@@ -288,9 +288,17 @@ The no-outcome availability audit prevents registration: Binance's long
 funding/candle history is not matched by long 5m OI history, existing project
 data lack continuous 100-symbol OI, and Bybit's older OI is a different venue
 with only 92 current cohort matches. Therefore EXP-0046 remains unassigned.
-Next is an isolated observation-only derivatives sidecar contract and
-implementation. Thirty complete OI days and 90 funding settlements are required
-before blind supply/payoff annotation.
+The isolated observation-only derivatives sidecar contract and implementation
+are now complete and clean-smoke validated. The accepted run retained the
+fixed 100-member universe, identified 99 currently eligible Binance USD-M
+perpetuals without replacement, produced coherent 99-symbol closed-kline and
+exact-boundary OI panels, covered premium and settled funding, recorded zero
+unresolved gaps, and verified an online backup. The first smoke exposed and
+caused correction of a staggered OI-boundary defect; its facts were quarantined
+and are not research-admissible. Next is isolated persistent supervision,
+natural-boundary/restart proof, and gap recovery. Thirty complete OI days and
+90 funding settlements per eligible symbol remain mandatory before blind
+supply/payoff annotation.
 
 ## Promotion gate
 

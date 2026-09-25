@@ -737,6 +737,18 @@ separate observation-only derivatives sidecar with no strategy or order
 authority; EXP-0046 remains unassigned until sufficient data and causal tests
 exist.
 
+The V1 sidecar contract and implementation now pass their first clean live
+smoke. They use a separate SQLite database and lock, hash-pinned 100-symbol
+membership, append-only immutable facts, compressed content-addressed raw
+payloads, per-request provenance, one weighted budget, attributable gaps,
+atomic health, and verified backups. The accepted smoke produced coherent
+99-symbol kline/OI panels, coverage for all 99 eligible symbols across the
+required families, 297 funding facts, zero unresolved gaps, and explicit
+`STGUSDT` ineligibility. It made no strategy or order decision. Next is an
+independent persistent supervisor/scheduled-task gate plus natural-boundary and
+restart recovery proof; only then may the 30-day/90-settlement warm-up clock be
+treated as operational evidence.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio

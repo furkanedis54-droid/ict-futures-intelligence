@@ -1,0 +1,423 @@
+"""Run the isolated, observation-only Binance derivatives data sidecar."""
+
+from __future__ import annotations
+
+import argparse
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import sqlite3
+import time
+from typing import Any
+from uuid import uuid4
+
+from adapters.binance_derivatives_sidecar import (
+    BinanceDerivativesPublicClient,
+    VenueCircuitOpen,
+    WeightedRateBudget,
+    parse_funding_settlements,
+    parse_instrument_snapshots,
+    parse_latest_closed_kline,
+    parse_latest_open_interest,
+    parse_premium_snapshots,
+)
+from adapters.derivatives_sidecar_store import DerivativesSidecarStore, REQUIRED_TABLES
+from adapters.process_lock import SingleInstanceLock
+
+
+POLICY_VERSION = "derivatives-observation-sidecar-v1"
+
+
+@dataclass(frozen=True, slots=True)
+class SidecarPolicy:
+    authority: str
+    cohort_manifest: Path
+    cohort_manifest_sha256: str
+    database_path: Path
+    lock_path: Path
+    heartbeat_path: Path
+    backup_directory: Path
+    backup_status_path: Path
+    poll_interval_seconds: int
+    boundary_delay_seconds: int
+    request_timeout_seconds: float
+    request_max_attempts: int
+    request_weight_capacity: int
+    request_weight_window_seconds: int
+    backup_retention_count: int
+    real_order_submission: bool
+    telegram_mutation: bool
+    strategy_decisions: bool
+
+
+def _resolve(root: Path, value: str) -> Path:
+    path = Path(value)
+    return path if path.is_absolute() else root / path
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def load_policy(root: Path, path: Path) -> SidecarPolicy:
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if payload.get("policy_version") != POLICY_VERSION:
+        raise ValueError("unexpected sidecar policy_version")
+    if payload.get("authority") != "OBSERVATION_ONLY":
+        raise ValueError("sidecar authority must be OBSERVATION_ONLY")
+    for forbidden in ("real_order_submission", "telegram_mutation", "strategy_decisions"):
+        if payload.get(forbidden) is not False:
+            raise ValueError(f"{forbidden} must be false")
+    policy = SidecarPolicy(
+        authority=payload["authority"],
+        cohort_manifest=_resolve(root, payload["cohort_manifest"]),
+        cohort_manifest_sha256=payload["cohort_manifest_sha256"],
+        database_path=_resolve(root, payload["database_path"]),
+        lock_path=_resolve(root, payload["lock_path"]),
+        heartbeat_path=_resolve(root, payload["heartbeat_path"]),
+        backup_directory=_resolve(root, payload["backup_directory"]),
+        backup_status_path=_resolve(root, payload["backup_status_path"]),
+        poll_interval_seconds=int(payload["poll_interval_seconds"]),
+        boundary_delay_seconds=int(payload["boundary_delay_seconds"]),
+        request_timeout_seconds=float(payload["request_timeout_seconds"]),
+        request_max_attempts=int(payload["request_max_attempts"]),
+        request_weight_capacity=int(payload["request_weight_capacity"]),
+        request_weight_window_seconds=int(payload["request_weight_window_seconds"]),
+        backup_retention_count=int(payload["backup_retention_count"]),
+        real_order_submission=payload["real_order_submission"],
+        telegram_mutation=payload["telegram_mutation"],
+        strategy_decisions=payload["strategy_decisions"],
+    )
+    if _sha256(policy.cohort_manifest) != policy.cohort_manifest_sha256:
+        raise ValueError("cohort manifest hash mismatch")
+    if policy.database_path.resolve() == (root / "data/trade_journal.sqlite3").resolve():
+        raise ValueError("sidecar database must be isolated from the HTF journal")
+    if min(
+        policy.poll_interval_seconds,
+        policy.request_weight_capacity,
+        policy.request_weight_window_seconds,
+        policy.backup_retention_count,
+    ) <= 0:
+        raise ValueError("sidecar timing, budget, and retention values must be positive")
+    if not 0 <= policy.boundary_delay_seconds < policy.poll_interval_seconds:
+        raise ValueError("boundary delay must fit inside poll interval")
+    return policy
+
+
+def load_cohort(policy: SidecarPolicy) -> tuple[str, tuple[str, ...]]:
+    manifest = json.loads(policy.cohort_manifest.read_text(encoding="utf-8"))
+    symbols = tuple(manifest["selection"]["symbols_in_registration_rank_order"])
+    if len(symbols) != 100 or len(set(symbols)) != 100:
+        raise ValueError("frozen cohort must contain exactly 100 unique symbols")
+    return str(manifest["cohort_id"]), symbols
+
+
+def target_boundary(now: datetime) -> datetime:
+    now = now.astimezone(timezone.utc)
+    current = now.replace(minute=(now.minute // 5) * 5, second=0, microsecond=0)
+    return current - timedelta(minutes=5)
+
+
+def _atomic_json(path: Path, payload: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    os.replace(temporary, path)
+
+
+def _error_code(exc: Exception) -> str:
+    return f"{type(exc).__name__.upper()}:{str(exc)[:160]}"
+
+
+def collect_once(
+    *,
+    store: DerivativesSidecarStore,
+    client: BinanceDerivativesPublicClient,
+    cohort_id: str,
+    cohort: tuple[str, ...],
+    now: datetime,
+    poll_funding: bool = False,
+) -> dict[str, Any]:
+    started_at = now.astimezone(timezone.utc)
+    target = target_boundary(started_at)
+    run_id = f"{started_at.strftime('%Y%m%dT%H%M%S%fZ')}-{uuid4().hex[:8]}"
+    store.begin_run(run_id=run_id, started_at=started_at, target_event_at=target)
+    failures: list[dict[str, str]] = []
+
+    snapshot_at = started_at.replace(hour=0, minute=0, second=0, microsecond=0)
+    eligible = store.latest_instrument_eligibility(
+        snapshot_at=snapshot_at, cohort=cohort
+    )
+    if eligible is None:
+        exchange_payload = client.exchange_info()
+        store.store_raw("INSTRUMENT_SNAPSHOT", exchange_payload)
+        instruments = parse_instrument_snapshots(
+            exchange_payload, cohort, snapshot_at=snapshot_at
+        )
+        for instrument in instruments:
+            store.insert_instrument(instrument)
+        eligible = tuple(item.symbol for item in instruments if item.eligible)
+
+    premium_payload = client.premium_index()
+    store.store_raw("PREMIUM_SNAPSHOT", premium_payload)
+    premiums = parse_premium_snapshots(premium_payload, set(eligible))
+    for premium in premiums:
+        store.insert_premium(premium)
+
+    for symbol in eligible:
+        try:
+            payload = client.closed_klines(symbol)
+            store.store_raw("KLINE_5M", payload)
+            observation = parse_latest_closed_kline(symbol, payload, now=started_at)
+            store.insert_kline(observation)
+            store.record_recovery(
+                family="KLINE_5M", symbol=symbol,
+                event_at=observation.event_at, occurred_at=payload.received_at,
+            )
+            if observation.event_at != target:
+                store.record_gap(
+                    family="KLINE_5M", symbol=symbol, expected_event_at=target,
+                    occurred_at=payload.received_at, reason_code="TARGET_BOUNDARY_NOT_RETURNED",
+                )
+        except VenueCircuitOpen:
+            raise
+        except Exception as exc:
+            failures.append({"family": "KLINE_5M", "symbol": symbol, "error": _error_code(exc)})
+            store.record_gap(
+                family="KLINE_5M", symbol=symbol, expected_event_at=target,
+                occurred_at=datetime.now(timezone.utc), reason_code="REQUEST_OR_PARSE_FAILED",
+            )
+
+        try:
+            expected_oi_at = target + timedelta(minutes=5)
+            payload = client.open_interest_history(symbol, event_at=expected_oi_at)
+            store.store_raw("OPEN_INTEREST_5M", payload)
+            observation = parse_latest_open_interest(
+                symbol, payload, expected_event_at=expected_oi_at
+            )
+            store.insert_open_interest(observation)
+            store.record_recovery(
+                family="OPEN_INTEREST_5M", symbol=symbol,
+                event_at=observation.event_at, occurred_at=payload.received_at,
+            )
+        except VenueCircuitOpen:
+            raise
+        except Exception as exc:
+            failures.append({"family": "OPEN_INTEREST_5M", "symbol": symbol, "error": _error_code(exc)})
+            store.record_gap(
+                family="OPEN_INTEREST_5M", symbol=symbol, expected_event_at=target,
+                occurred_at=datetime.now(timezone.utc), reason_code="REQUEST_OR_PARSE_FAILED",
+            )
+
+        if poll_funding or started_at.minute < 5:
+            try:
+                payload = client.funding_history(symbol)
+                store.store_raw("FUNDING_SETTLEMENT", payload)
+                for observation in parse_funding_settlements(symbol, payload):
+                    store.insert_funding(observation)
+            except VenueCircuitOpen:
+                raise
+            except Exception as exc:
+                failures.append({"family": "FUNDING_SETTLEMENT", "symbol": symbol, "error": _error_code(exc)})
+
+    received_premiums = {item.symbol for item in premiums}
+    for symbol in sorted(set(eligible) - received_premiums):
+        failures.append({"family": "PREMIUM_SNAPSHOT", "symbol": symbol, "error": "MISSING_FROM_BULK_RESPONSE"})
+        store.record_gap(
+            family="PREMIUM_SNAPSHOT", symbol=symbol, expected_event_at=target,
+            occurred_at=datetime.now(timezone.utc), reason_code="MISSING_FROM_BULK_RESPONSE",
+        )
+
+    completed_at = datetime.now(timezone.utc)
+    status = "COMPLETE" if not failures else "DEGRADED"
+    details: dict[str, Any] = {
+        "cohort_id": cohort_id,
+        "cohort_size": len(cohort),
+        "eligible_size": len(eligible),
+        "ineligible_symbols": sorted(set(cohort) - set(eligible)),
+        "failure_count": len(failures),
+        "failures": failures[:100],
+    }
+    store.complete_run(
+        run_id=run_id, completed_at=completed_at, status=status, details=details
+    )
+    store.commit()
+    return {
+        "run_id": run_id,
+        "started_at": started_at.isoformat(),
+        "completed_at": completed_at.isoformat(),
+        "target_event_at": target.isoformat(),
+        "status": status,
+        **details,
+    }
+
+
+def create_verified_backup(
+    store_path: Path, destination_directory: Path, status_path: Path,
+    *, now: datetime, retention_count: int,
+) -> dict[str, Any]:
+    destination_directory.mkdir(parents=True, exist_ok=True)
+    destination = destination_directory / now.strftime("derivatives-sidecar-%Y%m%dT%H%M%SZ.sqlite3")
+    temporary = destination.with_suffix(".sqlite3.tmp")
+    source = sqlite3.connect(f"file:{store_path.as_posix()}?mode=ro", uri=True, timeout=30)
+    target = sqlite3.connect(temporary, timeout=30)
+    try:
+        source.backup(target)
+        target.commit()
+    finally:
+        target.close()
+        source.close()
+    verifier = sqlite3.connect(f"file:{temporary.as_posix()}?mode=ro", uri=True)
+    try:
+        quick_check = str(verifier.execute("PRAGMA quick_check").fetchone()[0])
+        tables = {row[0] for row in verifier.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    finally:
+        verifier.close()
+    if quick_check != "ok" or not set(REQUIRED_TABLES).issubset(tables):
+        temporary.unlink(missing_ok=True)
+        raise sqlite3.DatabaseError("sidecar backup verification failed")
+    os.replace(temporary, destination)
+    for suffix in ("-wal", "-shm", "-journal"):
+        Path(str(temporary) + suffix).unlink(missing_ok=True)
+    backups = sorted(destination_directory.glob("derivatives-sidecar-*.sqlite3"), reverse=True)
+    for obsolete in backups[retention_count:]:
+        if obsolete.resolve().parent != destination_directory.resolve():
+            raise ValueError("backup retention target escaped directory")
+        obsolete.unlink()
+    payload = {
+        "schema_version": 1, "status": "VERIFIED", "generated_at": now.isoformat(),
+        "backup_path": str(destination), "size_bytes": destination.stat().st_size,
+        "sha256": _sha256(destination), "quick_check": quick_check,
+        "restore_probe": "PASS", "authority": "OBSERVATION_ONLY",
+    }
+    _atomic_json(status_path, payload)
+    return payload
+
+
+def write_heartbeat(
+    policy: SidecarPolicy,
+    *,
+    store: DerivativesSidecarStore,
+    cohort_id: str,
+    cohort_size: int,
+    eligible_size: int,
+    run: dict[str, Any],
+    backup: dict[str, Any] | None,
+) -> dict[str, Any]:
+    health = store.health(cohort_size=cohort_size, eligible_size=eligible_size)
+    payload = {
+        "schema_version": 1,
+        "policy_version": POLICY_VERSION,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "pid": os.getpid(),
+        "cohort_id": cohort_id,
+        "last_run": run,
+        "storage": health,
+        "backup": backup or {"status": "NOT_DUE"},
+        "authority": "OBSERVATION_ONLY",
+        "strategy_decisions": False,
+        "telegram_mutation": False,
+        "paper_orders": False,
+        "real_order_submission": False,
+    }
+    _atomic_json(policy.heartbeat_path, payload)
+    return payload
+
+
+def seconds_until_next_cycle(now: datetime, policy: SidecarPolicy) -> float:
+    now = now.astimezone(timezone.utc)
+    base = now.replace(second=0, microsecond=0)
+    next_minute = ((now.minute // 5) + 1) * 5
+    if next_minute >= 60:
+        boundary = base.replace(minute=0) + timedelta(hours=1)
+    else:
+        boundary = base.replace(minute=next_minute)
+    due = boundary + timedelta(seconds=policy.boundary_delay_seconds)
+    return max(0.1, (due - now).total_seconds())
+
+
+def run(root: Path, policy: SidecarPolicy, *, once: bool) -> int:
+    cohort_id, cohort = load_cohort(policy)
+    budget = WeightedRateBudget(
+        policy.request_weight_capacity, policy.request_weight_window_seconds
+    )
+    client = BinanceDerivativesPublicClient(
+        budget=budget,
+        timeout_seconds=policy.request_timeout_seconds,
+        max_attempts=policy.request_max_attempts,
+    )
+    lock = SingleInstanceLock(policy.lock_path)
+    lock.acquire()
+    try:
+        with DerivativesSidecarStore(policy.database_path) as store:
+            last_backup_at: datetime | None = None
+            last_backup: dict[str, Any] | None = None
+            while True:
+                now = datetime.now(timezone.utc)
+                try:
+                    result = collect_once(
+                        store=store, client=client, cohort_id=cohort_id,
+                        cohort=cohort, now=now, poll_funding=once,
+                    )
+                    backup_due = (
+                        last_backup_at is None
+                        or (datetime.now(timezone.utc) - last_backup_at) >= timedelta(days=1)
+                    )
+                    if backup_due:
+                        backup_at = datetime.now(timezone.utc)
+                        last_backup = create_verified_backup(
+                            policy.database_path, policy.backup_directory,
+                            policy.backup_status_path, now=backup_at,
+                            retention_count=policy.backup_retention_count,
+                        )
+                        last_backup_at = backup_at
+                    write_heartbeat(
+                        policy, store=store, cohort_id=cohort_id,
+                        cohort_size=len(cohort), eligible_size=result["eligible_size"],
+                        run=result, backup=last_backup,
+                    )
+                except VenueCircuitOpen as exc:
+                    _atomic_json(policy.heartbeat_path, {
+                        "schema_version": 1, "policy_version": POLICY_VERSION,
+                        "generated_at": datetime.now(timezone.utc).isoformat(),
+                        "status": "CIRCUIT_OPEN", "error": str(exc),
+                        "authority": "OBSERVATION_ONLY", "real_order_submission": False,
+                    })
+                    return 2
+                except Exception as exc:
+                    _atomic_json(policy.heartbeat_path, {
+                        "schema_version": 1, "policy_version": POLICY_VERSION,
+                        "generated_at": datetime.now(timezone.utc).isoformat(),
+                        "status": "FAILED", "error": _error_code(exc),
+                        "authority": "OBSERVATION_ONLY", "strategy_decisions": False,
+                        "telegram_mutation": False, "paper_orders": False,
+                        "real_order_submission": False,
+                    })
+                    if once:
+                        return 3
+                if once:
+                    return 0 if result["status"] == "COMPLETE" else 1
+                time.sleep(seconds_until_next_cycle(datetime.now(timezone.utc), policy))
+    finally:
+        lock.release()
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--config", default="configs/operations/derivatives_sidecar_v1.json")
+    parser.add_argument("--once", action="store_true")
+    args = parser.parse_args()
+    root = Path(__file__).resolve().parents[1]
+    policy = load_policy(root, _resolve(root, args.config))
+    return run(root, policy, once=args.once)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

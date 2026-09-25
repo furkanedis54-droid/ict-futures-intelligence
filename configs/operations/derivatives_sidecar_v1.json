@@ -1,0 +1,21 @@
+{
+  "policy_version": "derivatives-observation-sidecar-v1",
+  "authority": "OBSERVATION_ONLY",
+  "cohort_manifest": "experiments/EXP-0022C-capacity-gated-forward-100/manifest.json",
+  "cohort_manifest_sha256": "e783fd49c6905cd057905326e601081c37ae1b4387ac98bfe77ae7658454b061",
+  "database_path": "data/derivatives_sidecar.sqlite3",
+  "lock_path": "data/derivatives_sidecar.lock",
+  "heartbeat_path": "artifacts/derivatives_sidecar/heartbeat.json",
+  "backup_directory": "data/backups/derivatives_sidecar",
+  "backup_status_path": "artifacts/derivatives_sidecar/backup_status.json",
+  "poll_interval_seconds": 300,
+  "boundary_delay_seconds": 20,
+  "request_timeout_seconds": 10,
+  "request_max_attempts": 4,
+  "request_weight_capacity": 600,
+  "request_weight_window_seconds": 60,
+  "backup_retention_count": 14,
+  "strategy_decisions": false,
+  "telegram_mutation": false,
+  "real_order_submission": false
+}

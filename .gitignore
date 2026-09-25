@@ -29,6 +29,8 @@ data/raw/
 data/normalized/
 data/curated/
 data/manifests/local/
+data/backups/
+data/quarantine/
 artifacts/
 *.parquet
 *.duckdb

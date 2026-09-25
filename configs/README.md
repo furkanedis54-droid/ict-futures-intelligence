@@ -1,3 +1,8 @@
 # Configuration
 
+`operations/derivatives_sidecar_v1.json` configures the isolated public-market-
+data recorder used to build the derivative-crowding research dataset. Its
+authority flags must remain false, and its database/lock must remain separate
+from the active HTF Shadow runtime.
+
 Only versioned, non-secret configuration belongs here. Concrete Phase 1 files follow the configuration-format decision. See `docs/CONFIGURATION.md`.

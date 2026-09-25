@@ -1,0 +1,85 @@
+# Derivatives Observation Sidecar Contract V1
+
+Status: **IMPLEMENTED AND LIVE-SMOKE VALIDATED; NOT YET INSTALLED AS A PERSISTENT SERVICE**
+
+This component closes the data-availability prerequisite for the frozen
+`ICT_DERIVATIVE_CROWDING_EXHAUSTION_REVERSAL` research branch. It is a market-
+data recorder, not a strategy or trading process.
+
+## Hard isolation
+
+- Authority is `OBSERVATION_ONLY`; strategy decisions, Telegram mutation,
+  paper orders, and real orders are all forbidden by validated configuration.
+- The sidecar uses `data/derivatives_sidecar.sqlite3` and
+  `data/derivatives_sidecar.lock`. It neither opens nor migrates the active HTF
+  journal and it is not supervised by the existing HTF supervisor.
+- Universe membership is hash-pinned to the fixed EXP-0022C cohort. A missing
+  or delisted contract remains an ineligible member and is never replaced.
+- Stored facts are immutable. Re-observing an identical primary key is
+  idempotent; different content for that key raises instead of rewriting it.
+
+## Collected families
+
+1. Closed Binance USD-M 5m perpetual klines: OHLC, base/quote volume, trade
+   count, and taker-buy base/quote volume.
+2. Binance 5m open-interest history in contract units and quote value. Contract
+   OI is the frozen eligibility input; quote value is descriptive.
+3. Current mark, index, basis, indicative funding, interest rate, and next
+   funding timestamp.
+4. Settled funding rate and settlement mark price. The current implementation
+   polls this append-only endpoint hourly; deduplication is by symbol and
+   settlement event time.
+5. Daily listing and trading-rule snapshots for all 100 frozen symbols,
+   including explicit ineligibility.
+
+Every observation separates exchange event time, local receipt time, and the
+conservative time at which the fact became available to this collector. The
+compressed raw response is retained by original-body SHA-256, preserving exact
+reconstruction without storing repeated payloads.
+
+## Operations and failure policy
+
+- One process-wide sliding-window request budget governs every endpoint. The
+  default is 600 declared weight per 60 seconds, below the venue ceiling.
+- Requests use bounded retries and jittered exponential backoff. HTTP 418 opens
+  the circuit and terminates the collector; HTTP 429 honors `Retry-After`.
+- Missing or malformed symbol facts produce attributable gap events. A later
+  matching observation appends a recovery event rather than deleting history.
+- SQLite runs in WAL mode with full synchronous durability. The sidecar emits
+  an atomic heartbeat containing family watermarks, coverage, unresolved gaps,
+  database size, authority flags, and the last collection result.
+- A one-shot run creates an online SQLite backup, verifies `quick_check`, checks
+  every required table, calculates SHA-256, and records a restore-ready status.
+  Persistent scheduling/supervision is a separate next gate.
+
+## Retention and expected growth
+
+The database retains all V1 facts while the 30-day OI and 90-settlement funding
+warm-up is established. Kline and OI each add at most 28,800 symbol-interval
+facts per day for a 100-symbol cohort. Raw payloads are compressed and
+content-addressed. Disk growth is exposed in every heartbeat; no automatic
+destructive retention is enabled before measured growth and backup integrity
+are reviewed.
+
+## Research boundary
+
+Collection does not assign EXP-0046 and does not calculate funding tails, OI
+percentiles, entries, exits, returns, or labels. Blind annotation remains
+blocked until all hard-gate families have at least 30 complete days, funding
+has 90 settled observations per eligible symbol, and gap, duplicate,
+timestamp, coverage, backup, and future-prefix tests pass.
+
+The first live run must be an explicit one-shot operational smoke check. A
+persistent scheduled task may be installed only after that run demonstrates
+correct 100-member inventory, expected venue ineligibility, healthy storage,
+bounded request behavior, and a verified backup.
+
+That smoke gate passed on `2026-09-25T23:14:55Z`: the fixed inventory was
+100/100, 99 contracts were eligible, `STGUSDT` remained explicitly ineligible,
+and kline/OI/premium/funding symbol coverage was complete. Kline and OI each
+formed one coherent 99-symbol time panel, 297 settled funding facts were
+captured across all 99 symbols, unresolved gaps were zero, `quick_check=ok`,
+and the restore probe passed. An earlier smoke exposed cross-boundary OI skew;
+that non-admissible run was moved intact to `data/quarantine/` and the client
+was corrected to request the run-frozen OI timestamp explicitly before the
+clean smoke was accepted.

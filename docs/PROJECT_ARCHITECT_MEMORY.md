@@ -300,9 +300,15 @@ or materially revising strategies.
   31/40 days; existing 100-symbol data are 1H and the 1m cohort has ten symbols.
   Bybit returned BTC OI/funding back to 2023 but currently matches only 92/100
   cohort symbols and is not a Binance substitute. Binance currently matches
-  99/100 (`STGUSDT` missing). Next is a separate observation-only derivatives
-  sidecar contract/implementation with weighted request control, append-only
-  provenance, family freshness, and no changes to active HTF Shadow.
+  99/100 (`STGUSDT` missing). The separate observation-only derivatives
+  sidecar is now implemented and clean-smoke validated with weighted request
+  control, append-only provenance, family freshness, separate storage/lock,
+  verified backup, and no changes to active HTF Shadow. The accepted smoke had
+  coherent 99-symbol kline/OI panels, all-family eligible-symbol coverage, 297
+  funding facts, and zero unresolved gaps. An earlier cross-boundary OI skew
+  was caught, corrected through exact timestamp requests, and quarantined.
+  Next is isolated persistent supervision and natural-boundary/restart proof;
+  the 30-day/90-settlement evidence clock is not yet operationally certified.
 
 ## Continuous architectural oversight mandate
 
@@ -321,9 +327,9 @@ Snapshot time: `2026-09-25T22:45:14Z`.
   interruption and automatically restarted it after three stale checks. The
   replacement collector recovered ten closed hours for each of 100 symbols.
 - Market-data and strategy panels are both fresh through
-  `2026-09-25T21:00:00Z`, `100/100` symbols, with no latest bad status. The
+  `2026-09-25T22:00:00Z`, `100/100` symbols, with no latest bad status. The
   natural H1 close completed the post-restart liveness proof. Core-60 history
-  has 135 complete hours and cohort-100 has 134.
+  has 136 complete hours and cohort-100 has 135.
 - Recorded gaps: 674, all fully recovered; unresolved: 0.
 - Funnel: 4 `ARMED`, 2 `CONFIRMED` (1 `LIVE`, 1 `RECOVERED`), 1
   `INVALIDATED`; live quote/L1/depth capture was 1/1 for each.
@@ -387,6 +393,9 @@ Read these authoritative documents rather than reconstructing plans from chat:
   setup, lifecycle, geometry, and prefix-test requirements.
 - `docs/DERIVATIVE_DATA_AVAILABILITY_AUDIT_V1.md` — the blocked historical-data
   finding and mandatory observation-only sidecar scope.
+- `docs/DERIVATIVES_SIDECAR_CONTRACT_V1.md` — isolated collection authority,
+  fact/provenance/storage contracts, operations policy, accepted smoke, and
+  the persistent-supervision gate.
 - `docs/STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md` — MI-01 through MI-20 material
   mechanisms, anti-cosmetic gate, falsification, robustness, execution, and
   sequential evidence.
