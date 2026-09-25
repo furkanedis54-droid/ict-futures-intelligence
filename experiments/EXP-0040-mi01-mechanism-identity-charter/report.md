@@ -43,6 +43,8 @@ confirmations, 1,248 distinct plan timestamps, an 8-hour median interarrival,
 and a 100-hour maximum drought. No price result was read.
 
 Protocol v2 is sealed with the same execution, cost, uncertainty, and 30/20
-gates. Replay remains unauthorized until timestamped funding for the exact
-100-symbol population and required windows is materialized, validated,
-hash-pinned, committed, and pushed.
+gates. The exact 100-symbol timestamped funding dependency is now materialized:
+116,928 records passed hash, ordering, duplicate, numeric, mark-price, boundary,
+and internal-gap checks. Replay remains unauthorized until its write-once
+implementation is synthetically validated and the complete pre-outcome package
+is committed and pushed.

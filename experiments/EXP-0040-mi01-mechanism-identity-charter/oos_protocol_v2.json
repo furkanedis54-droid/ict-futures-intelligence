@@ -2,7 +2,7 @@
   "schema_version": 2,
   "experiment_id": "EXP-0040",
   "registered_at": "2026-09-25T03:18:00Z",
-  "status": "FROZEN_OUTCOMES_CLOSED_AWAITING_FUNDING_COHORT",
+  "status": "FROZEN_OUTCOMES_CLOSED_FUNDING_READY_AWAITING_REPLAY_IMPLEMENTATION",
   "authority": "OFFLINE_PROTOCOL_ONLY",
   "identity_and_execution_rules": "INHERIT_OOS_PROTOCOL_V1_WITHOUT_THRESHOLD_OR_EXECUTION_CHANGE",
   "source_pins": {
@@ -17,6 +17,10 @@
     "cohort_100_report": {
       "path": "experiments/EXP-0040-mi01-mechanism-identity-charter/cohort_100_blind_report_v1.json",
       "sha256": "a93b07454fb54acb7cff41c18dbe80fd660ab76daa01c621d4ad81f94917fae8"
+    },
+    "funding_cohort_manifest": {
+      "path": "experiments/EXP-0040-mi01-mechanism-identity-charter/funding_cohort_manifest_v1.json",
+      "sha256": "487c4ce44308f26891585ff7e3e2118cea3ce26665c61919c26aa98ffa2483bb"
     }
   },
   "population": {
@@ -103,8 +107,10 @@
     "held_out_required_start_utc": "2024-09-20T09:00:00Z",
     "required_end_utc": "2026-09-18T03:00:00Z",
     "hash_pinned_before_replay": true,
-    "currently_materialized_for_exact_population": false,
-    "missing_dependency_action": "MATERIALIZE_VALIDATE_AND_PIN_EXP0040_FUNDING_COHORT_V1"
+    "currently_materialized_for_exact_population": true,
+    "validated_symbol_count": 100,
+    "validated_row_count": 116928,
+    "next_dependency_action": "IMPLEMENT_AND_SYNTHETICALLY_VALIDATE_WRITE_ONCE_REPLAY"
   },
   "decision_states": {
     "ACCEPT_FOR_ISOLATED_FORWARD_SHADOW": "development and held-out stages each pass every unchanged gate",
@@ -118,5 +124,5 @@
     "No held-out reranking, fallback winner, subgroup rescue, baseline change, or live authority."
   ],
   "outcome_replay_authorized_after_validation": false,
-  "next_gate": "EXP0040_FUNDING_COHORT_V1"
+  "next_gate": "EXP0040_REPLAY_IMPLEMENTATION_PREOUTCOME"
 }

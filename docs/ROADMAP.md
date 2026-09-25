@@ -490,6 +490,11 @@ contains 68 confirmations across 45 symbols and held-out contains 144 across all
 interarrival is 8 hours and maximum drought is 100 hours. Outcomes remain
 unopened. Protocol v2 preserves the original 30/20, cost, execution, and
 uncertainty gates and is blocked on a hash-pinned 100-symbol funding cohort.
+That funding cohort is now valid: 116,928 timestamped records across all 100
+symbols satisfy the registered coverage and integrity rules. Outcome access is
+still closed. The next dependency is a write-once replay implementation with
+synthetic barrier, cost, funding, clustering, sequential-access, and report
+immutability tests, followed by a separately committed pre-outcome seal.
 
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,

@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "contract_id": "exp0040-usdm-funding-cohort-100-v1",
+  "experiment_id": "EXP-0040",
+  "registered_at": "2026-09-25T03:50:00Z",
+  "status": "REGISTERED_BEFORE_OUTCOME_ACCESS",
+  "authority": "RESEARCH_DATA_ACQUISITION_ONLY",
+  "venue": "BINANCE_USD_M_FUTURES",
+  "instrument_type": "USDT_PERPETUAL",
+  "population_source": {
+    "path": "experiments/EXP-0040-mi01-mechanism-identity-charter/cohort_100_blind_contract_v1.json",
+    "sha256": "82771f7aeade5279f37a2158ace3d50346fc0975197041d85b6dcd5163b2f51a",
+    "development_symbols": 80,
+    "held_out_symbols": 20
+  },
+  "source": {
+    "endpoint": "https://fapi.binance.com/fapi/v1/fundingRate",
+    "interval_semantics": "fundingTime in [partition_start_utc, end_utc)",
+    "fields": ["funding_time", "funding_rate", "mark_price"],
+    "pagination_limit": 1000,
+    "retry": "BOUNDED_EXPONENTIAL_BACKOFF_FOR_418_429_5XX_AND_NETWORK_ERRORS",
+    "resume": "REUSE_ONLY_EXISTING_FILES_THAT_PASS_THE_EXACT_REGISTERED_AUDIT"
+  },
+  "windows": {
+    "development_start_utc": "2026-03-22T00:00:00Z",
+    "held_out_start_utc": "2024-09-20T09:00:00Z",
+    "end_utc": "2026-09-18T03:00:00Z",
+    "maximum_boundary_or_internal_gap_hours": 12
+  },
+  "quality_requirements": {
+    "duplicate_timestamps_allowed": 0,
+    "out_of_order_rows_allowed": 0,
+    "malformed_or_nonfinite_rows_allowed": 0,
+    "non_positive_mark_price_rows_allowed": 0,
+    "maximum_gap_hours": 12,
+    "fixed_eight_hour_cadence_assumed": false,
+    "file_sha256_required": true,
+    "atomic_publish_required": true,
+    "all_100_symbols_required": true
+  },
+  "gates": {
+    "download_authorized": true,
+    "outcome_replay_authorized_after_validation": false,
+    "strategy_decisions_changed": false,
+    "forward_shadow_changed": false,
+    "production_authorized": false,
+    "live_order_authorized": false
+  }
+}

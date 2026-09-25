@@ -253,6 +253,11 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
     timestamps, 8-hour median interarrival, and 100-hour maximum drought. All
     count/concentration gates pass without reading a price result. Protocol v2
     is frozen and replay stays closed pending exact-population funding data.
+44. EXP-0040's exact funding dependency is materialized and valid: 100 symbols,
+    116,928 timestamped rows, zero registered integrity failures, and hash-pinned
+    per-file evidence. Variable 4h/8h venue cadence is accepted only when the
+    actual timestamp gaps remain within 12 hours. No outcome was computed and
+    replay authority remains closed.
 
 ## Frozen research decision
 
@@ -304,11 +309,11 @@ process tree and log before acting. Do not start a duplicate collector.
   reopen EXP-0038, and nominated no rescue or challenger.
 - **Completed checkpoint:** EXP-0040's outcome-blind MI-01 charter is frozen and
   validates as distinct from the incumbent and failed intraday family.
-- **Current queued research task:** materialize, validate, and hash-pin the
-  EXP-0040 timestamped funding cohort for all 100 frozen symbols and exact
-  protocol-v2 windows. Do not run outcomes. After funding and replay code are
-  synthetically validated, commit and push the complete pre-outcome seal before
-  any single write-once replay.
+- **Current queued research task:** implement EXP-0040's write-once replay and
+  validate it only with synthetic fixtures: next-open entry, stop-first/gap
+  semantics, 720-hour exit, funding sign/window, 1x/2x/3x costs, weekly-cluster
+  bootstrap/effective N, development-first held-out lock, and immutable report.
+  Commit and push the complete pre-outcome seal before any real replay.
 - **Parallel task:** keep the HTF forward operational/edge program collecting
   and continue read-only health checks. Do not consume EXP-0038 held-out symbols
   or use a risk overlay to rescue its negative development signal.
@@ -394,6 +399,6 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **458 passed** and four existing FastAPI
+The last full suite completed with **459 passed** and four existing FastAPI
 deprecation warnings. The blind validator additionally compared **83** real BTC
 prefix-terminal facts without mismatch. No test failure is open.

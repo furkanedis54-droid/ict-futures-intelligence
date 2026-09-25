@@ -91,10 +91,14 @@ or materially revising strategies.
   1,248 distinct timestamps, 8-hour median interarrival, and 100-hour maximum
   drought. No price result was read. Protocol v2 is sealed but replay remains
   closed until exact-population timestamped funding is materialized and pinned.
+  That dependency is now valid: 100 symbols and 116,928 funding facts passed
+  hash, coverage, ordering, duplicate, numeric, and mark-price checks. The exact
+  next task is to implement and synthetically validate the write-once replay,
+  then commit/push a complete pre-outcome seal before any outcome access.
 
 ## Last known shadow evidence — must be revalidated
 
-Snapshot time: `2026-09-25T03:44:45Z`.
+Snapshot time: `2026-09-25T03:55:06Z`.
 
 - Collector/supervisor, return panels, and the latest strategy panel were fresh.
 - Latest complete event hour was `2026-09-25T02:00:00Z`, `100/100` symbols,
