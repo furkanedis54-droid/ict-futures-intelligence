@@ -1,0 +1,196 @@
+# Derivative Crowding Exhaustion-Reversal Semantics V1
+
+Status: **FROZEN FOR DATA COLLECTION AND CAUSAL TESTS — NO OUTCOME AUTHORITY**
+
+Identity: `ICT_DERIVATIVE_CROWDING_EXHAUSTION_REVERSAL`
+
+This contract resolves the single-branch requirement from the user-nominated
+strategy intake. It defines one symmetric setup without using price outcomes.
+It does not assign EXP-0046, authorize a historical replay, change the active
+HTF baseline, or modify the running Shadow collector.
+
+## Market thesis
+
+An extreme funding tail identifies one-sided leverage pressure. A strong rise
+in contract open interest shows that outstanding exposure is building rather
+than merely being repriced. If price then squeezes against the crowded side,
+raids already-known 4H liquidity with exceptional participation, reclaims the
+level, and confirms a lower-timeframe ICT structure shift, the first causal FVG
+retrace may offer a post-squeeze exhaustion reversal toward already-known
+opposing liquidity.
+
+Funding, OI, and volume do not independently determine direction. They define
+crowding and participation around an ICT price event.
+
+## Direction symmetry
+
+- Funding in the lower tail means shorts are the crowded side and the squeeze
+  direction is up. Only an upper-liquidity raid followed by bearish reversal
+  structure may propose a short.
+- Funding in the upper tail means longs are the crowded side and the squeeze
+  direction is down. Only a lower-liquidity raid followed by bullish reversal
+  structure may propose a long.
+- Funding sign alone never creates a trade. Continuation in the squeeze
+  direction remains a different, deferred hypothesis.
+
+## Clock and universe
+
+- Venue/instrument: Binance USD-M linear perpetuals for the primary candidate.
+- Research universe: the immutable EXP-0022C 100-symbol registration cohort.
+  A symbol not trading or lacking any required point-in-time fact becomes
+  `DATA_INELIGIBLE`; it is not retrospectively replaced.
+- Context: UTC 4H structure. Evaluation and execution reference: closed UTC 5m
+  bars. Crypto trades 24/7; session labels are metadata, not gates.
+- Every source fact carries exchange event time, receive time, `available_at`,
+  venue, contract, units, and quality state.
+
+## Crowding episode
+
+### Funding tail
+
+At each closed 5m decision boundary:
+
+1. Convert each of the prior 90 settled funding observations to rate per hour
+   using that observation's actual funding interval.
+2. Require all 90 observations to precede the decision boundary and be valid.
+3. Compare the currently observable indicative funding rate per hour with the
+   past-only empirical distribution.
+4. Lower-tail crowding is at or below the 5th percentile; upper-tail crowding
+   is at or above the 95th percentile. Ties include the boundary.
+
+No fixed `0.10%`, `-2`, annualized, or cross-venue number is substituted for
+this symbol-relative rule.
+
+### Episode identity and reset
+
+An episode starts on the first valid transition from the central 5th–95th
+percentile band into either tail. It owns at most one qualifying liquidity raid
+and one terminal decision. It expires after 24 hours if unused. After expiry,
+trade, or non-trade terminality, the symbol cannot rearm until one complete
+settled funding observation is inside the central band. This prevents repeated
+5m signals from one persistent funding condition.
+
+## OI buildup
+
+- Use closed 5m contract open interest, not quote-value OI, for the eligibility
+  change. Quote-value OI remains descriptive because price mechanically affects
+  it.
+- Compute `log(OI_contracts_t / OI_contracts_t-12)` over exactly one hour.
+- Construct the comparison distribution from one-hour changes ending in the
+  prior 30 calendar days, using only observations available before `t`.
+- The change must be positive and at or above the past-only 75th percentile.
+- Require complete 5m continuity for both endpoints and the comparison window.
+
+OI does not reveal which side opened the contracts. Funding tail supplies the
+crowding-side hypothesis; the later ICT event supplies reversal direction.
+
+## Liquidity raid and participation
+
+- The raided level is the nearest eligible 4H swing in the squeeze direction.
+  A 4H swing uses two left and two right source bars and becomes available only
+  when the second right bar closes.
+- The first closed 5m bar in the episode whose wick trades strictly beyond the
+  level and whose close returns at or inside it is the owned raid. Later raids
+  cannot replace it.
+- From the raid bar through the eventual MSS bar, at least one closed 5m bar's
+  perpetual quote-notional volume must be at or above the symbol's past-only
+  90th percentile over the prior 2,016 closed 5m bars (seven days).
+- Missing bars or missing volume terminate the setup as
+  `PARTICIPATION_DATA_UNAVAILABLE`.
+- Spot volume, taker imbalance, account ratios, top-trader ratios, basis, and
+  liquidations are recorded as separate metadata. They are not hard gates in
+  V1 and cannot be stacked as additional confidence.
+
+## Exhaustion confirmation
+
+- The raid/reclaim bar is price evidence but is not an entry.
+- Within the next six closed 5m bars, price must close through the latest
+  confirmed internal 5m swing opposite the squeeze direction. That swing must
+  have completed its two-right-bar confirmation before the MSS bar opened.
+- A close through the internal swing is the single MSS definition. Heikin-Ashi,
+  RSI, Stochastic RSI, Nadaraya-Watson, Bollinger/Keltner, and proprietary
+  Visivero scores have no eligibility role.
+- Failure to confirm within six bars is terminal `MSS_EXPIRED`.
+
+## FVG route and entry
+
+- Use the earliest directional three-candle 5m FVG created no earlier than the
+  raid bar and no later than the MSS bar close, in the reversal direction.
+- The FVG becomes available only when its third source bar closes.
+- Only its first partial retrace after availability is eligible. Full
+  mitigation before or on that first touch is terminal `FVG_FULLY_MITIGATED`.
+- The first partial touch must close back in the reversal direction without
+  closing beyond the sweep extreme. Otherwise it is terminal
+  `FIRST_TOUCH_NO_REJECTION`.
+- The reference entry is the next exactly contiguous 5m open. A missing next
+  bar is `ENTRY_DATA_UNAVAILABLE`; there is no later substitute.
+- The first partial touch must occur within six closed 5m bars after FVG
+  availability. Otherwise it is terminal `ENTRY_EXPIRED`.
+
+## Stop, target, and payoff
+
+- Structural stop is one venue-valid adverse tick beyond the owned raid
+  extreme. The tick is rounding protection, not the entire stop distance.
+- Stop distance must be positive after tick rounding. No ATR-derived stop and
+  no universal 2–3 bps stop is allowed.
+- Target hierarchy is frozen at plan creation: nearest already-confirmed 1H
+  external swing in the trade direction; if none exists, nearest already-
+  confirmed 4H external swing in that direction. A level must lie beyond entry
+  and have been available before the entry decision.
+- Fixed 1.5R, 2R, and 3R are reporting controls, not selected destinations.
+- Reference 1x friction is 4 bps taker fee per side plus 2 bps adverse slippage
+  per side, for 12 bps round trip, plus signed funding if the holding interval
+  crosses settlement. The same registered components are stressed at 2x/3x.
+- The causal target must retain at least 1.5R after 1x friction. Otherwise the
+  terminal outcome is `INSUFFICIENT_NET_ROOM`.
+
+## Lifecycle precedence
+
+Before entry, terminal precedence is:
+
+1. missing/corrupt required data;
+2. funding episode expiry or reset;
+3. close beyond the raid extreme;
+4. MSS expiry;
+5. no eligible FVG;
+6. full mitigation;
+7. first-touch non-rejection;
+8. entry expiry or missing contiguous entry bar;
+9. missing causal destination;
+10. insufficient net room;
+11. eligible reference plan.
+
+One symbol and one crowding episode can produce at most one plan. Simultaneous
+symbols remain separate strategy candidates but later portfolio clustering may
+veto all except the permitted exposure; portfolio rules cannot change this
+strategy population.
+
+## Falsification controls
+
+The maximum two controls remain:
+
+1. A matched ICT raid/MSS/FVG population with comparable volatility and volume
+   but without the funding-tail/OI-buildup condition, testing the incremental
+   value of derivative crowding.
+2. A preregistered within-symbol time-shift of the derivative context while
+   leaving price events fixed, testing whether alignment is causal rather than
+   ubiquitous.
+
+Controls are never promoted as alternate routes. No threshold grid, direction
+selection, session selection, symbol rescue, or continuation/reversal union is
+authorized.
+
+## Required causal tests before any annotation
+
+- funding settlement and variable-interval boundary tests;
+- percentile warm-up, ties, and past-only prefix invariance;
+- OI one-hour window and 30-day comparison-window continuity;
+- 4H and 5m swing availability boundaries;
+- first-raid ownership, six-bar MSS deadline, and episode reset;
+- volume percentile causality and missingness;
+- FVG ownership, partial/full mitigation precedence, contiguous entry;
+- long/short symmetry, tick rounding, target availability, and friction RR;
+- duplicate suppression and future-suffix invariance for the complete chain.
+
+These semantics are frozen for data acquisition and synthetic causal tests.
+They are not permission to read returns or weaken a rule after counts appear.

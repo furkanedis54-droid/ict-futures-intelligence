@@ -1,0 +1,162 @@
+"""Validate frozen derivative-crowding semantics and the no-outcome data audit."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+from typing import Any
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SEMANTICS_PATH = ROOT / "docs/DERIVATIVE_CROWDING_SEMANTICS_V1.json"
+AUDIT_PATH = ROOT / "docs/DERIVATIVE_DATA_AVAILABILITY_AUDIT_V1.json"
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _pins_match(document: dict[str, Any], root: Path) -> bool:
+    return all(
+        (root / pin["path"]).is_file()
+        and _sha256(root / pin["path"]) == pin["sha256"]
+        for pin in document["source_pins"].values()
+    )
+
+
+def validate_semantics(
+    semantics: dict[str, Any], root: Path = ROOT
+) -> dict[str, bool]:
+    funding = semantics["funding_episode"]
+    oi = semantics["oi_buildup"]
+    participation = semantics["participation"]
+    risk_reward = semantics["risk_reward"]
+    claims = semantics["claim_boundaries"]
+    return {
+        "semantic_source_hashes_match": _pins_match(semantics, root),
+        "single_reversal_branch": (
+            semantics["branch"]["primary"]
+            == "POST_SQUEEZE_EXHAUSTION_REVERSAL"
+            and semantics["branch"]["continuation_deferred"] is True
+            and semantics["branch"]["union_authorized"] is False
+        ),
+        "fixed_universe_no_replacement": (
+            semantics["universe"]["membership_fixed"] is True
+            and semantics["universe"]["missing_or_nontrading_symbol_policy"]
+            == "DATA_INELIGIBLE_NO_REPLACEMENT"
+        ),
+        "past_only_funding_tail": (
+            funding["baseline_settled_observations"] == 90
+            and funding["lower_tail_percentile"] == 0.05
+            and funding["upper_tail_percentile"] == 0.95
+            and funding["comparison_is_past_only"] is True
+            and funding["maximum_plans_per_episode"] == 1
+        ),
+        "contract_oi_not_quote_oi_gate": (
+            oi["source_units"] == "CONTRACTS"
+            and oi["must_be_positive"] is True
+            and oi["minimum_past_only_percentile"] == 0.75
+            and oi["quote_value_is_eligibility_input"] is False
+        ),
+        "bounded_participation_gate": (
+            participation["minimum_past_only_percentile"] == 0.90
+            and participation["lookback_closed_5m_bars"] == 2016
+        ),
+        "single_entry_route": (
+            semantics["entry_route"]["reference_entry"]
+            == "NEXT_EXACTLY_CONTIGUOUS_5M_OPEN"
+            and semantics["entry_route"]["full_mitigation_terminal"] is True
+        ),
+        "structural_stop_and_causal_target": (
+            risk_reward["stop"]
+            == "ONE_ADVERSE_TICK_BEYOND_OWNED_RAID_EXTREME"
+            and risk_reward["volatility_generated_stop_authorized"] is False
+            and len(risk_reward["target_hierarchy"]) == 2
+            and risk_reward["minimum_net_rr_1x"] == 1.5
+        ),
+        "two_controls_only": len(semantics["falsification_controls"]) == 2,
+        "semantic_authority_closed": not any(claims.values()),
+    }
+
+
+def validate_audit(audit: dict[str, Any], root: Path = ROOT) -> dict[str, bool]:
+    repo = audit["repository_inventory"]
+    probes = audit["public_probes"]
+    sidecar = audit["sidecar_contract_minimum"]
+    claims = audit["claim_boundaries"]
+    return {
+        "audit_source_hashes_match": _pins_match(audit, root),
+        "historical_replay_blocked": audit["status"]
+        == "HISTORICAL_FULL_COHORT_REPLAY_BLOCKED_FORWARD_SIDECAR_REQUIRED",
+        "repository_gap_explicit": (
+            repo["exp0022c_symbols"] == 100
+            and repo["exp0038_minute_symbols"] == 10
+            and repo["historical_continuous_oi_present"] is False
+            and repo["sufficient_for_candidate_replay"] is False
+        ),
+        "binance_retention_gap_observed": (
+            probes["binance_usdm"]["oi_5m_29_days_old"]
+            == "REQUESTED_WINDOW_RETURNED"
+            and probes["binance_usdm"]["oi_5m_31_days_old"]
+            == "ERROR_-1130_INVALID_START_TIME"
+            and probes["binance_usdm"]["long_same_venue_full_cohort_replay_supported"]
+            is False
+        ),
+        "venue_mismatch_visible": (
+            probes["binance_usdm"]["cohort_current_trading_matches"] == 99
+            and probes["bybit_linear"]["cohort_current_symbol_matches"] == 92
+            and probes["bybit_linear"]["authorized_as_binance_data_substitute"]
+            is False
+        ),
+        "vendor_lock_rejected": probes["visivero"][
+            "authorized_as_canonical_source"
+        ]
+        is False,
+        "forbidden_repairs_recorded": len(audit["forbidden_repairs"]) == 5,
+        "sidecar_isolated_and_observation_only": (
+            sidecar["authority"] == "OBSERVATION_ONLY"
+            and sidecar["separate_from_active_htf_process"] is True
+            and sidecar["weighted_request_scheduler_required"] is True
+            and sidecar["strategy_decisions_changed"] is False
+            and sidecar["orders_authorized"] is False
+        ),
+        "warmup_blocks_annotation": (
+            audit["warmup"]["funding_settlements_required"] == 90
+            and audit["warmup"]["oi_days_required"] == 30
+            and audit["warmup"]["blind_annotation_before_warmup_complete"]
+            is False
+        ),
+        "audit_authority_closed": not any(claims.values()),
+    }
+
+
+def main() -> int:
+    semantics = json.loads(SEMANTICS_PATH.read_text(encoding="utf-8"))
+    audit = json.loads(AUDIT_PATH.read_text(encoding="utf-8"))
+    checks = {
+        **validate_semantics(semantics),
+        **validate_audit(audit),
+    }
+    if not all(checks.values()):
+        raise ValueError(f"derivative semantics/data audit invalid: {checks}")
+    print(
+        json.dumps(
+            {
+                "semantics_status": semantics["status"],
+                "audit_status": audit["status"],
+                "next_gate": audit["next_gate"],
+                "checks": checks,
+            },
+            indent=2,
+        )
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

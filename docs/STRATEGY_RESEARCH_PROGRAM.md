@@ -276,6 +276,22 @@ public material does not expose a reproducible API or field/latency contract.
 The detailed decision and broad-proposal triage are in
 `DERIVATIVE_CROWDING_STRATEGY_INTAKE.md`.
 
+The recommended exhaustion-reversal semantics are now frozen without outcomes.
+The one route combines symbol-relative funding tails, contract-OI buildup,
+preconfirmed 4H liquidity raid/reclaim, exceptional past-only 5m quote volume,
+closed 5m MSS, and the first causal FVG retrace. It has one structural stop,
+one causal target hierarchy, one episode/one-plan deduplication, fixed expiry,
+and two falsification controls. Continuation, opaque vendor scores, indicators,
+parameter grids, and route unions remain excluded.
+
+The no-outcome availability audit prevents registration: Binance's long
+funding/candle history is not matched by long 5m OI history, existing project
+data lack continuous 100-symbol OI, and Bybit's older OI is a different venue
+with only 92 current cohort matches. Therefore EXP-0046 remains unassigned.
+Next is an isolated observation-only derivatives sidecar contract and
+implementation. Thirty complete OI days and 90 funding settlements are required
+before blind supply/payoff annotation.
+
 ## Promotion gate
 
 A candidate can be proposed—not automatically promoted—only when all of the

@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "status": "FROZEN_FOR_DATA_COLLECTION_AND_CAUSAL_TESTS",
+  "identity": "ICT_DERIVATIVE_CROWDING_EXHAUSTION_REVERSAL",
+  "experiment_id_assigned": false,
+  "source_pins": {
+    "intake": {
+      "path": "docs/DERIVATIVE_CROWDING_STRATEGY_INTAKE.json",
+      "sha256": "0953f0d0b07653fcf6ff46e7c24b7a08bf495033919e0e2f9745133daa454792"
+    },
+    "cohort": {
+      "path": "experiments/EXP-0022C-capacity-gated-forward-100/manifest.json",
+      "sha256": "e783fd49c6905cd057905326e601081c37ae1b4387ac98bfe77ae7658454b061"
+    },
+    "target_research": {
+      "path": "docs/TARGET_AND_EXIT_RESEARCH.md",
+      "sha256": "896b94795187a77c47b14c8eb9af39068330722354e10bae3917aa388e3ce80e"
+    }
+  },
+  "branch": {
+    "primary": "POST_SQUEEZE_EXHAUSTION_REVERSAL",
+    "continuation_deferred": true,
+    "union_authorized": false
+  },
+  "universe": {
+    "venue": "BINANCE_USDM",
+    "instrument": "LINEAR_PERPETUAL",
+    "cohort_id": "EXP-0022C-FORWARD-100-V1",
+    "membership_fixed": true,
+    "missing_or_nontrading_symbol_policy": "DATA_INELIGIBLE_NO_REPLACEMENT"
+  },
+  "clocks": {
+    "timezone": "UTC",
+    "context_timeframe": "4h",
+    "decision_timeframe": "5m",
+    "session_gate": false
+  },
+  "funding_episode": {
+    "baseline_settled_observations": 90,
+    "normalization": "RATE_PER_ACTUAL_INTERVAL_HOUR",
+    "lower_tail_percentile": 0.05,
+    "upper_tail_percentile": 0.95,
+    "comparison_is_past_only": true,
+    "maximum_episode_hours": 24,
+    "maximum_plans_per_episode": 1,
+    "reset": "ONE_COMPLETE_SETTLED_FUNDING_OBSERVATION_INSIDE_CENTRAL_BAND"
+  },
+  "oi_buildup": {
+    "source_units": "CONTRACTS",
+    "change": "LOG_CHANGE_OVER_12_CLOSED_5M_OBSERVATIONS",
+    "must_be_positive": true,
+    "minimum_past_only_percentile": 0.75,
+    "comparison_window_days": 30,
+    "requires_complete_continuity": true,
+    "quote_value_is_eligibility_input": false
+  },
+  "raid": {
+    "level": "NEAREST_CONFIRMED_4H_SWING_IN_SQUEEZE_DIRECTION",
+    "swing_confirmation": "TWO_LEFT_TWO_RIGHT_CLOSED_4H_BARS",
+    "predicate": "FIRST_5M_WICK_STRICTLY_BEYOND_AND_CLOSE_AT_OR_INSIDE_LEVEL",
+    "later_raid_replacement_authorized": false
+  },
+  "participation": {
+    "hard_gate": "MAX_PERP_QUOTE_NOTIONAL_VOLUME_FROM_RAID_THROUGH_MSS",
+    "minimum_past_only_percentile": 0.90,
+    "lookback_closed_5m_bars": 2016,
+    "metadata_only": [
+      "SPOT_VOLUME",
+      "TAKER_IMBALANCE",
+      "ACCOUNT_RATIOS",
+      "TOP_TRADER_RATIOS",
+      "BASIS",
+      "LIQUIDATIONS"
+    ]
+  },
+  "mss": {
+    "predicate": "CLOSE_THROUGH_LATEST_PRE_OPEN_CONFIRMED_INTERNAL_5M_SWING_OPPOSITE_SQUEEZE",
+    "maximum_closed_bars_after_raid": 6,
+    "indicator_confirmation_authorized": false
+  },
+  "entry_route": {
+    "fvg": "EARLIEST_DIRECTIONAL_5M_FVG_FROM_RAID_THROUGH_MSS",
+    "availability": "THIRD_SOURCE_BAR_CLOSE",
+    "touch": "FIRST_PARTIAL_RETRACE_AFTER_AVAILABILITY",
+    "full_mitigation_terminal": true,
+    "requires_directional_rejection_close": true,
+    "reference_entry": "NEXT_EXACTLY_CONTIGUOUS_5M_OPEN",
+    "maximum_touch_delay_closed_bars": 6
+  },
+  "risk_reward": {
+    "stop": "ONE_ADVERSE_TICK_BEYOND_OWNED_RAID_EXTREME",
+    "volatility_generated_stop_authorized": false,
+    "target_hierarchy": [
+      "NEAREST_CAUSALLY_KNOWN_1H_EXTERNAL_SWING_IN_TRADE_DIRECTION",
+      "NEAREST_CAUSALLY_KNOWN_4H_EXTERNAL_SWING_IN_TRADE_DIRECTION"
+    ],
+    "minimum_net_rr_1x": 1.5,
+    "fixed_r_reporting_controls": [1.5, 2.0, 3.0],
+    "one_x_round_trip_bps_before_funding": 12,
+    "one_x_components_bps": {
+      "entry_taker_fee": 4,
+      "exit_taker_fee": 4,
+      "entry_adverse_slippage": 2,
+      "exit_adverse_slippage": 2
+    },
+    "cost_stress_multipliers": [1, 2, 3]
+  },
+  "terminal_precedence": [
+    "REQUIRED_DATA_UNAVAILABLE_OR_CORRUPT",
+    "FUNDING_EPISODE_EXPIRED_OR_RESET",
+    "CLOSE_BEYOND_RAID_EXTREME",
+    "MSS_EXPIRED",
+    "NO_ELIGIBLE_FVG",
+    "FVG_FULLY_MITIGATED",
+    "FIRST_TOUCH_NO_REJECTION",
+    "ENTRY_EXPIRED_OR_MISSING_CONTIGUOUS_BAR",
+    "NO_CAUSAL_DESTINATION",
+    "INSUFFICIENT_NET_ROOM",
+    "ELIGIBLE_REFERENCE_PLAN"
+  ],
+  "falsification_controls": [
+    "MATCHED_ICT_EVENT_WITHOUT_DERIVATIVE_CROWDING",
+    "WITHIN_SYMBOL_TIME_SHIFTED_DERIVATIVE_CONTEXT"
+  ],
+  "required_prefix_families": [
+    "FUNDING_INTERVAL_AND_PERCENTILE",
+    "OI_WINDOW_AND_CONTINUITY",
+    "SWING_AND_RAID_AVAILABILITY",
+    "VOLUME_PERCENTILE",
+    "MSS_DEADLINE",
+    "FVG_TOUCH_AND_ENTRY",
+    "TARGET_AND_COST_GEOMETRY",
+    "FULL_CHAIN_DUPLICATE_AND_FUTURE_SUFFIX"
+  ],
+  "claim_boundaries": {
+    "outcomes_accessed": false,
+    "experiment_registered": false,
+    "historical_replay_authorized": false,
+    "baseline_change_authorized": false,
+    "shadow_runtime_change_authorized": false,
+    "production_authorized": false,
+    "live_order_authorized": false
+  }
+}

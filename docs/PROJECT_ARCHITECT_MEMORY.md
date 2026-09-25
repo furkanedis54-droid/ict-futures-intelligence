@@ -286,6 +286,23 @@ or materially revising strategies.
   without testable field/timestamp/history/latency semantics. Existing funding
   capture occurs at HTF confirmation only and is insufficient for this lead/lag
   question. The active baseline/shadow remain unchanged.
+- The single exhaustion-reversal semantics are now frozen for collection and
+  causal tests. Funding uses past 90 settled interval-normalized observations
+  and 5%/95% tails; contract OI requires a positive one-hour change above its
+  past-only 30-day 75th percentile; the first preconfirmed 4H swing raid/reclaim
+  needs raid-to-MSS 5m quote volume above its prior seven-day 90th percentile.
+  A closed 5m MSS within six bars, first causal FVG retrace/rejection, next
+  contiguous 5m open, stop beyond the raid extreme, causal 1H/4H destination,
+  12 bps reference friction, and 1.5R net-room gate form the only route. One
+  funding episode can produce one plan. Outcomes and EXP-0046 remain closed.
+- The no-outcome data audit blocks historical full-cohort replay. Binance old
+  funding/candles are available, but 5m OI probes pass at 29 days and reject at
+  31/40 days; existing 100-symbol data are 1H and the 1m cohort has ten symbols.
+  Bybit returned BTC OI/funding back to 2023 but currently matches only 92/100
+  cohort symbols and is not a Binance substitute. Binance currently matches
+  99/100 (`STGUSDT` missing). Next is a separate observation-only derivatives
+  sidecar contract/implementation with weighted request control, append-only
+  provenance, family freshness, and no changes to active HTF Shadow.
 
 ## Continuous architectural oversight mandate
 
@@ -298,15 +315,15 @@ pre-mortem into speculative complexity or permission to bypass the active gate.
 
 ## Last known shadow evidence — must be revalidated
 
-Snapshot time: `2026-09-25T21:36:55Z`.
+Snapshot time: `2026-09-25T22:45:14Z`.
 
 - The supervisor detected a silent stale collector after the computer/network
   interruption and automatically restarted it after three stale checks. The
   replacement collector recovered ten closed hours for each of 100 symbols.
 - Market-data and strategy panels are both fresh through
-  `2026-09-25T20:00:00Z`, `100/100` symbols, with no latest bad status. The
+  `2026-09-25T21:00:00Z`, `100/100` symbols, with no latest bad status. The
   natural H1 close completed the post-restart liveness proof. Core-60 history
-  has 134 complete hours and cohort-100 has 133.
+  has 135 complete hours and cohort-100 has 134.
 - Recorded gaps: 674, all fully recovered; unresolved: 0.
 - Funnel: 4 `ARMED`, 2 `CONFIRMED` (1 `LIVE`, 1 `RECOVERED`), 1
   `INVALIDATED`; live quote/L1/depth capture was 1/1 for each.
@@ -366,6 +383,10 @@ Read these authoritative documents rather than reconstructing plans from chat:
 - `docs/DERIVATIVE_CROWDING_STRATEGY_INTAKE.md` — Scalper Tolga/Visivero source
   reconstruction, corrected FR/OI/volume semantics, candidate branch decision,
   data contract, proposal triage, and the next exact gate.
+- `docs/DERIVATIVE_CROWDING_SEMANTICS_V1.md` — the frozen single-branch causal
+  setup, lifecycle, geometry, and prefix-test requirements.
+- `docs/DERIVATIVE_DATA_AVAILABILITY_AUDIT_V1.md` — the blocked historical-data
+  finding and mandatory observation-only sidecar scope.
 - `docs/STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md` — MI-01 through MI-20 material
   mechanisms, anti-cosmetic gate, falsification, robustness, execution, and
   sequential evidence.

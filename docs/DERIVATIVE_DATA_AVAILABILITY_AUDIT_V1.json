@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "status": "HISTORICAL_FULL_COHORT_REPLAY_BLOCKED_FORWARD_SIDECAR_REQUIRED",
+  "observed_at": "2026-09-25T22:40:21Z",
+  "experiment_id_assigned": false,
+  "source_pins": {
+    "semantics": {
+      "path": "docs/DERIVATIVE_CROWDING_SEMANTICS_V1.json",
+      "sha256": "bbb378f7c2b4fed339386d9ad1cb069129a0214401db6b53c81e67f47a46feba"
+    },
+    "cohort": {
+      "path": "experiments/EXP-0022C-capacity-gated-forward-100/manifest.json",
+      "sha256": "e783fd49c6905cd057905326e601081c37ae1b4387ac98bfe77ae7658454b061"
+    },
+    "minute_cohort": {
+      "path": "experiments/EXP-0038-trader-intraday-playbook-specification/minute_cohort_manifest_v1.json",
+      "sha256": "550eb11ba6ffd0bb59ad67f7f3c38bdaaf2c5ae431b00b380ed5eb2456c5cf42"
+    }
+  },
+  "required_candidate_data": [
+    "CLOSED_5M_PERP_PRICE_AND_QUOTE_VOLUME",
+    "FUNDING_WITH_INTERVAL_AND_SETTLEMENT_STATE",
+    "CONTRACT_OPEN_INTEREST_EVERY_5M",
+    "MARK_INDEX_AND_BASIS",
+    "POINT_IN_TIME_TRADING_RULES_AND_LISTING_STATE"
+  ],
+  "repository_inventory": {
+    "exp0022c_symbols": 100,
+    "exp0022c_primary_timeframe": "1h",
+    "exp0038_minute_symbols": 10,
+    "exp0038_validated_minute_rows": 5256000,
+    "historical_continuous_oi_present": false,
+    "historical_continuous_taker_flow_present": false,
+    "live_funding_capture_mode": "SPARSE_AT_HTF_CONFIRMATION",
+    "sufficient_for_candidate_replay": false
+  },
+  "public_probes": {
+    "binance_usdm": {
+      "funding_january_2025": "REQUESTED_ROWS_RETURNED",
+      "klines_5m_january_2025": "REQUESTED_ROWS_RETURNED",
+      "oi_5m_29_days_old": "REQUESTED_WINDOW_RETURNED",
+      "oi_5m_31_days_old": "ERROR_-1130_INVALID_START_TIME",
+      "oi_5m_40_days_old": "ERROR_-1130_INVALID_START_TIME",
+      "oi_5m_january_2025": "ERROR_-1130_INVALID_START_TIME",
+      "old_taker_and_ratio_queries": "ERROR_-1130_INVALID_START_TIME",
+      "request_burst_response": "BINANCE_ERROR_HTML_RESPONSE_OBSERVED",
+      "cohort_current_trading_matches": 99,
+      "cohort_current_missing": ["STGUSDT"],
+      "long_same_venue_full_cohort_replay_supported": false
+    },
+    "bybit_linear": {
+      "oi_5m_january_2023": "REQUESTED_ROWS_RETURNED",
+      "funding_january_2023": "REQUESTED_ROWS_RETURNED",
+      "klines_5m_january_2025": "REQUESTED_ROWS_RETURNED",
+      "account_ratio_january_2025": "REQUESTED_ROWS_RETURNED",
+      "instrument_metadata_available": true,
+      "cohort_current_symbol_matches": 92,
+      "cohort_current_missing": [
+        "ONEUSDT",
+        "GUSDT",
+        "CELRUSDT",
+        "SYNUSDT",
+        "1000SHIBUSDT",
+        "FETUSDT",
+        "CTSIUSDT",
+        "NEIROUSDT"
+      ],
+      "authorized_as_binance_data_substitute": false
+    },
+    "visivero": {
+      "public_product_claims_observed": true,
+      "reproducible_api_or_export_observed": false,
+      "field_and_timestamp_contract_observed": false,
+      "latency_distribution_observed": false,
+      "authorized_as_canonical_source": false
+    }
+  },
+  "blockers": [
+    "NO_LONG_BINANCE_5M_OI_HISTORY_FOR_FULL_COHORT",
+    "NO_EXISTING_100_SYMBOL_5M_CANDIDATE_DATASET",
+    "CROSS_VENUE_OI_NOT_INTERCHANGEABLE",
+    "POINT_IN_TIME_LISTING_DRIFT",
+    "VISIVERO_NOT_REPRODUCIBLY_EXPORTABLE"
+  ],
+  "forbidden_repairs": [
+    "INTERPOLATE_OR_FORWARD_FILL_OI",
+    "USE_ACCOUNT_RATIO_AS_OI_PROXY",
+    "JOIN_BYBIT_OI_TO_BINANCE_PRICE_PATH",
+    "REPLACE_MISSING_FIXED_COHORT_SYMBOLS_AFTER_OBSERVATION",
+    "CLAIM_100_SYMBOL_FREQUENCY_FROM_TEN_SYMBOL_MINUTE_DATA"
+  ],
+  "sidecar_contract_minimum": {
+    "authority": "OBSERVATION_ONLY",
+    "separate_from_active_htf_process": true,
+    "cohort_membership_fixed": true,
+    "missing_symbols_replaced": false,
+    "interval": "5m",
+    "families": [
+      "PERP_KLINE_VOLUME_AND_TAKER_FIELDS",
+      "CONTRACT_AND_QUOTE_VALUE_OI",
+      "MARK_INDEX_BASIS_AND_INDICATIVE_FUNDING",
+      "SETTLED_FUNDING",
+      "TRADING_RULE_AND_LISTING_SNAPSHOTS"
+    ],
+    "weighted_request_scheduler_required": true,
+    "heartbeat_and_family_freshness_required": true,
+    "gap_and_recovery_provenance_required": true,
+    "backup_restore_probe_required": true,
+    "l2_tick_collection_in_scope": false,
+    "strategy_decisions_changed": false,
+    "orders_authorized": false
+  },
+  "warmup": {
+    "funding_settlements_required": 90,
+    "oi_days_required": 30,
+    "blind_annotation_before_warmup_complete": false
+  },
+  "next_gate": "OBSERVATION_ONLY_DERIVATIVES_SIDECAR_CONTRACT_AND_IMPLEMENTATION",
+  "claim_boundaries": {
+    "outcomes_accessed": false,
+    "historical_replay_authorized": false,
+    "experiment_registered": false,
+    "baseline_change_authorized": false,
+    "active_shadow_change_authorized": false,
+    "production_authorized": false,
+    "live_order_authorized": false
+  }
+}

@@ -713,6 +713,30 @@ taker flow, ratio, listing, and trading-rule data. Visivero may later be a
 comparison source but cannot be a canonical dependency without public,
 testable field and timestamp semantics. The active HTF shadow is unchanged.
 
+That single branch is now frozen for data collection and causal tests. Funding
+uses the current per-hour rate against the past 90 settled, interval-normalized
+observations and enters only the 5%/95% tails. Contract OI must have a positive
+one-hour log change at or above its past-only 30-day 75th percentile. The first
+5m wick raid/reclaim of a preconfirmed 4H swing owns the event; at least one
+raid-to-MSS bar must exceed the prior seven-day 90th percentile of perpetual
+quote volume. A close-confirmed 5m MSS within six bars and the first causal 5m
+FVG partial-retrace/rejection lead to the next contiguous 5m-open reference.
+Stop is one tick beyond the raid extreme and target is the nearest already-
+known 1H, then 4H, swing in the trade direction; 12 bps reference round-trip
+friction plus funding must leave 1.5R. One funding episode can produce one plan.
+No outcome or experiment ID was opened.
+
+The accompanying data audit blocks historical full-cohort replay. Binance
+returned old funding/5m candles but rejected 5m OI beyond approximately 30 days;
+the repository has 100-symbol 1H data and ten-symbol 1m data, not continuous
+100-symbol 5m OI. Bybit returned older OI/funding but matches only 92 current
+cohort symbols and cannot be silently joined to Binance facts. Current Binance
+metadata matches 99/100 because `STGUSDT` is no longer a trading perpetual.
+Visivero remains non-reproducible from public material. The next gate is a
+separate observation-only derivatives sidecar with no strategy or order
+authority; EXP-0046 remains unassigned until sufficient data and causal tests
+exist.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio

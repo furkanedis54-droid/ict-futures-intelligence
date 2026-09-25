@@ -305,22 +305,22 @@ ablation and chronological out-of-sample evidence.
 
 - Supervisor PID observed: `14756`
 - Collector PID observed: `31408`
-- Latest complete market-data panel: `2026-09-25T20:00:00+00:00`, `100/100`
+- Latest complete market-data panel: `2026-09-25T21:00:00+00:00`, `100/100`
   symbols
-- Complete panel history: core-60 `134` hours; cohort-100 `133` hours
+- Complete panel history: core-60 `135` hours; cohort-100 `134` hours
 - Supervisor heartbeat, market-data panels, and verified restore-ready journal
   backup: **FRESH**
 - Durable audit: all `674` recorded data gaps are fully recovered and unresolved
   count is zero. The supervisor detected the latest silent stall and restarted
   the collector after three stale checks; current-session restart count is one
   and there were no coverage disruptions.
-- EXP-0037's strategy panel is **FRESH** at `2026-09-25T20:00:00+00:00`,
+- EXP-0037's strategy panel is **FRESH** at `2026-09-25T21:00:00+00:00`,
   `100/100`, with no latest bad status. The next natural H1 close completed the
   restart liveness proof; do not start a duplicate collector.
 - Forward funnel: `4 ARMED`, `2 CONFIRMED` (`1 LIVE`, `1 RECOVERED`), and
   `1 INVALIDATED`; the one genuine LIVE confirmation has 100% quote/L1/depth
   capture, but the 30-confirmation gate remains far from ready.
-- Read-only checkpoint generated at `2026-09-25T21:36:55Z`; market and strategy
+- Read-only checkpoint generated at `2026-09-25T22:45:14Z`; market and strategy
   panels plus the restore-ready backup are fresh. The latest backup is verified with
   `quick_check=ok` and `restore_probe=PASS`.
 - The durable event audit remains `DEGRADED` because two historical attestation
@@ -464,14 +464,28 @@ process tree and log before acting. Do not start a duplicate collector.
   to existing MI/risk gates, deferred where evidence is insufficient, and
   stripped of zero-risk, guaranteed-profit, zero-slippage, auto-retuning, and
   uncalibrated-probability claims.
-- **Current queued gate:** freeze one exhaustion-reversal semantic branch and
-  run a no-outcome derivatives data-availability audit. Define the exact
-  exhaustion transition, timeframe/session, past-only funding normalization,
-  OI/participation units, structural stop, causal target, expiry, and duplicate
-  episode policy. Verify reproducible point-in-time FR, basis, OI, spot/perp
-  volume, taker flow, native ratios, listing state, and trading rules. Do not
-  assign EXP-0046 until this passes. Visivero is a later comparison source, not
-  a canonical dependency without public testable semantics.
+- **Completed checkpoint:** the single
+  `ICT_DERIVATIVE_CROWDING_EXHAUSTION_REVERSAL` semantics are frozen for data
+  collection and causal tests. They specify past-only funding tails, contract-
+  OI buildup, first 4H swing raid/reclaim, exceptional 5m quote volume, closed
+  5m MSS, one first-FVG route, structural stop, causal target, 12 bps reference
+  friction, 1.5R net room, expiry, deduplication, and two controls. No outcome
+  or EXP-0046 registration occurred.
+- **Completed checkpoint:** the no-outcome data audit is
+  `HISTORICAL_FULL_COHORT_REPLAY_BLOCKED_FORWARD_SIDECAR_REQUIRED`. Binance OI
+  probes passed at 29 days and rejected at 31/40 days; repository data do not
+  contain continuous 100-symbol 5m OI. Bybit older OI/funding is available but
+  is venue-specific and matches only 92 current cohort symbols. Binance current
+  metadata matches 99/100, with `STGUSDT` ineligible and not replaced.
+- **Current queued gate:** design and implement an isolated observation-only
+  derivatives sidecar for the fixed cohort. It must collect closed 5m volume,
+  contract OI, mark/index/basis and indicative/settled funding, plus daily
+  listing/trading-rule snapshots; preserve event/receive/availability times,
+  raw hashes and gap provenance; enforce one weighted rate budget; expose
+  heartbeat/family freshness/coverage/storage/backup health; and have no
+  strategy, Telegram, paper, or order authority. Do not modify or duplicate the
+  active HTF collector. Blind annotation remains blocked until 30 complete OI
+  days and 90 funding settlements pass integrity and prefix gates.
 - **Remaining decision path:** eight conditional gates precede limited-live
   review: intake/charter; causal semantics/prefix tests; blind 100-symbol
   supply/payoff preflight; chronological cost-aware OOS; isolated forward
@@ -563,8 +577,8 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **555 passed** after the derivative-crowding
-intake contract and validator tests. The suite has four existing FastAPI
-deprecation warnings and no failures.
+The last full suite completed with **558 passed** after the frozen derivative-
+crowding semantics, data-availability audit, and validator tests. The suite has
+four existing FastAPI deprecation warnings and no failures.
 The blind validator additionally compared **83** real BTC prefix-terminal facts
 without mismatch. No test failure is open.
