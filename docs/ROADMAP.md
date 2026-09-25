@@ -522,6 +522,15 @@ candidate, registers two falsification-only controls, preserves 30/20 supply
 gates, tags all prior-playbook overlaps, and records causal, data, execution,
 statistical, portfolio/complexity, and operational failure modes. Next is
 causal semantics plus prefix/timestamp-boundary tests; outcomes remain closed.
+That semantics gate is now complete. The contract binds each gap to the unique
+latest same-direction Daily break known at creation, admits only the first
+partial post-creation 4H touch, requires a 4H directional close through a swing
+known before the confirmation bar opened, expires after an inclusive 24-hour
+window, and uses the next contiguous H1 open. Full mitigation, missing bars,
+Daily invalidation, unavailable destinations, and missed opens remain explicit
+non-trades. Boundary and future-suffix tests pass. Next is the 100-symbol
+outcome-blind feasibility, overlap, drought, and concentration audit; no return
+outcomes or runtime behavior may be opened or changed.
 
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,

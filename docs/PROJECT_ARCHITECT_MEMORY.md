@@ -109,8 +109,15 @@ or materially revising strategies.
   same-leg Daily FVG inside still-valid Daily structure, then requires closed
   4H re-displacement and uses the next contiguous H1 open as the first execution
   reference. It requires no external sweep/reclaim, external breakout
-  acceptance, or session raid. No outcome or implementation is authorized;
-  next is causal semantics v1 plus prefix/timestamp-boundary tests.
+  acceptance, or session raid. Its causal semantics v1 is now frozen: ownership
+  uses the unique latest same-direction Daily break known at creation; only the
+  first partial wholly post-creation 4H touch is eligible; the 4H close must
+  break a post-gap swing known at that bar's open within 24 hours; and entry is
+  the next exactly contiguous H1 open. Full mitigation, missing bars, later
+  touches, Daily invalidation, and unavailable destinations remain explicit
+  non-trades. Timestamp-boundary and future-suffix tests pass. No outcome or
+  implementation is authorized; next is 100-symbol outcome-blind feasibility,
+  overlap, drought, missing-data, and concentration measurement.
 
 ## Continuous architectural oversight mandate
 

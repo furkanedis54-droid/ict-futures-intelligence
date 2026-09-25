@@ -318,7 +318,7 @@ ablation and chronological out-of-sample evidence.
 - Forward funnel: `4 ARMED`, `2 CONFIRMED` (`1 LIVE`, `1 RECOVERED`), and
   `1 INVALIDATED`; the one genuine LIVE confirmation has 100% quote/L1/depth
   capture, but the 30-confirmation gate remains far from ready.
-- Read-only checkpoint generated at `2026-09-25T05:41:45Z`; collector panels,
+- Read-only checkpoint generated at `2026-09-25T05:54:30Z`; collector panels,
   heartbeat, attestation, and restore-ready backup are fresh. The latest backup
   is verified with `quick_check=ok` and `restore_probe=PASS`.
 
@@ -335,12 +335,17 @@ process tree and log before acting. Do not start a duplicate collector.
   reopen EXP-0038, and nominated no rescue or challenger.
 - **Completed checkpoint:** EXP-0040's outcome-blind MI-01 charter is frozen and
   validates as distinct from the incumbent and failed intraday family.
-- **Current queued research task:** define EXP-0042 causal semantics v1 before
-  any data annotation. Resolve Daily-FVG/structure-leg ownership, partial/full
-  mitigation and first-touch freshness, confirmed 4H re-displacement, pullback
-  extreme ownership, Daily invalidation/expiry/destination, overlap tagging,
-  and next-H1-open execution. Add prefix/future-suffix and timestamp-boundary
-  tests before the 100-symbol count-only feasibility pass.
+- **Completed checkpoint:** EXP-0042 causal semantics v1 is hash-pinned to its
+  charter. It resolves Daily-leg ownership, first partial versus full
+  mitigation, pre-bar-confirmed 4H re-displacement, pullback invalidation,
+  Daily expiry/destination, tag-only overlap, and exact next-H1-open timing.
+  Synthetic timestamp boundaries and future-suffix invariance pass with no
+  outcome access.
+- **Current queued research task:** implement the EXP-0042 100-symbol
+  outcome-blind feasibility annotator. Report only funnel/reason counts,
+  interarrival/drought, symbol/side concentration, overlap tags, missing-data
+  attribution, and prefix invariance. Do not calculate returns, read funding,
+  select a subgroup, or alter the running shadow engine.
 - **Parallel task:** keep the HTF forward operational/edge program collecting
   and continue read-only health checks. Do not consume EXP-0038 held-out symbols
   or use a risk overlay to rescue its negative development signal.
@@ -426,8 +431,8 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **474 passed** after EXP-0042 charter
-validation and selection-ledger completeness coverage.
+The last full suite completed with **483 passed** after EXP-0042 causal-semantics
+validation and timestamp/future-suffix boundary coverage.
 The suite has four existing FastAPI
 deprecation warnings. The blind validator additionally compared **83** real BTC
 prefix-terminal facts without mismatch. No test failure is open.

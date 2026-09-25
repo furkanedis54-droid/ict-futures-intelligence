@@ -1,6 +1,6 @@
 # EXP-0042 — D1 FVG Rebalance Continuation Charter
 
-Status: **FROZEN_OUTCOME_BLIND_CHARTER_AWAITING_CAUSAL_SEMANTICS**
+Status: **CAUSAL_SEMANTICS_FROZEN_AWAITING_BLIND_FEASIBILITY**
 
 The registered question is whether the first causal mitigation of a fresh Daily
 FVG, while its Daily structure thesis remains valid, followed by closed 4H
@@ -12,13 +12,26 @@ starts from a pre-existing Daily value imbalance rather than a 4H external
 liquidity sweep/reclaim, a session raid, or acceptance beyond an external
 breakout level.
 
-The initial executable control is the next contiguous H1 open after the closed
-4H confirmation. The structural stop belongs beyond the pullback extreme known
-at confirmation, and the destination must be already-confirmed Daily external
-liquidity with material net room. These are research intentions only; exact
-causal ownership, freshness, confirmation, invalidation, expiry, overlap, and
-destination semantics must be frozen and prefix-tested before count-only
-annotation.
+The causal-semantics contract is now frozen and hash-pinned to the original
+charter. A Daily FVG belongs to the unique latest same-direction Daily structure
+break already confirmed when the FVG becomes available. Only its first wholly
+post-creation 4H touch is considered, and only a partial first touch can begin a
+candidate. A full first mitigation or any distal-edge print before confirmation
+invalidates the first-rebalance thesis.
+
+Closed 4H re-displacement must occur no later than 24 hours after the touch and
+must close directionally through the latest eligible 4H swing that was already
+confirmed when that 4H bar opened. The initial executable control remains the
+next exactly contiguous H1 open. The destination is the nearest Daily swing in
+the trade direction that was already confirmed by the 4H confirmation, while
+the invalidation reference is the adverse-most known pullback/FVG boundary.
+Missing bars produce `DATA_UNAVAILABLE`; they never imply freshness.
+
+Synthetic boundary tests cover third-bar/availability timing, partial versus
+full mitigation, pre-bar swing availability, the inclusive 24-hour expiry
+edge, Daily invalidation, next-H1 contiguity, and future-suffix invariance. No
+return, win-rate, expectancy, or exit outcome was accessed. The next gate is a
+100-symbol count-only feasibility and overlap/concentration pass.
 
 Premium/discount, order blocks, volume, sessions, volatility, funding, relative
 strength, and depth remain supportive metadata. They cannot become hard gates

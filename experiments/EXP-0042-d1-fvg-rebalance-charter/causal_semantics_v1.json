@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0042",
+  "status": "FROZEN_BEFORE_BLIND_ANNOTATION",
+  "authority": "OUTCOME_BLIND_CAUSAL_SEMANTICS_ONLY",
+  "source_contract": {
+    "path": "experiments/EXP-0042-d1-fvg-rebalance-charter/mechanism_identity_v1.json",
+    "sha256": "56f21ded6f60cb1626a17423cef452de3e909fb64e830faf6b0d77ed9ae51030"
+  },
+  "clock_and_bar_contract": {
+    "timezone": "UTC",
+    "decision_clock": "AVAILABLE_AT",
+    "closed_bars_only": true,
+    "daily_fvg_available_at": "THIRD_DAILY_BAR_AVAILABLE_AT",
+    "touch_bar_must_be_wholly_post_creation": true,
+    "higher_timeframe_partial_bars_forbidden": true,
+    "equal_timestamp_rule": "A fact may be consumed at the same available_at only by a later orchestration stage; a structure swing used by a 4H confirmation must be known by that 4H bar open."
+  },
+  "daily_structure_leg_ownership": {
+    "direction_source": "UNIQUE_LATEST_CONFIRMED_DAILY_STRUCTURE_BREAK_AT_OR_BEFORE_FVG_CREATION",
+    "fvg_direction_must_match": true,
+    "owner_must_preexist_or_equal_creation": true,
+    "same_timestamp_conflicting_breaks": "AMBIGUOUS_REJECT",
+    "later_same_direction_break": "DOES_NOT_REASSIGN_OWNER_OR_CREATE_DUPLICATE",
+    "later_opposite_break": "INVALIDATES_THESIS_WHEN_CONFIRMED"
+  },
+  "freshness_and_touch": {
+    "touch_timeframe": "4h",
+    "first_eligible_bar_event_time": "GREATER_THAN_OR_EQUAL_TO_FVG_CREATED_AT",
+    "bullish_touch": "LOW_LESS_THAN_OR_EQUAL_TO_FVG_TOP",
+    "bearish_touch": "HIGH_GREATER_THAN_OR_EQUAL_TO_FVG_BOTTOM",
+    "partial_touch": "PROXIMAL_EDGE_REACHED_WITHOUT_DISTAL_EDGE_REACHED",
+    "full_touch": "DISTAL_EDGE_REACHED_OR_PASSED",
+    "eligible_candidate_start": "FIRST_PARTIAL_TOUCH_ONLY",
+    "full_first_touch": "INVALIDATED_NO_CANDIDATE",
+    "later_touch": "STALE_CONTROL_ONLY_NO_NEW_PRIMARY_CANDIDATE",
+    "missing_contiguous_source_bars": "DATA_UNAVAILABLE_NOT_FRESH"
+  },
+  "four_hour_redisplacement": {
+    "window": "TOUCH_BAR_THROUGH_24_HOURS_AFTER_TOUCH_AVAILABLE_AT_INCLUSIVE",
+    "inherited_control_not_tuned": true,
+    "directional_body_required": true,
+    "bullish_rule": "CLOSE_ABOVE_OPEN_AND_ABOVE_LATEST_ELIGIBLE_CONFIRMED_4H_SWING_HIGH",
+    "bearish_rule": "CLOSE_BELOW_OPEN_AND_BELOW_LATEST_ELIGIBLE_CONFIRMED_4H_SWING_LOW",
+    "swing_event_time_floor": "FVG_CREATED_AT",
+    "swing_availability_ceiling": "CONFIRMATION_BAR_EVENT_TIME",
+    "distal_edge_reached_before_or_on_confirmation": "INVALIDATED",
+    "first_valid_confirmation_only": true,
+    "no_confirmation_by_window_end": "THESIS_EXPIRED"
+  },
+  "invalidation": {
+    "pullback_interval": "FIRST_TOUCH_BAR_THROUGH_CONFIRMATION_BAR_INCLUSIVE",
+    "reference": "ADVERSE_MOST_OF_PULLBACK_EXTREME_AND_DAILY_FVG_DISTAL_EDGE",
+    "bullish_daily_close": "CLOSE_AT_OR_BELOW_FVG_BOTTOM_INVALIDATES",
+    "bearish_daily_close": "CLOSE_AT_OR_ABOVE_FVG_TOP_INVALIDATES",
+    "opposite_daily_structure_break": "INVALIDATES_WHEN_CONFIRMED",
+    "stop_order_rounding_and_buffer": "DEFERRED_TO_LATER_EXECUTION_PROTOCOL"
+  },
+  "destination": {
+    "source": "NEAREST_CONFIRMED_DAILY_SWING_IN_TRADE_DIRECTION_BEYOND_ENTRY",
+    "availability_ceiling": "FOUR_HOUR_CONFIRMATION_AVAILABLE_AT",
+    "bullish_type": "SWING_HIGH",
+    "bearish_type": "SWING_LOW",
+    "no_known_destination": "NO_TRADE_DAILY_DESTINATION_UNAVAILABLE",
+    "fixed_2r_3r": "LATER_NEGATIVE_CONTROLS_NOT_PRIMARY_DESTINATION"
+  },
+  "entry": {
+    "timeframe": "1h",
+    "event_time": "EXACTLY_FOUR_HOUR_CONFIRMATION_AVAILABLE_AT",
+    "availability": "ONE_HOUR_AFTER_EVENT_TIME",
+    "price": "OPEN",
+    "missing_or_noncontiguous_bar": "DATA_UNAVAILABLE",
+    "open_at_or_beyond_invalidation_or_destination": "MISSED_NOT_EXECUTED",
+    "gross_rr": "ABS_DESTINATION_MINUS_ENTRY_DIVIDED_BY_ABS_ENTRY_MINUS_INVALIDATION",
+    "minimum_post_cost_rr": "MUST_BE_FROZEN_WITH_COSTS_BEFORE_OUTCOME_REPLAY_NOT_TUNED_IN_BLIND_COUNTS"
+  },
+  "deduplication_and_overlap": {
+    "primary_key": "SYMBOL_PLUS_DAILY_FVG_CREATED_AT",
+    "maximum_primary_candidate_per_gap": 1,
+    "overlapping_daily_gaps": "EACH_GAP_RETAINS_IDENTITY_BUT_SAME_SYMBOL_CONFIRMATION_TIMESTAMP_IS_TAGGED_AS_CLUSTERED",
+    "prior_playbooks": [
+      "INCUMBENT_SWEEP_RECLAIM",
+      "EXP0038_LONDON_ASIA_REVERSAL",
+      "EXP0040_BREAKOUT_RETEST"
+    ],
+    "overlap_action": "TAG_AND_COUNT_NEVER_EXCLUDE_OR_SELECT_BY_OUTCOME",
+    "portfolio_action": "DEFERRED_NO_SHARED_CAPITAL_AUTHORITY"
+  },
+  "causality_assurance": {
+    "required_tests": [
+      "FVG_THIRD_BAR_AVAILABILITY_BOUNDARY",
+      "WHOLE_POST_CREATION_TOUCH_BOUNDARY",
+      "PARTIAL_VERSUS_FULL_FIRST_TOUCH",
+      "PRE_BAR_SWING_AVAILABILITY",
+      "24_HOUR_EXPIRY_BOUNDARY",
+      "DAILY_INVALIDATION_BOUNDARY",
+      "NEXT_CONTIGUOUS_H1_OPEN",
+      "FUTURE_SUFFIX_PREFIX_INVARIANCE"
+    ],
+    "future_suffix_policy": "Appending later bars or later-confirmed swings cannot revise already-terminal facts.",
+    "outcomes_permitted": false
+  },
+  "reason_precedence": [
+    "DATA_UNAVAILABLE",
+    "DAILY_STRUCTURE_UNAVAILABLE",
+    "DAILY_FVG_LEG_OWNERSHIP_AMBIGUOUS",
+    "DAILY_FVG_ALREADY_MITIGATED",
+    "DAILY_THESIS_INVALIDATED",
+    "FOUR_HOUR_STRUCTURE_CONFIRMATION_UNAVAILABLE",
+    "FOUR_HOUR_REDISPLACEMENT_ABSENT",
+    "THESIS_EXPIRED",
+    "STRUCTURAL_INVALIDATION_INVALID",
+    "DAILY_DESTINATION_UNAVAILABLE",
+    "ENTRY_GAPPED_OR_ALREADY_MISSED",
+    "INSUFFICIENT_NET_TARGET_ROOM"
+  ],
+  "claim_boundaries": {
+    "outcomes_accessed": false,
+    "implementation_authorized": false,
+    "baseline_change_authorized": false,
+    "forward_shadow_change_authorized": false,
+    "production_authorized": false,
+    "live_order_authorized": false
+  }
+}
