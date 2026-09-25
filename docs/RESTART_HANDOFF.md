@@ -318,7 +318,7 @@ ablation and chronological out-of-sample evidence.
 - Forward funnel: `4 ARMED`, `2 CONFIRMED` (`1 LIVE`, `1 RECOVERED`), and
   `1 INVALIDATED`; the one genuine LIVE confirmation has 100% quote/L1/depth
   capture, but the 30-confirmation gate remains far from ready.
-- Read-only checkpoint generated at `2026-09-25T06:50:47Z`; collector panels,
+- Read-only checkpoint generated at `2026-09-25T06:56:27Z`; collector panels,
   heartbeat, attestation, and restore-ready backup are fresh. The latest backup
   is verified with `quick_check=ok` and `restore_probe=PASS`.
 
@@ -346,12 +346,16 @@ process tree and log before acting. Do not start a duplicate collector.
   and prefix gate. It has 43 development and 93 held-out count-window
   confirmations, 393 full-window executable references, 44-hour median
   interarrival, and 488-hour maximum drought. No outcome was accessed.
-- **Current queued research task:** freeze EXP-0042's negative controls and
-  cost-aware chronological OOS protocol. It must preserve one primary
-  candidate, use the existing 80/20 symbol split and chronological windows,
-  carry the EXP-0038 overlap coverage limitation, include 1x/2x/3x costs,
-  funding, clustered uncertainty, effective-N, drawdown, concentration, and a
-  development-first held-out lock. Do not run the replay yet.
+- **Completed checkpoint:** EXP-0042's negative controls and cost-aware OOS
+  protocol are frozen. The single primary candidate retains the existing 80/20
+  split, time windows, funding, 1x/2x/3x costs, clustered uncertainty,
+  effective-N, drawdown, concentration, and development-first held-out lock.
+  Controls cannot become alternatives. No outcome was accessed.
+- **Current queued research task:** implement EXP-0042's replay runner and
+  validator, add synthetic behavior coverage for every frozen execution,
+  funding, cost, control, uncertainty, and held-out-lock rule, then hash-seal,
+  commit, and push the package. Do not run the real write-once replay during
+  that implementation checkpoint.
 - **Parallel task:** keep the HTF forward operational/edge program collecting
   and continue read-only health checks. Do not consume EXP-0038 held-out symbols
   or use a risk overlay to rescue its negative development signal.
@@ -437,8 +441,8 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **487 passed** after EXP-0042 100-symbol
-blind-feasibility reconciliation, source-pin, and prefix-invariance coverage.
+The last full suite completed with **491 passed** after EXP-0042's frozen OOS
+protocol, negative-control, cost-stress, and held-out-lock validation.
 The suite has four existing FastAPI
 deprecation warnings. The blind validator additionally compared **83** real BTC
 prefix-terminal facts without mismatch. No test failure is open.

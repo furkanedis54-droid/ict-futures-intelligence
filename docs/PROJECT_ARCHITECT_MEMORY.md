@@ -130,6 +130,17 @@ or materially revising strategies.
   aggregate frozen artifacts and is not treated as zero. No outcomes were read.
   Next is a negative-control and cost-aware chronological OOS protocol, not a
   replay.
+- EXP-0042's OOS protocol is now frozen before outcome access. It uses the
+  unchanged 80/20 rank partition, existing count windows, adverse next-H1
+  execution, a 1.5 post-slippage RR veto, stop-first ambiguity, adverse stop
+  gaps, 720 contiguous H1 hours, exact funding, 1x/2x/3x costs, UTC-week
+  cluster bootstrap, AR1 effective N, profit factor, drawdown, concentration,
+  and 3x survival. Development must pass every gate before held-out paths are
+  even loaded. Stale-second-touch and strictly earlier matched no-FVG controls
+  are falsification-only and cannot become alternatives. The exact funding
+  cohort is safely reused as venue data because population and coverage match.
+  Outcome replay remains unauthorized until the runner, validator, write-once
+  path, and synthetic behavior suite are hash-sealed, committed, and pushed.
 
 ## Continuous architectural oversight mandate
 

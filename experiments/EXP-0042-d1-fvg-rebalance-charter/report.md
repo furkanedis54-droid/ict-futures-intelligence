@@ -1,6 +1,6 @@
 # EXP-0042 — D1 FVG Rebalance Continuation Charter
 
-Status: **BLIND_FEASIBILITY_PASSED_AWAITING_OOS_PROTOCOL**
+Status: **OOS_PROTOCOL_FROZEN_AWAITING_IMPLEMENTATION_SEAL**
 
 The registered question is whether the first causal mitigation of a fresh Daily
 FVG, while its Daily structure thesis remains valid, followed by closed 4H
@@ -50,6 +50,23 @@ its aggregate-only frozen reports and is not treated as zero.
 These are supply, selectivity, causality, and concentration facts only. The
 next gate is a preregistered negative-control and cost-aware chronological OOS
 protocol. Outcomes remain unopened.
+
+That protocol is now frozen without running outcomes. It preserves the 80/20
+rank partition and prior count windows, uses the next contiguous H1 open with
+adverse slippage, applies an inherited 1.5 post-entry live-RR veto, resolves
+same-bar ambiguity stop-first, requires a contiguous 720-hour path, and includes
+timestamped funding plus 1x/2x/3x commission/slippage stress. The primary metric
+is mean net R at 2x cost with a one-sided 95% UTC-week cluster-bootstrap lower
+bound. Effective N, profit factor, maximum drawdown, symbol concentration, and
+3x-cost survival are mandatory gates.
+
+Two falsification-only controls are frozen: a stale second touch of the same
+Daily FVG, and a strictly earlier same-quarter/same-symbol/same-direction 4H
+redisplacement without a Daily-FVG touch. Controls cannot change eligibility,
+replace the primary candidate, or become a promoted winner. Held-out price and
+funding files may be loaded only if development passes every gate. The next
+step is to implement and synthetically test the write-once replay; real outcome
+access is still unauthorized.
 
 Premium/discount, order blocks, volume, sessions, volatility, funding, relative
 strength, and depth remain supportive metadata. They cannot become hard gates

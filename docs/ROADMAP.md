@@ -545,6 +545,18 @@ eligibility; EXP-0038 event-level coverage is unavailable and explicitly not
 assumed zero. Next is the preregistered null/control and cost-aware
 chronological OOS protocol. PnL and held-out outcomes remain closed.
 
+The EXP-0042 OOS protocol is now frozen pre-outcome. It preserves the 80/20
+symbol split and existing time windows, uses conservative next-H1 execution,
+the inherited 1.5 live-RR veto, stop-first ambiguity, adverse stop gaps, a
+720-hour contiguous path, timestamped funding, and 1x/2x/3x costs. The primary
+gate is the one-sided 95% UTC-week cluster-bootstrap lower bound of mean net R
+at 2x cost, accompanied by effective N, profit factor, drawdown,
+concentration, and 3x survival. Stale-second-touch and causally earlier matched
+no-FVG events are falsification-only controls; they cannot replace or promote
+over the single primary candidate. Development must pass every gate before any
+held-out price or funding file is loaded. Next is a hash-sealed replay
+implementation with synthetic behavior tests; real outcomes remain forbidden.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio

@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0042",
+  "registered_at": "2026-09-25T07:00:00Z",
+  "status": "FROZEN_PREOUTCOME_PROTOCOL_AWAITING_IMPLEMENTATION_SEAL",
+  "authority": "OFFLINE_PROTOCOL_ONLY",
+  "source_pins": {
+    "mechanism_identity": {
+      "path": "experiments/EXP-0042-d1-fvg-rebalance-charter/mechanism_identity_v1.json",
+      "sha256": "56f21ded6f60cb1626a17423cef452de3e909fb64e830faf6b0d77ed9ae51030"
+    },
+    "causal_semantics": {
+      "path": "experiments/EXP-0042-d1-fvg-rebalance-charter/causal_semantics_v1.json",
+      "sha256": "e72307cce39d3ab5de18c16dff4c4d5f7c636fa079303395bd8ca530b447b3ea"
+    },
+    "blind_contract": {
+      "path": "experiments/EXP-0042-d1-fvg-rebalance-charter/cohort_100_blind_contract_v1.json",
+      "sha256": "56bff7b27d97f1157b89ee072c0904e0ecdb1d6ddcb76d28dc321be046d621c1"
+    },
+    "blind_report": {
+      "path": "experiments/EXP-0042-d1-fvg-rebalance-charter/cohort_100_blind_report_v1.json",
+      "sha256": "7e834b0dd831a1c26f1d3001c00aa51393a21b869aee917230bf772f2b261aa3"
+    },
+    "price_manifest": {
+      "path": "experiments/EXP-0022C-capacity-gated-forward-100/manifest.json",
+      "sha256": "e783fd49c6905cd057905326e601081c37ae1b4387ac98bfe77ae7658454b061"
+    },
+    "reused_funding_manifest": {
+      "path": "experiments/EXP-0040-mi01-mechanism-identity-charter/funding_cohort_manifest_v1.json",
+      "sha256": "487c4ce44308f26891585ff7e3e2118cea3ce26665c61919c26aa98ffa2483bb",
+      "reuse_basis": "Same immutable 100-symbol cohort and required temporal coverage; data are venue facts, not strategy outcomes."
+    }
+  },
+  "population": {
+    "ordering": "IMMUTABLE_EXP0022C_REGISTRATION_LIQUIDITY_RANK",
+    "development_assignment": "ONE_BASED_RANK_MODULO_5_NOT_ZERO",
+    "held_out_assignment": "ONE_BASED_RANK_MODULO_5_EQUALS_ZERO",
+    "development_symbol_count": 80,
+    "held_out_symbol_count": 20,
+    "partition_change_after_outcomes": false,
+    "survivorship_limitation": "Current registration cohort cannot establish robustness to delisted or failed assets."
+  },
+  "windows": {
+    "development_oos_start_utc": "2026-03-22T00:00:00Z",
+    "development_oos_entry_end_utc_exclusive": "2026-08-19T03:00:00Z",
+    "held_out_entry_start_utc": "2024-09-20T09:00:00Z",
+    "held_out_entry_end_utc_exclusive": "2026-08-19T03:00:00Z",
+    "outcome_observation_end_utc_exclusive": "2026-09-18T03:00:00Z",
+    "maximum_holding_hours": 720,
+    "assignment_timestamp": "NEXT_CONTIGUOUS_H1_ENTRY_EVENT_TIME",
+    "honest_scope": "Development is a frozen recent chronological window; held-out confirmation is primarily cross-symbol rather than later-in-time evidence."
+  },
+  "sample_preflight": {
+    "development_confirmations": 43,
+    "development_symbol_count": 34,
+    "development_max_single_symbol_share": "0.06976744186046512",
+    "held_out_confirmations": 93,
+    "held_out_symbol_count": 20,
+    "held_out_max_single_symbol_share": "0.08602150537634409",
+    "all_registered_count_breadth_concentration_and_prefix_gates_pass": true,
+    "execution_veto_may_reduce_executed_n": true,
+    "price_results_accessed": false
+  },
+  "primary_analysis_unit": {
+    "key": ["symbol", "daily_fvg_created_at"],
+    "maximum_observations_per_gap": 1,
+    "eligible_lifecycle": "CONFIRMED_FROM_BLIND_ANNOTATION",
+    "non_confirmed_lifecycles_are_returns": false,
+    "same_timestamp_cross_symbol_events_remain_distinct_but_clustered": true
+  },
+  "execution_model": {
+    "reference_entry": "NEXT_CONTIGUOUS_H1_OPEN_AFTER_4H_CONFIRMATION_IS_NOT_A_FILL",
+    "simulated_entry": "REFERENCE_OPEN_PLUS_DIRECTIONALLY_ADVERSE_SLIPPAGE",
+    "minimum_live_rr_after_1x_entry_slippage": "1.5",
+    "rr_veto_is_preoutcome_and_inherited_from_EXISTING_COST_AWARE_POLICY": true,
+    "open_at_or_beyond_stop_or_target": "MISSED_NOT_EXECUTED",
+    "path_starts_with_entry_h1_bar": true,
+    "same_bar_stop_and_target": "STOP_FIRST",
+    "stop_gap_through": "ADVERSE_BAR_OPEN_WHEN_BEYOND_STOP_OTHERWISE_STOP_PRICE",
+    "target_gap_or_fill": "TARGET_PRICE_WITH_NO_FAVORABLE_PRICE_IMPROVEMENT",
+    "time_exit": "CLOSE_OF_FINAL_CONTIGUOUS_H1_BAR_AVAILABLE_BY_ENTRY_PLUS_720_HOURS",
+    "incomplete_or_noncontiguous_path": "DATA_UNAVAILABLE_EXCLUDED_NOT_ZERO_RETURN",
+    "mark_price_stop_emulated": false,
+    "liquidation_or_leverage_modeled": false
+  },
+  "cost_model": {
+    "venue": "BINANCE_USD_M_FUTURES",
+    "commission_fraction_per_fill": "0.0004",
+    "adverse_slippage_fraction_per_fill": "0.0002",
+    "stress_multipliers": [1, 2, 3],
+    "commission_and_slippage_scaled_by_multiplier": true,
+    "funding": {
+      "required": true,
+      "window": "ENTRY_EXCLUSIVE_EXIT_AVAILABLE_AT_INCLUSIVE",
+      "cashflow_uses_timestamped_RATE_AND_MARK_PRICE": true,
+      "adverse_funding_debits_scaled_by_multiplier": true,
+      "favorable_funding_credits_not_scaled": true,
+      "missing_required_event_or_coverage": "DEPENDENCY_BLOCKED"
+    }
+  },
+  "negative_controls": {
+    "purpose": "Falsify location identity; never nominate or replace the primary candidate.",
+    "stale_second_touch": {
+      "unit": "At most one control per primary Daily FVG.",
+      "construction": "After the primary first-touch lifecycle becomes terminal, take the first later 4H touch of the same gap and apply the identical direction, 24-hour redisplacement, destination, next-H1 entry, execution, exit, and cost rules.",
+      "eligibility_effect": "NONE",
+      "selection_by_control_outcome": false
+    },
+    "matched_no_daily_fvg_location": {
+      "pool": "Same-symbol and same-direction closed 4H redisplacement events with valid Daily direction and destination but no causally owned same-direction Daily FVG touched in the preceding 24 hours.",
+      "matching": "For each primary event, nearest strictly earlier unused pool event in the same UTC calendar quarter; never match from the future and leave unmatched when absent.",
+      "control_stop": "Adverse extreme of the causal 4H redisplacement bar.",
+      "entry_exit_and_costs": "Identical next-H1, destination, 720-hour, funding, and 1x/2x/3x rules.",
+      "eligibility_effect": "NONE",
+      "selection_by_control_outcome": false
+    },
+    "reporting": "Separate descriptive effect estimates and coverage only; no pooled multiple-arm winner."
+  },
+  "metrics_and_uncertainty": {
+    "primary_metric": "MEAN_NET_R_AT_2X_COST",
+    "secondary_metrics": [
+      "MEAN_NET_R_AT_1X_AND_3X",
+      "PROFIT_FACTOR_AT_2X",
+      "MAX_DRAWDOWN_R_AT_2X",
+      "EXECUTED_COUNT",
+      "EFFECTIVE_SAMPLE_SIZE",
+      "SYMBOL_SIDE_EXIT_AND_OVERLAP_CONCENTRATION",
+      "CONTROL_COVERAGE_AND_PRIMARY_MINUS_CONTROL_MEAN_NET_R_2X"
+    ],
+    "cluster": "UTC_ISO_WEEK_WITH_IDENTICAL_TIMESTAMP_CROSS_SYMBOL_FACTS_IN_THE_SAME_CLUSTER",
+    "bootstrap_replicates": 10000,
+    "development_bootstrap_seed": 42042,
+    "held_out_bootstrap_seed": 42043,
+    "confidence": "ONE_SIDED_95_PERCENT_LOWER_BOUND",
+    "effective_sample_size": "AR1_ADJUSTED_N_CLAMPED_TO_1_THROUGH_N",
+    "drawdown_order": "ENTRY_EVENT_TIME_THEN_SYMBOL_THEN_PRIMARY_KEY",
+    "multiple_testing": "One primary candidate only; two controls are falsification-only and cannot win promotion."
+  },
+  "gates": {
+    "development": {
+      "minimum_distinct_executed_opportunities": 30,
+      "minimum_effective_sample_size": 20,
+      "minimum_symbol_count": 4,
+      "maximum_single_symbol_share": "0.40",
+      "mean_net_r_2x_lower_bound_gt": "0",
+      "profit_factor_2x_gt": "1",
+      "max_drawdown_2x_r_lte": "10",
+      "mean_net_r_3x_gt": "0"
+    },
+    "held_out": {
+      "minimum_distinct_executed_opportunities": 20,
+      "minimum_effective_sample_size": 12,
+      "minimum_symbol_count": 2,
+      "maximum_single_symbol_share": "0.70",
+      "mean_net_r_2x_lower_bound_gt": "0",
+      "profit_factor_2x_gt": "1",
+      "max_drawdown_2x_r_lte": "10",
+      "mean_net_r_3x_gte": "0"
+    }
+  },
+  "sequential_access": {
+    "development_loaded_and_evaluated_first": true,
+    "held_out_price_and_funding_files_loaded_only_if_development_passes_every_gate": true,
+    "development_failure_with_adequate_n": "REJECT_WITH_HELD_OUT_UNOPENED",
+    "development_insufficient_n_or_dependency": "INCONCLUSIVE_OR_DEPENDENCY_BLOCKED_WITH_HELD_OUT_UNOPENED",
+    "held_out_reranking_or_subgroup_rescue": false,
+    "single_real_replay": true,
+    "write_once_report": true
+  },
+  "decision_states": {
+    "ACCEPT_FOR_ISOLATED_FORWARD_SHADOW": "Development and held-out primary stages each pass every gate; controls do not promote an alternative.",
+    "REJECT": "An adequately sampled unlocked stage fails one or more registered edge, cost-stress, drawdown, or concentration gates.",
+    "INCONCLUSIVE": "Executed or effective N is insufficient despite complete dependencies.",
+    "DEPENDENCY_BLOCKED": "A required hash, contiguous price path, funding window, or implementation seal is missing or invalid."
+  },
+  "implementation_seal_requirements": [
+    "Replay runner and validator hashes pinned before real outcomes.",
+    "Synthetic tests cover next-open entry, RR veto, missed gaps, stop-first ambiguity, adverse stop gaps, target fills, 720-hour time exit, funding signs/windows, 1x/2x/3x costs, controls, clustering, effective N, and held-out lock.",
+    "Write-once report path does not exist before the single authorized run.",
+    "Full protocol package is committed and pushed before replay."
+  ],
+  "known_limitations": [
+    "Current-listing survivorship and delisting robustness remain unresolved.",
+    "Hourly OHLC cannot reproduce order-book queue, partial fills, intrabar path, mark-price stops, or liquidation.",
+    "Cross-symbol held-out evidence is not a later market regime.",
+    "EXP-0038 event-level overlap is unavailable from its aggregate frozen reports and is not treated as zero.",
+    "Control matching may have incomplete coverage and cannot be used to repair the primary candidate."
+  ],
+  "prohibitions": [
+    "Do not run real outcomes until implementation and synthetic behavior are independently sealed, validated, committed, and pushed.",
+    "Do not change identity, expiry, partition, execution, costs, target, stop, gates, controls, symbols, or subgroups after outcome access.",
+    "Do not load held-out paths unless development passes every registered gate.",
+    "Do not promote a negative control, rescue a subgroup, change the baseline, or grant production/live authority."
+  ],
+  "outcomes_accessed": false,
+  "outcome_replay_authorized_after_validation": false,
+  "runtime_change_authorized": false,
+  "live_order_authorized": false,
+  "next_gate": "EXP0042_SEAL_REPLAY_IMPLEMENTATION_WITH_SYNTHETIC_TESTS"
+}
