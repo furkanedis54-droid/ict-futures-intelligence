@@ -678,6 +678,27 @@ is closed to range, value, entry, stop, target, expiry, subgroup, or count-windo
 repair on this cohort. The next strategy gate is a bounded research-budget
 review, not automatic nomination of another near-duplicate mechanism.
 
+That bounded review is now complete. EXP-0040, EXP-0042, EXP-0044, and
+EXP-0045 failed through distinct combinations of negative realized edge,
+payoff-geometry attrition, opportunity-supply collapse, and excessive drought;
+their causal and data-integrity controls generally passed. The accumulated
+evidence does not justify another autonomous HTF nomination or a rescue grid.
+Autonomous nomination is paused. The next research cycle reserves exactly one
+primary slot for a user-nominated, materially distinct ICT strategy, with one
+frozen configuration and at most two falsification controls. It receives an
+experiment identifier only after no-data intake clears novelty, causality,
+structural invalidation, causal destination, expected payoff, frequency, and
+complexity preflight.
+
+There are eight conditional gates before any limited-live review: strategy
+intake/charter, causal semantics/prefix tests, 100-symbol blind supply/payoff
+preflight, cost-aware chronological OOS, isolated forward shadow, 30 genuine
+forward confirmations and operational quality, 50 closed forward trades with
+1x/2x/3x cost stress, and demo-venue reconciliation plus explicit user live
+approval. A failure at an earlier gate closes the proposal, so these are not
+eight guaranteed implementation projects. The active baseline and existing
+shadow collector remain unchanged throughout.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio

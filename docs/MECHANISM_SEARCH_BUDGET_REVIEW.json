@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "status": "BOUNDED_REVIEW_COMPLETE",
+  "decision": "PAUSE_AUTONOMOUS_HTF_MECHANISM_NOMINATION",
+  "reviewed_at": "2026-09-25T21:30:00Z",
+  "authority": "RESEARCH_GOVERNANCE_ONLY",
+  "source_pins": {
+    "exp0040_outcome": {
+      "path": "experiments/EXP-0040-mi01-mechanism-identity-charter/oos_replay_report_v1.json",
+      "sha256": "abf5da05bb4b44a6942fc9c56bec95ec710b794b6134258ccdd2bc26d01222df"
+    },
+    "exp0040_postmortem": {
+      "path": "experiments/EXP-0041-exp0040-development-postmortem/report.json",
+      "sha256": "7cea0c7608c8c9bf4cf141a9766f459f3c3840348ae6cb320ff071cebffe66c0"
+    },
+    "exp0042_outcome": {
+      "path": "experiments/EXP-0042-d1-fvg-rebalance-charter/oos_replay_report_v1.json",
+      "sha256": "a56e0ea1cef48d986832b3b13b5e8fc35bfb5be10397e42f96b1dcb32bebbd4c"
+    },
+    "exp0042_geometry": {
+      "path": "experiments/EXP-0043-exp0042-execution-geometry-diagnostic/execution_geometry_report_v1.json",
+      "sha256": "328a8bd8d42e16ab1d0e42a4c76bf8af8833e435b7732742f675d11a5b9e779f"
+    },
+    "exp0044_blind": {
+      "path": "experiments/EXP-0044-d1-external-liquidity-reversal-charter/cohort_100_blind_report_v1.json",
+      "sha256": "7e30bb8bec2035fc948fffec31ff5ceb8cd154c04f9c64a75df2b0e8d9eeebd7"
+    },
+    "exp0045_blind": {
+      "path": "experiments/EXP-0045-d1-dealing-range-value-repricing-charter/cohort_100_blind_report_v1.json",
+      "sha256": "6dd03cb3f5011b8e0f94bad9ba2a97cf1ddc4b6c2d87643dfa542ff18777cf3c"
+    },
+    "trial_ledger": {
+      "path": "experiments/EXP-0035-research-trial-ledger/report.json",
+      "sha256": "676728b5fc8a75b15c7a2a72400668f85d877a0e49249e1934482d4cb0532a05"
+    },
+    "material_improvement_plan": {
+      "path": "docs/STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md",
+      "sha256": "b964f1b4d5d0e053e0428f4c57dcb8f2d0ba1b918f1ea3db9365d4247d286199"
+    },
+    "frequency_governance": {
+      "path": "docs/OPPORTUNITY_FREQUENCY_GOVERNANCE.md",
+      "sha256": "02836475f66d5b01e5d245495573ccf928f52899b6ddecd76598098267d92ad2"
+    }
+  },
+  "review_population": {
+    "htf_mechanism_candidate_configurations_observed": 4,
+    "all_observed_candidate_configurations_in_ledger": 60,
+    "open_outcome_blind_candidates": 0,
+    "families": [
+      "HTF_BREAKOUT_RETEST_CONTINUATION",
+      "D1_FVG_REBALANCE_CONTINUATION",
+      "D1_EXTERNAL_LIQUIDITY_REVERSAL",
+      "D1_DEALING_RANGE_VALUE_REPRICING_CONTINUATION"
+    ]
+  },
+  "family_diagnoses": {
+    "EXP-0040": {
+      "terminal_class": "ADEQUATE_SAMPLE_NEGATIVE_DEVELOPMENT_EVIDENCE",
+      "primary_failure": "NEGATIVE_NET_EDGE_AND_STOP_DOMINANCE",
+      "evidence": {
+        "development_trades": 68,
+        "development_symbols": 45,
+        "mean_net_r_1x": -0.14981187,
+        "mean_net_r_2x": -0.23049524,
+        "profit_factor_2x": 0.74333404,
+        "stop_share": 0.77941176
+      },
+      "rescue_forbidden": true
+    },
+    "EXP-0042": {
+      "terminal_class": "EXECUTION_GEOMETRY_INSUFFICIENT_SAMPLE",
+      "primary_failure": "STRUCTURAL_RISK_DOMINATES_CAUSAL_DESTINATION_ROOM",
+      "evidence": {
+        "development_plans": 43,
+        "execution_rr_vetoes": 41,
+        "executed_trades": 2,
+        "median_raw_rr": 0.19184652,
+        "median_structural_risk_bps": 838.13514929,
+        "median_destination_room_bps": 137.0246085
+      },
+      "rescue_forbidden": true
+    },
+    "EXP-0044": {
+      "terminal_class": "BLIND_SUPPLY_AND_GEOMETRY_FAILURE",
+      "primary_failure": "TOO_FEW_POST_SLIPPAGE_PLANS_AND_COMPRESSED_PAYOFF",
+      "evidence": {
+        "development_eligible": 5,
+        "development_required": 30,
+        "held_out_eligible": 1,
+        "held_out_required": 20,
+        "median_live_rr": 0.4458,
+        "maximum_drought_hours": 2231
+      },
+      "outcomes_opened": false,
+      "rescue_forbidden": true
+    },
+    "EXP-0045": {
+      "terminal_class": "BLIND_COUNT_WINDOW_SUPPLY_FAILURE",
+      "primary_failure": "FULL_WINDOW_GEOMETRY_EXISTS_BUT_FROZEN_EVALUATION_WINDOWS_ARE_UNDERPOWERED",
+      "evidence": {
+        "full_window_post_slippage_plans": 62,
+        "development_eligible": 6,
+        "development_required": 30,
+        "held_out_eligible": 10,
+        "held_out_required": 20,
+        "median_live_rr": 0.9367390596251614,
+        "maximum_drought_hours": 1142
+      },
+      "outcomes_opened": false,
+      "rescue_forbidden": true
+    }
+  },
+  "cross_family_findings": [
+    "Causality, prefix invariance, dataset integrity, breadth, and concentration are not the dominant blockers in the reviewed families.",
+    "Confirmation abundance is not evidence of deployable opportunity supply; post-slippage stop-to-destination geometry and frozen-window counts are the recurring bottlenecks.",
+    "Adding more confirming filters would predictably reduce effective sample supply and does not address EXP-0040's negative base-cost edge.",
+    "Execution costs aggravate weak candidates but did not create the core EXP-0040 or EXP-0042 failure.",
+    "A new candidate must change the economic mechanism or payoff construction before confirmation, not rename a raid, FVG, entry route, or threshold.",
+    "Four related HTF searches and sixty observed candidate configurations make another autonomous nomination a material multiple-testing risk."
+  ],
+  "next_cycle_budget": {
+    "autonomous_agent_nominations": 0,
+    "user_nominated_primary_candidate_slots": 1,
+    "primary_configurations_per_candidate": 1,
+    "maximum_falsification_controls": 2,
+    "parameter_grid_authorized": false,
+    "entry_union_authorized": false,
+    "same_population_rescue_authorized": false,
+    "registration_condition": "The proposal must pass novelty, causal availability, structural invalidation, causal destination, net payoff, frequency, and complexity preflight before receiving an EXP-0046 identifier.",
+    "failure_condition": "If blind feasibility fails, this cycle ends and no replacement historical candidate is nominated; work returns to forward evidence and architecture."
+  },
+  "proposal_intake_questions": [
+    "What economic/market mechanism is materially different from the incumbent and EXP-0038/0040/0042/0044/0045?",
+    "Which exact event starts the setup, and when is every fact available without repainting?",
+    "What structural event invalidates the thesis before considering volatility or desired risk size?",
+    "Which already-known liquidity or structure destination justifies material net reward after costs?",
+    "Why should opportunity supply be sufficient without forcing trades or multiplying correlated variants?",
+    "Which one or two negative controls would falsify the claimed mechanism?"
+  ],
+  "remaining_conditional_gates_before_limited_live_review": [
+    "USER_STRATEGY_INTAKE_AND_OUTCOME_BLIND_CHARTER",
+    "CAUSAL_SEMANTICS_AND_PREFIX_TESTS",
+    "100_SYMBOL_BLIND_SUPPLY_AND_PAYOFF_PREFLIGHT",
+    "COST_AWARE_CHRONOLOGICAL_OOS_ONLY_IF_PREFLIGHT_PASSES",
+    "ISOLATED_FORWARD_SHADOW_ONLY_IF_OOS_PASSES",
+    "FORWARD_OPERATIONAL_GATE_AT_30_GENUINE_CONFIRMATIONS",
+    "FORWARD_EDGE_GATE_AT_50_CLOSED_TRADES_WITH_1X_2X_3X_STRESS",
+    "DEMO_VENUE_RECONCILIATION_AND_EXPLICIT_USER_LIVE_APPROVAL"
+  ],
+  "parallel_non_strategy_work": [
+    "KEEP_EXISTING_SHADOW_COLLECTION_HEALTHY_AND_OBSERVABLE",
+    "COMPLETE_FORWARD_DATA_QUALITY_AND_LIFECYCLE_AUDITS_AS_SAMPLES_GROW",
+    "DO_NOT_ENABLE_REAL_ORDERS_OR_CHANGE_THE_BASELINE_FROM_THIS_REVIEW"
+  ],
+  "claim_boundaries": {
+    "new_experiment_registered": false,
+    "outcomes_accessed_beyond_frozen_reports": false,
+    "new_strategy_selected": false,
+    "baseline_change_authorized": false,
+    "forward_shadow_change_authorized": false,
+    "production_authorized": false,
+    "live_order_authorized": false
+  }
+}

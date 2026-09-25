@@ -2,7 +2,7 @@
 
 Status: **candidate program; no production promotion authority**
 
-Last updated: **2026-09-24**
+Last updated: **2026-09-26**
 
 ## Objective
 
@@ -235,6 +235,26 @@ was 0.9556/0.9367 and maximum eligible-plan drought was 1,142 hours. No outcome
 was opened. SR-11 is closed to same-population threshold or structural repair;
 the next decision must review the bounded search budget and accumulated family
 failures before another mechanism is registered.
+
+### SR-12 — Bounded mechanism-search budget review — governance complete
+
+The cross-family review of EXP-0040, EXP-0042, EXP-0044, and EXP-0045 is
+complete. These families exposed different failure modes rather than a common
+data-integrity defect: negative realized edge, severe structural
+risk-to-destination compression, inadequate eligible supply, and long droughts.
+With 60 observed candidate configurations already recorded and no open blind
+candidate, further autonomous nomination would increase selection risk without
+a sufficiently new hypothesis. Same-population rescue, parameter grids, and
+entry unions remain forbidden.
+
+The next cycle therefore contains one user-nominated primary candidate, one
+frozen primary configuration, and at most two preregistered falsification
+controls. Intake is outcome-blind and must first establish a genuinely new
+market mechanism, causal event timeline, structural stop, already-known target,
+plausible net payoff, viable opportunity supply, and bounded architectural
+cost. Only a passing intake receives the next experiment identifier. Later
+gates remain conditional and cannot alter the running baseline or grant live
+authority.
 
 ## Promotion gate
 

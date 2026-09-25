@@ -1,6 +1,6 @@
 # Restart Handoff
 
-Recorded: **2026-09-25 (Europe/Istanbul)**
+Recorded: **2026-09-26 (Europe/Istanbul)**
 
 Branch: **main**
 
@@ -314,13 +314,13 @@ ablation and chronological out-of-sample evidence.
   count is zero. The supervisor detected the latest silent stall and restarted
   the collector after three stale checks; current-session restart count is one
   and there were no coverage disruptions.
-- EXP-0037's strategy panel is **FRESH** at `2026-09-25T17:00:00+00:00`,
+- EXP-0037's strategy panel is **FRESH** at `2026-09-25T20:00:00+00:00`,
   `100/100`, with no latest bad status. The next natural H1 close completed the
   restart liveness proof; do not start a duplicate collector.
 - Forward funnel: `4 ARMED`, `2 CONFIRMED` (`1 LIVE`, `1 RECOVERED`), and
   `1 INVALIDATED`; the one genuine LIVE confirmation has 100% quote/L1/depth
   capture, but the 30-confirmation gate remains far from ready.
-- Read-only checkpoint generated at `2026-09-25T21:14:21Z`; market and strategy
+- Read-only checkpoint generated at `2026-09-25T21:36:55Z`; market and strategy
   panels plus the restore-ready backup are fresh. The latest backup is verified with
   `quick_check=ok` and `restore_probe=PASS`.
 - The durable event audit remains `DEGRADED` because two historical attestation
@@ -449,10 +449,24 @@ process tree and log before acting. Do not start a duplicate collector.
   monotonicity, unique keys, lifecycle/geometry/control reconciliation, and all
   six prefixes pass. Median raw/live RR is 0.9556/0.9367, median risk/room is
   211.18/196.71 bps, and maximum drought is 1,142 hours. No outcome was read.
-- **Current queued gate:** close EXP-0045 without rescue and perform a bounded
-  mechanism-search budget review across EXP-0040/0042/0044/0045 before deciding
-  whether any materially new EXP-0046 question is justified. Do not auto-create
-  another variant or modify the incumbent runtime/baseline.
+- **Completed checkpoint:** the bounded mechanism-search budget review across
+  EXP-0040/0042/0044/0045 is valid. The families separately show negative
+  realized edge, structural payoff-geometry attrition, frozen-window supply
+  collapse, and long drought; passing integrity controls do not justify rescue.
+  After 60 observed configurations and zero open blind candidates, autonomous
+  HTF mechanism nomination is paused. No EXP-0046 has been created.
+- **Current queued gate:** accept exactly one user-nominated strategy through
+  outcome-blind no-data intake. Freeze one primary configuration and no more
+  than two falsification controls only if novelty, causality, structural stop,
+  causal destination, payoff, frequency, and complexity preflight pass. Do not
+  assign EXP-0046, inspect outcomes, run a parameter grid/union, or alter the
+  incumbent runtime/baseline before that decision.
+- **Remaining decision path:** eight conditional gates precede limited-live
+  review: intake/charter; causal semantics/prefix tests; blind 100-symbol
+  supply/payoff preflight; chronological cost-aware OOS; isolated forward
+  shadow; 30-confirmation operational gate; 50-closed-trade forward edge and
+  1x/2x/3x stress gate; demo reconciliation plus explicit user approval. A
+  failed early gate closes the candidate, so not all eight are guaranteed work.
 - **Parallel task:** keep the HTF forward operational/edge program collecting
   and continue read-only health checks. Do not consume EXP-0038 held-out symbols
   or use a risk overlay to rescue its negative development signal.
@@ -538,8 +552,8 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **549 passed** after the EXP-0045 blind
-feasibility result and reconciliation validator. The suite has four existing
-FastAPI deprecation warnings and no failures.
+The last full suite completed with **552 passed** after the bounded
+mechanism-search budget review and its validator tests. The suite has four
+existing FastAPI deprecation warnings and no failures.
 The blind validator additionally compared **83** real BTC prefix-terminal facts
 without mismatch. No test failure is open.

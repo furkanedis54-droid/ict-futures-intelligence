@@ -4,7 +4,7 @@ This file is the durable continuity source for a new Codex/agent session. Read
 it together with `AGENTS.md` and `RESTART_HANDOFF.md` before acting. Conversation
 memory may disappear; repository evidence must not.
 
-Last updated: **2026-09-25**
+Last updated: **2026-09-26**
 
 ## Role and mandate
 
@@ -262,6 +262,19 @@ or materially revising strategies.
   bps; maximum eligible drought is 1,142 hours. No outcomes were read. Close
   without repair. Before any EXP-0046 nomination, review the bounded mechanism
   search budget and common failure evidence across EXP-0040/0042/0044/0045.
+- That bounded mechanism-search review is complete. EXP-0040 showed adequate
+  sample but negative cost-aware edge; EXP-0042 failed mainly on structural
+  payoff geometry; EXP-0044 failed blind supply and geometry; EXP-0045 failed
+  frozen-window supply with sub-1R median live geometry. Causal, continuity,
+  breadth, concentration, reconciliation, and prefix controls were generally
+  healthy, so another filter or rescue grid is not the answer. Autonomous HTF
+  nomination is paused after 60 observed configurations and zero open blind
+  candidates. Reserve exactly one user-nominated primary strategy slot, one
+  frozen primary configuration, and at most two falsification controls. Do not
+  assign EXP-0046 until outcome-blind intake clears novelty, causal semantics,
+  structural invalidation, causal destination, payoff, frequency, and
+  complexity. Eight conditional gates remain before a limited-live review;
+  early failure closes the proposal without replacement mining.
 
 ## Continuous architectural oversight mandate
 
@@ -274,7 +287,7 @@ pre-mortem into speculative complexity or permission to bypass the active gate.
 
 ## Last known shadow evidence — must be revalidated
 
-Snapshot time: `2026-09-25T21:14:21Z`.
+Snapshot time: `2026-09-25T21:36:55Z`.
 
 - The supervisor detected a silent stale collector after the computer/network
   interruption and automatically restarted it after three stale checks. The
