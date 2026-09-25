@@ -320,7 +320,7 @@ ablation and chronological out-of-sample evidence.
 - Forward funnel: `4 ARMED`, `2 CONFIRMED` (`1 LIVE`, `1 RECOVERED`), and
   `1 INVALIDATED`; the one genuine LIVE confirmation has 100% quote/L1/depth
   capture, but the 30-confirmation gate remains far from ready.
-- Read-only checkpoint generated at `2026-09-25T20:15:36Z`; market and strategy
+- Read-only checkpoint generated at `2026-09-25T20:34:26Z`; market and strategy
   panels plus the restore-ready backup are fresh. The latest backup is verified with
   `quick_check=ok` and `restore_probe=PASS`.
 - The durable event audit remains `DEGRADED` because two historical attestation
@@ -416,11 +416,21 @@ process tree and log before acting. Do not start a duplicate collector.
   It is one symmetric candidate and not a raid, breakout, Daily-FVG, session,
   or EXP-0044 rescue variant. The ledger now contains 48 manifests, 59 observed
   candidates, and one preregistered outcome-blind candidate.
-- **Current queued gate:** freeze EXP-0045's exact causal dealing-range pairing,
-  value-half boundary, displacement/FVG ownership, first-repricing, H1 route,
-  invalidation, target, expiry, deduplication, and missing-data semantics with
-  timestamp-boundary and future-suffix prefix tests. Do not annotate outcomes
-  or change the runtime/baseline.
+- **Completed checkpoint:** EXP-0045 causal semantics are hash-bound and
+  frozen. Directional Daily endpoints must be unique and confirmed before 4H
+  impulse open; the range midpoint never repaints. The impulse uses a pre-open
+  internal anchor and closes strictly inside the range. Its directional FVG is
+  owned only at the following 4H source-bar close and must be wholly in the
+  correct value half. The first partial H1 touch is terminal and must reject on
+  that close; full mitigation takes precedence. Direction change, a 4H close
+  at/outside the frozen range, missing H1 continuity, or inclusive 24-hour
+  expiry terminates the lifecycle. Exact distal stop, causal same-direction
+  Daily target, post-slippage 1.5R, long/short symmetry, deduplication, and
+  future-suffix invariance are tested. No cohort annotation or outcome opened.
+- **Current queued gate:** freeze EXP-0045's write-once outcome-blind 100-symbol
+  protocol, pinning datasets/semantics, immutable partitions, funnel and
+  payoff-geometry counts, breadth/concentration/drought, continuity, prefix,
+  and overlap checks before any annotation. Runtime and baseline remain closed.
 - **Parallel task:** keep the HTF forward operational/edge program collecting
   and continue read-only health checks. Do not consume EXP-0038 held-out symbols
   or use a risk overlay to rescue its negative development signal.
@@ -506,8 +516,8 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **528 passed** after the EXP-0045
-outcome-blind charter and research-ledger update. The suite has four existing
+The last full suite completed with **541 passed** after the EXP-0045 causal
+semantics and prefix-invariance tests. The suite has four existing
 FastAPI deprecation warnings and no failures.
 The blind validator additionally compared **83** real BTC prefix-terminal facts
 without mismatch. No test failure is open.

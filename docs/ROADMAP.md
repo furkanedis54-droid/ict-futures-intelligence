@@ -641,6 +641,19 @@ gate is to freeze exact causal semantics and prefix-invariance tests before any
 cohort annotation. Outcomes, runtime changes, and production promotion remain
 closed.
 
+Those causal semantics are now frozen and hash-bound. Directional Daily range
+endpoints must be uniquely confirmed before the 4H impulse opens; their frozen
+midpoint cannot repaint. The impulse breaks only a pre-open internal 4H swing
+and closes strictly inside the range. Its directional FVG becomes available at
+the following 4H source-bar close and must lie wholly in discount for longs or
+premium for shorts. Only the first partial H1 repricing in the unchanged range
+lifecycle can reject; full mitigation, a non-rejecting first touch, direction
+change, an at/outside-range 4H close, missing H1 data, or the reused inclusive
+24-hour expiry terminates the thesis. Tests cover timestamp boundaries,
+long/short symmetry, distal-stop/causal-target geometry, adverse-slippage RR,
+deduplication, and future-suffix invariance. No cohort data or outcome was
+opened. The next gate is to freeze the write-once 100-symbol blind protocol.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio

@@ -219,6 +219,20 @@ or materially revising strategies.
   drought checks. Outcomes, annotation, runtime changes, and promotion remain
   closed. The next gate is exact causal semantics plus timestamp-boundary and
   future-suffix prefix tests.
+- EXP-0045 causal semantics are now frozen and hash-bound. The Daily range uses
+  a unique directional endpoint and the latest opposite swing strictly earlier
+  in event time, both confirmed before impulse open; later swings cannot
+  rewrite its midpoint. The 4H impulse uses a pre-open internal anchor and must
+  close strictly inside the range. Its FVG is owned only at the following 4H
+  source-bar close and must lie wholly in the correct value half. The first
+  partial H1 touch is terminal and must reject on that close; full mitigation
+  wins precedence. Direction change, an at/outside-range 4H close, missing H1
+  continuity, or the reused inclusive 24-hour expiry terminates the thesis.
+  Stop is the exact FVG distal edge; target is the nearest same-direction Daily
+  swing already confirmed beyond entry; frozen slippage must leave 1.5R.
+  Timestamp boundaries, long/short symmetry, deduplication, geometry, and
+  future-suffix invariance pass. No cohort annotation or outcome was read. Next
+  is the write-once 100-symbol blind protocol.
 
 ## Continuous architectural oversight mandate
 
@@ -231,7 +245,7 @@ pre-mortem into speculative complexity or permission to bypass the active gate.
 
 ## Last known shadow evidence — must be revalidated
 
-Snapshot time: `2026-09-25T20:15:36Z`.
+Snapshot time: `2026-09-25T20:34:26Z`.
 
 - The supervisor detected a silent stale collector after the computer/network
   interruption and automatically restarted it after three stale checks. The

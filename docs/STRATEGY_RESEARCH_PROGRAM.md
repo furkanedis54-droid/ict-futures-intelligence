@@ -200,6 +200,19 @@ gates. Exact causal range pairing, ownership, boundaries, expiry, duplicate
 suppression, and prefix invariance are the next gate. No outcome or runtime
 authority is granted.
 
+That semantic gate is now complete. The directional Daily range uses only
+unique swing endpoints confirmed before impulse open and a midpoint that later
+facts cannot rewrite. The 4H impulse breaks a pre-open internal swing while
+closing strictly inside the range; its owned FVG is available only at the next
+4H source-bar close and must lie wholly in the correct value half. The first
+partial H1 touch is terminal: it either rejects immediately or becomes
+`NO_TRADE`; full mitigation has precedence. Daily-direction change, a 4H close
+at/outside the frozen range, missing H1 continuity, or the reused 24-hour
+expiry also terminates the lifecycle. Distal FVG stop, causal same-direction
+Daily target, post-slippage 1.5R, long/short symmetry, and future-suffix
+invariance are tested. The next gate is the outcome-blind 100-symbol protocol;
+no annotation or outcome is yet authorized.
+
 ## Promotion gate
 
 A candidate can be proposed—not automatically promoted—only when all of the
