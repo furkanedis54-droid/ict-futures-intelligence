@@ -214,3 +214,29 @@ stop-first ambiguity, gap-through stops, strict time exit, and anomaly-path
 quarantine. Held-out symbol files are not loaded unless one development-OOS
 cell clears every frozen gate. This code and its input manifests must be
 committed before the real replay runs.
+
+## Preregistered OOS replay result
+
+The complete pre-outcome package was committed and pushed at
+`4be07d466f2de9e35a83384199eae80e8b4a2114` before the write-once replay opened
+any real outcome. The resulting report validates against that exact code
+revision and every frozen protocol, family, minute-data, funding, anomaly, and
+definitions hash.
+
+The terminal decision is `INCONCLUSIVE`. None of the ten development-symbol
+chronological-OOS cells cleared every frozen gate, so no candidate was locked
+and the four held-out symbols were not loaded or evaluated. Per-cell distinct
+opportunity counts ranged from 6 to 19, below the preregistered minimum of 30;
+effective sample sizes were also below the required 20. Moreover, every cell's
+2x-cost mean and one-sided 95% lower bound were negative, every 2x profit factor
+was below one, and every Holm-adjusted p-value was one. The controlled union
+had 19 opportunities and mean net R of -1.1188 at 2x cost for the 2R arm and
+-1.2357 for the 3R arm. These are development-OOS diagnostics, not a basis for
+retrospective tuning.
+
+EXP-0038 therefore creates no forward challenger, baseline change, production
+authority, sizing rule, or live-order authority. The held-out cohort remains
+unconsumed. Any materially revised London/Asia hypothesis must be registered as
+a new challenger with a new untouched chronological block or genuine forward
+cohort; it may not change this experiment's route, target, cost, or gate after
+seeing these outcomes.

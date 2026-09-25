@@ -1,0 +1,238 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0038",
+  "status": "OOS_REPLAY_COMPLETE",
+  "authority": "OFFLINE_OOS_REPLAY_ONLY",
+  "run_at": "2026-09-25T01:47:01.361539+00:00",
+  "code_revision": "4be07d466f2de9e35a83384199eae80e8b4a2114",
+  "source_sha256": "f03919474181e75c03625f5a4534cbf4b20a0abfac09ade6f2a1b0976c62a822",
+  "input_hashes": {
+    "protocol": "6d66cd800a653f4fcf7bc7d794c5142e8f1c73f49d8429fcb77f971af4cf12d4",
+    "family": "d76ebc26487b75fd8bf476cf48745bdc93dbed850cc415b02905f2b7491481c8",
+    "minute_manifest": "550eb11ba6ffd0bb59ad67f7f3c38bdaaf2c5ae431b00b380ed5eb2456c5cf42",
+    "funding_manifest": "2cdd95616648dee34570deaac0ffced4cc2429addeeec5190dcfd717fe2196a5",
+    "anomaly_report": "cf30044f7b620dca07561e8eb639b38e7dea28fa102b21f1f5e0c2dcc150ec7d",
+    "definitions": "97d6fda80414ab42489e7f1424b21fa3df88f2e5e21b29f44ae2ba9a050fbb95"
+  },
+  "development_oos": {
+    "cells": {
+      "WICK_REJECTION_5M|2R": {
+        "trade_count": 10,
+        "effective_sample_size": 10.0,
+        "mean_net_r_1x": -0.94921491,
+        "mean_net_r_2x": -1.31165572,
+        "mean_net_r_3x": -1.67409662,
+        "median_net_r_2x": -1.53920182,
+        "mean_net_r_2x_lower_95": -1.72466464,
+        "one_sided_p_value": 1.0,
+        "profit_factor_2x": 0.09992672,
+        "max_drawdown_2x_r": 13.1165572,
+        "win_rate_2x_descriptive": 0.1,
+        "longest_drought_hours": 835.1667,
+        "exit_reasons": {
+          "STOP": 8,
+          "TARGET": 1,
+          "TIME": 1
+        },
+        "holm_adjusted_p_value": 1.0,
+        "passes_all_development_gates": false
+      },
+      "WICK_REJECTION_5M|3R": {
+        "trade_count": 10,
+        "effective_sample_size": 8.314177,
+        "mean_net_r_1x": -1.24939493,
+        "mean_net_r_2x": -1.61201582,
+        "mean_net_r_3x": -1.97463684,
+        "median_net_r_2x": -1.55629782,
+        "mean_net_r_2x_lower_95": -1.93010109,
+        "one_sided_p_value": 1.0,
+        "profit_factor_2x": 0.0,
+        "max_drawdown_2x_r": 16.12015816,
+        "win_rate_2x_descriptive": 0.0,
+        "longest_drought_hours": 835.1667,
+        "exit_reasons": {
+          "STOP": 9,
+          "TIME": 1
+        },
+        "holm_adjusted_p_value": 1.0,
+        "passes_all_development_gates": false
+      },
+      "WICK_REJECTION_15M|2R": {
+        "trade_count": 6,
+        "effective_sample_size": 6.0,
+        "mean_net_r_1x": -0.55031671,
+        "mean_net_r_2x": -0.73544207,
+        "mean_net_r_3x": -0.92056749,
+        "median_net_r_2x": -1.3127797,
+        "mean_net_r_2x_lower_95": -1.43515863,
+        "one_sided_p_value": 0.85261474,
+        "profit_factor_2x": 0.28328952,
+        "max_drawdown_2x_r": 4.49930506,
+        "win_rate_2x_descriptive": 0.16666667,
+        "longest_drought_hours": 910.5,
+        "exit_reasons": {
+          "STOP": 4,
+          "TARGET": 1,
+          "TIME": 1
+        },
+        "holm_adjusted_p_value": 1.0,
+        "passes_all_development_gates": false
+      },
+      "WICK_REJECTION_15M|3R": {
+        "trade_count": 6,
+        "effective_sample_size": 5.957078,
+        "mean_net_r_1x": -1.05061675,
+        "mean_net_r_2x": -1.23604223,
+        "mean_net_r_3x": -1.42146785,
+        "median_net_r_2x": -1.3127797,
+        "mean_net_r_2x_lower_95": -1.4845696,
+        "one_sided_p_value": 1.0,
+        "profit_factor_2x": 0.0,
+        "max_drawdown_2x_r": 7.41625339,
+        "win_rate_2x_descriptive": 0.0,
+        "longest_drought_hours": 910.5,
+        "exit_reasons": {
+          "STOP": 5,
+          "TIME": 1
+        },
+        "holm_adjusted_p_value": 1.0,
+        "passes_all_development_gates": false
+      },
+      "CHOCH_5M|2R": {
+        "trade_count": 7,
+        "effective_sample_size": 2.575877,
+        "mean_net_r_1x": -0.30076641,
+        "mean_net_r_2x": -0.4586757,
+        "mean_net_r_3x": -0.61658501,
+        "median_net_r_2x": -1.21753716,
+        "mean_net_r_2x_lower_95": -1.37845569,
+        "one_sided_p_value": 0.74482552,
+        "profit_factor_2x": 0.50818206,
+        "max_drawdown_2x_r": 6.5282895,
+        "win_rate_2x_descriptive": 0.28571429,
+        "longest_drought_hours": 667.6667,
+        "exit_reasons": {
+          "STOP": 5,
+          "TARGET": 2
+        },
+        "holm_adjusted_p_value": 1.0,
+        "passes_all_development_gates": false
+      },
+      "CHOCH_5M|3R": {
+        "trade_count": 7,
+        "effective_sample_size": 2.964781,
+        "mean_net_r_1x": -0.16585404,
+        "mean_net_r_2x": -0.3236824,
+        "mean_net_r_3x": -0.48151075,
+        "median_net_r_2x": -1.21753716,
+        "mean_net_r_2x_lower_95": -1.37845569,
+        "one_sided_p_value": 0.73722628,
+        "profit_factor_2x": 0.65292949,
+        "max_drawdown_2x_r": 6.5282895,
+        "win_rate_2x_descriptive": 0.28571429,
+        "longest_drought_hours": 667.6667,
+        "exit_reasons": {
+          "STOP": 5,
+          "TARGET": 1,
+          "TIME": 1
+        },
+        "holm_adjusted_p_value": 1.0,
+        "passes_all_development_gates": false
+      },
+      "CHOCH_1M_LEGACY|2R": {
+        "trade_count": 16,
+        "effective_sample_size": 9.392767,
+        "mean_net_r_1x": -0.37508855,
+        "mean_net_r_2x": -0.65131748,
+        "mean_net_r_3x": -0.92754643,
+        "median_net_r_2x": -1.18625596,
+        "mean_net_r_2x_lower_95": -1.31743995,
+        "one_sided_p_value": 0.92160784,
+        "profit_factor_2x": 0.35567233,
+        "max_drawdown_2x_r": 13.74262789,
+        "win_rate_2x_descriptive": 0.25,
+        "longest_drought_hours": 551.9667,
+        "exit_reasons": {
+          "STOP": 9,
+          "TARGET": 4,
+          "TIME": 3
+        },
+        "holm_adjusted_p_value": 1.0,
+        "passes_all_development_gates": false
+      },
+      "CHOCH_1M_LEGACY|3R": {
+        "trade_count": 16,
+        "effective_sample_size": 10.848083,
+        "mean_net_r_1x": -0.20117643,
+        "mean_net_r_2x": -0.47737599,
+        "mean_net_r_3x": -0.75357554,
+        "median_net_r_2x": -1.18625596,
+        "mean_net_r_2x_lower_95": -1.25628765,
+        "one_sided_p_value": 0.81241876,
+        "profit_factor_2x": 0.52774712,
+        "max_drawdown_2x_r": 12.74382757,
+        "win_rate_2x_descriptive": 0.25,
+        "longest_drought_hours": 551.9667,
+        "exit_reasons": {
+          "STOP": 9,
+          "TARGET": 2,
+          "TIME": 5
+        },
+        "holm_adjusted_p_value": 1.0,
+        "passes_all_development_gates": false
+      },
+      "CONTROLLED_UNION|2R": {
+        "trade_count": 19,
+        "effective_sample_size": 19.0,
+        "mean_net_r_1x": -0.77495816,
+        "mean_net_r_2x": -1.11884677,
+        "mean_net_r_3x": -1.46273546,
+        "median_net_r_2x": -1.56520332,
+        "mean_net_r_2x_lower_95": -1.47686145,
+        "one_sided_p_value": 1.0,
+        "profit_factor_2x": 0.17051011,
+        "max_drawdown_2x_r": 22.89092328,
+        "win_rate_2x_descriptive": 0.15789474,
+        "longest_drought_hours": 551.7167,
+        "exit_reasons": {
+          "STOP": 14,
+          "TARGET": 3,
+          "TIME": 2
+        },
+        "holm_adjusted_p_value": 1.0,
+        "passes_all_development_gates": false
+      },
+      "CONTROLLED_UNION|3R": {
+        "trade_count": 19,
+        "effective_sample_size": 16.743221,
+        "mean_net_r_1x": -0.89175849,
+        "mean_net_r_2x": -1.23571718,
+        "mean_net_r_3x": -1.57967595,
+        "median_net_r_2x": -1.56520332,
+        "mean_net_r_2x_lower_95": -1.67900047,
+        "one_sided_p_value": 1.0,
+        "profit_factor_2x": 0.13603059,
+        "max_drawdown_2x_r": 25.26827544,
+        "win_rate_2x_descriptive": 0.10526316,
+        "longest_drought_hours": 551.7167,
+        "exit_reasons": {
+          "STOP": 15,
+          "TIME": 4
+        },
+        "holm_adjusted_p_value": 1.0,
+        "passes_all_development_gates": false
+      }
+    },
+    "exclusions": {},
+    "passing_cells": [],
+    "locked_candidate": null
+  },
+  "held_out_accessed": false,
+  "held_out_confirmation": null,
+  "decision": "INCONCLUSIVE",
+  "decision_reason": "NO_DEVELOPMENT_CELL_CLEARED_ALL_FROZEN_GATES",
+  "baseline_changed": false,
+  "forward_shadow_changed": false,
+  "production_authorized": false,
+  "live_order_authorized": false
+}

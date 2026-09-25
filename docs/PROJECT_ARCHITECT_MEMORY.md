@@ -40,12 +40,9 @@ or materially revising strategies.
 
 - Branch: `main`; verify `HEAD == origin/main` at restart rather than trusting a
   stored hash.
-- Repository checkpoint immediately before this memory: `1b768e0`. Last code
-  checkpoint: `5a3ba2d`, EXP-0038 trade-plan
-  semantics v1, full suite `422 passed` with four pre-existing FastAPI
-  deprecation warnings.
-- Subsequent documentation checkpoints added material strategy research, target
-  architecture, and thesis-integrity/abstention governance.
+- The pre-outcome executable EXP-0038 package was sealed and pushed at
+  `4be07d466f2de9e35a83384199eae80e8b4a2114`. Verify the current result commit
+  and `origin/main` at restart rather than trusting a stored hash.
 - EXP-0038 ten-symbol outcome-blind trade-plan feasibility is complete and
   valid: 2,643 base opportunities, 721 Daily-aligned, 142 distinct structurally
   feasible opportunities (83 development, 59 held-out), 131 distinct timestamps,
@@ -64,24 +61,29 @@ or materially revising strategies.
   exactly ten confirmatory cells with deterministic overlap resolution. Current
   RA-04 is frozen too: the chronological split, 1x/2x/3x friction, timestamped
   funding requirement, pessimistic ambiguity, anomaly quarantine, clustered
-  uncertainty, and decision gates are explicit. Current queued work is funding
-  data versioning and implementation of the single preregistered EXP-0038 OOS
-  replay. The funding cohort is now materialized with 10,950 valid hash-pinned
-  rows and the write-once replay is synthetically validated. The exact next
-  action is to commit/push this pre-outcome state, then execute it once. PnL
-  remains unopened at this checkpoint.
+  uncertainty, and decision gates are explicit. The 10,950-row funding cohort
+  and write-once replay were sealed before outcome access. The replay completed
+  with `INCONCLUSIVE`: no development cell passed, counts were 6-19 versus the
+  required 30, all 2x-cost means and lower bounds were negative, and all 2x
+  profit factors were below one. No candidate was locked and held-out outcomes
+  remain unopened. EXP-0038 creates no challenger or runtime authority.
 
 ## Last known shadow evidence — must be revalidated
 
-Snapshot time: `2026-09-25T01:01:12Z`.
+Snapshot time: `2026-09-25T01:49:01Z`.
 
-- Collector/supervisor, return panels, and latest strategy panel were fresh.
+- Collector/supervisor, return panels, and the latest strategy panel were fresh.
 - Latest complete event hour was `2026-09-25T00:00:00Z`, `100/100` symbols,
   with empty latest strategy bad-status counts.
 - Core-60 history: 114 complete hours; cohort-100: 113 complete hours.
 - Recorded gaps: 574, all fully recovered; unresolved: 0.
 - Funnel: 4 `ARMED`, 2 `CONFIRMED` (1 `LIVE`, 1 `RECOVERED`), 1
   `INVALIDATED`; live quote/L1/depth capture was 1/1 for each.
+- Latest strategy panel had 100/100 coverage and no bad status. The checkpoint
+  classified the new supervisor session within its bounded strategy startup
+  grace; the heartbeat's direct latest-panel check was `FRESH`.
+- Supervisor/collector PIDs observed were 14756/26612, current-session restart
+  count was zero, and real-order submission remained false.
 - Verified backup: `quick_check=ok`, `restore_probe=PASS`.
 - A restart-gap incident was fixed by causally bridging each pinned HTF history
   to the recent REST warm-up. The supervised restart recovered 12 hourly bars
@@ -108,8 +110,9 @@ anything. Never launch a duplicate collector.
   BTC/ETH/BNB/SOL/XRP/ADA; held-out DOGE/LINK/AVAX/LTC.
 - EXP-0038 found 2,643 single-sided raid opportunities and 2,509 with an entry
   fact (94.93%). This is cross-symbol saturation, not a win rate or edge.
-- No EXP-0038 outcome, PnL, route winner, target winner, clock selection, sizing,
-  forward activation, or production change has been authorized.
+- The preregistered EXP-0038 development-OOS replay is complete and
+  inconclusive. No route/target winner, clock selection, sizing, forward
+  activation, production change, or held-out outcome access is authorized.
 
 ## Strategy-development map
 

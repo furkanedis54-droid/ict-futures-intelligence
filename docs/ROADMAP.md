@@ -441,6 +441,17 @@ slippage/commission, barrier, anomaly-quarantine, and conditional held-out
 access details. It must be committed and pushed as the pre-outcome checkpoint
 before the real replay is executed.
 
+The pre-outcome package was sealed and pushed at commit `4be07d4`, after which
+the immutable replay was executed exactly once. Its validated terminal decision
+is `INCONCLUSIVE`: zero of ten development-OOS cells passed all gates. Cell
+counts ranged from 6 to 19 versus the frozen minimum of 30, and all cells also
+showed negative 2x-cost mean/lower-bound expectancy and profit factor below one.
+No candidate was locked, held-out outcomes were never opened, and no forward,
+baseline, sizing, production, or live authority changed. EXP-0038 is closed
+without promotion. A revised London/Asia thesis requires a newly registered
+hypothesis and genuinely untouched future evidence; post-outcome threshold or
+route repair is prohibited.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio

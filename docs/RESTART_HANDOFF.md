@@ -4,7 +4,7 @@ Recorded: **2026-09-25 (Europe/Istanbul)**
 
 Branch: **main**
 
-Durable code checkpoint before this handoff update: **b6c75bd**
+Pre-outcome replay seal: **4be07d4**
 
 This file is the first operational reference after a terminal or agent-session
 restart. The detailed authoritative plans remain `ROADMAP.md`,
@@ -209,6 +209,13 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
     and synthetically tested. It records code/input hashes, keeps held-out files
     closed unless one development cell passes every gate, and changes no
     runtime behavior. Real outcomes have not yet been opened.
+37. The complete pre-outcome package was sealed and pushed at `4be07d4`; the
+    write-once replay then ran exactly once and validated. Its decision is
+    `INCONCLUSIVE`: no development cell passed all gates, distinct opportunity
+    counts were 6-19 versus the frozen minimum 30, and all cells had negative
+    2x-cost mean/lower-bound expectancy with profit factor below one. No
+    candidate was locked, held-out outcomes remained unopened, and no baseline,
+    forward-shadow, production, sizing, or live authority changed.
 
 ## Frozen research decision
 
@@ -228,20 +235,23 @@ ablation and chronological out-of-sample evidence.
 
 ## Runtime snapshot at handoff
 
-- Supervisor PID observed: `11844`
-- Collector PID observed: `25092`
-- Latest complete panel: `2026-09-24T06:00:00+00:00`, `100/100` symbols
-- Complete panel history: core-60 `96` hours; cohort-100 `95` hours
+- Supervisor PID observed: `14756`
+- Collector PID observed: `26612`
+- Latest complete panel: `2026-09-25T00:00:00+00:00`, `100/100` symbols
+- Complete panel history: core-60 `114` hours; cohort-100 `113` hours
 - Supervisor heartbeat and verified restore-ready journal backup: **FRESH**
-- Durable audit: zero restart requests and zero coverage disruptions in 24h;
-  all `274` recorded data gaps are fully recovered and unresolved count is zero
-- EXP-0037 strategy panel: **FRESH** with `100/100` symbol coverage across
-  six complete hours (`94 EVALUATED`, `506 PREFILTER_NO_NEW_FVG`, zero errors)
-- Forward funnel: `4 ARMED`, `1 RECOVERED CONFIRMED`, `0` genuine LIVE
-  confirmations; recovered facts do not enter capture-rate gates.
-- Read-only checkpoint generated at `2026-09-24T07:59:13Z`; collector,
-  strategy pipeline, health attestation, and verified restore-ready backup are
-  all fresh. One retained backup-failure event is historical; the latest backup
+- Durable audit: all `574` recorded data gaps are fully recovered and unresolved
+  count is zero. Five 24-hour restart requests belong to the already-fixed
+  static-history/warm-up seam incident; the current session restart count is
+  zero and there were no coverage disruptions.
+- EXP-0037's latest strategy panel is **FRESH**, `100/100`, with no latest bad
+  status. The unified checkpoint still reports the new session inside its
+  bounded startup grace; this is not an active pipeline failure.
+- Forward funnel: `4 ARMED`, `2 CONFIRMED` (`1 LIVE`, `1 RECOVERED`), and
+  `1 INVALIDATED`; the one genuine LIVE confirmation has 100% quote/L1/depth
+  capture, but the 30-confirmation gate remains far from ready.
+- Read-only checkpoint generated at `2026-09-25T01:49:01Z`; collector panels,
+  heartbeat, attestation, and restore-ready backup are fresh. The latest backup
   is verified with `quick_check=ok` and `restore_probe=PASS`.
 
 PIDs are ephemeral evidence, not configuration. After restart, verify the
@@ -251,15 +261,15 @@ process tree and log before acting. Do not start a duplicate collector.
 
 ### Exact saved work queue
 
-- **Completed checkpoint:** EXP-0038 ten-symbol outcome-blind trade-plan
-  feasibility is valid; outcomes, fills, selection, sizing, and runtime remain
-  closed.
-- **Current queued task:** commit and push the funding cohort plus replay source
-  as the pre-outcome checkpoint, then execute the immutable replay exactly once
-  and validate its write-once report.
-- **Following conditional task:** execute the now-preregistered OOS replay only
-  after funding hashes, replay code, and validators match the frozen RA-04
-  contract; do not improvise missing data or alter a gate after outcome access.
+- **Completed checkpoint:** EXP-0038's preregistered replay is valid and
+  `INCONCLUSIVE`; there is no candidate and the held-out cohort remains sealed.
+- **Current queued task:** preserve that terminal result, commit/push the report
+  and continuity documents, then resume the parallel HTF forward operational
+  evidence program and its read-only health checks.
+- **Following research task:** register any revised London/Asia mechanism as a
+  new challenger only after an explicit post-mortem and with untouched future
+  evidence. Do not retune EXP-0038, consume its held-out symbols, or use a risk
+  overlay to rescue its negative development signal.
 - The initial audit inventory now also preserves four explicit concerns:
   irreducible novel-regime/model risk, a break-even live-friction margin,
   outcome-blind design bias, and multi-playbook interaction/state-space risk.
@@ -329,8 +339,8 @@ queued task.
    the operational funnel. Its generated files live under ignored `artifacts/`.
 5. Preserve all SQLite facts. Do not reset, backfill as `LIVE`, or reinterpret
    recovered observations.
-6. Run EXP-0038 ten-symbol blind trade-plan feasibility annotation without
-   reading outcomes or selecting a route, clock, target, label, or symbol.
+6. Preserve EXP-0038 as terminal `INCONCLUSIVE`; do not rerun, overwrite, or
+   open its held-out outcomes.
 7. Continue monitoring and reliability work. Prepare no SR-03 challenger or
    EXP-0036-derived regime veto until the corresponding preregistered evidence
    gates permit descriptive review and a separate ablation is registered.
