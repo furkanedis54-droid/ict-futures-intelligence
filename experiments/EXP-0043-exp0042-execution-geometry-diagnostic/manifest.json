@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0043",
+  "title": "EXP-0042 development execution-geometry diagnostic",
+  "status": "PRE_DIAGNOSTIC_CONTRACT_SEALED",
+  "contract": "experiments/EXP-0043-exp0042-execution-geometry-diagnostic/diagnostic_contract_v1.json",
+  "report": "experiments/EXP-0043-exp0042-execution-geometry-diagnostic/execution_geometry_report_v1.json",
+  "runner": "scripts/run_exp0043_execution_geometry.py",
+  "validator": "scripts/validate_exp0043_execution_geometry.py",
+  "next_gate": "SEAL_COMMIT_PUSH_THEN_RUN_ONCE",
+  "baseline_change_authorized": false,
+  "forward_shadow_change_authorized": false,
+  "production_authorized": false,
+  "live_order_authorized": false
+}

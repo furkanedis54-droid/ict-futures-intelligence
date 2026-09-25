@@ -63,7 +63,7 @@
       "sample_relationship": "EXP-0040 tested one preregistered breakout-retest mechanism over its frozen development population",
       "experiments": [
         {"experiment_id": "EXP-0040", "candidate_configurations": 1, "descriptive_questions": 0, "evidence_state": "OBSERVED"},
-        {"experiment_id": "EXP-0042", "candidate_configurations": 1, "descriptive_questions": 0, "evidence_state": "PREREGISTERED_OUTCOME_BLIND"}
+        {"experiment_id": "EXP-0042", "candidate_configurations": 1, "descriptive_questions": 0, "evidence_state": "OBSERVED"}
       ]
     }
   ],
@@ -90,6 +90,7 @@
     {"experiment_id": "EXP-0035", "role": "SELECTION_RISK_AUDIT"},
     {"experiment_id": "EXP-0037", "role": "OPERATIONAL_LIVENESS_GATE"},
     {"experiment_id": "EXP-0039", "role": "POST_OUTCOME_DIAGNOSTIC_AUDIT"},
-    {"experiment_id": "EXP-0041", "role": "POST_OUTCOME_DIAGNOSTIC_AUDIT"}
+    {"experiment_id": "EXP-0041", "role": "POST_OUTCOME_DIAGNOSTIC_AUDIT"},
+    {"experiment_id": "EXP-0043", "role": "POST_OUTCOME_DIAGNOSTIC_AUDIT"}
   ]
 }

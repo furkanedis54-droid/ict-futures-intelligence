@@ -365,12 +365,14 @@ process tree and log before acting. Do not start a duplicate collector.
   two executions across two symbols (effective N 2.0), both stops. Held-out
   price and funding remained mechanically closed. No baseline or runtime
   authority changed; never rerun or overwrite this result.
-- **Current queued gate:** perform a bounded development-only execution-
-  geometry diagnostic explaining the 41/43 RR-veto attrition. Separate next-H1
-  entry delay, structural stop distance, causal destination distance, slippage,
-  and data/gap exclusions. This is diagnosis, not threshold tuning or rescue;
-  do not inspect held-out outcomes, widen stops, move targets, or nominate a
-  challenger until a new outcome-blind identity is separately preregistered.
+- **Current queued gate:** EXP-0043's development-only execution-geometry
+  diagnostic is implemented and pre-access sealed. It reconciles 43 plans, 41
+  RR vetoes, and two passes and measures raw/post-slippage RR, structural stop
+  distance, destination room, and confirmation-close/next-H1-open gap. Funding,
+  exits, PnL, MFE/MAE, and held-out files are prohibited. All 505 tests pass.
+  Commit/push this seal, verify clean Git and absent report, then execute the
+  write-once diagnostic exactly once and validate its immutable result. This is
+  diagnosis, not threshold tuning, stop/target rescue, or subgroup selection.
 - **Parallel task:** keep the HTF forward operational/edge program collecting
   and continue read-only health checks. Do not consume EXP-0038 held-out symbols
   or use a risk overlay to rescue its negative development signal.

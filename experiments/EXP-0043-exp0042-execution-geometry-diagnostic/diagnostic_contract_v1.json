@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0043",
+  "registered_at": "2026-09-25T07:25:00Z",
+  "status": "FROZEN_BEFORE_DETAILED_GEOMETRY_ACCESS",
+  "question": "Why did 41 of 43 EXP-0042 development plans fail the frozen 1.5 live-RR execution gate?",
+  "source_pins": {
+    "diagnostic_runner": {
+      "path": "scripts/run_exp0043_execution_geometry.py",
+      "sha256": "51f1441c0b8e04b4dac355640eb62d4d1a69a62ef3f7cfafc5e8eedc61a50586"
+    },
+    "diagnostic_validator": {
+      "path": "scripts/validate_exp0043_execution_geometry.py",
+      "sha256": "80e21d5225669e1ccf020238c2bb7f338a28fb9e2a553ca29937a267d5689c50"
+    },
+    "diagnostic_tests": {
+      "path": "tests/unit/test_exp0043_execution_geometry.py",
+      "sha256": "2fae96e79565dbcf1d7d0243b243a09b163a358ee98b661129fadb2e8c824d85"
+    },
+    "exp0042_immutable_result": {
+      "path": "experiments/EXP-0042-d1-fvg-rebalance-charter/oos_replay_report_v1.json",
+      "sha256": "a56e0ea1cef48d986832b3b13b5e8fc35bfb5be10397e42f96b1dcb32bebbd4c"
+    },
+    "exp0042_protocol": {
+      "path": "experiments/EXP-0042-d1-fvg-rebalance-charter/oos_protocol_v1.json",
+      "sha256": "47900a141bb6b19997f1477cd56407ea1198dc96e299029500e9e1324c48c498"
+    },
+    "price_manifest": {
+      "path": "experiments/EXP-0022C-capacity-gated-forward-100/manifest.json",
+      "sha256": "e783fd49c6905cd057905326e601081c37ae1b4387ac98bfe77ae7658454b061"
+    },
+    "exp0042_planner": {
+      "path": "scripts/run_exp0042_oos_replay.py",
+      "sha256": "865c2261e01b544a0f404fecb81d211d8ed20222211e8dae381bd74c18c2910c"
+    },
+    "shared_execution_contract": {
+      "path": "scripts/run_exp0040_oos_replay.py",
+      "sha256": "a8fa01a5b0868218ec64c83b7f8f92226c0e14054a41e8521e1c6fa5ba02eab8"
+    },
+    "research_trial_ledger": {
+      "path": "experiments/EXP-0035-research-trial-ledger/trial_ledger.json",
+      "sha256": "93c728247df447522a45398ea830946e3627a5aa5742099f088748b64761ef91"
+    }
+  },
+  "population": {
+    "partition": "EXP0042_FROZEN_DEVELOPMENT_80_SYMBOLS_ONLY",
+    "window": "EXP0042_FROZEN_DEVELOPMENT_OOS_WINDOW",
+    "expected_development_plans": 43,
+    "held_out_price_or_funding_access": false
+  },
+  "data_access": {
+    "development_h1_ohlc": true,
+    "derived_4h_confirmation_close": true,
+    "frozen_plan_entry_stop_destination": true,
+    "exit_paths": false,
+    "funding": false,
+    "pnl": false,
+    "mfe": false,
+    "mae": false
+  },
+  "registered_decomposition": {
+    "raw_rr": "Destination room divided by structural stop distance at the frozen next-H1 open before slippage.",
+    "live_rr": "The identical ratio after frozen one-times adverse entry slippage.",
+    "structural_risk_bps": "Entry-to-frozen structural invalidation distance normalized by entry.",
+    "destination_room_bps": "Entry-to-frozen causal Daily destination distance normalized by entry.",
+    "entry_gap_bps": "Directional confirmation-close to next-H1-open gap; positive is adverse.",
+    "exclusive_classes": [
+      "RAW_GEOMETRY_BELOW_1_5",
+      "SLIPPAGE_CROSSED_1_5",
+      "EXECUTION_RR_PASS",
+      "MISSED_NOT_EXECUTED"
+    ]
+  },
+  "required_reconciliation": {
+    "development_plans": 43,
+    "execution_rr_vetoes": 41,
+    "execution_passes": 2
+  },
+  "interpretation_limits": [
+    "Distributions diagnose frozen geometry; they do not nominate a new threshold.",
+    "No subgroup, symbol, side, or percentile may be promoted from this report.",
+    "No stop may be widened and no target may be moved to rescue EXP-0042.",
+    "The two executed outcomes are not reread or used in this diagnostic.",
+    "Held-out price and funding files remain unopened.",
+    "A future challenger requires a new outcome-blind identity and preregistration."
+  ],
+  "immutability": {
+    "report_write_once": true,
+    "clean_committed_worktree_required": true,
+    "explicit_cli_acknowledgement": "--execute-bounded-diagnostic"
+  },
+  "authority": {
+    "threshold_change": false,
+    "stop_or_target_change": false,
+    "subgroup_selection": false,
+    "held_out_access": false,
+    "baseline_change": false,
+    "forward_shadow_change": false,
+    "production": false,
+    "live_orders": false
+  }
+}

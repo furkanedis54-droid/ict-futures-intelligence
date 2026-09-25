@@ -161,6 +161,14 @@ or materially revising strategies.
   promote, or reinterpret this as an adequate-sample rejection. Next is a
   bounded development-only execution-geometry diagnostic, with no held-out,
   runtime, baseline, production, or live-order authority.
+- EXP-0043 now freezes that exact diagnostic before detailed access. It may
+  read only the 80-symbol development H1 data and frozen entry/stop/destination
+  geometry, and must reconcile 43 plans, 41 RR vetoes, and two passes. It may
+  not read funding, exits, PnL, MFE/MAE, or held-out files and cannot nominate
+  a threshold, subgroup, wider stop, moved target, or challenger. Its sealed
+  sources and research ledger validate; the full suite is 505 passing tests.
+  Commit/push the pre-diagnostic seal, confirm a clean tree and absent report,
+  then run the write-once diagnostic exactly once.
 
 ## Continuous architectural oversight mandate
 
@@ -207,9 +215,9 @@ anything. Never launch a duplicate collector.
   filters.
 - EXP-0027 keeps trend continuation and HTF liquidity reversal separate.
 - EXP-0035 tracks all research/search exposure; PBO remains deferred until a
-  comparable return matrix exists. Its corrected inventory classifies all 45
-  manifests and counts 57 observed plus one preregistered outcome-blind
-  candidate configuration; negative trials remain counted.
+  comparable return matrix exists. Its corrected inventory classifies all 46
+  manifests and counts 58 observed candidate configurations; negative and
+  inconclusive trials remain counted. EXP-0043 is a non-selection diagnostic.
 - EXP-0038 is a separate Yusuf Trades-inspired intraday ICT playbook, not a
   feature added to the HTF baseline.
 - The frozen ten-symbol 1m cohort has 5,256,000 validated bars: development

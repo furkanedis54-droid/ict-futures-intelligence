@@ -85,6 +85,6 @@ def test_actual_ledger_classifies_every_manifest_and_counts_closed_trials() -> N
     report = evaluate(manifest_ids, ledger)
 
     assert report["status"] == "SELECTION_RISK_ACCOUNTING_READY_PBO_DEFERRED"
-    assert report["manifest_count"] == report["classified_count"] == 45
-    assert report["totals"]["observed_candidate_configurations"] == 57
-    assert report["totals"]["planned_outcome_blind_candidate_configurations"] == 1
+    assert report["manifest_count"] == report["classified_count"] == 46
+    assert report["totals"]["observed_candidate_configurations"] == 58
+    assert report["totals"]["planned_outcome_blind_candidate_configurations"] == 0

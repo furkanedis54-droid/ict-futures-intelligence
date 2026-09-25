@@ -576,6 +576,17 @@ mechanically closed. No baseline, shadow, production, or live-order authority
 changed. Next is a bounded development-only execution-geometry diagnostic;
 threshold tuning, stop/target rescue, replay, and held-out access are forbidden.
 
+EXP-0043 freezes that bounded diagnostic before detailed geometry access. It
+reconciles exactly 43 EXP-0042 development plans into the already immutable 41
+RR vetoes and two execution passes, then decomposes only causal entry geometry:
+raw and post-slippage RR, structural risk distance, destination room, and the
+directional confirmation-close/next-H1-open gap. It cannot read exits, funding,
+PnL, MFE, MAE, or any held-out price/funding file. Its four exclusive classes
+are diagnostic labels, not alternative strategies. The contract, runner,
+validator, tests, source data, parent protocol/result, and trial ledger are
+hash-pinned; all 505 tests pass. Next is commit/push followed by one write-once
+development-only diagnostic run.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio
