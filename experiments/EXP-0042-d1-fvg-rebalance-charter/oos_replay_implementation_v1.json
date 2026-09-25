@@ -10,11 +10,11 @@
   "source_pins": {
     "runner": {
       "path": "scripts/run_exp0042_oos_replay.py",
-      "sha256": "1d6fbdf9416753bde41b913266e84c203bcf74b25a6ec7eec169226554515a58"
+      "sha256": "865c2261e01b544a0f404fecb81d211d8ed20222211e8dae381bd74c18c2910c"
     },
     "validator": {
       "path": "scripts/validate_exp0042_oos_replay.py",
-      "sha256": "857222ca34392718195a1cdf473e2a1da97ef247d7a4793ea8aefa11b341d17e"
+      "sha256": "a2e3a03587336d2188ecb3d71f9367277a3aae88160756fd397325749d229207"
     },
     "synthetic_behavior_tests": {
       "path": "tests/unit/test_exp0042_oos_replay.py",
@@ -22,7 +22,7 @@
     },
     "seal_contract_test": {
       "path": "tests/unit/test_exp0042_oos_replay_contract.py",
-      "sha256": "b156d64a9d70d2db646fb0c01121e09973cf0bce2bb4ab4933802791c7f5869c"
+      "sha256": "5d6d5b306763132923f56ed8f6a4e450dedce4054040e33f76a2cf73344d27cc"
     },
     "immutable_result_validator": {
       "path": "scripts/validate_exp0042_oos_replay_result.py",
@@ -38,7 +38,7 @@
     },
     "plan_parity_report": {
       "path": "experiments/EXP-0042-d1-fvg-rebalance-charter/replay_plan_parity_v1.json",
-      "sha256": "97be45ecd2bd322accd70488a2762ad79bbef36d152230119dd213a46de90db5"
+      "sha256": "b93243e646d106e1eb24337eb1ad6968d671a34dbce85c98f7a8a8e164c01a57"
     },
     "shared_execution_primitives": {
       "path": "scripts/run_exp0040_oos_replay.py",

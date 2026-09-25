@@ -148,9 +148,14 @@ or materially revising strategies.
   while EXP-0042 owns its Daily-FVG and two-control planners. Synthetic tests
   cover all frozen execution, cost, funding, uncertainty, control, decision,
   and held-out-lock behavior; the immutable-result validator was sealed before
-  outcomes. The write-once result path is absent. Next requires explicit user
-  review before the single real replay. Whatever the result, it cannot
-  automatically change the baseline or start forward/live execution.
+  outcomes. Before outcome access, the no-FVG control touch lookup was changed
+  from repeated nested scans to an indexed causal lookup; plan identity stayed
+  exactly 393/393 and the full suite stayed at 502 passing tests. The seal also
+  supports post-replay validation without weakening the runner's pre-outcome
+  absence check. The user authorized the single real replay on 2026-09-25.
+  Commit and push this final pre-outcome seal, recheck Git/shadow/report state,
+  then execute it once. Whatever the result, it cannot automatically change
+  the baseline or start forward/live execution.
 
 ## Continuous architectural oversight mandate
 

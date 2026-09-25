@@ -355,10 +355,14 @@ process tree and log before acting. Do not start a duplicate collector.
   immutable-result validator, controls, and synthetic behavior tests are
   hash-sealed. The runner reproduces all 393 blind plans exactly across every
   symbol. The real write-once report does not exist and no outcome was opened.
-- **Current queued gate:** stop for explicit user review before the single
-  `--execute-frozen-replay` run. Before execution, revalidate the seal, confirm
-  clean `HEAD == origin/main`, confirm the report path is absent, and perform a
-  read-only shadow health check. The replay may open development outcomes once;
+  A final pre-outcome optimization replaced repeated no-FVG touch scans with a
+  causal indexed lookup; plan parity remains exactly 393/393 and all 502 tests
+  pass. Post-replay seal/result validation was defined before outcome access.
+- **Current queued gate:** the user explicitly authorized the single
+  `--execute-frozen-replay` run on 2026-09-25. Commit and push the final
+  pre-outcome seal, then revalidate it, confirm clean `HEAD == origin/main`,
+  confirm the report path is absent, and perform a read-only shadow health
+  check. Execute exactly once. The replay may open development outcomes once;
   held-out files remain mechanically locked unless every development gate
   passes. Results cannot automatically modify the baseline or runtime.
 - **Parallel task:** keep the HTF forward operational/edge program collecting

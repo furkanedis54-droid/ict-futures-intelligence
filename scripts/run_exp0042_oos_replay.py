@@ -8,6 +8,7 @@ implementation manifest is committed and pushed.  The report is write-once.
 from __future__ import annotations
 
 from collections import Counter
+from bisect import bisect_left, bisect_right
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 import argparse
@@ -232,21 +233,32 @@ def match_no_fvg_controls(
     return matches
 
 
-def _active_fvg_touch_in_prior_day(gaps, daily_breaks, direction, bar, four_hour) -> bool:
-    start = bar.event_time - timedelta(hours=24)
+def _fvg_touch_times(gaps, daily_breaks, four_hour):
+    """Index causal gap touches once; avoid a gap×bar scan per candidate bar."""
+    indexed = {MarketTrend.BULLISH: [], MarketTrend.BEARISH: []}
     for gap in gaps:
         owner = owning_daily_break(gap, daily_breaks)
-        if owner is None or owner.direction is not direction or gap.created_at > bar.event_time:
+        if owner is None:
             continue
-        for prior in four_hour:
-            if start <= prior.event_time <= bar.event_time and _touch_from_bar(gap, prior) is not None:
-                return True
-    return False
+        indexed[owner.direction].extend(
+            prior.event_time
+            for prior in four_hour
+            if prior.event_time >= gap.created_at
+            and _touch_from_bar(gap, prior) is not None
+        )
+    return {direction: sorted(set(values)) for direction, values in indexed.items()}
+
+
+def _has_touch_in_prior_day(indexed, direction, event_time) -> bool:
+    values = indexed[direction]
+    start = event_time - timedelta(hours=24)
+    return bisect_left(values, start) < bisect_right(values, event_time)
 
 
 def build_no_fvg_pool(hourly) -> list[ReplayPlan]:
     daily, four_hour, daily_swings, daily_breaks, h4_swings, gaps = _market(hourly)
     as_of = hourly[-1].available_at
+    touch_times = _fvg_touch_times(gaps, daily_breaks, four_hour)
     pool = []
     for bar in four_hour:
         owners = [item for item in daily_breaks if item.confirmed_at <= bar.event_time]
@@ -269,8 +281,8 @@ def build_no_fvg_pool(hourly) -> list[ReplayPlan]:
             if direction is MarketTrend.BULLISH
             else bar.close < bar.open and bar.close < level
         )
-        if not displaced or _active_fvg_touch_in_prior_day(
-            gaps, daily_breaks, direction, bar, four_hour
+        if not displaced or _has_touch_in_prior_day(
+            touch_times, direction, bar.event_time
         ):
             continue
         next_bars = [
