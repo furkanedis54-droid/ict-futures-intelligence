@@ -463,6 +463,17 @@ least-negative observation was `CHOCH_5M|3R` at -0.1659 R under 1x costs and
 strategy task returns to MI-01 mechanism identity: define a materially different
 ICT thesis before registering any new outcome-bearing experiment.
 
+EXP-0040 completes that MI-01 charter without opening data outcomes. It
+nominates `HTF_BREAKOUT_RETEST_CONTINUATION`: Daily-aligned 4H acceptance beyond
+confirmed external liquidity, followed by the first causal 1H imbalance retest
+and the existing closed-H1-rejection entry control. This is mutually exclusive
+with the incumbent's close-back-through sweep/reclaim identity and independent
+of London/Asia session ranges. A known external-liquidity destination and
+material net target room are mandatory identity facts, protecting against
+friction-dominated "sinek isirigi" trades. The next gate is causal semantics
+and outcome-blind feasibility; no engine or runtime implementation is
+authorized.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio

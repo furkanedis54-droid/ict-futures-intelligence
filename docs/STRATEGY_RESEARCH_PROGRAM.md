@@ -149,6 +149,17 @@ event annotation, entry-route ablation, chronological OOS replay, isolated
 forward shadow, and only then risk-overlay ablation. See
 [`TRADER_INTRADAY_PLAYBOOK_RESEARCH.md`](TRADER_INTRADAY_PLAYBOOK_RESEARCH.md).
 
+### SR-08 — HTF breakout-retest continuation — outcome-blind charter
+
+EXP-0040 nominates a materially distinct continuation question after EXP-0038
+closed without a challenger. The candidate requires Daily-aligned 4H acceptance
+beyond confirmed external liquidity and the first causal 1H imbalance retest;
+the incumbent requires sweep/reclaim. It reuses closed H1 rejection as the
+initial route control so identity and trigger are not changed together. Exact
+stop precedence, location ownership, acceptance expiry, destination hierarchy,
+and untouched partitions must be frozen before blind annotation. No outcome,
+implementation, shadow activation, or promotion is authorized.
+
 ## Promotion gate
 
 A candidate can be proposed—not automatically promoted—only when all of the

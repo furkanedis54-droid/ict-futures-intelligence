@@ -73,6 +73,13 @@ or materially revising strategies.
   not improve the best standalone route. No revision was nominated. The next
   strategy task is an outcome-blind MI-01 mechanism-identity charter, not
   threshold repair of the failed London/Asia family.
+- EXP-0040 freezes that MI-01 charter. The nominated research identity is
+  `HTF_BREAKOUT_RETEST_CONTINUATION`: Daily-aligned 4H acceptance beyond
+  confirmed external liquidity, then the first causal 1H imbalance retest with
+  the existing H1-rejection control. It is not implemented. The exact next task
+  is causal semantics v1 and outcome-blind data feasibility, with stop,
+  location-ownership, expiry, destination, and untouched-partition blockers
+  resolved before any outcome access.
 
 ## Last known shadow evidence — must be revalidated
 
@@ -123,6 +130,8 @@ anything. Never launch a duplicate collector.
 - EXP-0039 attributes the aggregate failure to weak base-cost behavior plus
   stop dominance, with insufficient N adding uncertainty. It authorizes no
   subgroup rescue, new filter, replay, or promotion.
+- EXP-0040 is a question/identity charter only; it creates no third runtime
+  playbook, no outcome claim, and no production authority.
 
 ## Strategy-development map
 

@@ -10,6 +10,13 @@ sweep/reclaim plus displaced MSS. Missing Daily structure stays
 `UNCLASSIFIED`. These labels require separate lifecycle and performance
 reporting; neither is a production gate or an edge claim.
 
+EXP-0040 nominates `HTF_BREAKOUT_RETEST_CONTINUATION` for outcome-blind semantic
+research only. Unlike the incumbent sweep/reclaim family, its identity event is
+a Daily-aligned 4H displacement close beyond confirmed external liquidity,
+followed by the first causal 1H imbalance retest. Acceptance beyond the level
+and reclaim back through it are mutually exclusive; a collision fails closed.
+The identity is not yet a domain enum or strategy implementation.
+
 ## Playbook contract
 
 Each versioned playbook defines its hypothesis; eligible regimes/timeframes/HTF context; minimal must-have identity conditions; supportive and contradictory evidence by family; state transitions; trigger/entry; structural invalidation/targets; expiration and decay; POI freshness/consumption; veto handoffs; explanations/reason codes; and baseline/OOS acceptance criteria.

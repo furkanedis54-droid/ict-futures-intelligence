@@ -237,6 +237,12 @@ research priority is MI-01: write an outcome-blind charter for a materially
 different ICT mechanism and its falsification rule. MI-03/MI-04 only resume
 after a new base signal demonstrates credible net evidence.
 
+EXP-0040 now freezes that charter as `HTF_BREAKOUT_RETEST_CONTINUATION`.
+The immediate next dependency is causal semantics and blind feasibility—not an
+outcome replay. Acceptance beyond external liquidity must remain distinct from
+the incumbent reclaim event, and stop/destination rules must be deterministic
+before any annotation.
+
 The highest-value additions are ordered as follows:
 
 1. `MI-09` falsification controls and `MI-10` stability topology, because they

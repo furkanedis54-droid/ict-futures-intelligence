@@ -228,6 +228,12 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
     health now follows the supervisor's latest complete 100-symbol panel and
     latest bad-status set. Tests cover both historical-error/current-healthy
     and current-error attention cases.
+40. EXP-0040 freezes the MI-01 outcome-blind mechanism charter. It nominates
+    `HTF_BREAKOUT_RETEST_CONTINUATION`, separated from the incumbent by a 4H
+    close beyond external liquidity rather than sweep/reclaim back through it.
+    The first route control remains closed H1 rejection, target identity
+    requires a known external destination with material net room, and all
+    implementation/runtime authority remains closed.
 
 ## Frozen research decision
 
@@ -277,10 +283,12 @@ process tree and log before acting. Do not start a duplicate collector.
   `INCONCLUSIVE`; there is no candidate and the held-out cohort remains sealed.
 - **Completed checkpoint:** EXP-0039's aggregate post-mortem is valid, did not
   reopen EXP-0038, and nominated no rescue or challenger.
-- **Current queued research task:** create an outcome-blind MI-01
-  mechanism-identity charter for the next materially distinct ICT challenger.
-  It must state the new causal question and falsification rule before data or
-  outcomes are inspected; threshold repair of EXP-0038 is out of scope.
+- **Completed checkpoint:** EXP-0040's outcome-blind MI-01 charter is frozen and
+  validates as distinct from the incumbent and failed intraday family.
+- **Current queued research task:** freeze EXP-0040 causal semantics v1 and run
+  outcome-blind data feasibility only. Resolve stop precedence, first-imbalance
+  ownership, acceptance expiry, destination hierarchy, target-room control, and
+  untouched partitions before any outcome-bearing implementation.
 - **Parallel task:** keep the HTF forward operational/edge program collecting
   and continue read-only health checks. Do not consume EXP-0038 held-out symbols
   or use a risk overlay to rescue its negative development signal.
@@ -366,5 +374,5 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **449 passed** and four existing FastAPI
+The last full suite completed with **452 passed** and four existing FastAPI
 deprecation warnings. No test failure was open at handoff.

@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0040",
+  "theme": "MI-01_PLAYBOOK_IDENTITY_AND_OPPORTUNITY_SELECTIVITY",
+  "status": "FROZEN_BEFORE_DATA_INSPECTION",
+  "research_identity": "HTF_BREAKOUT_RETEST_CONTINUATION",
+  "market_question": "After causally confirmed Daily structure, does 4H acceptance beyond same-direction external liquidity followed by the first controlled 1H imbalance retest define a distinct continuation opportunity with an executable structural destination?",
+  "information_family": "STRUCTURE_LIQUIDITY_ACCEPTANCE_AND_RETEST",
+  "non_redundancy": "The incumbent requires a 4H sweep and close back through the swept level. This charter requires a 4H close beyond confirmed external liquidity and later acceptance/retest; reclaim and acceptance are mutually exclusive at the identity event.",
+  "source_pins": {
+    "active_shadow_config": {
+      "path": "configs/execution/exp0022c_delivery_shadow_100_v1.json",
+      "sha256": "cc564b3c83bbfe590c9424ac4f4294c63348df3beeb2b15a94a297c51776c279"
+    },
+    "existing_playbook_separation": {
+      "path": "experiments/EXP-0027-playbook-separation/manifest.json",
+      "sha256": "fe7ef830a54f6613c0ec6f064de4c09141f430e8bccdda70687362b71e0ee2e9"
+    },
+    "failed_intraday_postmortem": {
+      "path": "experiments/EXP-0039-exp0038-development-postmortem/report.json",
+      "sha256": "9d7af5db71259de222f83acc369460d4f250a9b9f36d109a3681f9e530e5e6fa"
+    }
+  },
+  "causal_thesis": [
+    "A directional Daily structure break is confirmed and available before the 4H identity event.",
+    "A previously confirmed 4H external swing-liquidity level exists in the same direction as Daily structure.",
+    "A closed 4H displacement candle closes beyond that level instead of reclaiming back through it.",
+    "The broken level remains accepted until a first causal 1H return reaches an imbalance created by the breakout leg.",
+    "The frozen initial confirmation control is a later closed H1 rejection in the Daily direction; alternative entry routes are not part of this charter.",
+    "Structural invalidation belongs beyond the breakout origin or the deterministic retest thesis boundary; exact precedence must be frozen before annotation.",
+    "A next confirmed external-liquidity destination must already be known at entry creation and provide material net reward after costs."
+  ],
+  "identity_event": {
+    "timeframe": "4h",
+    "availability": "CLOSED_BAR_ONLY",
+    "direction": "MATCH_LATEST_CONFIRMED_DAILY_STRUCTURE",
+    "liquidity_level": "PRIOR_CONFIRMED_4H_EXTERNAL_SWING",
+    "acceptance_rule": "CLOSE_BEYOND_LEVEL",
+    "reclaim_rule": "FORBIDDEN_AT_IDENTITY_EVENT",
+    "displacement_measurement": "REUSE_EXISTING_CAUSAL_BODY_AND_BREAK_EXTENSION_MEASUREMENTS_WITHOUT_RETUNING"
+  },
+  "initial_entry_control": {
+    "timeframe": "1h",
+    "location": "FIRST_UNMITIGATED_IMBALANCE_CREATED_BY_THE_BREAKOUT_LEG",
+    "confirmation": "CLOSED_H1_REJECTION_IN_DAILY_DIRECTION",
+    "entry_reference": "DETERMINISTIC_CAUSAL_REFERENCE_NOT_A_FILL_CLAIM",
+    "chasing": "FORBIDDEN_AFTER_FIRST_VALID_ENTRY_WINDOW",
+    "alternative_routes_authorized": false
+  },
+  "separation_matrix": {
+    "INCUMBENT_TREND_CONTINUATION": "Requires a 4H liquidity sweep/reclaim plus displaced MSS aligned with Daily structure; EXP-0040 instead requires acceptance beyond the external level.",
+    "HTF_LIQUIDITY_REVERSAL": "Opposes the latest Daily structure direction; EXP-0040 must align with it.",
+    "EXP0038_LONDON_ASIA_REVERSAL": "Depends on session ranges and Asia raids; EXP-0040 has no session identity and operates on Daily/4H/1H structure.",
+    "DUPLICATE_COLLISION": "If one event is labeled both reclaim and acceptance, semantics are invalid and the candidate is DATA_UNAVAILABLE rather than assigned by outcome."
+  },
+  "minimum_identity_gates": [
+    "DAILY_DIRECTION_AVAILABLE",
+    "CONFIRMED_EXTERNAL_LEVEL_AVAILABLE",
+    "FOUR_HOUR_CLOSE_ACCEPTS_BEYOND_LEVEL",
+    "FOUR_HOUR_DISPLACEMENT_PRESENT",
+    "FIRST_RETEST_LOCATION_CAUSALLY_AVAILABLE",
+    "STRUCTURAL_INVALIDATION_VALID",
+    "KNOWN_EXTERNAL_DESTINATION_AVAILABLE",
+    "POSITIVE_NET_TARGET_ROOM"
+  ],
+  "supportive_only_families": [
+    "PREMIUM_DISCOUNT_LOCATION",
+    "RELATIVE_VOLUME",
+    "SESSION",
+    "VOLATILITY_REGIME",
+    "FUNDING_AND_OPEN_INTEREST",
+    "RELATIVE_STRENGTH",
+    "ORDER_BOOK_DEPTH"
+  ],
+  "falsification_rules": [
+    "Blind annotation cannot produce a causal and mutually exclusive acceptance event without using future bars.",
+    "Most annotated events collide with the incumbent sweep/reclaim identity or cannot be assigned deterministically.",
+    "A known structural invalidation and external destination cannot be frozen at entry creation.",
+    "The distinct opportunity population is too sparse for a primary engine or so saturated that the identity is non-selective.",
+    "After a separately preregistered replay, net expectancy does not survive 2x costs, clustered uncertainty, concentration, and chronological OOS.",
+    "Any apparent benefit exists only after adding a post-outcome filter or changing the entry/target definition."
+  ],
+  "reason_codes": [
+    "DAILY_STRUCTURE_UNAVAILABLE",
+    "EXTERNAL_LIQUIDITY_LEVEL_UNAVAILABLE",
+    "FOUR_HOUR_BREAK_NOT_CLOSED",
+    "BREAKOUT_DISPLACEMENT_ABSENT",
+    "RECLAIM_ACCEPTANCE_COLLISION",
+    "FIRST_RETEST_LOCATION_UNAVAILABLE",
+    "H1_REJECTION_NOT_CONFIRMED",
+    "STRUCTURAL_INVALIDATION_INVALID",
+    "EXTERNAL_DESTINATION_UNAVAILABLE",
+    "INSUFFICIENT_NET_TARGET_ROOM",
+    "ENTRY_ALREADY_MISSED",
+    "THESIS_EXPIRED",
+    "DATA_UNAVAILABLE"
+  ],
+  "unresolved_before_blind_annotation": [
+    "Deterministic breakout-origin versus retest-boundary stop precedence.",
+    "Exact first-unmitigated 1H imbalance ownership when multiple gaps form in one 4H leg.",
+    "Acceptance persistence and expiry when price closes back through the broken level before retest.",
+    "Exact destination hierarchy when multiple confirmed external pools are available.",
+    "Minimum net target-room control inherited or newly preregistered without outcome access.",
+    "Historical data window and untouched symbol/time partitions for any later outcome replay."
+  ],
+  "ordered_gates": [
+    "CAUSAL_SEMANTICS_V1",
+    "PREFIX_INVARIANCE_TESTS",
+    "OUTCOME_BLIND_MULTI_SYMBOL_FEASIBILITY",
+    "FREQUENCY_AND_COLLISION_AUDIT",
+    "PREREGISTERED_COST_AWARE_OOS_PROTOCOL",
+    "ONE_OUTCOME_REPLAY",
+    "ISOLATED_FORWARD_SHADOW_ONLY_IF_ACCEPTED",
+    "USER_REVIEW_BEFORE_ANY_BASELINE_CHANGE"
+  ],
+  "claim_boundaries": [
+    "This charter nominates a question, not a profitable strategy.",
+    "No outcome, win rate, probability, or edge is available.",
+    "No playbook enum, strategy engine, forward collector, risk, portfolio, execution, notification, or order behavior changes.",
+    "Frequency cannot be created by loosening acceptance, displacement, invalidation, or target-room identity gates.",
+    "A later failure is retained and cannot be repaired on the same evaluation sample."
+  ],
+  "outcomes_accessed": false,
+  "implementation_authorized": false,
+  "promotion_authorized": false,
+  "runtime_change_authorized": false,
+  "live_order_authorized": false
+}

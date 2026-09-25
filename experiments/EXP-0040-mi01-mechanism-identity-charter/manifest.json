@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0040",
+  "title": "MI-01 outcome-blind mechanism identity charter",
+  "status": "FROZEN_OUTCOME_BLIND_CHARTER",
+  "registered_at": "2026-09-25T02:10:00Z",
+  "authority": "OFFLINE_SEMANTIC_RESEARCH_ONLY",
+  "parent_experiments": ["EXP-0027", "EXP-0038", "EXP-0039"],
+  "contract": "experiments/EXP-0040-mi01-mechanism-identity-charter/mechanism_identity_v1.json",
+  "report": "experiments/EXP-0040-mi01-mechanism-identity-charter/report.md",
+  "validator": "scripts/validate_exp0040_mechanism_identity.py",
+  "nominated_identity": "HTF_BREAKOUT_RETEST_CONTINUATION",
+  "next_gate": "OUTCOME_BLIND_CAUSAL_SEMANTICS_AND_DATA_FEASIBILITY",
+  "outcomes_accessed": false,
+  "implementation_authorized": false,
+  "baseline_change_authorized": false,
+  "forward_shadow_change_authorized": false,
+  "production_authorized": false,
+  "live_order_authorized": false
+}
