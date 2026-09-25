@@ -157,7 +157,7 @@ def _lifecycle(signal, hourly, four_hour, level, validity_hours):
     return ("TOUCHED_WITHOUT_REJECTION" if touched else "EXPIRED_UNTOUCHED"), expiry_at
 
 
-def annotate_symbol(hourly, semantics):
+def annotate_symbol(hourly, semantics, *, include_trade_geometry=False):
     aggregator = TimeframeAggregator()
     daily = aggregator.aggregate_candles(hourly, "1d")
     four_hour = aggregator.aggregate_candles(hourly, "4h")
@@ -271,13 +271,21 @@ def annotate_symbol(hourly, semantics):
             semantics["entry_confirmation"]["validity_hours"],
         )
         lifecycles[status] += 1
-        plans.append({
+        plan = {
             "symbol": item.symbol,
             "side": side.value,
             "created_at": item.confirmed_at,
             "decided_at": decided_at,
             "lifecycle": status,
-        })
+        }
+        if include_trade_geometry:
+            plan.update({
+                "entry_reference": entry,
+                "stop_loss": stop,
+                "take_profit": target,
+                "breakout_confirmed_at": item.confirmed_at,
+            })
+        plans.append(plan)
 
     funnel["PLANS"] = len(plans)
     funnel["CONFIRMED"] = lifecycles["CONFIRMED"]

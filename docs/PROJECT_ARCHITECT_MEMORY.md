@@ -79,8 +79,8 @@ or materially revising strategies.
   the existing H1-rejection control. Causal semantics v1 and seven-symbol blind
   feasibility are complete: 277 cost-approved plans, 31 H1 confirmations,
   34-hour median interarrival, 532-hour maximum drought, and zero mismatch over
-  83 real BTC prefix comparisons. It is not implemented and has no performance
-  evidence. The cost-aware chronological OOS protocol is now sealed, but blind
+  83 real BTC prefix comparisons. It has no performance evidence. The
+  cost-aware chronological OOS protocol is now sealed, but blind
   sample preflight found only 3 eligible development-OOS confirmations versus
   30 required and 5 held-out confirmations versus 20 required. Outcomes remain
   closed and thresholds were not weakened. The deterministic EXP-0022C
@@ -89,21 +89,23 @@ or materially revising strategies.
   and 144 held-out confirmations across all 20, clearing every count and
   concentration gate. Full blind supply is 4,203 plans, 622 confirmations,
   1,248 distinct timestamps, 8-hour median interarrival, and 100-hour maximum
-  drought. No price result was read. Protocol v2 is sealed but replay remains
-  closed until exact-population timestamped funding is materialized and pinned.
-  That dependency is now valid: 100 symbols and 116,928 funding facts passed
-  hash, coverage, ordering, duplicate, numeric, and mark-price checks. The exact
-  next task is to implement and synthetically validate the write-once replay,
-  then commit/push a complete pre-outcome seal before any outcome access.
+  drought. No price result was read. The exact-population funding dependency is
+  valid: 100 symbols and 116,928 facts passed hash, coverage, ordering,
+  duplicate, numeric, and mark-price checks. The write-once replay is now
+  implemented and synthetically validated for next-open entry, gap/stop
+  semantics, 720-hour paths, funding, cost stress, clustered uncertainty, and
+  development-first held-out access. The immutable outcome report does not
+  exist. Commit/push this seal before the single frozen replay; do not alter a
+  registered rule after outcome access.
 
 ## Last known shadow evidence — must be revalidated
 
-Snapshot time: `2026-09-25T03:55:06Z`.
+Snapshot time: `2026-09-25T04:41:01Z`.
 
 - Collector/supervisor, return panels, and the latest strategy panel were fresh.
-- Latest complete event hour was `2026-09-25T02:00:00Z`, `100/100` symbols,
+- Latest complete event hour was `2026-09-25T03:00:00Z`, `100/100` symbols,
   with empty latest strategy bad-status counts.
-- Core-60 history: 116 complete hours; cohort-100: 115 complete hours.
+- Core-60 history: 117 complete hours; cohort-100: 116 complete hours.
 - Recorded gaps: 574, all fully recovered; unresolved: 0.
 - Funnel: 4 `ARMED`, 2 `CONFIRMED` (1 `LIVE`, 1 `RECOVERED`), 1
   `INVALIDATED`; live quote/L1/depth capture was 1/1 for each.

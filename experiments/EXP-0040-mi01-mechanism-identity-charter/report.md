@@ -45,6 +45,10 @@ and a 100-hour maximum drought. No price result was read.
 Protocol v2 is sealed with the same execution, cost, uncertainty, and 30/20
 gates. The exact 100-symbol timestamped funding dependency is now materialized:
 116,928 records passed hash, ordering, duplicate, numeric, mark-price, boundary,
-and internal-gap checks. Replay remains unauthorized until its write-once
-implementation is synthetically validated and the complete pre-outcome package
-is committed and pushed.
+and internal-gap checks. The write-once replay implementation is now sealed
+before outcome access. Synthetic tests cover next-contiguous-open entry,
+missed gaps, stop-first ambiguity, adverse stop gaps, complete 720-hour paths,
+funding sign/window, 1x/2x/3x costs, deterministic UTC-week clustering, and a
+hard development-first held-out lock. The immutable real report does not yet
+exist. The next gate is the single frozen replay after this seal is committed
+and pushed; baseline, forward, production, and live authority remain closed.

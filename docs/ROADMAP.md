@@ -491,10 +491,13 @@ interarrival is 8 hours and maximum drought is 100 hours. Outcomes remain
 unopened. Protocol v2 preserves the original 30/20, cost, execution, and
 uncertainty gates and is blocked on a hash-pinned 100-symbol funding cohort.
 That funding cohort is now valid: 116,928 timestamped records across all 100
-symbols satisfy the registered coverage and integrity rules. Outcome access is
-still closed. The next dependency is a write-once replay implementation with
-synthetic barrier, cost, funding, clustering, sequential-access, and report
-immutability tests, followed by a separately committed pre-outcome seal.
+symbols satisfy the registered coverage and integrity rules. The write-once
+replay implementation is also sealed before outcome access. Synthetic tests
+cover next-contiguous-open entry, missed gaps, stop-first/adverse-gap exits,
+complete 720-hour paths, funding sign/window, 1x/2x/3x costs, deterministic
+UTC-week clustering, effective N, and a development-first held-out file lock.
+The immutable result file does not exist. After this pre-outcome package is
+committed and pushed, the next gate is exactly one frozen replay.
 
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,

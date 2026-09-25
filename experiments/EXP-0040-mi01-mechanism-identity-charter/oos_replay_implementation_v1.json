@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0040",
+  "registered_at": "2026-09-25T04:20:00Z",
+  "status": "PREOUTCOME_IMPLEMENTATION_SEALED",
+  "authority": "OFFLINE_OOS_REPLAY_ONLY",
+  "registered_before_real_outcome_access": true,
+  "synthetic_tests_only_before_seal": true,
+  "held_out_files_loaded_only_after_development_passes": true,
+  "source_pins": {
+    "runner": {
+      "path": "scripts/run_exp0040_oos_replay.py",
+      "sha256": "a8fa01a5b0868218ec64c83b7f8f92226c0e14054a41e8521e1c6fa5ba02eab8"
+    },
+    "validator": {
+      "path": "scripts/validate_exp0040_oos_replay.py",
+      "sha256": "68892b2f355d42f52cd7fddd5691b1e88a570fdf1171d1316148bbd4ac8b056e"
+    },
+    "synthetic_behavior_tests": {
+      "path": "tests/unit/test_exp0040_oos_replay.py",
+      "sha256": "518f831a91aa8d005bcf75af6aa9badd26ed19521b08264a1a5d40601974d7bc"
+    },
+    "contract_test": {
+      "path": "tests/unit/test_exp0040_oos_replay_contract.py",
+      "sha256": "33ca3cbb350697207b27882b368187ac9d7c2df36c0e39f5194133ccf71e6cc2"
+    },
+    "blind_plan_builder": {
+      "path": "scripts/run_exp0040_blind_feasibility.py",
+      "sha256": "baca708ee5bdbad7d826795850384587f340c0a973eca621d221272f5b038e3b"
+    },
+    "protocol": {
+      "path": "experiments/EXP-0040-mi01-mechanism-identity-charter/oos_protocol_v2.json",
+      "sha256": "d1ccd8eaa20ae5b1eab455a3a9e441c4c5944e004e67668a837e8e604d308567"
+    },
+    "cohort": {
+      "path": "experiments/EXP-0040-mi01-mechanism-identity-charter/cohort_100_blind_contract_v1.json",
+      "sha256": "82771f7aeade5279f37a2158ace3d50346fc0975197041d85b6dcd5163b2f51a"
+    },
+    "causal_semantics": {
+      "path": "experiments/EXP-0040-mi01-mechanism-identity-charter/causal_semantics_v1.json",
+      "sha256": "fc298b1e7bb69aa7800504ecde6605b96d24d617bf54a0666e125e4588a37edf"
+    },
+    "funding_manifest": {
+      "path": "experiments/EXP-0040-mi01-mechanism-identity-charter/funding_cohort_manifest_v1.json",
+      "sha256": "487c4ce44308f26891585ff7e3e2118cea3ce26665c61919c26aa98ffa2483bb"
+    },
+    "price_manifest": {
+      "path": "experiments/EXP-0022C-capacity-gated-forward-100/manifest.json",
+      "sha256": "e783fd49c6905cd057905326e601081c37ae1b4387ac98bfe77ae7658454b061"
+    }
+  },
+  "frozen_behaviors": [
+    "NEXT_CONTIGUOUS_H1_OPEN_ENTRY",
+    "GAP_BEYOND_STOP_OR_TARGET_IS_MISSED",
+    "POST_1X_SLIPPAGE_LIVE_RR_BELOW_1_5_IS_VETOED",
+    "SAME_BAR_STOP_FIRST",
+    "STOP_GAP_USES_ADVERSE_OPEN",
+    "TARGET_HAS_NO_POSITIVE_PRICE_IMPROVEMENT",
+    "COMPLETE_CONTIGUOUS_720_HOUR_PATH_REQUIRED_FOR_TIME_EXIT",
+    "FUNDING_WINDOW_ENTRY_EXCLUSIVE_EXIT_AVAILABLE_INCLUSIVE",
+    "ONLY_ADVERSE_FUNDING_DEBITS_ARE_STRESSED",
+    "ONE_TWO_THREE_X_COST_STRESS",
+    "UTC_WEEK_CLUSTER_BOOTSTRAP",
+    "AR1_EFFECTIVE_SAMPLE_SIZE",
+    "DEVELOPMENT_FIRST_HELD_OUT_LOCK"
+  ],
+  "immutability": {
+    "report_path": "experiments/EXP-0040-mi01-mechanism-identity-charter/oos_replay_report_v1.json",
+    "report_write_once": true,
+    "overwrite_forbidden": true
+  },
+  "authority": {
+    "baseline_change": false,
+    "forward_shadow_change": false,
+    "production": false,
+    "live_orders": false
+  },
+  "next_gate": "SINGLE_WRITE_ONCE_REAL_REPLAY"
+}

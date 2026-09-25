@@ -258,6 +258,11 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
     per-file evidence. Variable 4h/8h venue cadence is accepted only when the
     actual timestamp gaps remain within 12 hours. No outcome was computed and
     replay authority remains closed.
+45. EXP-0040's replay implementation is sealed before real outcome access.
+    Synthetic tests freeze next-contiguous-open entry, missed gaps, stop-first
+    and adverse-gap exits, the complete 720-hour path, funding boundaries,
+    1x/2x/3x costs, UTC-week clustering/effective N, write-once output, and a
+    development-first held-out file lock. The real result file does not exist.
 
 ## Frozen research decision
 
@@ -279,8 +284,8 @@ ablation and chronological out-of-sample evidence.
 
 - Supervisor PID observed: `14756`
 - Collector PID observed: `26612`
-- Latest complete panel: `2026-09-25T02:00:00+00:00`, `100/100` symbols
-- Complete panel history: core-60 `116` hours; cohort-100 `115` hours
+- Latest complete panel: `2026-09-25T03:00:00+00:00`, `100/100` symbols
+- Complete panel history: core-60 `117` hours; cohort-100 `116` hours
 - Supervisor heartbeat and verified restore-ready journal backup: **FRESH**
 - Durable audit: all `574` recorded data gaps are fully recovered and unresolved
   count is zero. Five 24-hour restart requests belong to the already-fixed
@@ -292,7 +297,7 @@ ablation and chronological out-of-sample evidence.
 - Forward funnel: `4 ARMED`, `2 CONFIRMED` (`1 LIVE`, `1 RECOVERED`), and
   `1 INVALIDATED`; the one genuine LIVE confirmation has 100% quote/L1/depth
   capture, but the 30-confirmation gate remains far from ready.
-- Read-only checkpoint generated at `2026-09-25T02:05:04Z`; collector panels,
+- Read-only checkpoint generated at `2026-09-25T04:41:01Z`; collector panels,
   heartbeat, attestation, and restore-ready backup are fresh. The latest backup
   is verified with `quick_check=ok` and `restore_probe=PASS`.
 
@@ -309,11 +314,11 @@ process tree and log before acting. Do not start a duplicate collector.
   reopen EXP-0038, and nominated no rescue or challenger.
 - **Completed checkpoint:** EXP-0040's outcome-blind MI-01 charter is frozen and
   validates as distinct from the incumbent and failed intraday family.
-- **Current queued research task:** implement EXP-0040's write-once replay and
-  validate it only with synthetic fixtures: next-open entry, stop-first/gap
-  semantics, 720-hour exit, funding sign/window, 1x/2x/3x costs, weekly-cluster
-  bootstrap/effective N, development-first held-out lock, and immutable report.
-  Commit and push the complete pre-outcome seal before any real replay.
+- **Current queued research task:** commit and push EXP-0040's complete
+  pre-outcome implementation seal, then execute its single immutable replay
+  without changing any threshold, population, execution, cost, partition, or
+  uncertainty rule. Development is opened first; held-out files may be loaded
+  only if every development gate passes.
 - **Parallel task:** keep the HTF forward operational/edge program collecting
   and continue read-only health checks. Do not consume EXP-0038 held-out symbols
   or use a risk overlay to rescue its negative development signal.
@@ -399,6 +404,6 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **459 passed** and four existing FastAPI
+The last full suite completed with **466 passed** and four existing FastAPI
 deprecation warnings. The blind validator additionally compared **83** real BTC
 prefix-terminal facts without mismatch. No test failure is open.

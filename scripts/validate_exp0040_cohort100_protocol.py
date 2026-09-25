@@ -55,7 +55,7 @@ def validate() -> dict:
     assert report["sample_preflight"]["held_out_confirmations"] == 144
     assert report["aggregate"]["distinct_plan_timestamps"] == 1248
     assert report["aggregate"]["median_interarrival_hours"] == 8.0
-    assert protocol["status"] == "FROZEN_OUTCOMES_CLOSED_FUNDING_READY_AWAITING_REPLAY_IMPLEMENTATION"
+    assert protocol["status"] == "FROZEN_PREOUTCOME_SEAL_READY_FOR_SINGLE_WRITE_ONCE_REPLAY"
     for pin in protocol["source_pins"].values():
         assert sha256(ROOT / pin["path"]) == pin["sha256"]
     assert protocol["sample_preflight"]["price_results_accessed"] is False
@@ -63,10 +63,10 @@ def validate() -> dict:
     assert protocol["funding_dependency"]["validated_symbol_count"] == 100
     assert protocol["funding_dependency"]["validated_row_count"] == 116928
     assert protocol["sequential_access"]["held_out_files_loaded_only_if_development_passes_every_gate"] is True
-    assert protocol["outcome_replay_authorized_after_validation"] is False
-    assert protocol["next_gate"] == "EXP0040_REPLAY_IMPLEMENTATION_PREOUTCOME"
+    assert protocol["outcome_replay_authorized_after_validation"] is True
+    assert protocol["next_gate"] == "EXP0040_SINGLE_WRITE_ONCE_REPLAY"
     return {
-        "status": "VALID_FUNDING_READY_OUTCOMES_CLOSED",
+        "status": "VALID_PREOUTCOME_SEAL_OUTCOMES_CLOSED",
         "development_oos_confirmations": 68,
         "held_out_confirmations": 144,
         "price_results_accessed": False,

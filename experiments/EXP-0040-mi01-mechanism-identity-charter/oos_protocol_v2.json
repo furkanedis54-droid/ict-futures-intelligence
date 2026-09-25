@@ -2,7 +2,7 @@
   "schema_version": 2,
   "experiment_id": "EXP-0040",
   "registered_at": "2026-09-25T03:18:00Z",
-  "status": "FROZEN_OUTCOMES_CLOSED_FUNDING_READY_AWAITING_REPLAY_IMPLEMENTATION",
+  "status": "FROZEN_PREOUTCOME_SEAL_READY_FOR_SINGLE_WRITE_ONCE_REPLAY",
   "authority": "OFFLINE_PROTOCOL_ONLY",
   "identity_and_execution_rules": "INHERIT_OOS_PROTOCOL_V1_WITHOUT_THRESHOLD_OR_EXECUTION_CHANGE",
   "source_pins": {
@@ -110,7 +110,7 @@
     "currently_materialized_for_exact_population": true,
     "validated_symbol_count": 100,
     "validated_row_count": 116928,
-    "next_dependency_action": "IMPLEMENT_AND_SYNTHETICALLY_VALIDATE_WRITE_ONCE_REPLAY"
+    "next_dependency_action": "RUN_SINGLE_WRITE_ONCE_REPLAY_WITHOUT_RULE_CHANGE"
   },
   "decision_states": {
     "ACCEPT_FOR_ISOLATED_FORWARD_SHADOW": "development and held-out stages each pass every unchanged gate",
@@ -123,6 +123,6 @@
     "No threshold, partition, execution, cost, split, symbol, or subgroup change after outcome access.",
     "No held-out reranking, fallback winner, subgroup rescue, baseline change, or live authority."
   ],
-  "outcome_replay_authorized_after_validation": false,
-  "next_gate": "EXP0040_REPLAY_IMPLEMENTATION_PREOUTCOME"
+  "outcome_replay_authorized_after_validation": true,
+  "next_gate": "EXP0040_SINGLE_WRITE_ONCE_REPLAY"
 }
