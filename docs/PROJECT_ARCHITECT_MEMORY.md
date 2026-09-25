@@ -97,17 +97,31 @@ or materially revising strategies.
   development-first held-out access. The single replay then returned
   `INCONCLUSIVE`: 68 development trades had -0.1498R/-0.2305R/-0.3112R mean at
   1x/2x/3x, 0.7433 profit factor, 19.98R max drawdown, and 53 stops. Development
-  failed, so held-out stayed unopened. Next: bounded aggregate post-mortem only;
-  no subgroup rescue or registered-rule repair.
+  failed, so held-out stayed unopened.
+- EXP-0041 completed the bounded aggregate post-mortem. Sample, effective-N,
+  breadth, and concentration were adequate; weakness existed at 1x costs and
+  worsened monotonically, while stop share was 77.94%. Aggregate evidence
+  cannot identify whether entry timing, stop geometry, location, destination,
+  regime, or same-bar ambiguity caused the losses. EXP-0040 is closed without
+  rescue; the next strategy task is a materially new outcome-blind mechanism.
+
+## Continuous architectural oversight mandate
+
+For every queued change, explicitly ask: what new question does it answer, what
+could make it fail, what hidden dependency or interaction does it introduce,
+what evidence would falsify it, and whether the result could be produced by
+lookahead, subgroup mining, costs, concentration, missing data, or operational
+failure. Record material blockers before implementation. Do not turn this
+pre-mortem into speculative complexity or permission to bypass the active gate.
 
 ## Last known shadow evidence — must be revalidated
 
-Snapshot time: `2026-09-25T04:41:01Z`.
+Snapshot time: `2026-09-25T05:19:40Z`.
 
 - Collector/supervisor, return panels, and the latest strategy panel were fresh.
-- Latest complete event hour was `2026-09-25T03:00:00Z`, `100/100` symbols,
+- Latest complete event hour was `2026-09-25T04:00:00Z`, `100/100` symbols,
   with empty latest strategy bad-status counts.
-- Core-60 history: 117 complete hours; cohort-100: 116 complete hours.
+- Core-60 history: 118 complete hours; cohort-100: 117 complete hours.
 - Recorded gaps: 574, all fully recovered; unresolved: 0.
 - Funnel: 4 `ARMED`, 2 `CONFIRMED` (1 `LIVE`, 1 `RECOVERED`), 1
   `INVALIDATED`; live quote/L1/depth capture was 1/1 for each.
@@ -136,7 +150,9 @@ anything. Never launch a duplicate collector.
   filters.
 - EXP-0027 keeps trend continuation and HTF liquidity reversal separate.
 - EXP-0035 tracks all research/search exposure; PBO remains deferred until a
-  comparable return matrix exists.
+  comparable return matrix exists. Its corrected inventory classifies all 44
+  manifests and counts 57 observed candidate configurations, including the ten
+  EXP-0038 cells and one EXP-0040 mechanism; negative trials remain counted.
 - EXP-0038 is a separate Yusuf Trades-inspired intraday ICT playbook, not a
   feature added to the HTF baseline.
 - The frozen ten-symbol 1m cohort has 5,256,000 validated bars: development

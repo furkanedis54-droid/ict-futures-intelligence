@@ -50,6 +50,20 @@
       "experiments": [
         {"experiment_id": "EXP-0036", "candidate_configurations": 0, "descriptive_questions": 12, "evidence_state": "PREREGISTERED_FORWARD"}
       ]
+    },
+    {
+      "family_id": "INTRADAY_PLAYBOOK_CONFIRMATORY_SEARCH",
+      "sample_relationship": "EXP-0038 five routes by two targets share the same development population and are explicitly not independent",
+      "experiments": [
+        {"experiment_id": "EXP-0038", "candidate_configurations": 10, "descriptive_questions": 0, "evidence_state": "OBSERVED"}
+      ]
+    },
+    {
+      "family_id": "HTF_MECHANISM_IDENTITY_SEARCH",
+      "sample_relationship": "EXP-0040 tested one preregistered breakout-retest mechanism over its frozen development population",
+      "experiments": [
+        {"experiment_id": "EXP-0040", "candidate_configurations": 1, "descriptive_questions": 0, "evidence_state": "OBSERVED"}
+      ]
     }
   ],
   "non_selection_experiments": [
@@ -74,8 +88,7 @@
     {"experiment_id": "EXP-0033", "role": "FORWARD_METADATA_COLLECTION"},
     {"experiment_id": "EXP-0035", "role": "SELECTION_RISK_AUDIT"},
     {"experiment_id": "EXP-0037", "role": "OPERATIONAL_LIVENESS_GATE"},
-    {"experiment_id": "EXP-0038", "role": "PLAYBOOK_SPECIFICATION_AUDIT"},
     {"experiment_id": "EXP-0039", "role": "POST_OUTCOME_DIAGNOSTIC_AUDIT"},
-    {"experiment_id": "EXP-0040", "role": "OUTCOME_BLIND_MECHANISM_CHARTER"}
+    {"experiment_id": "EXP-0041", "role": "POST_OUTCOME_DIAGNOSTIC_AUDIT"}
   ]
 }

@@ -1,0 +1,68 @@
+{
+  "challenger_nominated": false,
+  "checks": {
+    "concentration_gate_passed": true,
+    "cost_stress_monotonically_worsens_mean": true,
+    "drawdown_gate_failed": true,
+    "minimum_effective_n_passed": true,
+    "minimum_symbol_breadth_passed": true,
+    "minimum_trade_count_passed": true,
+    "profit_factor_below_one": true,
+    "stop_dominated": true,
+    "three_x_mean_not_positive": true,
+    "two_x_lower_bound_not_positive": true,
+    "weakness_present_at_base_1x_cost": true
+  },
+  "diagnosis": [
+    "SAMPLE_AND_BREADTH_GATES_PASSED_SO_INSUFFICIENT_N_IS_NOT_THE_PRIMARY_FAILURE",
+    "NEGATIVE_AT_BASE_COST_SO_STRESS_COST_IS_AN_AGGRAVATOR_NOT_THE_SOLE_CAUSE",
+    "STOP_DOMINANCE_AND_DRAWDOWN_ARE_MATERIAL_BUT_AGGREGATES_CANNOT_IDENTIFY_THE_CAUSAL_REPAIR",
+    "EDGE_PROFIT_FACTOR_DRAWDOWN_AND_3X_STRESS_GATES_FAILED_TOGETHER",
+    "HELD_OUT_REMAINS_UNOPENED_AND_CANNOT_BE_USED_FOR_RESCUE"
+  ],
+  "experiment_id": "EXP-0041",
+  "held_out_accessed": false,
+  "live_order_authorized": false,
+  "new_rule_tested": false,
+  "next_research_boundary": "Any successor must be a materially new outcome-blind mechanism with untouched evidence; EXP-0040 thresholds, subgroups, exits, or entry timing may not be repaired from this result.",
+  "observations": {
+    "effective_sample_size": 61.978344,
+    "incremental_mean_drag_1x_to_2x": -0.08068337,
+    "incremental_mean_drag_2x_to_3x": -0.08068337,
+    "max_drawdown_2x_r": 19.97687364,
+    "maximum_single_symbol_share": 0.058823529411764705,
+    "mean_net_r_1x": -0.14981187,
+    "mean_net_r_2x": -0.23049524,
+    "mean_net_r_2x_lower_95": -0.64347125,
+    "mean_net_r_3x": -0.31117861,
+    "one_sided_p_value": 0.82211779,
+    "profit_factor_2x": 0.74333404,
+    "stop_count": 53,
+    "stop_share": 0.77941176,
+    "symbol_count": 45,
+    "target_count": 15,
+    "trade_count": 68
+  },
+  "oversight_risks": [
+    "Any trade-level, symbol, side, or regime drill-down now would be outcome-informed subgroup mining.",
+    "Changing the stop or entry after observing 53 stops would create design bias, not validation.",
+    "The current 100-symbol cohort retains survivorship and single-venue limitations.",
+    "Aggregate means cannot isolate commission, slippage, and funding contributions exactly.",
+    "A new playbook would add interaction and portfolio-correlation risk before it proves standalone edge."
+  ],
+  "runtime_change_authorized": false,
+  "schema_version": 1,
+  "source_decision": "INCONCLUSIVE",
+  "source_experiment": "EXP-0040",
+  "source_sha256": "abf5da05bb4b44a6942fc9c56bec95ec710b794b6134258ccdd2bc26d01222df",
+  "status": "COMPLETE_DIAGNOSTIC_ONLY",
+  "subgroup_mining_performed": false,
+  "terminal_decision": "CLOSE_EXP0040_SPECIFICATION_NO_RESCUE",
+  "unresolved_causal_questions": [
+    "ENTRY_TIMING_VERSUS_STOP_GEOMETRY",
+    "LOCATION_QUALITY_VERSUS_BREAKOUT_EXHAUSTION",
+    "DESTINATION_REALISM_VERSUS_TIME_EXIT",
+    "REGIME_OR_DIRECTION_HETEROGENEITY",
+    "SAME_BAR_AMBIGUITY_CONTRIBUTION"
+  ]
+}

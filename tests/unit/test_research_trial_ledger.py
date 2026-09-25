@@ -1,4 +1,6 @@
 from copy import deepcopy
+import json
+from pathlib import Path
 
 from scripts.run_research_trial_ledger import evaluate
 
@@ -67,3 +69,19 @@ def test_duplicate_or_unknown_classification_is_visible() -> None:
     assert report["unknown_experiment_ids"] == ["EXP-9"]
     assert report["checks"]["no_duplicate_classifications"] is False
     assert report["checks"]["no_unknown_experiment_ids"] is False
+
+
+def test_actual_ledger_classifies_every_manifest_and_counts_closed_trials() -> None:
+    root = Path(__file__).resolve().parents[2]
+    ledger = json.loads(
+        (root / "experiments/EXP-0035-research-trial-ledger/trial_ledger.json").read_text(encoding="utf-8")
+    )
+    manifest_ids = {
+        json.loads(path.read_text(encoding="utf-8"))["experiment_id"]
+        for path in (root / "experiments").glob("*/manifest.json")
+    }
+    report = evaluate(manifest_ids, ledger)
+
+    assert report["status"] == "SELECTION_RISK_ACCOUNTING_READY_PBO_DEFERRED"
+    assert report["manifest_count"] == report["classified_count"] == 44
+    assert report["totals"]["observed_candidate_configurations"] == 57

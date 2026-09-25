@@ -501,8 +501,16 @@ exactly once. It returned `INCONCLUSIVE`: all 68 development confirmations were
 executed, but mean net R was -0.1498/-0.2305/-0.3112 at 1x/2x/3x, the 2x lower
 bound was -0.6435R, profit factor was 0.7433, max drawdown was 19.98R, and 53
 exits were stops. Development failed the frozen gates, so held-out files were
-never loaded. Next is a bounded aggregate post-mortem without replay, subgroup
-selection, held-out access, or threshold repair.
+never loaded. EXP-0041 then completed the bounded aggregate-only post-mortem.
+The 68 trades, effective N 61.98, 45-symbol breadth, and 5.88% maximum
+concentration passed sample-quality gates, so insufficient N is not the primary
+explanation. Weakness was present at 1x costs and worsened by an equal 0.0807R
+at each stress step; stop share was 77.94%, profit factor remained below one,
+and drawdown failed. These are symptoms, not proof that a wider stop, earlier
+entry, subgroup, or regime filter would work. EXP-0040 is closed without rescue
+and held-out stays sealed. The next gate is a materially new outcome-blind
+mechanism charter with an explicit novelty matrix, causal timeline,
+falsification rule, supply target, and architectural pre-mortem.
 
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,

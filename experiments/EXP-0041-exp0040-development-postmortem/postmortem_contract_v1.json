@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0041",
+  "registered_at": "2026-09-25T05:05:00Z",
+  "authority": "OFFLINE_POST_OUTCOME_DIAGNOSTIC_ONLY",
+  "source_report": "experiments/EXP-0040-mi01-mechanism-identity-charter/oos_replay_report_v1.json",
+  "source_sha256": "abf5da05bb4b44a6942fc9c56bec95ec710b794b6134258ccdd2bc26d01222df",
+  "required_source_decision": "INCONCLUSIVE",
+  "required_held_out_accessed": false,
+  "allowed_fields": [
+    "decision",
+    "held_out_accessed",
+    "development_oos.passes_all_gates",
+    "development_oos.exclusions",
+    "development_oos.summary"
+  ],
+  "registered_questions": [
+    "Were sample, effective-N, breadth, and concentration gates adequate?",
+    "Was weakness already present at base 1x costs?",
+    "Did higher cost stress monotonically worsen the result?",
+    "Were stop exits dominant?",
+    "Did edge, drawdown, and 3x stress gates fail together?",
+    "Can the aggregate report identify a causal repair without subgroup or path mining?"
+  ],
+  "terminal_decision": "CLOSE_EXP0040_SPECIFICATION_NO_RESCUE",
+  "next_research_boundary": "Any successor must be a materially new outcome-blind mechanism with untouched evidence; EXP-0040 thresholds, subgroups, exits, or entry timing may not be repaired from this result.",
+  "prohibitions": [
+    "Do not rerun or overwrite EXP-0040.",
+    "Do not open held-out outcomes, price paths, funding paths, or trade-level subgroups.",
+    "Do not infer whether stop placement, late entry, location, destination, or regime caused losses from aggregate counts alone.",
+    "Do not test or nominate a new threshold, filter, symbol subset, direction, regime, stop, target, entry route, or sizing rule.",
+    "Do not change baseline, forward shadow, portfolio, execution, Telegram, production, or live-order authority."
+  ]
+}

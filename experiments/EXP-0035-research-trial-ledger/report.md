@@ -2,8 +2,8 @@
 
 Status: **SELECTION_RISK_ACCOUNTING_READY_PBO_DEFERRED**
 
-- Classified manifests: 43 / 43
-- Observed candidate configurations: 46
+- Classified manifests: 44 / 44
+- Observed candidate configurations: 57
 - Observed descriptive questions: 8
 - Planned forward descriptive questions: 18
 - PBO estimate: **DEFERRED**
@@ -18,6 +18,8 @@ Status: **SELECTION_RISK_ACCOUNTING_READY_PBO_DEFERRED**
 | `HTF_DESCRIPTIVE_FEATURE_EXPLORATION` | 0 | 8 | 0 |
 | `FORWARD_SINGLE_LABEL_ATTRIBUTION` | 0 | 0 | 6 |
 | `FORWARD_CONTEXT_STABILITY_DIAGNOSTICS` | 0 | 0 | 12 |
+| `INTRADAY_PLAYBOOK_CONFIRMATORY_SEARCH` | 10 | 0 | 0 |
+| `HTF_MECHANISM_IDENTITY_SEARCH` | 1 | 0 | 0 |
 
 ## Integrity checks
 

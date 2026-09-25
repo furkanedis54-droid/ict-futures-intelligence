@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0041",
+  "title": "EXP-0040 bounded aggregate development post-mortem",
+  "status": "COMPLETE_VALIDATED_DIAGNOSTIC_ONLY",
+  "registered_at": "2026-09-25T05:05:00Z",
+  "authority": "OFFLINE_POST_OUTCOME_DIAGNOSTIC_ONLY",
+  "parent_experiments": ["EXP-0040", "EXP-0035"],
+  "contract": "experiments/EXP-0041-exp0040-development-postmortem/postmortem_contract_v1.json",
+  "contract_sha256": "f6efcaaf38269b91e20721c3acaeaaed9a617cbf9892a51bf82b2c1bbc8ea6b9",
+  "runner": "scripts/run_exp0041_development_postmortem.py",
+  "runner_sha256": "cf202e2e94172331a4949bf3363b86b065fddce173331a3f211cfbe8fcb24354",
+  "validator": "scripts/validate_exp0041_development_postmortem.py",
+  "report": "experiments/EXP-0041-exp0040-development-postmortem/report.json",
+  "report_sha256": "7cea0c7608c8c9bf4cf141a9766f459f3c3840348ae6cb320ff071cebffe66c0",
+  "scope": "HASH_PINNED_EXP0040_AGGREGATE_DEVELOPMENT_REPORT_ONLY",
+  "result": {
+    "terminal_decision": "CLOSE_EXP0040_SPECIFICATION_NO_RESCUE",
+    "held_out_accessed": false,
+    "subgroup_mining_performed": false,
+    "challenger_nominated": false
+  },
+  "next_gate": "REGISTER_MATERIALLY_NEW_OUTCOME_BLIND_MECHANISM"
+}
