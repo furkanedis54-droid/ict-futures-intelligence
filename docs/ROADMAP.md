@@ -470,9 +470,13 @@ and the existing closed-H1-rejection entry control. This is mutually exclusive
 with the incumbent's close-back-through sweep/reclaim identity and independent
 of London/Asia session ranges. A known external-liquidity destination and
 material net target room are mandatory identity facts, protecting against
-friction-dominated "sinek isirigi" trades. The next gate is causal semantics
-and outcome-blind feasibility; no engine or runtime implementation is
-authorized.
+friction-dominated "sinek isirigi" trades. Its causal semantics and seven-symbol
+outcome-blind feasibility pass are now valid: 6,336 4H structure breaks narrowed
+to 277 cost-approved plans and 31 closed-H1 confirmations, with a 34-hour median
+interarrival and 532-hour maximum drought. Three real BTC prefixes preserved all
+83 eligible terminal facts. These are candidate-supply and causality facts, not
+edge evidence. The next gate is a sealed cost-aware chronological OOS protocol;
+no engine or runtime implementation is authorized.
 
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,

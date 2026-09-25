@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0040",
+  "status": "FROZEN_BEFORE_BLIND_ANNOTATION",
+  "policy_version": "exp0040-htf-breakout-retest-v1",
+  "frozen_at": "2026-09-25T03:00:00Z",
+  "identity": {
+    "daily_direction": "LATEST_CONFIRMED_DAILY_STRUCTURE_BREAK_AVAILABLE_AT_4H_CLOSE",
+    "external_level": "BROKEN_STRICT_2_LEFT_2_RIGHT_CONFIRMED_4H_SWING",
+    "acceptance": "CLOSED_4H_CLOSE_BEYOND_LEVEL_IN_DAILY_DIRECTION",
+    "minimum_body_fraction": 0.6,
+    "minimum_break_extension_fraction": 0.1,
+    "reclaim_collision": "FAIL_CLOSED_IF_THE_SAME_LEVEL_IS_BOTH_ACCEPTED_AND_RECLAIMED"
+  },
+  "location": {
+    "type": "FIRST_DIRECTIONAL_UNMITIGATED_1H_FVG_CREATED_INSIDE_BREAKOUT_4H_BUCKET",
+    "ownership_start": "BREAKOUT_4H_EVENT_TIME_EXCLUSIVE",
+    "ownership_end": "BREAKOUT_4H_AVAILABLE_AT_INCLUSIVE",
+    "state_as_of": "BREAKOUT_4H_AVAILABLE_AT",
+    "tie_break": ["EARLIEST_CREATED_AT", "LOWEST_BOTTOM_PRICE", "LOWEST_TOP_PRICE"],
+    "entry_reference": "PROXIMAL_EDGE"
+  },
+  "invalidation": {
+    "stop": "BREAKOUT_4H_ADVERSE_EXTREME",
+    "stop_must_lie_beyond_location": true,
+    "acceptance_loss": "FIRST_LATER_CLOSED_4H_CLOSE_BACK_THROUGH_BROKEN_LEVEL",
+    "same_availability_precedence": [
+      "STOP_OR_INVALID_PRICE_GEOMETRY",
+      "ACCEPTANCE_LOSS",
+      "ENTRY_TOUCH_AND_REJECTION"
+    ]
+  },
+  "destination": {
+    "hierarchy": ["NEAREST_CONFIRMED_DAILY_SWING_IN_TRADE_DIRECTION"],
+    "must_be_available_at": "BREAKOUT_4H_AVAILABLE_AT",
+    "must_lie_beyond_entry_reference": true,
+    "fallback": "NONE"
+  },
+  "entry_confirmation": {
+    "timeframe": "1h",
+    "route": "CLOSED_H1_RETRACE_REJECTION",
+    "validity_hours": 24,
+    "buy_rule": "ENTRY_TOUCHED_AND_CLOSE_ABOVE_REFERENCE_AND_OPEN",
+    "sell_rule": "ENTRY_TOUCHED_AND_CLOSE_BELOW_REFERENCE_AND_OPEN",
+    "after_first_touch": "LATER_REJECTION_REMAINS_ELIGIBLE_UNTIL_INVALIDATION_OR_EXPIRY",
+    "alternative_routes": false
+  },
+  "economics": {
+    "commission_rate": "0.0004",
+    "slippage_rate": "0",
+    "maximum_stop_cost_r": "0.50",
+    "minimum_net_reward_r": "1.0",
+    "minimum_gross_reward_r": "1.5",
+    "policy_version": "exp0040-entry-economics-v1"
+  },
+  "data": {
+    "source_manifest": "experiments/EXP-0014-htf-multi-asset-density/manifest.json",
+    "source_manifest_sha256": "c94608d9e09ce01428e4188620432a14b6c0717ad4c5b8d769ab887989ea25e5",
+    "venue": "BINANCE_USD_M_FUTURES",
+    "base_timeframe": "1h",
+    "development_symbols": ["BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT"],
+    "held_out_symbols": ["DOGEUSDT", "ADAUSDT"],
+    "blind_feasibility_access": "COUNTS_AND_CAUSAL_LIFECYCLE_ONLY_FOR_ALL_SYMBOLS",
+    "later_outcome_access": "FORBIDDEN_UNTIL_A_SEPARATE_PROTOCOL_IS_PREREGISTERED",
+    "survivorship_limitation": "CURRENT_MAJOR_UNIVERSE_IS_NOT_VALID_FOR_PORTFOLIO_PROFITABILITY_CLAIMS"
+  },
+  "blind_outputs": {
+    "allowed": [
+      "STAGE_COUNTS",
+      "REASON_COUNTS",
+      "LIFECYCLE_COUNTS",
+      "INTERARRIVAL_AND_DROUGHT",
+      "SYMBOL_AND_SIDE_CONCENTRATION",
+      "PREFIX_INVARIANCE"
+    ],
+    "forbidden": [
+      "OUTCOME",
+      "PNL",
+      "RETURN",
+      "WIN_RATE",
+      "PROFIT_FACTOR",
+      "EXPECTANCY",
+      "FILL_CLAIM",
+      "PARAMETER_SELECTION"
+    ]
+  },
+  "authority": {
+    "strategy_implementation": false,
+    "baseline_change": false,
+    "forward_shadow_change": false,
+    "production": false,
+    "live_orders": false
+  }
+}

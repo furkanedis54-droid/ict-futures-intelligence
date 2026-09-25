@@ -76,14 +76,16 @@ or materially revising strategies.
 - EXP-0040 freezes that MI-01 charter. The nominated research identity is
   `HTF_BREAKOUT_RETEST_CONTINUATION`: Daily-aligned 4H acceptance beyond
   confirmed external liquidity, then the first causal 1H imbalance retest with
-  the existing H1-rejection control. It is not implemented. The exact next task
-  is causal semantics v1 and outcome-blind data feasibility, with stop,
-  location-ownership, expiry, destination, and untouched-partition blockers
-  resolved before any outcome access.
+  the existing H1-rejection control. Causal semantics v1 and seven-symbol blind
+  feasibility are complete: 277 cost-approved plans, 31 H1 confirmations,
+  34-hour median interarrival, 532-hour maximum drought, and zero mismatch over
+  83 real BTC prefix comparisons. It is not implemented and has no performance
+  evidence. The exact next task is to preregister and seal a cost-aware
+  chronological OOS protocol before opening any price result.
 
 ## Last known shadow evidence — must be revalidated
 
-Snapshot time: `2026-09-25T02:05:04Z`.
+Snapshot time: `2026-09-25T02:24:41Z`.
 
 - Collector/supervisor, return panels, and the latest strategy panel were fresh.
 - Latest complete event hour was `2026-09-25T01:00:00Z`, `100/100` symbols,

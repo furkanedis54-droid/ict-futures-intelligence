@@ -15,10 +15,17 @@ The initial entry-route control remains the existing closed H1 rejection so the
 first experiment does not mix a new identity with a new trigger.
 
 The target must be a confirmed external-liquidity destination already known at
-entry creation and must offer positive material net room after costs. Exact stop
-precedence, first-imbalance ownership, acceptance expiry, destination hierarchy,
-and untouched data partitions remain explicit blockers before blind annotation.
+entry creation and must offer positive material net room after costs. The
+subsequent `causal_semantics_v1.json` contract resolved stop precedence,
+first-imbalance ownership, acceptance expiry, destination hierarchy, target-room
+economics, and untouched partitions before blind annotation.
+
+The validated count-only pass produced 277 cost-approved plans and 31 closed-H1
+confirmations across seven symbols, with 34-hour median interarrival and a
+532-hour maximum drought. Three real BTC prefixes preserved 83 terminal facts
+exactly. These are supply and causality facts, not performance evidence.
 
 No outcome, win rate, probability, implementation, forward-shadow activation,
 baseline change, production authority, or live-order authority is granted. The
-next gate is causal semantics plus outcome-blind data feasibility.
+next gate is a separately preregistered cost-aware chronological OOS protocol;
+no price result may be opened before that protocol is sealed.

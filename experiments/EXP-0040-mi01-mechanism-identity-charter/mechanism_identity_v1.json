@@ -103,6 +103,11 @@
     "Minimum net target-room control inherited or newly preregistered without outcome access.",
     "Historical data window and untouched symbol/time partitions for any later outcome replay."
   ],
+  "blind_annotation_resolution": {
+    "status": "RESOLVED_BY_CAUSAL_SEMANTICS_V1",
+    "contract": "experiments/EXP-0040-mi01-mechanism-identity-charter/causal_semantics_v1.json",
+    "note": "The charter remains immutable research intent; the later contract resolves every listed blocker before count-only annotation."
+  },
   "ordered_gates": [
     "CAUSAL_SEMANTICS_V1",
     "PREFIX_INVARIANCE_TESTS",

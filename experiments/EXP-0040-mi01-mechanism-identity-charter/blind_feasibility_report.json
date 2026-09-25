@@ -1,0 +1,310 @@
+{
+  "aggregate": {
+    "funnel": {
+      "CONFIRMED": 31,
+      "DAILY_DIRECTION_ALIGNED": 3744,
+      "FIRST_LOCATION_AVAILABLE": 937,
+      "FOUR_HOUR_DISPLACEMENT": 1396,
+      "FOUR_HOUR_STRUCTURE_BREAK": 6336,
+      "MUTUALLY_EXCLUSIVE_ACCEPTANCE": 1396,
+      "PLANS": 277,
+      "TARGET_ROOM_COST_APPROVED": 277
+    },
+    "lifecycles": {
+      "ACCEPTANCE_LOST": 57,
+      "CONFIRMATION_RR_BELOW_MINIMUM": 26,
+      "CONFIRMED": 31,
+      "EXPIRED_UNTOUCHED": 101,
+      "STRUCTURALLY_INVALIDATED": 53,
+      "TOUCHED_WITHOUT_REJECTION": 9
+    },
+    "maximum_drought_hours": 532.0,
+    "median_interarrival_hours": 34.0,
+    "plans_per_year": 138.41315624465597,
+    "reasons": {
+      "BREAKOUT_DISPLACEMENT_BODY_ABSENT": 2213,
+      "BREAKOUT_EXTENSION_ABSENT": 135,
+      "DAILY_DIRECTION_MISMATCH": 2525,
+      "DAILY_STRUCTURE_UNAVAILABLE": 67,
+      "EXECUTION_COST_R_EXCEEDS_LIMIT": 2,
+      "EXTERNAL_DESTINATION_UNAVAILABLE": 49,
+      "FIRST_RETEST_LOCATION_UNAVAILABLE": 459,
+      "GROSS_REWARD_R_BELOW_MINIMUM": 395,
+      "STRUCTURAL_INVALIDATION_INVALID": 214
+    },
+    "side_concentration": {
+      "BUY": 142,
+      "SELL": 135
+    },
+    "symbol_concentration": {
+      "ADAUSDT": 35,
+      "BNBUSDT": 27,
+      "BTCUSDT": 43,
+      "DOGEUSDT": 48,
+      "ETHUSDT": 35,
+      "SOLUSDT": 39,
+      "XRPUSDT": 50
+    }
+  },
+  "causality": {
+    "future_price_results_read": false,
+    "prefix_test_required": true,
+    "strict_closed_bar_only": true
+  },
+  "common_window": {
+    "end": "2026-09-18T09:00:00+00:00",
+    "start": "2024-09-17T10:00:00+00:00"
+  },
+  "decision_boundary": {
+    "live_orders_authorized": false,
+    "note": "Counts establish only causal supply and selectivity; they do not establish edge.",
+    "outcome_replay_authorized": false,
+    "runtime_change_authorized": false
+  },
+  "experiment_id": "EXP-0040",
+  "generated_at": "2026-09-25T02:21:45.013959+00:00",
+  "policy_version": "exp0040-htf-breakout-retest-v1",
+  "reproducibility": {
+    "dataset_hashes": {
+      "ADAUSDT": "362e09303b3199f2de4bf177347db427931ec4409dace118f17ddd633ad8fdd6",
+      "BNBUSDT": "2477c6bfaca06c53dc041acc62998e491f4773677ff78831e513cb932da70006",
+      "BTCUSDT": "e0dd964ecb4846c0cc21b23ca0b673b3030b328a36c9e439db39322e215960fd",
+      "DOGEUSDT": "5fd9912c1b75a63eec5d9cd298455c8e0fca2f2532a6b067a78721e8a8118b7b",
+      "ETHUSDT": "deae9d421257c704537280af18566f79d8b80e4e744bbb2e64677c25e8efe09f",
+      "SOLUSDT": "bd8277bb7acfb7e6a375e1e52b00a07a6b89f60abab57eb8e14a2571cd60fced",
+      "XRPUSDT": "19ec4117a0e7582f3ef648a453e1b01f5b048e487040a129018ae6ce2509f493"
+    },
+    "git_dirty": true,
+    "git_revision": "3468667e54b8b37e91291ac75509f170cf27db63",
+    "semantics_sha256": "fc298b1e7bb69aa7800504ecde6605b96d24d617bf54a0666e125e4588a37edf",
+    "source_manifest_sha256": "c94608d9e09ce01428e4188620432a14b6c0717ad4c5b8d769ab887989ea25e5"
+  },
+  "schema_version": 1,
+  "status": "OUTCOME_BLIND_FEASIBILITY_COMPLETE",
+  "symbols": [
+    {
+      "funnel": {
+        "CONFIRMED": 6,
+        "DAILY_DIRECTION_ALIGNED": 562,
+        "FIRST_LOCATION_AVAILABLE": 147,
+        "FOUR_HOUR_DISPLACEMENT": 213,
+        "FOUR_HOUR_STRUCTURE_BREAK": 926,
+        "MUTUALLY_EXCLUSIVE_ACCEPTANCE": 213,
+        "PLANS": 43,
+        "TARGET_ROOM_COST_APPROVED": 43
+      },
+      "lifecycles": {
+        "ACCEPTANCE_LOST": 9,
+        "CONFIRMATION_RR_BELOW_MINIMUM": 1,
+        "CONFIRMED": 6,
+        "EXPIRED_UNTOUCHED": 15,
+        "STRUCTURALLY_INVALIDATED": 8,
+        "TOUCHED_WITHOUT_REJECTION": 4
+      },
+      "partition": "DEVELOPMENT",
+      "reasons": {
+        "BREAKOUT_DISPLACEMENT_BODY_ABSENT": 328,
+        "BREAKOUT_EXTENSION_ABSENT": 21,
+        "DAILY_DIRECTION_MISMATCH": 360,
+        "DAILY_STRUCTURE_UNAVAILABLE": 4,
+        "EXECUTION_COST_R_EXCEEDS_LIMIT": 1,
+        "EXTERNAL_DESTINATION_UNAVAILABLE": 6,
+        "FIRST_RETEST_LOCATION_UNAVAILABLE": 66,
+        "GROSS_REWARD_R_BELOW_MINIMUM": 63,
+        "STRUCTURAL_INVALIDATION_INVALID": 34
+      },
+      "symbol": "BTCUSDT"
+    },
+    {
+      "funnel": {
+        "CONFIRMED": 2,
+        "DAILY_DIRECTION_ALIGNED": 518,
+        "FIRST_LOCATION_AVAILABLE": 124,
+        "FOUR_HOUR_DISPLACEMENT": 182,
+        "FOUR_HOUR_STRUCTURE_BREAK": 865,
+        "MUTUALLY_EXCLUSIVE_ACCEPTANCE": 182,
+        "PLANS": 35,
+        "TARGET_ROOM_COST_APPROVED": 35
+      },
+      "lifecycles": {
+        "ACCEPTANCE_LOST": 5,
+        "CONFIRMATION_RR_BELOW_MINIMUM": 3,
+        "CONFIRMED": 2,
+        "EXPIRED_UNTOUCHED": 17,
+        "STRUCTURALLY_INVALIDATED": 7,
+        "TOUCHED_WITHOUT_REJECTION": 1
+      },
+      "partition": "DEVELOPMENT",
+      "reasons": {
+        "BREAKOUT_DISPLACEMENT_BODY_ABSENT": 319,
+        "BREAKOUT_EXTENSION_ABSENT": 17,
+        "DAILY_DIRECTION_MISMATCH": 315,
+        "DAILY_STRUCTURE_UNAVAILABLE": 32,
+        "EXECUTION_COST_R_EXCEEDS_LIMIT": 1,
+        "EXTERNAL_DESTINATION_UNAVAILABLE": 4,
+        "FIRST_RETEST_LOCATION_UNAVAILABLE": 58,
+        "GROSS_REWARD_R_BELOW_MINIMUM": 55,
+        "STRUCTURAL_INVALIDATION_INVALID": 29
+      },
+      "symbol": "ETHUSDT"
+    },
+    {
+      "funnel": {
+        "CONFIRMED": 2,
+        "DAILY_DIRECTION_ALIGNED": 513,
+        "FIRST_LOCATION_AVAILABLE": 123,
+        "FOUR_HOUR_DISPLACEMENT": 192,
+        "FOUR_HOUR_STRUCTURE_BREAK": 913,
+        "MUTUALLY_EXCLUSIVE_ACCEPTANCE": 192,
+        "PLANS": 27,
+        "TARGET_ROOM_COST_APPROVED": 27
+      },
+      "lifecycles": {
+        "ACCEPTANCE_LOST": 7,
+        "CONFIRMATION_RR_BELOW_MINIMUM": 3,
+        "CONFIRMED": 2,
+        "EXPIRED_UNTOUCHED": 9,
+        "STRUCTURALLY_INVALIDATED": 5,
+        "TOUCHED_WITHOUT_REJECTION": 1
+      },
+      "partition": "DEVELOPMENT",
+      "reasons": {
+        "BREAKOUT_DISPLACEMENT_BODY_ABSENT": 292,
+        "BREAKOUT_EXTENSION_ABSENT": 29,
+        "DAILY_DIRECTION_MISMATCH": 387,
+        "DAILY_STRUCTURE_UNAVAILABLE": 13,
+        "EXTERNAL_DESTINATION_UNAVAILABLE": 10,
+        "FIRST_RETEST_LOCATION_UNAVAILABLE": 69,
+        "GROSS_REWARD_R_BELOW_MINIMUM": 54,
+        "STRUCTURAL_INVALIDATION_INVALID": 32
+      },
+      "symbol": "BNBUSDT"
+    },
+    {
+      "funnel": {
+        "CONFIRMED": 6,
+        "DAILY_DIRECTION_ALIGNED": 561,
+        "FIRST_LOCATION_AVAILABLE": 144,
+        "FOUR_HOUR_DISPLACEMENT": 220,
+        "FOUR_HOUR_STRUCTURE_BREAK": 955,
+        "MUTUALLY_EXCLUSIVE_ACCEPTANCE": 220,
+        "PLANS": 39,
+        "TARGET_ROOM_COST_APPROVED": 39
+      },
+      "lifecycles": {
+        "ACCEPTANCE_LOST": 6,
+        "CONFIRMATION_RR_BELOW_MINIMUM": 6,
+        "CONFIRMED": 6,
+        "EXPIRED_UNTOUCHED": 17,
+        "STRUCTURALLY_INVALIDATED": 3,
+        "TOUCHED_WITHOUT_REJECTION": 1
+      },
+      "partition": "DEVELOPMENT",
+      "reasons": {
+        "BREAKOUT_DISPLACEMENT_BODY_ABSENT": 331,
+        "BREAKOUT_EXTENSION_ABSENT": 10,
+        "DAILY_DIRECTION_MISMATCH": 392,
+        "DAILY_STRUCTURE_UNAVAILABLE": 2,
+        "EXTERNAL_DESTINATION_UNAVAILABLE": 7,
+        "FIRST_RETEST_LOCATION_UNAVAILABLE": 76,
+        "GROSS_REWARD_R_BELOW_MINIMUM": 60,
+        "STRUCTURAL_INVALIDATION_INVALID": 38
+      },
+      "symbol": "SOLUSDT"
+    },
+    {
+      "funnel": {
+        "CONFIRMED": 7,
+        "DAILY_DIRECTION_ALIGNED": 537,
+        "FIRST_LOCATION_AVAILABLE": 142,
+        "FOUR_HOUR_DISPLACEMENT": 209,
+        "FOUR_HOUR_STRUCTURE_BREAK": 900,
+        "MUTUALLY_EXCLUSIVE_ACCEPTANCE": 209,
+        "PLANS": 50,
+        "TARGET_ROOM_COST_APPROVED": 50
+      },
+      "lifecycles": {
+        "ACCEPTANCE_LOST": 9,
+        "CONFIRMATION_RR_BELOW_MINIMUM": 5,
+        "CONFIRMED": 7,
+        "EXPIRED_UNTOUCHED": 15,
+        "STRUCTURALLY_INVALIDATED": 12,
+        "TOUCHED_WITHOUT_REJECTION": 2
+      },
+      "partition": "DEVELOPMENT",
+      "reasons": {
+        "BREAKOUT_DISPLACEMENT_BODY_ABSENT": 304,
+        "BREAKOUT_EXTENSION_ABSENT": 24,
+        "DAILY_DIRECTION_MISMATCH": 357,
+        "DAILY_STRUCTURE_UNAVAILABLE": 6,
+        "EXTERNAL_DESTINATION_UNAVAILABLE": 8,
+        "FIRST_RETEST_LOCATION_UNAVAILABLE": 67,
+        "GROSS_REWARD_R_BELOW_MINIMUM": 56,
+        "STRUCTURAL_INVALIDATION_INVALID": 28
+      },
+      "symbol": "XRPUSDT"
+    },
+    {
+      "funnel": {
+        "CONFIRMED": 5,
+        "DAILY_DIRECTION_ALIGNED": 529,
+        "FIRST_LOCATION_AVAILABLE": 131,
+        "FOUR_HOUR_DISPLACEMENT": 183,
+        "FOUR_HOUR_STRUCTURE_BREAK": 860,
+        "MUTUALLY_EXCLUSIVE_ACCEPTANCE": 183,
+        "PLANS": 48,
+        "TARGET_ROOM_COST_APPROVED": 48
+      },
+      "lifecycles": {
+        "ACCEPTANCE_LOST": 11,
+        "CONFIRMATION_RR_BELOW_MINIMUM": 6,
+        "CONFIRMED": 5,
+        "EXPIRED_UNTOUCHED": 17,
+        "STRUCTURALLY_INVALIDATED": 9
+      },
+      "partition": "HELD_OUT",
+      "reasons": {
+        "BREAKOUT_DISPLACEMENT_BODY_ABSENT": 329,
+        "BREAKOUT_EXTENSION_ABSENT": 17,
+        "DAILY_DIRECTION_MISMATCH": 324,
+        "DAILY_STRUCTURE_UNAVAILABLE": 7,
+        "EXTERNAL_DESTINATION_UNAVAILABLE": 6,
+        "FIRST_RETEST_LOCATION_UNAVAILABLE": 52,
+        "GROSS_REWARD_R_BELOW_MINIMUM": 54,
+        "STRUCTURAL_INVALIDATION_INVALID": 23
+      },
+      "symbol": "DOGEUSDT"
+    },
+    {
+      "funnel": {
+        "CONFIRMED": 3,
+        "DAILY_DIRECTION_ALIGNED": 524,
+        "FIRST_LOCATION_AVAILABLE": 126,
+        "FOUR_HOUR_DISPLACEMENT": 197,
+        "FOUR_HOUR_STRUCTURE_BREAK": 917,
+        "MUTUALLY_EXCLUSIVE_ACCEPTANCE": 197,
+        "PLANS": 35,
+        "TARGET_ROOM_COST_APPROVED": 35
+      },
+      "lifecycles": {
+        "ACCEPTANCE_LOST": 10,
+        "CONFIRMATION_RR_BELOW_MINIMUM": 2,
+        "CONFIRMED": 3,
+        "EXPIRED_UNTOUCHED": 11,
+        "STRUCTURALLY_INVALIDATED": 9
+      },
+      "partition": "HELD_OUT",
+      "reasons": {
+        "BREAKOUT_DISPLACEMENT_BODY_ABSENT": 310,
+        "BREAKOUT_EXTENSION_ABSENT": 17,
+        "DAILY_DIRECTION_MISMATCH": 390,
+        "DAILY_STRUCTURE_UNAVAILABLE": 3,
+        "EXTERNAL_DESTINATION_UNAVAILABLE": 8,
+        "FIRST_RETEST_LOCATION_UNAVAILABLE": 71,
+        "GROSS_REWARD_R_BELOW_MINIMUM": 53,
+        "STRUCTURAL_INVALIDATION_INVALID": 30
+      },
+      "symbol": "ADAUSDT"
+    }
+  ]
+}

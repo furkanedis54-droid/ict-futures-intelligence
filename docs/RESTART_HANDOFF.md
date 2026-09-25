@@ -234,6 +234,12 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
     The first route control remains closed H1 rejection, target identity
     requires a known external destination with material net room, and all
     implementation/runtime authority remains closed.
+41. EXP-0040 causal semantics v1 resolves the charter blockers without outcome
+    access. The seven-symbol blind pass narrows 6,336 4H structure breaks to 277
+    cost-approved plans and 31 H1 confirmations. Median interarrival is 34 hours
+    and maximum drought is 532 hours. Three real BTC prefixes exactly preserve
+    83 eligible terminal facts. This establishes measurable supply and causal
+    stability only; it does not establish edge or runtime authority.
 
 ## Frozen research decision
 
@@ -285,10 +291,11 @@ process tree and log before acting. Do not start a duplicate collector.
   reopen EXP-0038, and nominated no rescue or challenger.
 - **Completed checkpoint:** EXP-0040's outcome-blind MI-01 charter is frozen and
   validates as distinct from the incumbent and failed intraday family.
-- **Current queued research task:** freeze EXP-0040 causal semantics v1 and run
-  outcome-blind data feasibility only. Resolve stop precedence, first-imbalance
-  ownership, acceptance expiry, destination hierarchy, target-room control, and
-  untouched partitions before any outcome-bearing implementation.
+- **Current queued research task:** preregister EXP-0040's cost-aware
+  chronological OOS protocol, including analysis unit, deduplication, time
+  split/embargo, 1x/2x/3x friction, adverse bar ordering, clustered uncertainty,
+  minimum effective sample, development/held-out access, and terminal decision
+  gates. Seal and push it before any price-result access.
 - **Parallel task:** keep the HTF forward operational/edge program collecting
   and continue read-only health checks. Do not consume EXP-0038 held-out symbols
   or use a risk overlay to rescue its negative development signal.
@@ -374,5 +381,6 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **452 passed** and four existing FastAPI
-deprecation warnings. No test failure was open at handoff.
+The last full suite completed with **456 passed** and four existing FastAPI
+deprecation warnings. The blind validator additionally compared **83** real BTC
+prefix-terminal facts without mismatch. No test failure is open.
