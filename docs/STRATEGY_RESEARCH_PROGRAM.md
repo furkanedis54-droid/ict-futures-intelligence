@@ -256,6 +256,26 @@ cost. Only a passing intake receives the next experiment identifier. Later
 gates remain conditional and cannot alter the running baseline or grant live
 authority.
 
+### SR-13 — User derivative-crowding intake — conditional pass
+
+The single user candidate slot is reserved by the Scalper Tolga/Visivero-
+inspired submission. It is novel enough to continue because it asks whether
+derivative crowding and participation identify an ICT liquidity event, rather
+than renaming another Daily/4H location pattern. Public source reconstruction
+also exposed two incompatible branches: squeeze continuation and post-squeeze
+exhaustion reversal. The recommended primary branch is the latter; the former
+is deferred and no union is authorized.
+
+No EXP-0046 identifier has been assigned. Before registration, one branch must
+freeze its causal exhaustion transition, timeframe/session, past-only funding
+normalization, OI and participation definitions, structural invalidation,
+causal target, expiry, and duplicate-episode policy. A data-availability audit
+must prove point-in-time, reproducible history. The current system's funding-at-
+confirmation snapshots are insufficient for lead/lag research, and Visivero's
+public material does not expose a reproducible API or field/latency contract.
+The detailed decision and broad-proposal triage are in
+`DERIVATIVE_CROWDING_STRATEGY_INTAKE.md`.
+
 ## Promotion gate
 
 A candidate can be proposed—not automatically promoted—only when all of the

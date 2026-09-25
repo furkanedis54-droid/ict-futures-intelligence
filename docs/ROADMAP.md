@@ -699,6 +699,20 @@ approval. A failure at an earlier gate closes the proposal, so these are not
 eight guaranteed implementation projects. The active baseline and existing
 shadow collector remain unchanged throughout.
 
+The reserved user slot is now occupied by the Scalper Tolga/Visivero-inspired
+`DERIVATIVE_SQUEEZE_VOLUME_CONTINUATION` submission. Source reconstruction
+found a materially distinct leverage-crowding/participation question but also
+found that the submission mixes squeeze continuation with post-squeeze
+exhaustion reversal. They cannot be tested as a union. The recommended primary
+identity is `ICT_DERIVATIVE_CROWDING_EXHAUSTION_REVERSAL`, matching the public
+CVC/ARB descriptions that wait for OI/divergence and price reversal evidence
+rather than trading an extreme funding sign immediately. This is a conditional
+intake pass, not EXP-0046 registration. The next gate freezes exactly one branch
+and audits reproducible point-in-time funding, basis, OI, spot/perp notional,
+taker flow, ratio, listing, and trading-rule data. Visivero may later be a
+comparison source but cannot be a canonical dependency without public,
+testable field and timestamp semantics. The active HTF shadow is unchanged.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio

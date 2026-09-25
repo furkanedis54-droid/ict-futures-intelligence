@@ -455,12 +455,23 @@ process tree and log before acting. Do not start a duplicate collector.
   collapse, and long drought; passing integrity controls do not justify rescue.
   After 60 observed configurations and zero open blind candidates, autonomous
   HTF mechanism nomination is paused. No EXP-0046 has been created.
-- **Current queued gate:** accept exactly one user-nominated strategy through
-  outcome-blind no-data intake. Freeze one primary configuration and no more
-  than two falsification controls only if novelty, causality, structural stop,
-  causal destination, payoff, frequency, and complexity preflight pass. Do not
-  assign EXP-0046, inspect outcomes, run a parameter grid/union, or alter the
-  incumbent runtime/baseline before that decision.
+- **Completed checkpoint:** the single user-nominated strategy slot is reserved
+  by the Scalper Tolga/Visivero-inspired
+  `DERIVATIVE_SQUEEZE_VOLUME_CONTINUATION` submission. Intake conditionally
+  passed novelty but found two incompatible branches. The recommended primary
+  identity is `ICT_DERIVATIVE_CROWDING_EXHAUSTION_REVERSAL`; squeeze
+  continuation is deferred, not unioned. The broader proposal list was mapped
+  to existing MI/risk gates, deferred where evidence is insufficient, and
+  stripped of zero-risk, guaranteed-profit, zero-slippage, auto-retuning, and
+  uncalibrated-probability claims.
+- **Current queued gate:** freeze one exhaustion-reversal semantic branch and
+  run a no-outcome derivatives data-availability audit. Define the exact
+  exhaustion transition, timeframe/session, past-only funding normalization,
+  OI/participation units, structural stop, causal target, expiry, and duplicate
+  episode policy. Verify reproducible point-in-time FR, basis, OI, spot/perp
+  volume, taker flow, native ratios, listing state, and trading rules. Do not
+  assign EXP-0046 until this passes. Visivero is a later comparison source, not
+  a canonical dependency without public testable semantics.
 - **Remaining decision path:** eight conditional gates precede limited-live
   review: intake/charter; causal semantics/prefix tests; blind 100-symbol
   supply/payoff preflight; chronological cost-aware OOS; isolated forward
@@ -552,8 +563,8 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **552 passed** after the bounded
-mechanism-search budget review and its validator tests. The suite has four
-existing FastAPI deprecation warnings and no failures.
+The last full suite completed with **555 passed** after the derivative-crowding
+intake contract and validator tests. The suite has four existing FastAPI
+deprecation warnings and no failures.
 The blind validator additionally compared **83** real BTC prefix-terminal facts
 without mismatch. No test failure is open.

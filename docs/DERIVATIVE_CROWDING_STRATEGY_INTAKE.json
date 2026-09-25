@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "status": "CONDITIONAL_INTAKE_PASS_SINGLE_BRANCH_FREEZE_REQUIRED",
+  "working_submission_name": "DERIVATIVE_SQUEEZE_VOLUME_CONTINUATION",
+  "recommended_primary_identity": "ICT_DERIVATIVE_CROWDING_EXHAUSTION_REVERSAL",
+  "experiment_id_assigned": false,
+  "candidate_slot": {
+    "source": "USER_NOMINATED",
+    "reserved": true,
+    "slots_consumed": 1,
+    "slots_allowed": 1
+  },
+  "source_pins": {
+    "mechanism_budget_review": {
+      "path": "docs/MECHANISM_SEARCH_BUDGET_REVIEW.json",
+      "sha256": "a8b22b233b3f8eaee26b84f91bf5b2a3c9a1083b0de464f3bfda4547250bdc79"
+    },
+    "material_improvement_plan": {
+      "path": "docs/STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md",
+      "sha256": "b964f1b4d5d0e053e0428f4c57dcb8f2d0ba1b918f1ea3db9365d4247d286199"
+    },
+    "frequency_governance": {
+      "path": "docs/OPPORTUNITY_FREQUENCY_GOVERNANCE.md",
+      "sha256": "02836475f66d5b01e5d245495573ccf928f52899b6ddecd76598098267d92ad2"
+    }
+  },
+  "novelty": {
+    "decision": "MATERIALLY_DISTINCT_QUESTION",
+    "new_question": "Can point-in-time derivative crowding and participation identify an ICT liquidity event whose exhaustion has causal, executable reversal value?",
+    "primary_information_family": "LEVERAGE_CROWDING_AND_PARTICIPATION",
+    "ict_remains_primary": true
+  },
+  "branch_control": {
+    "submitted_branches_detected": [
+      "SQUEEZE_CONTINUATION",
+      "POST_SQUEEZE_EXHAUSTION_REVERSAL"
+    ],
+    "primary_branch_recommended": "POST_SQUEEZE_EXHAUSTION_REVERSAL",
+    "continuation_branch_disposition": "DEFERRED_SEPARATE_FUTURE_HYPOTHESIS",
+    "union_authorized": false,
+    "outcome_based_branch_selection_authorized": false
+  },
+  "semantic_corrections": {
+    "funding_is_directional_oracle": false,
+    "open_interest_identifies_side": false,
+    "account_ratio_equals_position_size": false,
+    "volume_proves_institutional_activity": false,
+    "universal_two_to_three_bps_stop": false,
+    "vendor_score_is_canonical_feature": false
+  },
+  "primary_causal_chain": [
+    "POINT_IN_TIME_ELIGIBLE_PERPETUAL",
+    "PAST_ONLY_NORMALIZED_CROWDING_CONTEXT",
+    "PRICE_EXTENSION_TOWARD_KNOWN_LIQUIDITY",
+    "PARTICIPATION_AND_FLOW_CONTEXT",
+    "FROZEN_EXHAUSTION_TRANSITION",
+    "CAUSAL_ICT_SWEEP_AND_CLOSED_MSS",
+    "FIRST_ELIGIBLE_FVG_RETRACE",
+    "STRUCTURAL_INVALIDATION",
+    "CAUSALLY_KNOWN_DESTINATION",
+    "FROZEN_EXPIRY"
+  ],
+  "unresolved_before_registration": [
+    "EXACT_EXHAUSTION_TRANSITION",
+    "PRIMARY_TIMEFRAME_AND_SESSION",
+    "PAST_ONLY_FUNDING_NORMALIZATION",
+    "OI_CHANGE_WINDOW_AND_UNITS",
+    "PARTICIPATION_DEFINITION",
+    "DUPLICATE_EPISODE_CLUSTERING",
+    "HISTORICAL_DATA_RETENTION_AND_COVERAGE",
+    "EXPIRY_CONTRACT"
+  ],
+  "data_contract": {
+    "required_identity_fields": [
+      "venue",
+      "instrument",
+      "symbol",
+      "units",
+      "source",
+      "exchange_event_time",
+      "received_at",
+      "available_at",
+      "quality_status"
+    ],
+    "required_families": [
+      "LAST_BID_ASK_MARK_INDEX_BASIS",
+      "SETTLED_AND_INDICATIVE_FUNDING_WITH_INTERVAL",
+      "OPEN_INTEREST_CONTRACTS_AND_QUOTE_VALUE",
+      "SPOT_AND_PERP_NOTIONAL_VOLUME_SEPARATED",
+      "TAKER_BUY_SELL_VOLUME",
+      "NATIVE_GLOBAL_AND_TOP_TRADER_RATIOS",
+      "TRADING_RULES_AND_POINT_IN_TIME_LISTING_STATE"
+    ],
+    "existing_continuous_history_sufficient": false,
+    "visivero_canonical_source_authorized": false,
+    "missing_data_policy": "FAIL_CLOSED_AND_ATTRIBUTE"
+  },
+  "experiment_budget": {
+    "primary_configurations": 1,
+    "maximum_falsification_controls": 2,
+    "controls": [
+      "IDENTICAL_ICT_POPULATION_WITHOUT_DERIVATIVE_CONTEXT",
+      "PREREGISTERED_TIME_SHIFT_OR_MATCHED_ORDINARY_PERIOD_PLACEBO"
+    ],
+    "parameter_grid_authorized": false,
+    "symbol_side_session_rescue_authorized": false,
+    "continuation_reversal_union_authorized": false
+  },
+  "forbidden_core_inputs": [
+    "RSI",
+    "STOCHASTIC_RSI",
+    "NADARAYA_WATSON",
+    "BOLLINGER_KELTNER_VOTE",
+    "OPAQUE_V3_OR_V3A_SCORE"
+  ],
+  "proposal_disposition": {
+    "retain_existing_roadmap": [
+      "INDEPENDENT_PLAYBOOK_SLEEVES_WITH_INTERACTION_TESTS",
+      "DETERMINISTIC_REGIME_DIAGNOSTICS",
+      "CORRELATION_AND_CONCURRENT_EXPOSURE_VETO_RESEARCH",
+      "MINIMUM_SAMPLE_DECAY_WARNING_AND_PAUSE_POLICY",
+      "FIXED_FRACTIONAL_AND_DRAWDOWN_DERISKING_AFTER_EDGE",
+      "CIRCUIT_BREAKER_KILL_SWITCH_AND_RECONCILIATION",
+      "SEPARATE_PARTIAL_AND_VOLATILITY_EXIT_ARMS_AFTER_EDGE",
+      "ADVERSE_SELECTION_AWARE_EXECUTION_ROUTING",
+      "CROSS_VENUE_PORTABILITY",
+      "BLOCK_BOOTSTRAP_AND_ADVERSARIAL_PATH_STRESS",
+      "OFF_HOST_REDUNDANCY_WITH_SPLIT_BRAIN_PREVENTION"
+    ],
+    "defer_until_evidence": [
+      "MACHINE_LEARNING_REGIME_CLASSIFICATION",
+      "KELLY_VOL_TARGETING_AND_DYNAMIC_COMPOUNDING",
+      "MACRO_CROSS_ASSET_CONTEXT",
+      "L2_CVD_QUEUE_ENTRY_FILTERS",
+      "MAKER_ONLY_AND_CROSS_EXCHANGE_SMART_ROUTING",
+      "AUTO_ADAPTIVE_PARAMETER_SCALING",
+      "SEPARATE_FUNDING_HARVEST_STRATEGY"
+    ],
+    "reject_or_reframe": [
+      "SMOOTH_EQUITY_CURVE_PROMISE",
+      "DAILY_DOLLAR_PROFIT_TARGET",
+      "UNCALIBRATED_SEVENTY_PERCENT_PROBABILITY",
+      "PARTIAL_TP_NO_LOSS_GUARANTEE",
+      "ZERO_RISK_FUNDING_HARVEST",
+      "ZERO_FEE_OR_FAVORABLE_MAKER_FILL_PROMISE",
+      "ZERO_SLIPPAGE_ROUTING_PROMISE",
+      "PERFECT_MACRO_VETO_PROMISE",
+      "ZERO_DATA_LOSS_FAILOVER_PROMISE",
+      "MONTE_CARLO_BLACK_SWAN_PROOF",
+      "RISK_INCREASE_FROM_HIGH_VOLATILITY_OR_RECENT_WINS",
+      "AUTOMATIC_RETUNING_AFTER_DECAY"
+    ]
+  },
+  "next_gate": "SINGLE_BRANCH_SEMANTIC_CHARTER_AND_DERIVATIVES_DATA_AVAILABILITY_AUDIT",
+  "claim_boundaries": {
+    "outcomes_accessed": false,
+    "edge_claim_authorized": false,
+    "experiment_registered": false,
+    "baseline_change_authorized": false,
+    "shadow_runtime_change_authorized": false,
+    "production_feature_authorized": false,
+    "paper_order_authorized": false,
+    "live_order_authorized": false
+  }
+}

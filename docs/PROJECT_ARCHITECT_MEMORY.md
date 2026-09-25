@@ -275,6 +275,17 @@ or materially revising strategies.
   structural invalidation, causal destination, payoff, frequency, and
   complexity. Eight conditional gates remain before a limited-live review;
   early failure closes the proposal without replacement mining.
+- The one user-nominated slot is now reserved by the Scalper Tolga/Visivero-
+  inspired `DERIVATIVE_SQUEEZE_VOLUME_CONTINUATION` submission. Research found
+  genuine novelty but two incompatible mechanisms. Recommend
+  `ICT_DERIVATIVE_CROWDING_EXHAUSTION_REVERSAL` as the single primary branch;
+  defer squeeze continuation and forbid their union. Do not assign EXP-0046
+  until the exact exhaustion transition and reproducible point-in-time FR,
+  basis, OI, spot/perp volume, taker-flow, ratio, listing, and trading-rule
+  contract pass a no-outcome audit. Visivero is not a canonical dependency
+  without testable field/timestamp/history/latency semantics. Existing funding
+  capture occurs at HTF confirmation only and is insufficient for this lead/lag
+  question. The active baseline/shadow remain unchanged.
 
 ## Continuous architectural oversight mandate
 
@@ -350,6 +361,11 @@ Read these authoritative documents rather than reconstructing plans from chat:
 - `docs/ROADMAP.md` — active phase and ordered project roadmap.
 - `docs/RESTART_HANDOFF.md` — latest exact work queue and runtime handoff.
 - `docs/STRATEGY_RESEARCH_PROGRAM.md` — candidate and promotion program.
+- `docs/MECHANISM_SEARCH_BUDGET_REVIEW.md` — bounded search decision and the
+  single user-candidate allowance.
+- `docs/DERIVATIVE_CROWDING_STRATEGY_INTAKE.md` — Scalper Tolga/Visivero source
+  reconstruction, corrected FR/OI/volume semantics, candidate branch decision,
+  data contract, proposal triage, and the next exact gate.
 - `docs/STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md` — MI-01 through MI-20 material
   mechanisms, anti-cosmetic gate, falsification, robustness, execution, and
   sequential evidence.
