@@ -1,0 +1,239 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0045",
+  "theme": "MI02_ORDERED_VALUE_LOCATION_WITH_MI04_PAYOFF_PREFLIGHT",
+  "status": "FROZEN_BEFORE_CAUSAL_SEMANTICS_OR_DATA_ANNOTATION",
+  "research_identity": "D1_DEALING_RANGE_VALUE_REPRICING_CONTINUATION",
+  "market_question": "When the latest confirmed Daily direction remains intact, does the first repricing of an impulse-owned 4H imbalance inside the directionally correct half of a causal Daily dealing range define a continuation opportunity whose local zone invalidation leaves material room to an already-known Daily external-liquidity destination?",
+  "information_family": "DAILY_DEALING_RANGE_VALUE_LOCATION_AND_4H_REPRICING",
+  "non_redundancy": "The candidate is owned by ordered value location inside an already-established Daily range. It requires neither an external-liquidity raid, an external breakout acceptance, a Daily FVG, nor a London/Asia session range.",
+  "design_origin_disclosure": "Prior failures show that confirmation count cannot substitute for executable payoff geometry. They motivate a pre-outcome location/payoff gate, but no observed symbol, side, regime, timing bucket, stop distance, target distance, or winning subgroup becomes a rule. The identity remains symmetric for long and short candidates.",
+  "source_pins": {
+    "external_reversal_blind_result": {
+      "path": "experiments/EXP-0044-d1-external-liquidity-reversal-charter/cohort_100_blind_report_v1.json",
+      "sha256": "7e30bb8bec2035fc948fffec31ff5ceb8cd154c04f9c64a75df2b0e8d9eeebd7"
+    },
+    "daily_fvg_geometry_diagnostic": {
+      "path": "experiments/EXP-0043-exp0042-execution-geometry-diagnostic/execution_geometry_report_v1.json",
+      "sha256": "328a8bd8d42e16ab1d0e42a4c76bf8af8833e435b7732742f675d11a5b9e779f"
+    },
+    "breakout_failure": {
+      "path": "experiments/EXP-0041-exp0040-development-postmortem/report.json",
+      "sha256": "7cea0c7608c8c9bf4cf141a9766f459f3c3840348ae6cb320ff071cebffe66c0"
+    },
+    "intraday_failure": {
+      "path": "experiments/EXP-0039-exp0038-development-postmortem/report.json",
+      "sha256": "9d7af5db71259de222f83acc369460d4f250a9b9f36d109a3681f9e530e5e6fa"
+    },
+    "material_improvement_program": {
+      "path": "docs/STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md",
+      "sha256": "b964f1b4d5d0e053e0428f4c57dcb8f2d0ba1b918f1ea3db9365d4247d286199"
+    },
+    "target_architecture": {
+      "path": "docs/TARGET_AND_EXIT_RESEARCH.md",
+      "sha256": "896b94795187a77c47b14c8eb9af39068330722354e10bae3917aa388e3ce80e"
+    },
+    "registered_universe": {
+      "path": "experiments/EXP-0022C-capacity-gated-forward-100/manifest.json",
+      "sha256": "e783fd49c6905cd057905326e601081c37ae1b4387ac98bfe77ae7658454b061"
+    }
+  },
+  "causal_thesis": [
+    "The unique latest confirmed Daily structure-break direction is available before the 4H impulse begins and remains valid through entry creation.",
+    "A Daily dealing range is built only from one confirmed swing high and one confirmed swing low both available before the 4H impulse; its midpoint and directionally correct value half cannot repaint.",
+    "A later closed 4H displacement candle in the Daily direction breaks an internal 4H swing already confirmed at that candle's open while remaining inside the causal Daily external range.",
+    "That 4H displacement owns the earliest same-direction 4H FVG created by its closed-bar sequence; no Daily FVG, session range, or external-liquidity raid is required.",
+    "The owned 4H FVG must occupy the directionally correct Daily value half: discount for bullish continuation and premium for bearish continuation, under one frozen boundary rule.",
+    "Only the first causal partial repricing of that 4H FVG is eligible; full mitigation, prior touch, Daily-direction change, or external-range acceptance invalidates the thesis.",
+    "A later closed H1 rejection in the continuation direction is the sole initial entry-control route; chasing or alternative unions are forbidden.",
+    "The structural stop is the exact distal edge of the owned 4H FVG because full mitigation invalidates the registered location thesis; any tick buffer is deferred to a later execution protocol.",
+    "The target is the nearest same-direction Daily external swing already confirmed at entry creation, and the plan is eligible only when frozen adverse slippage still leaves at least 1.5R."
+  ],
+  "identity_event": {
+    "direction_timeframe": "1d",
+    "location_timeframes": ["1d_DEALING_RANGE", "4h_FVG"],
+    "confirmation_timeframes": ["4h", "1h"],
+    "availability": "CLOSED_BAR_ONLY",
+    "daily_direction_relationship": "ALIGN_LATEST_CONFIRMED_DAILY_STRUCTURE",
+    "location": "FIRST_PARTIAL_REPRICING_OF_IMPULSE_OWNED_4H_FVG_IN_CORRECT_DAILY_VALUE_HALF",
+    "confirmation": "CLOSED_H1_DIRECTIONAL_REJECTION_AFTER_FIRST_PARTIAL_REPRICING",
+    "external_breakout_before_entry": "FORBIDDEN_BELONGS_TO_EXP0040",
+    "external_raid_required": false,
+    "daily_fvg_required": false,
+    "session_range_required": false,
+    "long_short_symmetry_required": true
+  },
+  "initial_execution_control": {
+    "entry": "CLOSED_H1_REJECTION_REFERENCE_NOT_A_FILL_CLAIM",
+    "entry_route_variants": 1,
+    "stop": "EXACT_DISTAL_EDGE_OF_OWNED_4H_FVG",
+    "target": "NEAREST_SAME_DIRECTION_CONFIRMED_DAILY_EXTERNAL_SWING_KNOWN_AT_ENTRY",
+    "minimum_live_rr_after_1x_adverse_slippage": "1.5",
+    "insufficient_room": "NO_TRADE_WITH_REASON",
+    "full_fvg_mitigation": "THESIS_INVALIDATED_NO_TRADE",
+    "alternative_stop_target_or_entry_routes_authorized": false
+  },
+  "novelty_matrix": {
+    "INCUMBENT_4H_SWEEP_RECLAIM": "The incumbent begins with a 4H liquidity sweep/reclaim. EXP-0045 begins with Daily value location and an internal 4H displacement-owned FVG; sweep overlap is tag-only.",
+    "EXP0038_LONDON_ASIA_REVERSAL": "EXP-0038 is session-liquidity and minute-route owned. EXP-0045 is session-independent and Daily-range/4H-location owned.",
+    "EXP0040_BREAKOUT_RETEST_CONTINUATION": "EXP-0040 requires acceptance beyond confirmed external liquidity. EXP-0045 must remain inside its causal Daily external range through entry; external acceptance is excluded and tagged.",
+    "EXP0042_DAILY_FVG_CONTINUATION": "EXP-0042 begins with mitigation of a Daily FVG. EXP-0045 uses no Daily FVG and instead reprices an impulse-owned 4H FVG located by a causal Daily dealing range.",
+    "EXP0044_DAILY_EXTERNAL_LIQUIDITY_REVERSAL": "EXP-0044 trades against Daily direction after a Daily swing raid/reclaim with the raid extreme as stop. EXP-0045 trades with Daily direction without a required raid and uses the owned 4H zone's distal edge as invalidation.",
+    "OVERLAP_POLICY": "Tag and count every same-event overlap before outcomes. Never exclude, assign, or rescue events using returns."
+  },
+  "minimum_identity_gates": [
+    "DAILY_DIRECTION_AVAILABLE",
+    "CAUSAL_DAILY_DEALING_RANGE_AVAILABLE",
+    "CORRECT_DAILY_VALUE_HALF",
+    "INTERNAL_4H_DISPLACEMENT_CONFIRMED",
+    "IMPULSE_OWNED_DIRECTIONAL_4H_FVG_AVAILABLE",
+    "FIRST_PARTIAL_4H_FVG_REPRICING",
+    "CLOSED_H1_REJECTION_CONFIRMED",
+    "4H_FVG_DISTAL_INVALIDATION_VALID",
+    "SAME_DIRECTION_DAILY_EXTERNAL_DESTINATION_AVAILABLE",
+    "LIVE_RR_AFTER_1X_SLIPPAGE_AT_LEAST_1_5"
+  ],
+  "supportive_only_families": [
+    "ORDER_BLOCK_OR_BREAKER_OVERLAP",
+    "RELATIVE_VOLUME",
+    "SESSION",
+    "VOLATILITY_REGIME",
+    "FUNDING_AND_OPEN_INTEREST",
+    "RELATIVE_STRENGTH",
+    "ORDER_BOOK_DEPTH"
+  ],
+  "payoff_geometry_preflight": {
+    "computed_before_any_exit_or_return_outcome": true,
+    "required_funnel_stages": [
+      "DAILY_DIRECTION_STATES",
+      "CAUSAL_DAILY_DEALING_RANGES",
+      "INTERNAL_4H_DISPLACEMENTS",
+      "VALUE_LOCATED_OWNED_4H_FVGS",
+      "FIRST_PARTIAL_REPRICINGS",
+      "H1_REJECTION_CONFIRMATIONS",
+      "STRUCTURALLY_VALID_PLANS",
+      "POST_SLIPPAGE_RR_ELIGIBLE_PLANS"
+    ],
+    "required_distributions": [
+      "RAW_AND_POST_SLIPPAGE_RR",
+      "STRUCTURAL_RISK_BPS",
+      "DESTINATION_ROOM_BPS",
+      "CONFIRMATION_TO_ENTRY_GAP_BPS",
+      "FVG_WIDTH_BPS",
+      "VALUE_HALF_DEPTH"
+    ],
+    "minimum_for_later_outcome_protocol": {
+      "development_post_slippage_rr_eligible_plans": 30,
+      "held_out_post_slippage_rr_eligible_plans": 20,
+      "development_symbols": 4,
+      "held_out_symbols": 2,
+      "maximum_development_single_symbol_share": 0.40,
+      "maximum_held_out_single_symbol_share": 0.70
+    },
+    "anti_dormancy": "Failure blocks outcomes; no location, range, expiry, confirmation, stop, target, or RR gate is weakened.",
+    "anti_spam": "One primary observation per impulse-owned 4H FVG lifecycle; repeated H1 rejections or later repricings cannot inflate N."
+  },
+  "falsification_and_nulls": {
+    "mechanism_falsifiers": [
+      "Daily dealing-range endpoints or midpoint cannot be established without future bars or ambiguous pairing.",
+      "The 4H impulse/FVG ownership or first repricing requires repainting or missing-bar assumptions.",
+      "Correct-half location cannot be separated deterministically from EXP-0040 external acceptance or EXP-0042 Daily-FVG continuation.",
+      "The 100-symbol blind funnel cannot supply 30 development and 20 held-out post-slippage 1.5R plans with required breadth.",
+      "Local FVG invalidation is routinely crossed before a closed H1 rejection, making the location thesis operationally incoherent.",
+      "A later preregistered OOS replay fails net expectancy, uncertainty, drawdown, concentration, or 2x/3x cost stress.",
+      "Any apparent improvement requires a post-outcome symbol, side, range, FVG, entry, stop, target, expiry, or threshold repair."
+    ],
+    "future_negative_controls": [
+      "MATCHED_4H_FVG_IN_WRONG_DAILY_VALUE_HALF",
+      "STALE_SECOND_REPRICING_OF_THE_SAME_4H_FVG"
+    ],
+    "control_use": "Controls may falsify ordered value-location ownership but can never replace or compete with the primary identity.",
+    "maximum_primary_candidate_configurations": 1
+  },
+  "architectural_premortem": {
+    "causality": [
+      "Daily swing endpoints require right-hand confirmation and range pairing can silently use a later extreme.",
+      "A 4H FVG is available only when its third source bar closes; intrabar ownership is forbidden.",
+      "Daily direction or external-range status may change between impulse, repricing, and H1 rejection."
+    ],
+    "data": [
+      "Missing H1 bars can manufacture the first partial repricing or hide full mitigation.",
+      "Extreme altcoin wicks can distort range width, FVG width, and local invalidation without being silently removed.",
+      "The current-listing 100-symbol cohort retains survivorship and delisting bias."
+    ],
+    "execution": [
+      "A narrow FVG-distal stop may be economically attractive but sensitive to spread, mark price, and adverse gaps.",
+      "The H1 rejection may consume much of the available Daily destination room.",
+      "Hourly OHLC cannot establish queue position, depth, partial fill, or stop-trigger price source."
+    ],
+    "statistics": [
+      "Value-located first repricings may remain too rare even across 100 symbols.",
+      "BTC-led simultaneous continuations can reduce effective N far below nominal N.",
+      "This is a fourth registered HTF mechanism search and increases multiple-testing exposure."
+    ],
+    "portfolio_and_complexity": [
+      "The candidate may duplicate incumbent continuation exposure despite different location ownership.",
+      "Daily-range and 4H-FVG state add lifecycle and collision cases before shared capital is allowed.",
+      "No diversification benefit is assumed from a different label."
+    ],
+    "operations": [
+      "Research cannot mutate the running shadow baseline or journal.",
+      "No absence conclusion is valid while dataset hashes, continuity, or symbol coverage fail.",
+      "Persisted facts require UTC availability, provenance, version, and attributable reason codes."
+    ]
+  },
+  "reason_codes": [
+    "DAILY_DIRECTION_UNAVAILABLE",
+    "DAILY_DEALING_RANGE_UNAVAILABLE",
+    "DAILY_RANGE_PAIRING_AMBIGUOUS",
+    "WRONG_DAILY_VALUE_HALF",
+    "INTERNAL_4H_DISPLACEMENT_ABSENT",
+    "4H_FVG_OWNERSHIP_UNAVAILABLE",
+    "EXTERNAL_RANGE_ACCEPTANCE_INVALIDATED",
+    "FIRST_4H_FVG_REPRICING_UNAVAILABLE",
+    "4H_FVG_FULLY_MITIGATED",
+    "DAILY_DIRECTION_CHANGED_BEFORE_ENTRY",
+    "H1_REJECTION_NOT_CONFIRMED",
+    "4H_FVG_DISTAL_INVALIDATED",
+    "DAILY_EXTERNAL_DESTINATION_UNAVAILABLE",
+    "CONFIRMATION_GEOMETRY_INVALID",
+    "INSUFFICIENT_NET_TARGET_ROOM",
+    "THESIS_EXPIRED",
+    "OVERLAP_IDENTITY_TAGGED",
+    "DATA_UNAVAILABLE"
+  ],
+  "unresolved_before_blind_annotation": [
+    "Exact causal pairing and expiry of Daily dealing-range swing endpoints.",
+    "Exact correct-half boundary treatment when an FVG spans equilibrium.",
+    "Exact internal 4H displacement and impulse-owned FVG creation window.",
+    "Exact first partial versus full repricing ordering and duplicate suppression.",
+    "Exact H1 rejection, entry reference, expiry, and missing-bar behavior.",
+    "Exact FVG-distal stop boundary, tick normalization, and target hierarchy.",
+    "Direction-change and external-range-acceptance invalidation precedence.",
+    "Overlap attribution, timestamp boundaries, and future-suffix invariance."
+  ],
+  "ordered_gates": [
+    "CAUSAL_SEMANTICS_V1",
+    "TIMESTAMP_BOUNDARY_AND_FUTURE_SUFFIX_TESTS",
+    "OUTCOME_BLIND_100_SYMBOL_FUNNEL_AND_PAYOFF_GEOMETRY",
+    "FREQUENCY_OVERLAP_CONCENTRATION_AND_DROUGHT_AUDIT",
+    "PREREGISTERED_NEGATIVE_CONTROLS_AND_COST_AWARE_OOS_PROTOCOL",
+    "ONE_WRITE_ONCE_OUTCOME_REPLAY",
+    "ISOLATED_FORWARD_SHADOW_ONLY_IF_ACCEPTED",
+    "INTERACTION_SAFETY_BEFORE_SHARED_CAPITAL",
+    "USER_REVIEW_BEFORE_ANY_BASELINE_CHANGE"
+  ],
+  "claim_boundaries": [
+    "This charter registers one market question, not a profitable strategy.",
+    "No EXP-0045 price path, outcome, expectancy, win rate, probability, or edge was computed.",
+    "The local stop and 1.5R gate are preregistered identity/payoff conditions, not repairs selected from EXP-0044 winners.",
+    "Supportive labels cannot become gates during blind annotation.",
+    "No running strategy, risk, portfolio, execution, notification, or order behavior changes.",
+    "Failure cannot be repaired on the same population and controls cannot become candidates."
+  ],
+  "outcomes_accessed": false,
+  "implementation_authorized": false,
+  "promotion_authorized": false,
+  "runtime_change_authorized": false,
+  "live_order_authorized": false
+}

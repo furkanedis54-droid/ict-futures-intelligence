@@ -622,8 +622,24 @@ versus 30/20 required. Median structural risk was 775.46 bps against 423.41 bps
 median destination room; the six eligible plans had a 2,231-hour maximum
 drought. All prefix, continuity, hash, and reconciliation checks passed. No
 outcome protocol may be written and EXP-0044 cannot be repaired on this cohort.
-The next strategy step must nominate a materially different outcome-blind
-identity under the existing research budget, not loosen this mechanism.
+EXP-0044 is therefore closed without rescue.
+
+EXP-0045 now freezes the next materially different outcome-blind identity as
+`D1_DEALING_RANGE_VALUE_REPRICING_CONTINUATION`. It follows the latest
+confirmed Daily direction, forms a causal Daily dealing range from confirmed
+extrema, and requires an internal closed-4H displacement that remains inside
+that external range. The earliest impulse-owned directional 4H FVG must lie in
+the correct Daily value half; only its first partial repricing may reach one
+closed-H1 rejection entry route. Full mitigation invalidates the location
+thesis, so the structural stop is the owned FVG distal edge and the target is
+the nearest same-direction Daily external swing already known at entry. This
+is one symmetric long/short candidate, not a raid, breakout-acceptance,
+Daily-FVG, session, or EXP-0044 rescue variant. Blind feasibility again requires
+at least 30 development and 20 held-out plans retaining 1.5R after frozen
+adverse slippage, with breadth, concentration, and drought gates. The next
+gate is to freeze exact causal semantics and prefix-invariance tests before any
+cohort annotation. Outcomes, runtime changes, and production promotion remain
+closed.
 
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,

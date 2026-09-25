@@ -60,11 +60,12 @@
     },
     {
       "family_id": "HTF_MECHANISM_IDENTITY_SEARCH",
-      "sample_relationship": "EXP-0040 tested one preregistered breakout-retest mechanism over its frozen development population",
+      "sample_relationship": "EXP-0040/0042/0044 are observed related HTF searches; EXP-0045 is preregistered outcome-blind and none are independent",
       "experiments": [
         {"experiment_id": "EXP-0040", "candidate_configurations": 1, "descriptive_questions": 0, "evidence_state": "OBSERVED"},
         {"experiment_id": "EXP-0042", "candidate_configurations": 1, "descriptive_questions": 0, "evidence_state": "OBSERVED"},
-        {"experiment_id": "EXP-0044", "candidate_configurations": 1, "descriptive_questions": 0, "evidence_state": "PREREGISTERED_OUTCOME_BLIND"}
+        {"experiment_id": "EXP-0044", "candidate_configurations": 1, "descriptive_questions": 0, "evidence_state": "OBSERVED"},
+        {"experiment_id": "EXP-0045", "candidate_configurations": 1, "descriptive_questions": 0, "evidence_state": "PREREGISTERED_OUTCOME_BLIND"}
       ]
     }
   ],

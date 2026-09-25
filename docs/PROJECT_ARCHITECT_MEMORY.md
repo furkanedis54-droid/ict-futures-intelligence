@@ -205,6 +205,20 @@ or materially revising strategies.
   bps; maximum eligible-plan drought is 2,231 hours. All six prefixes and all
   100 contiguous histories pass. No outcomes were read. Close without rescue;
   next is a materially different outcome-blind identity, not threshold repair.
+- EXP-0045 now freezes that next identity as
+  `D1_DEALING_RANGE_VALUE_REPRICING_CONTINUATION`. It follows the latest
+  confirmed Daily direction and a causal Daily dealing range, then requires an
+  internal closed-4H displacement, its earliest directional 4H FVG in the
+  correct Daily value half, the first partial repricing, and one closed-H1
+  rejection route. Full FVG mitigation invalidates the location thesis; stop
+  is at the owned FVG distal edge and target is the nearest same-direction
+  Daily external swing already known at entry. It is a single symmetric
+  candidate, distinct from the incumbent and EXP-0038/0040/0042/0044. The
+  unchanged blind supply gate is 30 development and 20 held-out plans that
+  retain 1.5R after frozen adverse slippage, plus breadth, concentration, and
+  drought checks. Outcomes, annotation, runtime changes, and promotion remain
+  closed. The next gate is exact causal semantics plus timestamp-boundary and
+  future-suffix prefix tests.
 
 ## Continuous architectural oversight mandate
 
@@ -217,15 +231,15 @@ pre-mortem into speculative complexity or permission to bypass the active gate.
 
 ## Last known shadow evidence — must be revalidated
 
-Snapshot time: `2026-09-25T18:32:29Z`.
+Snapshot time: `2026-09-25T20:15:36Z`.
 
 - The supervisor detected a silent stale collector after the computer/network
   interruption and automatically restarted it after three stale checks. The
   replacement collector recovered ten closed hours for each of 100 symbols.
 - Market-data and strategy panels are both fresh through
-  `2026-09-25T17:00:00Z`, `100/100` symbols, with no latest bad status. The
+  `2026-09-25T19:00:00Z`, `100/100` symbols, with no latest bad status. The
   natural H1 close completed the post-restart liveness proof. Core-60 history
-  has 131 complete hours and cohort-100 has 130.
+  has 133 complete hours and cohort-100 has 132.
 - Recorded gaps: 674, all fully recovered; unresolved: 0.
 - Funnel: 4 `ARMED`, 2 `CONFIRMED` (1 `LIVE`, 1 `RECOVERED`), 1
   `INVALIDATED`; live quote/L1/depth capture was 1/1 for each.
@@ -234,6 +248,9 @@ Snapshot time: `2026-09-25T18:32:29Z`.
 - Supervisor/collector PIDs observed were 14756/31408, current-session restart
   count was one, and real-order submission remained false.
 - Verified backup: `quick_check=ok`, `restore_probe=PASS`.
+- Current panels, heartbeat, and backup are fresh. The durable attestation audit
+  remains `DEGRADED` only because two historical attestation intervals exceeded
+  the configured gap; it is not a current collector or coverage failure.
 - The earlier restart-gap seam fix remains effective: this restart recovered
   all ten missing hourly bars for every symbol, connected the 100-symbol
   WebSocket, and advanced strategy evaluation at the next natural H1 close.
@@ -251,8 +268,8 @@ anything. Never launch a duplicate collector.
   filters.
 - EXP-0027 keeps trend continuation and HTF liquidity reversal separate.
 - EXP-0035 tracks all research/search exposure; PBO remains deferred until a
-  comparable return matrix exists. Its corrected inventory classifies all 47
-  manifests and counts 58 observed plus one preregistered outcome-blind
+  comparable return matrix exists. Its corrected inventory classifies all 48
+  manifests and counts 59 observed plus one preregistered outcome-blind
   candidate configuration; negative and inconclusive trials remain counted.
   EXP-0043 is a non-selection diagnostic.
 - EXP-0038 is a separate Yusuf Trades-inspired intraday ICT playbook, not a

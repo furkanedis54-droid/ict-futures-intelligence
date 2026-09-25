@@ -305,9 +305,9 @@ ablation and chronological out-of-sample evidence.
 
 - Supervisor PID observed: `14756`
 - Collector PID observed: `31408`
-- Latest complete market-data panel: `2026-09-25T17:00:00+00:00`, `100/100`
+- Latest complete market-data panel: `2026-09-25T19:00:00+00:00`, `100/100`
   symbols
-- Complete panel history: core-60 `131` hours; cohort-100 `130` hours
+- Complete panel history: core-60 `133` hours; cohort-100 `132` hours
 - Supervisor heartbeat, market-data panels, and verified restore-ready journal
   backup: **FRESH**
 - Durable audit: all `674` recorded data gaps are fully recovered and unresolved
@@ -320,9 +320,12 @@ ablation and chronological out-of-sample evidence.
 - Forward funnel: `4 ARMED`, `2 CONFIRMED` (`1 LIVE`, `1 RECOVERED`), and
   `1 INVALIDATED`; the one genuine LIVE confirmation has 100% quote/L1/depth
   capture, but the 30-confirmation gate remains far from ready.
-- Read-only checkpoint generated at `2026-09-25T18:32:29Z`; market and strategy
+- Read-only checkpoint generated at `2026-09-25T20:15:36Z`; market and strategy
   panels plus the restore-ready backup are fresh. The latest backup is verified with
   `quick_check=ok` and `restore_probe=PASS`.
+- The durable event audit remains `DEGRADED` because two historical attestation
+  intervals exceeded the configured gap; current heartbeat, both data panels,
+  strategy coverage, and backup are fresh.
 
 PIDs are ephemeral evidence, not configuration. After restart, verify the
 process tree and log before acting. Do not start a duplicate collector.
@@ -402,9 +405,22 @@ process tree and log before acting. Do not start a duplicate collector.
   required and 1 held-out versus 20. Median raw/live RR is 0.4504/0.4458,
   median risk/room is 775.46/423.41 bps, and maximum drought is 2,231 hours.
   Prefix, continuity, hash, and reconciliation gates pass; no outcome was read.
-- **Current queued gate:** close EXP-0044 without rescue and nominate one
-  materially different outcome-blind mechanism identity under the bounded
-  research budget. Do not loosen, subgroup-mine, or replay EXP-0044.
+- **Completed checkpoint:** EXP-0044 is closed without rescue. EXP-0045 freezes
+  one new outcome-blind identity,
+  `D1_DEALING_RANGE_VALUE_REPRICING_CONTINUATION`: latest confirmed Daily
+  direction, causal Daily dealing range, internal closed-4H displacement, the
+  earliest impulse-owned directional 4H FVG in the correct value half, first
+  partial repricing, and one closed-H1 rejection route. Full mitigation
+  invalidates the location thesis; stop is the owned FVG distal edge and target
+  is the nearest same-direction Daily external swing already known at entry.
+  It is one symmetric candidate and not a raid, breakout, Daily-FVG, session,
+  or EXP-0044 rescue variant. The ledger now contains 48 manifests, 59 observed
+  candidates, and one preregistered outcome-blind candidate.
+- **Current queued gate:** freeze EXP-0045's exact causal dealing-range pairing,
+  value-half boundary, displacement/FVG ownership, first-repricing, H1 route,
+  invalidation, target, expiry, deduplication, and missing-data semantics with
+  timestamp-boundary and future-suffix prefix tests. Do not annotate outcomes
+  or change the runtime/baseline.
 - **Parallel task:** keep the HTF forward operational/edge program collecting
   and continue read-only health checks. Do not consume EXP-0038 held-out symbols
   or use a risk overlay to rescue its negative development signal.
@@ -490,8 +506,8 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **525 passed** after the EXP-0044 blind
-feasibility result and reconciliation validator. The suite has four existing
+The last full suite completed with **528 passed** after the EXP-0045
+outcome-blind charter and research-ledger update. The suite has four existing
 FastAPI deprecation warnings and no failures.
 The blind validator additionally compared **83** real BTC prefix-terminal facts
 without mismatch. No test failure is open.
