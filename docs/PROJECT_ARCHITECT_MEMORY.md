@@ -188,8 +188,12 @@ or materially revising strategies.
   and 20 held-out post-slippage plans at 1.5R, not merely confirmations. The
   charter is distinct from incumbent/EXP-0038/0040/0042, has one candidate,
   records falsifiers and pre-mortem risks, and opens no outcomes or runtime
-  authority. Next is causal semantics plus timestamp-boundary and future-suffix
-  tests before any 100-symbol annotation.
+  authority. Its hash-bound causal semantics now freeze UTC availability,
+  strict first-raid/reclaim terminality, pre-raid 4H anchors, inclusive 24-hour
+  4H/H1 windows, earliest owned H1 FVG, partial/full mitigation, structural
+  stop, causal destination, adverse-slippage RR, missing-data, and explicit
+  abstention states. Timestamp boundaries and future-suffix invariance pass.
+  Next is deterministic outcome-blind 100-symbol funnel/payoff annotation.
 
 ## Continuous architectural oversight mandate
 
@@ -202,26 +206,30 @@ pre-mortem into speculative complexity or permission to bypass the active gate.
 
 ## Last known shadow evidence — must be revalidated
 
-Snapshot time: `2026-09-25T05:41:45Z`.
+Snapshot time: `2026-09-25T17:39:11Z`.
 
-- Collector/supervisor, return panels, and the latest strategy panel were fresh.
-- Latest complete event hour was `2026-09-25T04:00:00Z`, `100/100` symbols,
-  with empty latest strategy bad-status counts.
-- Core-60 history: 118 complete hours; cohort-100: 117 complete hours.
-- Recorded gaps: 574, all fully recovered; unresolved: 0.
+- The supervisor detected a silent stale collector after the computer/network
+  interruption and automatically restarted it after three stale checks. The
+  replacement collector recovered ten closed hours for each of 100 symbols.
+- Market-data panels are fresh through `2026-09-25T16:00:00Z`, `100/100`
+  symbols. Core-60 history has 130 complete hours and cohort-100 has 129.
+- The strategy panel remains at `2026-09-25T06:00:00Z` while the restarted
+  child is inside its 4,500-second strategy startup grace. Latest bad-status
+  counts are empty, but strategy-pipeline freshness is **not yet certified**;
+  recheck after the next natural H1 close rather than starting a duplicate.
+- Recorded gaps: 674, all fully recovered; unresolved: 0.
 - Funnel: 4 `ARMED`, 2 `CONFIRMED` (1 `LIVE`, 1 `RECOVERED`), 1
   `INVALIDATED`; live quote/L1/depth capture was 1/1 for each.
-- Latest strategy panel had 100/100 coverage and no bad status. The unified
-  checkpoint now separates current operational health from EXP-0037's retained
-  historical-error evidence; current health is `FRESH`, while the research
-  readiness gate correctly remains unready.
-- Supervisor/collector PIDs observed were 14756/26612, current-session restart
-  count was zero, and real-order submission remained false.
+- Latest strategy panel has 100/100 coverage and no latest bad status, but is
+  stale during supervised restart warm-up. The research readiness gate remains
+  unready.
+- Supervisor/collector PIDs observed were 14756/31408, current-session restart
+  count was one, and real-order submission remained false.
 - Verified backup: `quick_check=ok`, `restore_probe=PASS`.
-- A restart-gap incident was fixed by causally bridging each pinned HTF history
-  to the recent REST warm-up. The supervised restart recovered 12 hourly bars
-  for all 100 symbols; the next natural H1 close advanced both panels without
-  `PIPELINE_ERROR`. Supervisor restart count for the new session was zero.
+- The earlier restart-gap seam fix remains effective: this restart recovered
+  all ten missing hourly bars for every symbol and then connected the
+  100-symbol WebSocket. Strategy evaluation of the next natural H1 close is the
+  remaining liveness proof.
 - Live orders were and remain unauthorized.
 
 PIDs are ephemeral. On restart, run the read-only forward checkpoint bundle and

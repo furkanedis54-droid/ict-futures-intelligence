@@ -1,6 +1,6 @@
 # EXP-0044 — D1 External-Liquidity Reversal Charter
 
-Status: **FROZEN_BEFORE_CAUSAL_SEMANTICS_OR_DATA_ANNOTATION**
+Status: **CAUSAL_SEMANTICS_FROZEN_AWAITING_BLIND_FEASIBILITY**
 
 EXP-0044 registers one outcome-blind ICT mechanism question. A candidate begins
 only when a previously confirmed Daily external swing is first raided and
@@ -20,8 +20,18 @@ winning symbols, sides, regimes, timing, or outcomes. EXP-0043 contributes only
 the architectural lesson that confirmation count cannot substitute for
 executable payoff geometry.
 
-Exact swing, raid/reclaim, 4H structure, H1 ownership, stop, target, expiry,
-duplicate, missing-data, and overlap semantics remain unresolved by design.
-They must be frozen and tested for timestamp boundaries and future-suffix
-invariance before any 100-symbol annotation. No baseline, shadow, production,
-portfolio, Telegram, or live-order authority is granted.
+The causal-semantics contract is now hash-bound to the mechanism charter. It
+freezes UTC closed-bar availability, unique latest Daily direction, strict
+first trade-through/reclaim, terminal acceptance, the pre-raid 4H anchor,
+inclusive 24-hour 4H and H1 windows, earliest owned H1 FVG, partial-versus-full
+mitigation, structural invalidation, causal destination, and adverse-slippage
+1.5R gate. Explicit `WAIT`, `NO_TRADE`, and reason states preserve missing data
+and invalidations rather than forcing a candidate.
+
+Synthetic tests cover timestamp edges, exact expiry boundaries, direction and
+raid-extreme invalidation, contiguous H1 data, target geometry, and
+future-suffix invariance. No outcomes were read. The next gate is a
+deterministic, outcome-blind annotation of the frozen 100-symbol cohort to test
+development/held-out plan supply, breadth, concentration, drought, and overlap.
+No baseline, shadow, production, portfolio, Telegram, or live-order authority
+is granted.

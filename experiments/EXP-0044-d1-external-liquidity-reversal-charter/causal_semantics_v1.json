@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0044",
+  "status": "FROZEN_BEFORE_BLIND_ANNOTATION",
+  "authority": "OUTCOME_BLIND_CAUSAL_SEMANTICS_ONLY",
+  "source_contract": {
+    "path": "experiments/EXP-0044-d1-external-liquidity-reversal-charter/mechanism_identity_v1.json",
+    "sha256": "fd8b9ff10a341258c1cf15272f07b22e1c1b2affb4dcec233c87c1c6ccd8fb17"
+  },
+  "clock_and_availability": {
+    "timezone": "UTC",
+    "decision_clock": "AVAILABLE_AT",
+    "closed_bars_only": true,
+    "daily_swing_available_at": "RIGHT_WINDOW_CONFIRMATION_TIMESTAMP",
+    "daily_direction_available_at": "BREAKING_DAILY_CANDLE_AVAILABLE_AT",
+    "higher_timeframe_partial_bars_forbidden": true,
+    "same_bar_rule": "A 4H bar may use only Daily and 4H structural facts confirmed by its event_time; H1 facts created inside a confirmed 4H break become owned only after the 4H bar closes."
+  },
+  "daily_context": {
+    "direction": "UNIQUE_LATEST_CONFIRMED_DAILY_STRUCTURE_BREAK_AT_DECISION_TIME",
+    "same_timestamp_conflicting_directions": "DATA_UNAVAILABLE",
+    "bullish_direction_level_type": "SWING_HIGH",
+    "bearish_direction_level_type": "SWING_LOW",
+    "level_must_be_confirmed_by_raid_bar_event_time": true,
+    "direction_change_before_entry": "INVALIDATED_NO_TRADE"
+  },
+  "first_raid_and_reclaim": {
+    "timeframe": "4h",
+    "first_eligible_bar_event_time": "AT_OR_AFTER_DAILY_SWING_CONFIRMED_AT",
+    "bullish_daily_raid": "HIGH_STRICTLY_ABOVE_DAILY_SWING_HIGH",
+    "bearish_daily_raid": "LOW_STRICTLY_BELOW_DAILY_SWING_LOW",
+    "reclaim": "CLOSE_STRICTLY_BACK_INSIDE_THE_LEVEL",
+    "close_equal_to_level": "AMBIGUOUS_NOT_RECLAIM",
+    "first_trade_through_only": true,
+    "first_trade_through_acceptance": "TERMINAL_NOT_A_LATER_RECLAIM",
+    "primary_key": "SYMBOL_PLUS_DAILY_SWING_EVENT_TIME_PLUS_FIRST_RAID_AVAILABLE_AT"
+  },
+  "four_hour_reversal": {
+    "first_candidate_bar_event_time": "AT_OR_AFTER_RAID_AVAILABLE_AT",
+    "window": "24_HOURS_AFTER_RAID_AVAILABLE_AT_INCLUSIVE",
+    "window_inherited_not_tuned": true,
+    "anchor": "LATEST_DIRECTIONAL_4H_SWING_CONFIRMED_BY_RAID_BAR_EVENT_TIME",
+    "bullish_rule": "CLOSE_ABOVE_OPEN_AND_ABOVE_ANCHOR_SWING_HIGH",
+    "bearish_rule": "CLOSE_BELOW_OPEN_AND_BELOW_ANCHOR_SWING_LOW",
+    "raid_extreme_breach_before_confirmation": "INVALIDATED_NO_TRADE",
+    "daily_direction_change_before_confirmation": "INVALIDATED_NO_TRADE",
+    "first_valid_confirmation_only": true
+  },
+  "h1_location_and_confirmation": {
+    "owned_fvg_creation_window": "STRICTLY_AFTER_4H_CONFIRMATION_EVENT_TIME_THROUGH_4H_CONFIRMATION_AVAILABLE_AT_INCLUSIVE",
+    "fvg_direction": "MATCH_REVERSAL_DIRECTION",
+    "multiple_owned_fvgs": "EARLIEST_CREATED_ONLY",
+    "first_retrace_bar_event_time": "AT_OR_AFTER_4H_CONFIRMATION_AVAILABLE_AT",
+    "entry_window": "24_HOURS_AFTER_4H_CONFIRMATION_AVAILABLE_AT_INCLUSIVE",
+    "window_inherited_not_tuned": true,
+    "partial_first_touch": "ELIGIBLE_FOR_CLOSED_REJECTION",
+    "full_mitigation_before_rejection": "INVALIDATED_NO_TRADE",
+    "bullish_rejection": "DIRECTIONAL_CLOSE_ABOVE_FVG_TOP",
+    "bearish_rejection": "DIRECTIONAL_CLOSE_BELOW_FVG_BOTTOM",
+    "entry_reference": "REJECTION_CANDLE_CLOSE_AT_AVAILABLE_AT",
+    "missing_contiguous_h1_bar": "DATA_UNAVAILABLE"
+  },
+  "invalidation_and_destination": {
+    "stop_reference": "EXACT_FIRST_RAID_CANDLE_EXTREME_NO_BUFFER",
+    "buffer_and_tick_rounding": "DEFERRED_TO_ANY_LATER_EXECUTION_PROTOCOL",
+    "raid_extreme_breach_before_entry": "INVALIDATED_NO_TRADE",
+    "destination": "NEAREST_OPPOSING_DAILY_SWING_BEYOND_ENTRY_CONFIRMED_BY_REJECTION_AVAILABLE_AT",
+    "no_destination": "NO_TRADE_OPPOSING_DAILY_DESTINATION_UNAVAILABLE",
+    "post_slippage_entry": "DIRECTIONALLY_ADVERSE_0.0002_FRACTION",
+    "minimum_live_rr": "1.5",
+    "below_minimum": "NO_TRADE_INSUFFICIENT_NET_TARGET_ROOM"
+  },
+  "deduplication_and_overlap": {
+    "maximum_primary_candidate_per_daily_level_lifecycle": 1,
+    "second_raid": "STALE_NEGATIVE_CONTROL_ONLY",
+    "same_symbol_same_timestamp_candidates": "TAG_AS_CLUSTERED_NEVER_SELECT_BY_OUTCOME",
+    "prior_playbooks": [
+      "INCUMBENT_4H_SWEEP_RECLAIM",
+      "EXP0038_LONDON_ASIA_REVERSAL",
+      "EXP0040_BREAKOUT_RETEST_CONTINUATION",
+      "EXP0042_DAILY_FVG_CONTINUATION"
+    ],
+    "overlap_action": "TAG_AND_COUNT_ONLY"
+  },
+  "reason_precedence": [
+    "DATA_UNAVAILABLE",
+    "DAILY_DIRECTION_UNAVAILABLE",
+    "DAILY_EXTERNAL_SWING_UNAVAILABLE",
+    "DAILY_LEVEL_NOT_FIRST_RAID",
+    "FOUR_HOUR_RECLAIM_ABSENT",
+    "FOUR_HOUR_ACCEPTANCE_NOT_REVERSAL",
+    "DAILY_DIRECTION_CHANGED_BEFORE_ENTRY",
+    "FOUR_HOUR_REVERSAL_BREAK_ABSENT",
+    "H1_FVG_OWNERSHIP_AMBIGUOUS",
+    "FIRST_H1_RETRACE_UNAVAILABLE",
+    "H1_FVG_FULLY_MITIGATED",
+    "H1_REJECTION_NOT_CONFIRMED",
+    "RAID_EXTREME_INVALIDATED",
+    "OPPOSING_DAILY_DESTINATION_UNAVAILABLE",
+    "CONFIRMATION_GEOMETRY_INVALID",
+    "INSUFFICIENT_NET_TARGET_ROOM",
+    "ENTRY_GAPPED_OR_ALREADY_MISSED",
+    "THESIS_EXPIRED"
+  ],
+  "causality_assurance": {
+    "required_tests": [
+      "DAILY_SWING_RIGHT_WINDOW_AVAILABILITY",
+      "LATEST_DAILY_DIRECTION_BOUNDARY",
+      "STRICT_FIRST_RAID_AND_RECLAIM_BOUNDARY",
+      "FIRST_ACCEPTANCE_TERMINALITY",
+      "PRE_RAID_4H_SWING_AVAILABILITY",
+      "24_HOUR_4H_REVERSAL_EXPIRY",
+      "DIRECTION_CHANGE_AND_RAID_EXTREME_INVALIDATION",
+      "H1_FVG_OWNERSHIP_WINDOW",
+      "PARTIAL_VERSUS_FULL_H1_TOUCH",
+      "CONTIGUOUS_H1_REJECTION_PATH",
+      "DESTINATION_AND_POST_SLIPPAGE_RR",
+      "FUTURE_SUFFIX_PREFIX_INVARIANCE"
+    ],
+    "future_suffix_policy": "Appending later bars, swings, breaks, or FVGs cannot rewrite a fact evaluated at an earlier as_of cutoff.",
+    "outcomes_permitted": false
+  },
+  "claim_boundaries": {
+    "outcomes_accessed": false,
+    "implementation_authorized": false,
+    "baseline_change_authorized": false,
+    "forward_shadow_change_authorized": false,
+    "production_authorized": false,
+    "live_order_authorized": false
+  }
+}

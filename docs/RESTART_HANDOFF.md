@@ -304,23 +304,27 @@ ablation and chronological out-of-sample evidence.
 ## Runtime snapshot at handoff
 
 - Supervisor PID observed: `14756`
-- Collector PID observed: `26612`
-- Latest complete panel: `2026-09-25T06:00:00+00:00`, `100/100` symbols
-- Complete panel history: core-60 `120` hours; cohort-100 `119` hours
-- Supervisor heartbeat and verified restore-ready journal backup: **FRESH**
-- Durable audit: all `574` recorded data gaps are fully recovered and unresolved
-  count is zero. Five 24-hour restart requests belong to the already-fixed
-  static-history/warm-up seam incident; the current session restart count is
-  zero and there were no coverage disruptions.
-- EXP-0037's latest strategy panel is **FRESH**, `100/100`, with no latest bad
-  status. The unified checkpoint reports current operational health as fresh
-  while keeping cumulative historical errors in the separate evidence gate.
+- Collector PID observed: `31408`
+- Latest complete market-data panel: `2026-09-25T16:00:00+00:00`, `100/100`
+  symbols
+- Complete panel history: core-60 `130` hours; cohort-100 `129` hours
+- Supervisor heartbeat, market-data panels, and verified restore-ready journal
+  backup: **FRESH**
+- Durable audit: all `674` recorded data gaps are fully recovered and unresolved
+  count is zero. The supervisor detected the latest silent stall and restarted
+  the collector after three stale checks; current-session restart count is one
+  and there were no coverage disruptions.
+- EXP-0037's strategy panel is `100/100` with no latest bad status but remains
+  at `2026-09-25T06:00:00+00:00` during the replacement child's 4,500-second
+  startup grace. Do not call the full strategy pipeline fresh until the next
+  natural H1 close advances it; do not start a duplicate collector.
 - Forward funnel: `4 ARMED`, `2 CONFIRMED` (`1 LIVE`, `1 RECOVERED`), and
   `1 INVALIDATED`; the one genuine LIVE confirmation has 100% quote/L1/depth
   capture, but the 30-confirmation gate remains far from ready.
-- Read-only checkpoint generated at `2026-09-25T07:10:09Z`; collector panels,
-  heartbeat, attestation, and restore-ready backup are fresh. The latest backup
-  is verified with `quick_check=ok` and `restore_probe=PASS`.
+- Read-only checkpoint generated at `2026-09-25T17:39:11Z`; market panels,
+  heartbeat, and restore-ready backup are fresh, while strategy liveness is
+  explicitly initializing/stale. The latest backup is verified with
+  `quick_check=ok` and `restore_probe=PASS`.
 
 PIDs are ephemeral evidence, not configuration. After restart, verify the
 process tree and log before acting. Do not start a duplicate collector.
@@ -379,13 +383,18 @@ process tree and log before acting. Do not start a duplicate collector.
   beyond the raid extreme; target is the nearest already-known opposing Daily
   swing. It is one candidate, not a rescue of prior failures. The research
   ledger now contains 47 manifests, 58 observed candidates, and one newly
-  preregistered outcome-blind candidate. All 508 tests pass.
-- **Current queued gate:** freeze EXP-0044 causal semantics before any data
-  annotation. Resolve Daily swing/direction availability, first-raid and
-  reclaim boundaries, 4H displaced internal break and expiry, H1 FVG ownership
-  and rejection, direction-change invalidation, raid-extreme stop, destination
-  hierarchy, duplicates, missing bars, and prior-playbook overlap. Add
-  timestamp-boundary and future-suffix invariance tests. Do not open outcomes.
+  preregistered outcome-blind candidate.
+- **Completed checkpoint:** EXP-0044 causal semantics are hash-bound and frozen.
+  UTC closed-bar availability, strict first raid/reclaim, terminal acceptance,
+  pre-raid 4H anchors, inclusive 24-hour 4H/H1 windows, earliest owned H1 FVG,
+  partial/full mitigation, direction and raid-extreme invalidation, causal
+  target, adverse-slippage 1.5R, missing bars, and explicit abstention states
+  have deterministic timestamp-boundary and future-suffix tests. No outcomes
+  or runtime authority were opened.
+- **Current queued gate:** deterministically annotate the frozen 100-symbol
+  cohort without outcomes. Require at least 30 development and 20 held-out
+  post-slippage plans, then audit breadth, concentration, drought, duplicates,
+  missing data, and prior-playbook overlap before writing any outcome protocol.
 - **Parallel task:** keep the HTF forward operational/edge program collecting
   and continue read-only health checks. Do not consume EXP-0038 held-out symbols
   or use a risk overlay to rescue its negative development signal.
@@ -471,9 +480,8 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **508 passed** after the EXP-0044
-outcome-blind mechanism charter, payoff-geometry supply gates, trial-ledger
-update, and prior immutable-result coverage.
-The suite has four existing FastAPI
-deprecation warnings. The blind validator additionally compared **83** real BTC
-prefix-terminal facts without mismatch. No test failure is open.
+The last full suite completed with **519 passed** after the EXP-0044 causal
+semantics checkpoint. The suite has four existing FastAPI deprecation warnings
+and no failures.
+The blind validator additionally compared **83** real BTC prefix-terminal facts
+without mismatch. No test failure is open.

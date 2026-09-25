@@ -611,8 +611,12 @@ Unlike earlier feasibility gates, outcomes cannot open unless the blind
 100-symbol funnel contains at least 30 development and 20 held-out plans that
 still have 1.5R after frozen adverse slippage, with breadth, concentration, and
 drought checks. Exact causal event ordering, expiry, duplicate suppression,
-missing-data behavior, and prefix invariance are the next gate. No price
-outcome or runtime authority has been opened.
+missing-data behavior, and prefix invariance are now frozen and covered by
+synthetic boundary tests. The next gate is deterministic outcome-blind
+annotation of the existing hash-pinned 100-symbol cohort, measuring the frozen
+30-development/20-held-out post-slippage plan supply, symbol breadth,
+concentration, drought, and prior-playbook overlap. No price outcome or runtime
+authority has been opened.
 
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
