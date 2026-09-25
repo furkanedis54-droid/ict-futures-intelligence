@@ -169,6 +169,16 @@ or materially revising strategies.
   sources and research ledger validate; the full suite is 505 passing tests.
   Commit/push the pre-diagnostic seal, confirm a clean tree and absent report,
   then run the write-once diagnostic exactly once.
+- EXP-0043 was committed/pushed and ran exactly once. Its immutable result
+  reconciles all 43 development plans: 41 were below 1.5R before slippage and
+  two passed; no plan was vetoed because slippage crossed the threshold. Raw RR
+  median/p90 were 0.1918/0.5856, with 38/43 below 0.5R. Median structural risk
+  was 838.14 bps versus 137.02 bps destination room; median entry gap was zero
+  and median slippage erosion only 0.0030R. Thus the dominant defect is frozen
+  stop-to-destination geometry, not entry latency or modeled friction. No
+  held-out/funding/exit/PnL data was opened. EXP-0042 remains inconclusive and
+  closed to rescue. Next is a materially new outcome-blind identity with a
+  preregistered payoff-geometry supply gate before any outcomes.
 
 ## Continuous architectural oversight mandate
 

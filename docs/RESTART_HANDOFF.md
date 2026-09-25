@@ -365,14 +365,18 @@ process tree and log before acting. Do not start a duplicate collector.
   two executions across two symbols (effective N 2.0), both stops. Held-out
   price and funding remained mechanically closed. No baseline or runtime
   authority changed; never rerun or overwrite this result.
-- **Current queued gate:** EXP-0043's development-only execution-geometry
-  diagnostic is implemented and pre-access sealed. It reconciles 43 plans, 41
-  RR vetoes, and two passes and measures raw/post-slippage RR, structural stop
-  distance, destination room, and confirmation-close/next-H1-open gap. Funding,
-  exits, PnL, MFE/MAE, and held-out files are prohibited. All 505 tests pass.
-  Commit/push this seal, verify clean Git and absent report, then execute the
-  write-once diagnostic exactly once and validate its immutable result. This is
-  diagnosis, not threshold tuning, stop/target rescue, or subgroup selection.
+- **Completed checkpoint:** EXP-0043 was pre-access sealed, committed/pushed,
+  and run once. Its immutable report validates and reconciles 43 plans, 41 RR
+  vetoes, and two passes. All 41 vetoes were below 1.5R before slippage; none
+  crossed because of slippage. Raw RR median/p90 were 0.1918/0.5856 and 38/43
+  were below 0.5R. Median structural risk was 838.14 bps versus 137.02 bps
+  destination room; entry-gap median was zero. Held-out, funding, exits, PnL,
+  MFE, and MAE remained unopened. Do not rescue or rerun EXP-0042/0043.
+- **Current queued gate:** define a materially new outcome-blind mechanism
+  charter. Before any outcome protocol, its blind feasibility must measure not
+  only confirmation count but executable post-slippage payoff-geometry supply,
+  breadth, concentration, interarrival, and drought. Do not lower 1.5R, narrow
+  or widen EXP-0042 stops, move its targets, or select its two passing cases.
 - **Parallel task:** keep the HTF forward operational/edge program collecting
   and continue read-only health checks. Do not consume EXP-0038 held-out symbols
   or use a risk overlay to rescue its negative development signal.

@@ -587,6 +587,17 @@ validator, tests, source data, parent protocol/result, and trial ledger are
 hash-pinned; all 505 tests pass. Next is commit/push followed by one write-once
 development-only diagnostic run.
 
+That EXP-0043 run is complete and immutable. All 43 plans reconcile: 41 were
+below 1.5R before slippage and only two passed. No veto was caused by slippage.
+Raw RR median/p90 were 0.1918/0.5856; 38 of 43 plans were below 0.5R. Median
+structural risk was 838.14 bps versus only 137.02 bps of causal destination
+room. The confirmation-close/next-H1-open median gap was zero and modeled
+slippage eroded only 0.0030R at the median. The bottleneck is therefore frozen
+stop-to-destination geometry, not entry-gap latency or friction. Held-out,
+funding, exit, PnL, MFE, and MAE remained unopened. EXP-0042 is not rescued.
+Next is a materially new outcome-blind mechanism charter whose count-only
+feasibility also preregisters executable payoff-geometry supply.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio
