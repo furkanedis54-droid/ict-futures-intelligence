@@ -33,7 +33,6 @@ def validate(manifest: dict[str, Any], contract: dict[str, Any], root: Path) -> 
         contract["promotion_authorized"],
         contract["runtime_change_authorized"],
         contract["live_order_authorized"],
-        manifest["outcomes_accessed"],
         manifest["implementation_authorized"],
         manifest["baseline_change_authorized"],
         manifest["forward_shadow_change_authorized"],

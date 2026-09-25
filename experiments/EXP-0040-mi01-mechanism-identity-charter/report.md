@@ -49,6 +49,17 @@ and internal-gap checks. The write-once replay implementation is now sealed
 before outcome access. Synthetic tests cover next-contiguous-open entry,
 missed gaps, stop-first ambiguity, adverse stop gaps, complete 720-hour paths,
 funding sign/window, 1x/2x/3x costs, deterministic UTC-week clustering, and a
-hard development-first held-out lock. The immutable real report does not yet
-exist. The next gate is the single frozen replay after this seal is committed
-and pushed; baseline, forward, production, and live authority remain closed.
+hard development-first held-out lock. At that checkpoint the immutable result
+did not exist; the seal was committed and pushed before replay. Baseline,
+forward, production, and live authority remained closed.
+
+The sealed replay was then executed exactly once from commit `d809e77`. Its
+terminal decision is **INCONCLUSIVE**. All 68 development confirmations were
+executed with no data exclusions, but net expectancy was already negative at
+1x costs (-0.1498R), fell to -0.2305R at 2x and -0.3112R at 3x, and the one-sided
+95% lower bound was -0.6435R. Profit factor was 0.7433, maximum drawdown was
+19.9769R, and 53 of 68 exits were stops. Development failed the frozen edge,
+drawdown, and stress gates, so held-out files were never loaded. No challenger,
+baseline change, forward activation, production, or live-order authority is
+created. The next permitted work is a bounded development-only post-mortem;
+held-out outcomes and threshold repair remain prohibited.

@@ -1,0 +1,45 @@
+{
+  "authority": "OFFLINE_OOS_REPLAY_ONLY",
+  "baseline_changed": false,
+  "code_revision": "d809e77f4b5e1a4086a68c78676813daed8695fe",
+  "decision": "INCONCLUSIVE",
+  "development_oos": {
+    "exclusions": {},
+    "passes_all_gates": false,
+    "summary": {
+      "effective_sample_size": 61.978344,
+      "exit_reasons": {
+        "STOP": 53,
+        "TARGET": 15
+      },
+      "max_drawdown_2x_r": 19.97687364,
+      "maximum_single_symbol_share": 0.058823529411764705,
+      "mean_net_r_1x": -0.14981187,
+      "mean_net_r_2x": -0.23049524,
+      "mean_net_r_2x_lower_95": -0.64347125,
+      "mean_net_r_3x": -0.31117861,
+      "median_net_r_2x": -1.11976184,
+      "one_sided_p_value": 0.82211779,
+      "profit_factor_2x": 0.74333404,
+      "symbol_count": 45,
+      "trade_count": 68
+    }
+  },
+  "experiment_id": "EXP-0040",
+  "forward_shadow_changed": false,
+  "held_out_accessed": false,
+  "held_out_confirmation": null,
+  "input_hashes": {
+    "cohort": "82771f7aeade5279f37a2158ace3d50346fc0975197041d85b6dcd5163b2f51a",
+    "funding_manifest": "487c4ce44308f26891585ff7e3e2118cea3ce26665c61919c26aa98ffa2483bb",
+    "protocol": "d1ccd8eaa20ae5b1eab455a3a9e441c4c5944e004e67668a837e8e604d308567",
+    "semantics": "fc298b1e7bb69aa7800504ecde6605b96d24d617bf54a0666e125e4588a37edf",
+    "source_manifest": "e783fd49c6905cd057905326e601081c37ae1b4387ac98bfe77ae7658454b061"
+  },
+  "live_order_authorized": false,
+  "production_authorized": false,
+  "run_at": "2026-09-25T04:44:17.815242+00:00",
+  "schema_version": 1,
+  "source_sha256": "a8fa01a5b0868218ec64c83b7f8f92226c0e14054a41e8521e1c6fa5ba02eab8",
+  "status": "OOS_REPLAY_COMPLETE"
+}

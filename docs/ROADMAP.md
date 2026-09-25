@@ -496,8 +496,13 @@ replay implementation is also sealed before outcome access. Synthetic tests
 cover next-contiguous-open entry, missed gaps, stop-first/adverse-gap exits,
 complete 720-hour paths, funding sign/window, 1x/2x/3x costs, deterministic
 UTC-week clustering, effective N, and a development-first held-out file lock.
-The immutable result file does not exist. After this pre-outcome package is
-committed and pushed, the next gate is exactly one frozen replay.
+The pre-outcome package was committed at `d809e77` and the immutable replay ran
+exactly once. It returned `INCONCLUSIVE`: all 68 development confirmations were
+executed, but mean net R was -0.1498/-0.2305/-0.3112 at 1x/2x/3x, the 2x lower
+bound was -0.6435R, profit factor was 0.7433, max drawdown was 19.98R, and 53
+exits were stops. Development failed the frozen gates, so held-out files were
+never loaded. Next is a bounded aggregate post-mortem without replay, subgroup
+selection, held-out access, or threshold repair.
 
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,

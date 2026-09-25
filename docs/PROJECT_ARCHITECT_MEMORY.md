@@ -94,9 +94,11 @@ or materially revising strategies.
   duplicate, numeric, and mark-price checks. The write-once replay is now
   implemented and synthetically validated for next-open entry, gap/stop
   semantics, 720-hour paths, funding, cost stress, clustered uncertainty, and
-  development-first held-out access. The immutable outcome report does not
-  exist. Commit/push this seal before the single frozen replay; do not alter a
-  registered rule after outcome access.
+  development-first held-out access. The single replay then returned
+  `INCONCLUSIVE`: 68 development trades had -0.1498R/-0.2305R/-0.3112R mean at
+  1x/2x/3x, 0.7433 profit factor, 19.98R max drawdown, and 53 stops. Development
+  failed, so held-out stayed unopened. Next: bounded aggregate post-mortem only;
+  no subgroup rescue or registered-rule repair.
 
 ## Last known shadow evidence — must be revalidated
 

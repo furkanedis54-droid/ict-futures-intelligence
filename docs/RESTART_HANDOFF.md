@@ -263,6 +263,11 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
     and adverse-gap exits, the complete 720-hour path, funding boundaries,
     1x/2x/3x costs, UTC-week clustering/effective N, write-once output, and a
     development-first held-out file lock. The real result file does not exist.
+46. The sealed EXP-0040 replay ran exactly once from commit `d809e77` and is
+    `INCONCLUSIVE`. Development executed 68 trades across 45 symbols with
+    effective N 61.98, but mean net R was -0.1498/-0.2305/-0.3112 at 1x/2x/3x,
+    the 2x lower bound was -0.6435R, profit factor 0.7433, max drawdown 19.98R,
+    and 53/68 exits were stops. Development failed; held-out stayed unopened.
 
 ## Frozen research decision
 
@@ -314,11 +319,12 @@ process tree and log before acting. Do not start a duplicate collector.
   reopen EXP-0038, and nominated no rescue or challenger.
 - **Completed checkpoint:** EXP-0040's outcome-blind MI-01 charter is frozen and
   validates as distinct from the incumbent and failed intraday family.
-- **Current queued research task:** commit and push EXP-0040's complete
-  pre-outcome implementation seal, then execute its single immutable replay
-  without changing any threshold, population, execution, cost, partition, or
-  uncertainty rule. Development is opened first; held-out files may be loaded
-  only if every development gate passes.
+- **Current queued research task:** perform one bounded, development-only
+  EXP-0040 post-mortem from the immutable aggregate report. Attribute failure
+  to base economics, stop dominance, drawdown, cost sensitivity, or sample
+  uncertainty without rerunning paths, opening held-out, selecting subgroups,
+  or repairing thresholds. Then accept closure or register a materially new
+  mechanism; do not rescue this tested specification.
 - **Parallel task:** keep the HTF forward operational/edge program collecting
   and continue read-only health checks. Do not consume EXP-0038 held-out symbols
   or use a risk overlay to rescue its negative development signal.
@@ -404,6 +410,7 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **466 passed** and four existing FastAPI
+The last full suite completed with **467 passed** after immutable-result
+validation. The suite has four existing FastAPI
 deprecation warnings. The blind validator additionally compared **83** real BTC
 prefix-terminal facts without mismatch. No test failure is open.

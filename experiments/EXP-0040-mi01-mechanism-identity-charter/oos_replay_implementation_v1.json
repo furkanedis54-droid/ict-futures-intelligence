@@ -14,7 +14,7 @@
     },
     "validator": {
       "path": "scripts/validate_exp0040_oos_replay.py",
-      "sha256": "68892b2f355d42f52cd7fddd5691b1e88a570fdf1171d1316148bbd4ac8b056e"
+      "sha256": "3b3c0682dfce20138b061c4c909daef1089e9848af76ec764704b80f1ff010fc"
     },
     "synthetic_behavior_tests": {
       "path": "tests/unit/test_exp0040_oos_replay.py",
