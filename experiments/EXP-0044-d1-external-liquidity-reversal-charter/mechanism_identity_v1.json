@@ -1,0 +1,237 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0044",
+  "theme": "MI01_IDENTITY_WITH_MI02_LOCATION_AND_MI04_PAYOFF_PREFLIGHT",
+  "status": "FROZEN_BEFORE_CAUSAL_SEMANTICS_OR_DATA_ANNOTATION",
+  "research_identity": "D1_EXTERNAL_LIQUIDITY_REVERSAL",
+  "market_question": "After price raids a causally confirmed Daily external-liquidity level against the latest Daily structure direction, does a closed 4H reclaim and displaced structure reversal define a distinct opportunity with a raid-owned stop and an already-known opposing Daily destination that remains executable after costs?",
+  "information_family": "DAILY_EXTERNAL_LIQUIDITY_RAID_AND_STRUCTURAL_REVERSAL",
+  "non_redundancy": "The candidate is owned by a pre-existing Daily external swing and explicitly opposes the latest confirmed Daily structure direction. It has no session identity, is not a same-direction breakout acceptance, and is not a same-leg Daily-FVG continuation.",
+  "design_origin_disclosure": "The charter follows three closed or inconclusive families. Prior outcomes may justify rejecting rescue and requiring blind payoff-geometry supply, but no observed symbol, side, regime, stop, target, or timing subgroup becomes a rule.",
+  "source_pins": {
+    "active_shadow_config": {
+      "path": "configs/execution/exp0022c_delivery_shadow_100_v1.json",
+      "sha256": "cc564b3c83bbfe590c9424ac4f4294c63348df3beeb2b15a94a297c51776c279"
+    },
+    "playbook_separation": {
+      "path": "experiments/EXP-0027-playbook-separation/manifest.json",
+      "sha256": "fe7ef830a54f6613c0ec6f064de4c09141f430e8bccdda70687362b71e0ee2e9"
+    },
+    "intraday_failure": {
+      "path": "experiments/EXP-0039-exp0038-development-postmortem/report.json",
+      "sha256": "9d7af5db71259de222f83acc369460d4f250a9b9f36d109a3681f9e530e5e6fa"
+    },
+    "breakout_failure": {
+      "path": "experiments/EXP-0041-exp0040-development-postmortem/report.json",
+      "sha256": "7cea0c7608c8c9bf4cf141a9766f459f3c3840348ae6cb320ff071cebffe66c0"
+    },
+    "payoff_geometry_diagnostic": {
+      "path": "experiments/EXP-0043-exp0042-execution-geometry-diagnostic/execution_geometry_report_v1.json",
+      "sha256": "328a8bd8d42e16ab1d0e42a4c76bf8af8833e435b7732742f675d11a5b9e779f"
+    },
+    "material_improvement_program": {
+      "path": "docs/STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md",
+      "sha256": "b964f1b4d5d0e053e0428f4c57dcb8f2d0ba1b918f1ea3db9365d4247d286199"
+    },
+    "target_architecture": {
+      "path": "docs/TARGET_AND_EXIT_RESEARCH.md",
+      "sha256": "896b94795187a77c47b14c8eb9af39068330722354e10bae3917aa388e3ce80e"
+    },
+    "registered_universe": {
+      "path": "experiments/EXP-0022C-capacity-gated-forward-100/manifest.json",
+      "sha256": "e783fd49c6905cd057905326e601081c37ae1b4387ac98bfe77ae7658454b061"
+    }
+  },
+  "causal_thesis": [
+    "The latest confirmed Daily structure-break direction is available before the candidate event.",
+    "A prior Daily swing opposing that direction is confirmed and available as external liquidity before any raid begins.",
+    "A later closed 4H candle trades through that exact Daily level and closes back inside it; wick touch without trade-through and close-through acceptance are not reclaims.",
+    "The proposed side is opposite the latest confirmed Daily structure direction and points away from the raided Daily level.",
+    "After reclaim, a closed 4H displacement must break a causally confirmed internal 4H swing in the proposed reversal direction before expiry.",
+    "The first entry-control location is the first causally owned H1 imbalance retrace formed by the reversal displacement; a later closed H1 rejection is required and chasing is forbidden.",
+    "Structural invalidation belongs beyond the adverse raid extreme known at entry creation; it cannot be narrowed to improve reward/risk after outcomes.",
+    "The destination is the nearest opposing Daily external swing already confirmed at entry creation, and the plan is executable only when frozen one-times adverse slippage still leaves at least 1.5R."
+  ],
+  "identity_event": {
+    "location_timeframe": "1d_LEVEL_OBSERVED_ON_CLOSED_4h",
+    "confirmation_timeframes": ["4h", "1h"],
+    "availability": "CLOSED_BAR_ONLY",
+    "daily_direction_relationship": "OPPOSE_LATEST_CONFIRMED_DAILY_STRUCTURE",
+    "location": "FIRST_CAUSAL_RAID_AND_RECLAIM_OF_CONFIRMED_DAILY_EXTERNAL_SWING",
+    "confirmation": "CLOSED_4H_DISPLACED_INTERNAL_STRUCTURE_BREAK_THEN_FIRST_OWNED_H1_FVG_RETRACE_WITH_CLOSED_H1_REJECTION",
+    "session_range_required": false,
+    "same_direction_breakout_acceptance_forbidden": true,
+    "daily_fvg_rebalance_required": false
+  },
+  "initial_execution_control": {
+    "entry": "DETERMINISTIC_CAUSAL_REFERENCE_AFTER_CLOSED_H1_REJECTION_NOT_A_FILL_CLAIM",
+    "entry_route_variants": 1,
+    "stop": "BEYOND_ADVERSE_4H_RAID_EXTREME_KNOWN_AT_ENTRY",
+    "target": "NEAREST_OPPOSING_CONFIRMED_DAILY_EXTERNAL_SWING_KNOWN_AT_ENTRY",
+    "minimum_live_rr_after_1x_adverse_slippage": "1.5",
+    "insufficient_room": "NO_TRADE_WITH_REASON",
+    "gap_beyond_stop_or_target": "MISSED_NOT_EXECUTED",
+    "alternative_stop_target_or_entry_routes_authorized": false
+  },
+  "novelty_matrix": {
+    "INCUMBENT_4H_SWEEP_RECLAIM": "The incumbent may raid a 4H liquidity level and contains both Daily-aligned and Daily-opposed branches. EXP-0044 is owned only by a previously confirmed Daily external swing and must oppose the latest Daily structure direction; overlap is measured and excessive overlap falsifies novelty.",
+    "EXP0038_LONDON_ASIA_REVERSAL": "EXP-0038 begins with Asia/session liquidity and minute-scale routes. EXP-0044 is session-independent, Daily-location-owned, and confirms on closed 4H/H1 structure.",
+    "EXP0040_BREAKOUT_RETEST_CONTINUATION": "EXP-0040 accepts beyond external liquidity in the Daily direction. EXP-0044 must close back inside a raided Daily level and trade against the prior Daily direction.",
+    "EXP0042_DAILY_FVG_CONTINUATION": "EXP-0042 begins with first rebalance of a same-leg Daily FVG. EXP-0044 requires no Daily FVG and begins with a Daily external-liquidity raid/reclaim reversal.",
+    "OVERLAP_POLICY": "Tag and count every same-event overlap before outcomes. Never exclude, assign, or rescue events using returns."
+  },
+  "minimum_identity_gates": [
+    "DAILY_DIRECTION_AVAILABLE",
+    "DAILY_EXTERNAL_SWING_CONFIRMED_BEFORE_RAID",
+    "FIRST_RAID_OF_LEVEL_CAUSALLY_OBSERVED",
+    "FOUR_HOUR_CLOSE_RECLAIMS_LEVEL",
+    "REVERSAL_SIDE_OPPOSES_DAILY_DIRECTION",
+    "FOUR_HOUR_DISPLACED_STRUCTURE_BREAK_CONFIRMED",
+    "FIRST_OWNED_H1_FVG_RETRACE_AVAILABLE",
+    "CLOSED_H1_REJECTION_CONFIRMED",
+    "RAID_EXTREME_INVALIDATION_VALID",
+    "OPPOSING_DAILY_DESTINATION_AVAILABLE",
+    "LIVE_RR_AFTER_1X_SLIPPAGE_AT_LEAST_1_5"
+  ],
+  "supportive_only_families": [
+    "PREMIUM_DISCOUNT_LOCATION",
+    "ORDER_BLOCK_OR_BREAKER_OVERLAP",
+    "RELATIVE_VOLUME",
+    "SESSION",
+    "VOLATILITY_REGIME",
+    "FUNDING_AND_OPEN_INTEREST",
+    "RELATIVE_STRENGTH",
+    "ORDER_BOOK_DEPTH"
+  ],
+  "payoff_geometry_preflight": {
+    "computed_before_any_exit_or_return_outcome": true,
+    "required_funnel_stages": [
+      "RAW_DAILY_LEVELS",
+      "FIRST_RAIDS",
+      "FOUR_HOUR_RECLAIMS",
+      "FOUR_HOUR_REVERSAL_CONFIRMATIONS",
+      "H1_ENTRY_CONFIRMATIONS",
+      "STRUCTURALLY_VALID_PLANS",
+      "POST_SLIPPAGE_RR_ELIGIBLE_PLANS"
+    ],
+    "required_distributions": [
+      "RAW_AND_POST_SLIPPAGE_RR",
+      "STRUCTURAL_RISK_BPS",
+      "DESTINATION_ROOM_BPS",
+      "CONFIRMATION_TO_ENTRY_GAP_BPS"
+    ],
+    "minimum_for_later_outcome_protocol": {
+      "development_post_slippage_rr_eligible_plans": 30,
+      "held_out_post_slippage_rr_eligible_plans": 20,
+      "development_symbols": 4,
+      "held_out_symbols": 2,
+      "maximum_development_single_symbol_share": 0.40,
+      "maximum_held_out_single_symbol_share": 0.70
+    },
+    "anti_dormancy": "Failure blocks outcomes; no identity, expiry, confirmation, stop, target, or RR gate is weakened.",
+    "anti_spam": "One primary observation per raided Daily level and thesis lifecycle; repeated 4H/H1 confirmations cannot inflate N."
+  },
+  "falsification_and_nulls": {
+    "mechanism_falsifiers": [
+      "Daily swing availability or latest Daily direction cannot be established without future bars.",
+      "Daily-level ownership cannot be separated deterministically from generic incumbent 4H sweeps.",
+      "The first raid, reclaim, 4H break, or H1 location requires repainting or ambiguous event ordering.",
+      "The 100-symbol blind funnel cannot supply 30 development and 20 held-out post-slippage 1.5R plans with required breadth.",
+      "Most structurally confirmed plans repeat EXP-0043's stop-to-destination compression.",
+      "A later preregistered OOS replay fails net expectancy, uncertainty, drawdown, concentration, or 2x/3x cost stress.",
+      "Any apparent improvement requires a post-outcome symbol, side, regime, entry, stop, target, expiry, or threshold repair."
+    ],
+    "future_negative_controls": [
+      "MATCHED_FIRST_4H_RECLAIM_OF_NON_DAILY_INTERNAL_LIQUIDITY",
+      "STALE_SECOND_RAID_OF_THE_SAME_DAILY_LEVEL"
+    ],
+    "control_use": "Controls may falsify Daily-level ownership but can never replace or compete with the primary identity.",
+    "maximum_primary_candidate_configurations": 1
+  },
+  "architectural_premortem": {
+    "causality": [
+      "Daily swings require right-hand confirmation and cannot exist at their final extrema time.",
+      "The first raid and first owned H1 imbalance can be mislabeled if availability time is ignored.",
+      "Daily direction may change between raid, 4H confirmation, and H1 entry; exact invalidation order must be frozen."
+    ],
+    "data": [
+      "Missing H1 bars can manufacture a first raid, reclaim, or fresh H1 location.",
+      "Extreme altcoin wicks can imitate a Daily liquidity raid and require quality attribution without silent deletion.",
+      "The current-listing universe retains survivorship and delisting bias."
+    ],
+    "execution": [
+      "A large raid candle may make the structurally correct stop economically unusable.",
+      "The H1 rejection may arrive after most destination room has already been consumed.",
+      "Hourly OHLC cannot establish queue position, partial fill, depth, mark-price stop, or liquidation behavior."
+    ],
+    "statistics": [
+      "Daily-level raids may be too rare even across 100 symbols.",
+      "BTC-led cross-symbol clusters can reduce effective N far below nominal N.",
+      "This is the third new HTF mechanism search after observed failures and remains in the research trial ledger."
+    ],
+    "portfolio_and_complexity": [
+      "Daily reversals may oppose incumbent trend-continuation trades on the same symbol.",
+      "A Daily/4H/H1 lifecycle adds state and collision cases that must be deterministic before shared capital.",
+      "No portfolio benefit is assumed from a nominally different label."
+    ],
+    "operations": [
+      "Research cannot mutate the running shadow baseline or journal.",
+      "No absence conclusion is valid while collector health or symbol coverage is stale.",
+      "Persisted facts require UTC availability timestamps, provenance, version, and reason codes."
+    ]
+  },
+  "reason_codes": [
+    "DAILY_DIRECTION_UNAVAILABLE",
+    "DAILY_EXTERNAL_SWING_UNAVAILABLE",
+    "DAILY_LEVEL_NOT_FIRST_RAID",
+    "FOUR_HOUR_RECLAIM_ABSENT",
+    "FOUR_HOUR_ACCEPTANCE_NOT_REVERSAL",
+    "DAILY_DIRECTION_CHANGED_BEFORE_ENTRY",
+    "FOUR_HOUR_REVERSAL_BREAK_ABSENT",
+    "FOUR_HOUR_DISPLACEMENT_ABSENT",
+    "H1_FVG_OWNERSHIP_AMBIGUOUS",
+    "FIRST_H1_RETRACE_UNAVAILABLE",
+    "H1_REJECTION_NOT_CONFIRMED",
+    "RAID_EXTREME_INVALIDATION_INVALID",
+    "OPPOSING_DAILY_DESTINATION_UNAVAILABLE",
+    "INSUFFICIENT_NET_TARGET_ROOM",
+    "ENTRY_GAPPED_OR_ALREADY_MISSED",
+    "THESIS_EXPIRED",
+    "OVERLAP_IDENTITY_TAGGED",
+    "DATA_UNAVAILABLE"
+  ],
+  "unresolved_before_blind_annotation": [
+    "Exact latest-Daily-direction and Daily-swing availability semantics.",
+    "Exact first-raid trade-through and closed-4H reclaim boundary.",
+    "Exact displaced 4H internal-break rule and expiry after reclaim.",
+    "Exact H1 FVG ownership, first retrace, closed rejection, and entry reference.",
+    "Daily-direction-change invalidation precedence during the lifecycle.",
+    "Raid-extreme stop buffer, tick normalization, and destination hierarchy without arbitrary padding.",
+    "Overlap attribution against incumbent and prior failed families.",
+    "Prefix invariance, missing-bar handling, duplicate lifecycle suppression, and partition access."
+  ],
+  "ordered_gates": [
+    "CAUSAL_SEMANTICS_V1",
+    "TIMESTAMP_BOUNDARY_AND_FUTURE_SUFFIX_TESTS",
+    "OUTCOME_BLIND_100_SYMBOL_FUNNEL_AND_PAYOFF_GEOMETRY",
+    "FREQUENCY_OVERLAP_CONCENTRATION_AND_DROUGHT_AUDIT",
+    "PREREGISTERED_NEGATIVE_CONTROLS_AND_COST_AWARE_OOS_PROTOCOL",
+    "ONE_WRITE_ONCE_OUTCOME_REPLAY",
+    "ISOLATED_FORWARD_SHADOW_ONLY_IF_ACCEPTED",
+    "INTERACTION_SAFETY_BEFORE_SHARED_CAPITAL",
+    "USER_REVIEW_BEFORE_ANY_BASELINE_CHANGE"
+  ],
+  "claim_boundaries": [
+    "This charter registers one market question, not a profitable strategy.",
+    "No EXP-0044 price path, outcome, expectancy, win rate, probability, or edge was computed.",
+    "The 1.5R preflight is a preregistered economic executability condition, not a post-outcome optimization.",
+    "Supportive labels cannot become gates during blind annotation.",
+    "No running strategy, risk, portfolio, execution, notification, or order behavior changes.",
+    "Failure cannot be repaired on the same population and controls cannot become candidates."
+  ],
+  "outcomes_accessed": false,
+  "implementation_authorized": false,
+  "promotion_authorized": false,
+  "runtime_change_authorized": false,
+  "live_order_authorized": false
+}

@@ -160,6 +160,27 @@ stop precedence, location ownership, acceptance expiry, destination hierarchy,
 and untouched partitions must be frozen before blind annotation. No outcome,
 implementation, shadow activation, or promotion is authorized.
 
+### SR-09 — Daily-FVG rebalance continuation — closed inconclusive
+
+EXP-0042 tested one Daily-FVG first-rebalance continuation identity. Its single
+write-once development replay was inconclusive because 41 of 43 plans failed
+the frozen 1.5R execution-room gate. EXP-0043 then established without held-out
+or exit access that all 41 vetoes were already below 1.5R before slippage; the
+dominant defect was structural stop-to-destination compression. The family is
+closed to threshold, stop, target, subgroup, or entry-route rescue.
+
+### SR-10 — Daily external-liquidity reversal — outcome-blind charter
+
+EXP-0044 nominates one materially different reversal question. A previously
+confirmed Daily external swing must be first raided/reclaimed on closed 4H data
+against the latest confirmed Daily structure direction, followed by closed 4H
+reversal structure and one frozen H1 retrace/rejection route. The stop remains
+beyond the raid extreme and the target is an already-known opposing Daily
+external swing. Blind feasibility must produce at least 30 development and 20
+held-out plans that retain 1.5R after frozen adverse slippage; confirmation
+counts alone cannot open outcomes. Exact causal semantics and prefix tests are
+the next gate. No outcome or runtime authority is granted.
+
 ## Promotion gate
 
 A candidate can be proposed—not automatically promoted—only when all of the

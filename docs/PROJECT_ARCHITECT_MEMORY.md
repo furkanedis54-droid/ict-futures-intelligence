@@ -179,6 +179,17 @@ or materially revising strategies.
   held-out/funding/exit/PnL data was opened. EXP-0042 remains inconclusive and
   closed to rescue. Next is a materially new outcome-blind identity with a
   preregistered payoff-geometry supply gate before any outcomes.
+- EXP-0044 now freezes the next single outcome-blind identity:
+  `D1_EXTERNAL_LIQUIDITY_REVERSAL`. It requires a first causal raid/reclaim of a
+  preconfirmed Daily external swing against the latest Daily direction, closed
+  4H reversal structure, and one H1 FVG-retrace/rejection entry control. Stop is
+  beyond the known raid extreme and target is the nearest already-confirmed
+  opposing Daily swing. Blind feasibility must retain at least 30 development
+  and 20 held-out post-slippage plans at 1.5R, not merely confirmations. The
+  charter is distinct from incumbent/EXP-0038/0040/0042, has one candidate,
+  records falsifiers and pre-mortem risks, and opens no outcomes or runtime
+  authority. Next is causal semantics plus timestamp-boundary and future-suffix
+  tests before any 100-symbol annotation.
 
 ## Continuous architectural oversight mandate
 
@@ -225,9 +236,10 @@ anything. Never launch a duplicate collector.
   filters.
 - EXP-0027 keeps trend continuation and HTF liquidity reversal separate.
 - EXP-0035 tracks all research/search exposure; PBO remains deferred until a
-  comparable return matrix exists. Its corrected inventory classifies all 46
-  manifests and counts 58 observed candidate configurations; negative and
-  inconclusive trials remain counted. EXP-0043 is a non-selection diagnostic.
+  comparable return matrix exists. Its corrected inventory classifies all 47
+  manifests and counts 58 observed plus one preregistered outcome-blind
+  candidate configuration; negative and inconclusive trials remain counted.
+  EXP-0043 is a non-selection diagnostic.
 - EXP-0038 is a separate Yusuf Trades-inspired intraday ICT playbook, not a
   feature added to the HTF baseline.
 - The frozen ten-symbol 1m cohort has 5,256,000 validated bars: development

@@ -372,11 +372,20 @@ process tree and log before acting. Do not start a duplicate collector.
   were below 0.5R. Median structural risk was 838.14 bps versus 137.02 bps
   destination room; entry-gap median was zero. Held-out, funding, exits, PnL,
   MFE, and MAE remained unopened. Do not rescue or rerun EXP-0042/0043.
-- **Current queued gate:** define a materially new outcome-blind mechanism
-  charter. Before any outcome protocol, its blind feasibility must measure not
-  only confirmation count but executable post-slippage payoff-geometry supply,
-  breadth, concentration, interarrival, and drought. Do not lower 1.5R, narrow
-  or widen EXP-0042 stops, move its targets, or select its two passing cases.
+- **Completed checkpoint:** EXP-0044 freezes one materially new outcome-blind
+  identity, `D1_EXTERNAL_LIQUIDITY_REVERSAL`. It requires a first raid/reclaim
+  of a preconfirmed Daily external swing against the latest Daily direction,
+  closed 4H reversal structure, and one H1 FVG-retrace/rejection route. Stop is
+  beyond the raid extreme; target is the nearest already-known opposing Daily
+  swing. It is one candidate, not a rescue of prior failures. The research
+  ledger now contains 47 manifests, 58 observed candidates, and one newly
+  preregistered outcome-blind candidate. All 508 tests pass.
+- **Current queued gate:** freeze EXP-0044 causal semantics before any data
+  annotation. Resolve Daily swing/direction availability, first-raid and
+  reclaim boundaries, 4H displaced internal break and expiry, H1 FVG ownership
+  and rejection, direction-change invalidation, raid-extreme stop, destination
+  hierarchy, duplicates, missing bars, and prior-playbook overlap. Add
+  timestamp-boundary and future-suffix invariance tests. Do not open outcomes.
 - **Parallel task:** keep the HTF forward operational/edge program collecting
   and continue read-only health checks. Do not consume EXP-0038 held-out symbols
   or use a risk overlay to rescue its negative development signal.
@@ -462,9 +471,9 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **502 passed** after EXP-0042 replay-plan
-parity, synthetic execution/control behavior, pre-outcome seal, and immutable
-result-validator coverage.
+The last full suite completed with **508 passed** after the EXP-0044
+outcome-blind mechanism charter, payoff-geometry supply gates, trial-ledger
+update, and prior immutable-result coverage.
 The suite has four existing FastAPI
 deprecation warnings. The blind validator additionally compared **83** real BTC
 prefix-terminal facts without mismatch. No test failure is open.

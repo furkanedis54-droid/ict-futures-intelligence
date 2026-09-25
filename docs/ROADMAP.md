@@ -598,6 +598,22 @@ funding, exit, PnL, MFE, and MAE remained unopened. EXP-0042 is not rescued.
 Next is a materially new outcome-blind mechanism charter whose count-only
 feasibility also preregisters executable payoff-geometry supply.
 
+EXP-0044 now freezes that new question as
+`D1_EXTERNAL_LIQUIDITY_REVERSAL`. The identity begins with the first causal raid
+and closed-4H reclaim of a previously confirmed Daily external swing against
+the latest confirmed Daily structure direction. It then requires closed 4H
+reversal displacement/structure and one frozen H1 FVG-retrace/rejection entry
+control. Invalidation remains beyond the raid extreme and the target is the
+nearest opposing Daily external swing already known at entry creation. It is
+separated from the incumbent, London/Asia reversal, breakout acceptance, and
+Daily-FVG continuation families; overlaps are tags and possible falsifiers.
+Unlike earlier feasibility gates, outcomes cannot open unless the blind
+100-symbol funnel contains at least 30 development and 20 held-out plans that
+still have 1.5R after frozen adverse slippage, with breadth, concentration, and
+drought checks. Exact causal event ordering, expiry, duplicate suppression,
+missing-data behavior, and prefix invariance are the next gate. No price
+outcome or runtime authority has been opened.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio
