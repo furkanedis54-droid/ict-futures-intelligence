@@ -251,6 +251,17 @@ or materially revising strategies.
   `range low <= FVG bottom < FVG top <= equilibrium`; bearish bounds are
   `equilibrium <= FVG bottom < FVG top <= range high`. The semantics hash and
   blind protocol pin were updated before any EXP-0045 cohort count was read.
+- The single EXP-0045 write-once report is complete, hash-valid, and
+  `BLIND_FEASIBILITY_BLOCKED`: 26,855 internal 4H displacements narrowed to
+  8,870 owned FVGs, 1,534 correctly value-located FVGs, 1,188 first repricings,
+  167 H1-confirmed structurally valid plans, and 62 post-slippage 1.5R plans.
+  Frozen count windows contain 6 development versus 30 required and 10 held-out
+  versus 20. Both partitions pass breadth/concentration; all 100 H1 streams,
+  lifecycle/geometry/control reconciliation, unique keys, and six prefixes
+  pass. Median raw/live RR is 0.9556/0.9367; median risk/room is 211.18/196.71
+  bps; maximum eligible drought is 1,142 hours. No outcomes were read. Close
+  without repair. Before any EXP-0046 nomination, review the bounded mechanism
+  search budget and common failure evidence across EXP-0040/0042/0044/0045.
 
 ## Continuous architectural oversight mandate
 
@@ -263,15 +274,15 @@ pre-mortem into speculative complexity or permission to bypass the active gate.
 
 ## Last known shadow evidence — must be revalidated
 
-Snapshot time: `2026-09-25T20:34:26Z`.
+Snapshot time: `2026-09-25T21:14:21Z`.
 
 - The supervisor detected a silent stale collector after the computer/network
   interruption and automatically restarted it after three stale checks. The
   replacement collector recovered ten closed hours for each of 100 symbols.
 - Market-data and strategy panels are both fresh through
-  `2026-09-25T19:00:00Z`, `100/100` symbols, with no latest bad status. The
+  `2026-09-25T20:00:00Z`, `100/100` symbols, with no latest bad status. The
   natural H1 close completed the post-restart liveness proof. Core-60 history
-  has 133 complete hours and cohort-100 has 132.
+  has 134 complete hours and cohort-100 has 133.
 - Recorded gaps: 674, all fully recovered; unresolved: 0.
 - Funnel: 4 `ARMED`, 2 `CONFIRMED` (1 `LIVE`, 1 `RECOVERED`), 1
   `INVALIDATED`; live quote/L1/depth capture was 1/1 for each.
@@ -301,8 +312,8 @@ anything. Never launch a duplicate collector.
 - EXP-0027 keeps trend continuation and HTF liquidity reversal separate.
 - EXP-0035 tracks all research/search exposure; PBO remains deferred until a
   comparable return matrix exists. Its corrected inventory classifies all 48
-  manifests and counts 59 observed plus one preregistered outcome-blind
-  candidate configuration; negative and inconclusive trials remain counted.
+  manifests and counts 60 observed and zero preregistered outcome-blind
+  candidate configurations; negative and inconclusive trials remain counted.
   EXP-0043 is a non-selection diagnostic.
 - EXP-0038 is a separate Yusuf Trades-inspired intraday ICT playbook, not a
   feature added to the HTF baseline.

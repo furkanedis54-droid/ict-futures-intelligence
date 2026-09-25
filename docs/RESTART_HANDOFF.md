@@ -305,9 +305,9 @@ ablation and chronological out-of-sample evidence.
 
 - Supervisor PID observed: `14756`
 - Collector PID observed: `31408`
-- Latest complete market-data panel: `2026-09-25T19:00:00+00:00`, `100/100`
+- Latest complete market-data panel: `2026-09-25T20:00:00+00:00`, `100/100`
   symbols
-- Complete panel history: core-60 `133` hours; cohort-100 `132` hours
+- Complete panel history: core-60 `134` hours; cohort-100 `133` hours
 - Supervisor heartbeat, market-data panels, and verified restore-ready journal
   backup: **FRESH**
 - Durable audit: all `674` recorded data gaps are fully recovered and unresolved
@@ -320,7 +320,7 @@ ablation and chronological out-of-sample evidence.
 - Forward funnel: `4 ARMED`, `2 CONFIRMED` (`1 LIVE`, `1 RECOVERED`), and
   `1 INVALIDATED`; the one genuine LIVE confirmation has 100% quote/L1/depth
   capture, but the 30-confirmation gate remains far from ready.
-- Read-only checkpoint generated at `2026-09-25T20:34:26Z`; market and strategy
+- Read-only checkpoint generated at `2026-09-25T21:14:21Z`; market and strategy
   panels plus the restore-ready backup are fresh. The latest backup is verified with
   `quick_check=ok` and `restore_probe=PASS`.
 - The durable event audit remains `DEGRADED` because two historical attestation
@@ -440,9 +440,19 @@ process tree and log before acting. Do not start a duplicate collector.
   whole FVG to remain inside the frozen Daily range as well as on the correct
   side of equilibrium. The causal-semantics hash and protocol pin were updated
   before any EXP-0045 cohort annotation or count was produced.
-- **Current queued gate:** implement and run the single hash-bound EXP-0045
-  outcome-blind 100-symbol annotation, then validate and reconcile its immutable
-  report. Do not read exits/returns or repair a failed gate on this population.
+- **Completed checkpoint:** the single EXP-0045 write-once annotation is valid
+  and `BLIND_FEASIBILITY_BLOCKED`. Its funnel is 26,855 internal 4H
+  displacements, 8,870 owned FVGs, 1,534 correctly value-located FVGs, 1,188
+  first repricings, 167 H1-confirmed structurally valid plans, and 62
+  post-slippage 1.5R plans. Frozen windows contain 6 development versus 30 and
+  10 held-out versus 20. Breadth/concentration, 100 contiguous H1 histories,
+  monotonicity, unique keys, lifecycle/geometry/control reconciliation, and all
+  six prefixes pass. Median raw/live RR is 0.9556/0.9367, median risk/room is
+  211.18/196.71 bps, and maximum drought is 1,142 hours. No outcome was read.
+- **Current queued gate:** close EXP-0045 without rescue and perform a bounded
+  mechanism-search budget review across EXP-0040/0042/0044/0045 before deciding
+  whether any materially new EXP-0046 question is justified. Do not auto-create
+  another variant or modify the incumbent runtime/baseline.
 - **Parallel task:** keep the HTF forward operational/edge program collecting
   and continue read-only health checks. Do not consume EXP-0038 held-out symbols
   or use a risk overlay to rescue its negative development signal.
@@ -528,8 +538,8 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **545 passed** after the EXP-0045 frozen
-100-symbol blind protocol and its drift/authority tests. The suite has four existing
+The last full suite completed with **549 passed** after the EXP-0045 blind
+feasibility result and reconciliation validator. The suite has four existing
 FastAPI deprecation warnings and no failures.
 The blind validator additionally compared **83** real BTC prefix-terminal facts
 without mismatch. No test failure is open.

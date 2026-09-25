@@ -110,15 +110,15 @@
       ],
       "family_id": "HTF_MECHANISM_IDENTITY_SEARCH",
       "independence_claimed": false,
-      "observed_candidate_configurations": 3,
+      "observed_candidate_configurations": 4,
       "observed_descriptive_questions": 0,
       "planned_forward_candidate_configurations": 0,
       "planned_forward_descriptive_questions": 0,
-      "planned_outcome_blind_candidate_configurations": 1,
+      "planned_outcome_blind_candidate_configurations": 0,
       "planned_outcome_blind_descriptive_questions": 0
     }
   ],
-  "generated_at": "2026-09-25T20:12:58.745196+00:00",
+  "generated_at": "2026-09-25T21:13:55.988309+00:00",
   "manifest_count": 48,
   "pbo_deferred_reason": "No validated, comparable strategy-by-time-block return matrix exists; counts are search-exposure accounting, not independent trials.",
   "pbo_estimate": null,
@@ -127,11 +127,11 @@
   "status": "SELECTION_RISK_ACCOUNTING_READY_PBO_DEFERRED",
   "strategy_decisions_changed": false,
   "totals": {
-    "observed_candidate_configurations": 59,
+    "observed_candidate_configurations": 60,
     "observed_descriptive_questions": 8,
     "planned_forward_candidate_configurations": 0,
     "planned_forward_descriptive_questions": 18,
-    "planned_outcome_blind_candidate_configurations": 1,
+    "planned_outcome_blind_candidate_configurations": 0,
     "planned_outcome_blind_descriptive_questions": 0
   },
   "unclassified_experiments": [],

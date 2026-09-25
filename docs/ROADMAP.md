@@ -665,6 +665,19 @@ and six real prefix comparisons are mandatory. The fuzzy stale-second-
 repricing control is deferred rather than defined after counts. The next gate
 is the single write-once 100-symbol annotation; no exit or return may be read.
 
+That annotation is now complete, reconciled, and
+`BLIND_FEASIBILITY_BLOCKED`. Its monotone funnel is 26,855 internal 4H
+displacements, 8,870 owned directional 4H FVGs, 1,534 correctly value-located
+FVGs, 1,188 first repricings, 167 H1-confirmed structurally valid plans, and 62
+post-slippage 1.5R plans. The fixed windows contain only six development plans
+versus 30 required and ten held-out versus 20. Breadth, concentration,
+continuity, unique-key, lifecycle reconciliation, and all six prefix gates pass.
+Median raw/live RR is 0.9556/0.9367, median risk/room is 211.18/196.71 bps,
+and maximum eligible-plan drought is 1,142 hours. No outcome was read. EXP-0045
+is closed to range, value, entry, stop, target, expiry, subgroup, or count-window
+repair on this cohort. The next strategy gate is a bounded research-budget
+review, not automatic nomination of another near-duplicate mechanism.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio

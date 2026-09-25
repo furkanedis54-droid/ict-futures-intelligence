@@ -183,7 +183,7 @@ compressed structural payoff geometry and a 2,231-hour maximum eligible-plan
 drought. No outcome was opened; the family is closed to threshold, subgroup,
 stop, target, or route rescue.
 
-### SR-11 — Daily dealing-range value repricing — outcome-blind charter
+### SR-11 — Daily dealing-range value repricing — closed at blind feasibility
 
 EXP-0045 nominates one materially different continuation question. The latest
 confirmed Daily direction and a causal Daily dealing range define ordered
@@ -224,6 +224,17 @@ value half and equilibrium spanning are descriptive controls. Stale second
 repricing remains deferred until separately defined, so it cannot be mined
 from observed counts. The next gate is one write-once blind annotation; exits,
 returns, and runtime changes remain forbidden.
+
+The write-once replay is valid but blocked before outcomes. It produced 26,855
+internal 4H displacements, 8,870 owned 4H FVGs, 1,534 correctly value-located
+FVGs, 167 structurally valid H1-confirmed plans, and 62 post-slippage 1.5R
+plans. Only six development plans remained in the frozen development window
+versus 30 required, and ten held-out plans versus 20. Breadth, concentration,
+continuity, reconciliation, and prefix invariance passed. Median raw/live RR
+was 0.9556/0.9367 and maximum eligible-plan drought was 1,142 hours. No outcome
+was opened. SR-11 is closed to same-population threshold or structural repair;
+the next decision must review the bounded search budget and accumulated family
+failures before another mechanism is registered.
 
 ## Promotion gate
 

@@ -1,6 +1,6 @@
 # EXP-0045 — D1 Dealing-Range Value Repricing Charter
 
-Status: **BLIND_PROTOCOL_FROZEN_BEFORE_ANNOTATION**
+Status: **BLIND_FEASIBILITY_BLOCKED_NO_OUTCOME_PROTOCOL**
 
 EXP-0045 registers one symmetric, outcome-blind ICT continuation question. The
 candidate begins only after the latest confirmed Daily direction and a causal
@@ -73,3 +73,33 @@ invented after seeing counts. Prefix checks, hourly continuity, hash checks,
 timestamp clustering, drought, prior-playbook overlap, and missing-data
 attribution are mandatory. The exact write-once annotation is authorized but
 has not run; outcome, runtime, baseline, and live-order authority remain closed.
+
+The single write-once annotation is now complete and independently validated.
+Across 100 symbols, 427,652 closed 4H bars had a causal Daily direction and
+425,486 also had a causal Daily range. These yielded 26,855 internal 4H
+displacements, 8,870 impulse-owned directional 4H FVGs, 1,534 FVGs wholly in
+the correct value half, 1,188 first partial repricings, 167 H1 rejection
+confirmations and structurally valid plans, and 62 plans retaining 1.5R after
+frozen adverse slippage.
+
+The fixed count windows contain only six development plans versus 30 required
+and ten held-out plans versus 20. Breadth and concentration pass: development
+contains six symbols with maximum share 16.67%, while held-out contains seven
+symbols with maximum share 30%. All stages are monotone, every displacement
+reconciles, primary keys are unique, all 100 hourly histories are contiguous,
+and all six real prefix comparisons match.
+
+The structural-risk median is 211.18 bps and destination-room median is 196.71
+bps; median raw/live RR is 0.9556/0.9367. Sixty-two eligible plans occur at 52
+distinct timestamps, with 246-hour median interarrival and a 1,142-hour maximum
+drought. Wrong-half controls comprise 6,691 wholly opposite-half FVGs, 634
+equilibrium-spanning FVGs, and 11 outside-range FVGs. These are supply and
+geometry facts, not performance evidence.
+
+EXP-0045 is blocked before outcomes. It may not be rescued through a different
+range pairing, value boundary, confirmation route, stop, target, expiry,
+slippage assumption, symbol/side subgroup, or count window on this population.
+No exit, return, expectancy, win rate, MFE, MAE, funding, or live-order data was
+opened. The next research decision is to close the family and review the
+remaining bounded mechanism-search budget rather than automatically inventing
+another variant.
