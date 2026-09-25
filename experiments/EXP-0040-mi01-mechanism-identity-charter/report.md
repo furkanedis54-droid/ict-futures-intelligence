@@ -33,3 +33,16 @@ required and 5 held-out confirmations versus 20 required. No price result was
 opened and the gates were not weakened. The next gate is a preregistered,
 outcome-blind expansion over the existing hash-pinned 100-symbol historical
 cohort, followed by protocol v2 only if sample sufficiency is real.
+
+That expansion is now complete. The immutable registration-rank rule assigned
+80 development and 20 held-out symbols before annotation. The development OOS
+window contains 68 confirmations across 45 symbols; the held-out count window
+contains 144 across all 20 symbols. Maximum single-symbol shares are 5.88% and
+9.72%. Across the full blind population there are 4,203 plans, 622 H1
+confirmations, 1,248 distinct plan timestamps, an 8-hour median interarrival,
+and a 100-hour maximum drought. No price result was read.
+
+Protocol v2 is sealed with the same execution, cost, uncertainty, and 30/20
+gates. Replay remains unauthorized until timestamped funding for the exact
+100-symbol population and required windows is materialized, validated,
+hash-pinned, committed, and pushed.

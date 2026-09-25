@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0040",
+  "registered_at": "2026-09-25T03:12:00Z",
+  "status": "FROZEN_BEFORE_100_SYMBOL_ANNOTATION",
+  "authority": "OUTCOME_BLIND_FEASIBILITY_ONLY",
+  "source_manifest": {
+    "path": "experiments/EXP-0022C-capacity-gated-forward-100/manifest.json",
+    "sha256": "e783fd49c6905cd057905326e601081c37ae1b4387ac98bfe77ae7658454b061"
+  },
+  "causal_semantics": {
+    "path": "experiments/EXP-0040-mi01-mechanism-identity-charter/causal_semantics_v1.json",
+    "sha256": "fc298b1e7bb69aa7800504ecde6605b96d24d617bf54a0666e125e4588a37edf"
+  },
+  "partition_rule": {
+    "ordering": "IMMUTABLE_EXP0022C_REGISTRATION_LIQUIDITY_RANK",
+    "held_out_assignment": "EVERY_FIFTH_RANK_ONE_BASED",
+    "development_count": 80,
+    "held_out_count": 20,
+    "uses_price_results": false,
+    "uses_candidate_counts": false
+  },
+  "development_symbols": [
+    "ETHUSDT", "BTCUSDT", "ZECUSDT", "SOLUSDT", "ONEUSDT", "ENAUSDT",
+    "DOGEUSDT", "UNIUSDT", "SUIUSDT", "AVAXUSDT", "1000PEPEUSDT", "GUSDT",
+    "FILUSDT", "ADAUSDT", "ARUSDT", "TAOUSDT", "ARBUSDT", "ONDOUSDT",
+    "WLDUSDT", "LINKUSDT", "LSKUSDT", "AAVEUSDT", "LTCUSDT", "XLMUSDT",
+    "APTUSDT", "STRKUSDT", "XTZUSDT", "SYNUSDT", "XMRUSDT", "DOTUSDT",
+    "HBARUSDT", "1000SHIBUSDT", "FETUSDT", "ETCUSDT", "TRXUSDT", "JTOUSDT",
+    "CRVUSDT", "TIAUSDT", "ICPUSDT", "JUPUSDT", "STXUSDT", "SAGAUSDT",
+    "SKLUSDT", "ATOMUSDT", "PENDLEUSDT", "ZILUSDT", "WIFUSDT", "1000BONKUSDT",
+    "ONGUSDT", "CAKEUSDT", "IOSTUSDT", "ALGOUSDT", "ZROUSDT", "CTSIUSDT",
+    "POLUSDT", "BOMEUSDT", "RENDERUSDT", "VETUSDT", "ORDIUSDT", "ZKUSDT",
+    "TUSDT", "ENSUSDT", "STGUSDT", "AGLDUSDT", "MINAUSDT", "SANDUSDT",
+    "NEIROUSDT", "GALAUSDT", "PEOPLEUSDT", "SUSHIUSDT", "IMXUSDT", "DYDXUSDT",
+    "1000FLOKIUSDT", "CHZUSDT", "REZUSDT", "IOTAUSDT", "MANAUSDT", "TRBUSDT",
+    "NEOUSDT", "KAVAUSDT"
+  ],
+  "held_out_symbols": [
+    "XRPUSDT", "NEARUSDT", "BNBUSDT", "INJUSDT", "CELRUSDT", "BCHUSDT",
+    "DASHUSDT", "OPUSDT", "COTIUSDT", "ETHFIUSDT", "ZENUSDT", "LDOUSDT",
+    "SEIUSDT", "EGLDUSDT", "ACEUSDT", "ARKUSDT", "PYTHUSDT", "KASUSDT",
+    "AXSUSDT", "CELOUSDT"
+  ],
+  "count_windows": {
+    "development_oos_start_utc": "2026-03-22T00:00:00Z",
+    "entry_end_utc_exclusive": "2026-08-19T03:00:00Z",
+    "held_out_start_utc": "2024-09-20T09:00:00Z",
+    "note": "Count-only bounds mirror the blocked protocol's six-month development OOS and 720-hour outcome buffer; exact common coverage is validated from the files."
+  },
+  "required_outputs": [
+    "FULL_WINDOW_STAGE_AND_LIFECYCLE_COUNTS",
+    "DEVELOPMENT_OOS_CONFIRMATION_COUNT",
+    "HELD_OUT_CONFIRMATION_COUNT",
+    "SYMBOL_AND_SIDE_CONCENTRATION",
+    "INTERARRIVAL_AND_DROUGHT",
+    "DATASET_HASH_VERIFICATION"
+  ],
+  "sample_gates_for_protocol_v2": {
+    "development_oos_confirmations_gte": 30,
+    "development_symbol_count_gte": 4,
+    "development_max_single_symbol_share_lte": "0.40",
+    "held_out_confirmations_gte": 20,
+    "held_out_symbol_count_gte": 2,
+    "held_out_max_single_symbol_share_lte": "0.70"
+  },
+  "prohibitions": [
+    "No price result, PnL, return, win rate, expectancy, profit factor, MFE, or MAE may be computed.",
+    "No partition, threshold, stop, target, confirmation, or cost rule may change after annotation.",
+    "No symbol may be removed because its candidate count is low or high.",
+    "No runtime, baseline, risk, portfolio, Telegram, execution, or live-order behavior changes."
+  ],
+  "outcomes_accessed": false,
+  "runtime_change_authorized": false,
+  "live_order_authorized": false
+}

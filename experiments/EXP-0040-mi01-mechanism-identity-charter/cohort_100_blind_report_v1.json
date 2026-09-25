@@ -1,0 +1,1040 @@
+{
+  "aggregate": {
+    "distinct_plan_timestamps": 1248,
+    "funnel": {
+      "CONFIRMED": 622,
+      "DAILY_DIRECTION_ALIGNED": 51393,
+      "FIRST_LOCATION_AVAILABLE": 12364,
+      "FOUR_HOUR_DISPLACEMENT": 19235,
+      "FOUR_HOUR_STRUCTURE_BREAK": 88401,
+      "MUTUALLY_EXCLUSIVE_ACCEPTANCE": 19235,
+      "PLANS": 4203,
+      "TARGET_ROOM_COST_APPROVED": 4203
+    },
+    "lifecycles": {
+      "ACCEPTANCE_LOST": 874,
+      "CONFIRMATION_GEOMETRY_INVALID": 10,
+      "CONFIRMATION_RR_BELOW_MINIMUM": 326,
+      "CONFIRMED": 622,
+      "EXPIRED_UNTOUCHED": 1424,
+      "STRUCTURALLY_INVALIDATED": 825,
+      "TOUCHED_WITHOUT_REJECTION": 122
+    },
+    "maximum_drought_hours": 100.0,
+    "median_interarrival_hours": 8.0,
+    "plans": 4203
+  },
+  "authority": {
+    "live_orders": false,
+    "outcome_replay": false,
+    "runtime_change": false
+  },
+  "common_window": {
+    "end": "2026-09-20T05:00:00+00:00",
+    "start": "2024-09-19T09:00:00+00:00"
+  },
+  "counts_only": true,
+  "experiment_id": "EXP-0040",
+  "generated_at": "2026-09-25T03:42:37.274604+00:00",
+  "input_hashes": {
+    "causal_semantics": "fc298b1e7bb69aa7800504ecde6605b96d24d617bf54a0666e125e4588a37edf",
+    "contract": "82771f7aeade5279f37a2158ace3d50346fc0975197041d85b6dcd5163b2f51a",
+    "datasets": {
+      "1000BONKUSDT": "0eba330d837ebe338bd1b3c4e96f1904aa6229c12fff943a8da8a69f87d41530",
+      "1000FLOKIUSDT": "7991b79d8a1a1f4a2f60e15856fa84f64e24b34ef845727fcbafe9c6dd0db84d",
+      "1000PEPEUSDT": "3088249e230c4092ede6dc1632e4743a53a6ba6d18f838c91d5bc44fcdc25479",
+      "1000SHIBUSDT": "49e6737aff081fc1ad22ba613da00f2a189e4bf67ac623df7eedc5824cafd2b3",
+      "AAVEUSDT": "2e1ec407549a08de0883ae076e668780a0ebcc99c905e23c2363ee7da22c8bce",
+      "ACEUSDT": "4740d9a7755ec6017601de9641a982acf6e8255d517afd440dcbbb8e583fdccc",
+      "ADAUSDT": "73d1a6b2f2cb23f2b34597a2a8827f7a0e3388641af8bb842ace55b8a3d25464",
+      "AGLDUSDT": "a654557d76f40b00bb84a50065d63ad0345caf2ea400b359f23456093a638214",
+      "ALGOUSDT": "f742df74f11e84e92ae15072a84d4922320b2da22c888ad649c7f85640e535e6",
+      "APTUSDT": "e1725da666f58a5b5b89b17d523c124d709e1acb97637f09ee0891e685b0665f",
+      "ARBUSDT": "96f5580a0f48ce396ce6532ba4d0f843193756c6b8be3c5509d7e8aa396c2264",
+      "ARKUSDT": "68a7fe8e75255f6de9b0b294ed30960ac661fe9e08d95c31ce87a0ce9dd73e9b",
+      "ARUSDT": "4dc7784f2274213f2f154bc1dca89894c90740f1645a7e95d77b8a8ec7b34fff",
+      "ATOMUSDT": "accf03d0b1ad6290fdd8f5c0c424f6ff4284de1b6144af6dc710020b613305f4",
+      "AVAXUSDT": "1b2a4a8ba13bf5ccbc2e12e3a9834f385ed0b0f08f6ee4e503563ca7c285a3a6",
+      "AXSUSDT": "4e957217fcee7540ae7b62fe1db35d44b6169ade5a016595cf6a0b51958f3540",
+      "BCHUSDT": "bcfc1cbf2c907f7669bd727d38340f5ce4f5b39446686432fe184116fe2e6c16",
+      "BNBUSDT": "d32cd9211c86dfb564ae80fe44746a241f315e08e7af829376d2fa516eb41fd4",
+      "BOMEUSDT": "8aa1e0d0f69dedb341a24c5fb1efc04adb6011c7c5039248648d2d97b6a14b2d",
+      "BTCUSDT": "c640c0849079f4729df256f347ac6071669c444197acbb7629fd57dfa6f25923",
+      "CAKEUSDT": "37555f7bf6400797a249eda9148196300e355cb807677841d4f581d3a13465fa",
+      "CELOUSDT": "90cedcfe546f07914513106448d078e173ed047f383229186253c2608e7161e1",
+      "CELRUSDT": "f1771e2a8ede25d43987f0af5711298a49f16074139091dd74a255f9b163f3b6",
+      "CHZUSDT": "ef6da4e94a084c6f2362b3b152d3c18d5686d0470b4c22d30f4a9bdd8dcd7222",
+      "COTIUSDT": "48887cf845de50102fbf3d3b58538553044f09cf3427806a6ef37af90531d754",
+      "CRVUSDT": "c83ad0952b8257e411c8efd48c8978fd4ed4985b7834fd99e5858b9f7269eb6d",
+      "CTSIUSDT": "5fc5ab79d0f7ea275a8f7ce58aaaa9160ee9b17616b8dcf365026450b0efa0ec",
+      "DASHUSDT": "a78d4341a4629d93e38d3efa8a36ebf9bcb7853b92df51b1162882bddfd5e152",
+      "DOGEUSDT": "58f7e6ff1beeb73b8eef8c13efc12d4abee034ce22769447e541aaf65baca957",
+      "DOTUSDT": "76d0e3f7b29d372ea108fbc7fb57b0a8d8bd0c92479f6e18c6a645a66baed89c",
+      "DYDXUSDT": "aefe208a147ee336f863bf6fe013d6196bac42cf75b179c1890c1e8295191307",
+      "EGLDUSDT": "bdcb80274dcbb7c4394bf494a8d699047a34cf2bc6924f02036b05be7a2edadd",
+      "ENAUSDT": "bb894bfa3be677534648e190991cdc8494804b9e5cfda870b1f4735fd4abef3c",
+      "ENSUSDT": "9c77736dab54977cea97afc534b4dcdf79ccd3eda06ca9ef8181bae506e3fec6",
+      "ETCUSDT": "b8b5ae4e5f205d98ba72d0a75d512552702f77d41b9a52b0dcfb29f1e3fc95d5",
+      "ETHFIUSDT": "168672a829ce0bae7f8480522e28711fe6ef4872126fdc524e5be6bf901f1659",
+      "ETHUSDT": "1d445e61629c8bb48d77a2d645218c78f331873c2edd71034e90e10fd0c964c5",
+      "FETUSDT": "c3946dc8a906a25885d8169754e277fd4d201659ef59bc48c9dc6df0ff65d3fd",
+      "FILUSDT": "118e04501fc762d6a9b566fb6060c70ea2f0dcfb0b2f0d9e78374884c8b5e84e",
+      "GALAUSDT": "3fb51983cc9d7c1cd7e89f09170435cca2c578361bba3992572e6f9c816450de",
+      "GUSDT": "e394adc694c89d82e7727b6a8eb5b2e733bdf80a05cbb1ef9fa74c0271f9b92c",
+      "HBARUSDT": "96741f7ad54984d09e444af6e7e3a5cd825b864c0257c3c579b6b237399f1f5c",
+      "ICPUSDT": "9d2631e145d82747d6284d00a20a65150a30cd5bf2d003172012636f008ad211",
+      "IMXUSDT": "392b62d277aaa3c765e920aa3ddde7e92ddf4254e0fc0d5010e989ec10d974fe",
+      "INJUSDT": "cdd812778c05a93943740ad214be7a77e9fc9bb256452a089441034de1c55339",
+      "IOSTUSDT": "73fca73749b03c53499cc5e7068774690ec148d83d57c83086369931090a1ffd",
+      "IOTAUSDT": "f436ce96daad680dac8f85b23e6a4740313dfa8742a7c0a3946bec847d3a1260",
+      "JTOUSDT": "1e931ba962edbdcac16433861381b90145ac87c64dcfb3ace42aca94643fb69e",
+      "JUPUSDT": "313b3209988b4fbb2cbaca051d48448fe2f7b7b37f58e232106b4cfc03b79513",
+      "KASUSDT": "6245df4f411cafde126c94a16b200db519d95456b016268d3c1ff1b1e0281d4e",
+      "KAVAUSDT": "bbb1f75c91f45f7ab6cbecd47b696faa1ab8a2ac447c0090276a9bb5949ba6a2",
+      "LDOUSDT": "fd3f5d7ebdfc4618538afd3b453a01a96fe502a9f8160f4b5bf30c8b2893decb",
+      "LINKUSDT": "8281df308610da865ced5623d352af91b4a73025f36906f917a6c9d1a170ba91",
+      "LSKUSDT": "f837678a4530135c918f4ff0b97ff4ad6932ca727f28905aa036130f97449b9b",
+      "LTCUSDT": "44d4551e0a9dfbb4de8bad3e19e7b829d2a05ff6c07faca6cb8fb90a89dfcf8f",
+      "MANAUSDT": "cad302d20eaf69018892dd7cfdc14896dee5330157c595c8bd7752b0b03f8536",
+      "MINAUSDT": "87a5d5d2f1e35378a620950bf5c61a2f31711903d719983fe9cec63c4c1ab260",
+      "NEARUSDT": "9d12016263f3681eb808bc505a76aedb87cfab9d113f58ac4c028aec67490d51",
+      "NEIROUSDT": "3ef55981303b2a07a2ab3f20f9086ea609c4d45efb4978c3307a32dc1167e7a5",
+      "NEOUSDT": "be2ce70a9556cb3e0b8e85a4fade69ac653f72fb18e7e4b1f96720630c24e2a5",
+      "ONDOUSDT": "3d5949b57436fbc320e125e8f2ee1ac3ef6c604d7b4d9ae77c6fccb9eb5d6374",
+      "ONEUSDT": "38115cf8190259c34f11638757688db98bb6533350d3ce525567b78166546eaa",
+      "ONGUSDT": "78cc5bc3a2b4f999678696a5c190e7c734322800165ff4e1a79d93b21df97930",
+      "OPUSDT": "d5741e80fe58c45406300402785d78d07363d77e137e9a79024f9b402e28e28b",
+      "ORDIUSDT": "36ff47445b90ba2f07f6fc1ddafd390b45793104cec3a414ee36f08d2315dddb",
+      "PENDLEUSDT": "7b24b2632e6e7262c2092a34caffc4d590d2532377731f8f46c360d984cca541",
+      "PEOPLEUSDT": "f1faa0cac535797496959109a074837504e7ce1c7592bc2b9471ec96ecea4486",
+      "POLUSDT": "44371cab2e79f7cc1ac52d25b0276dfa33ae2f509666e317f8873d64434b79d3",
+      "PYTHUSDT": "145c3e071b3e8b4b2e70c78bafca4d9d2fa873cda62b8e14178407af5b466c8d",
+      "RENDERUSDT": "038e2ec36febdb6b0090c647742744206cca59a91a2ea6241fa091eabd15b42a",
+      "REZUSDT": "c1677ababa8b6262f03333c4983cf4081aa627798e8fc8ae790fdb37f7fe60a3",
+      "SAGAUSDT": "5e5c403570ab4db7b948df8f7c7ef7302d1cdfdba869ba3b842439d6d1287b69",
+      "SANDUSDT": "d22dc5bdcde374444c8b5cef22730764234195380c93b493d8952e88ecd6591a",
+      "SEIUSDT": "c8a1b4a7e57931c20586a1c94d704837b88c5f90d5f5ecdd1274506d9b1e84c8",
+      "SKLUSDT": "5574c5b709dff1e0571c885ac7ea545a0bfff999cc9a17208203eeea3378ffcf",
+      "SOLUSDT": "e8d342ddcb0c631421b4c86fb588778cf4b5c49dc6164112421d9bfbc47f0dfa",
+      "STGUSDT": "1299100173936c3b3fb06278774a17d081fb2abcaa21328a7539e5d9476d366c",
+      "STRKUSDT": "7f43b17cf9ae0fc3fdf2c0af92be5f8502eab6385557f518acf693eb5f7dc25b",
+      "STXUSDT": "089a2a6dcd8d1e02f098bf5a1c8f7456039e520254351517c7625e90499f4e29",
+      "SUIUSDT": "9a798feedf6a352d2acf40222f48a547824338c25be00efd32071a5e473b8ba0",
+      "SUSHIUSDT": "b6cff579b7e544881de1a6e38443d50658cdc19fda7825aed7aba86106013c03",
+      "SYNUSDT": "635c2f494f1af0d5457cca1e1be834d52f245b5043b541a286e2701e047add7d",
+      "TAOUSDT": "4bcba4ebc0416a38ffe2e968d2aca4f1dbfd047caabeae1023e5b75fad04f75f",
+      "TIAUSDT": "054bd11e3ee1cb6213158a3212ed91a4b4870fb3f3adbb92f79be7525890a4c6",
+      "TRBUSDT": "f602d176b5ca8d4ca600049e8b6ee2246deac8f61af62ba71101c8dc55e31ef8",
+      "TRXUSDT": "bf9fb0597dd60adecf8f978d6ab15bb051af84a866cce05e35d98d47cfe517e0",
+      "TUSDT": "91f287c9370de0160fd50e94c4425260e3018294d114c75efa3a1e56deeec932",
+      "UNIUSDT": "2481afc88befbe2e1108fd6d05e25692774af1e3045d9dfc11bfe226d234562c",
+      "VETUSDT": "1eb448925fcba3f0084f395989fbd8643b38260d4f79b2010d501a80431e1d07",
+      "WIFUSDT": "dfb0cdb61f5ff12d2c5bbfea7250159324bc2bd0c49e1fd7fcba7051cafaedd2",
+      "WLDUSDT": "0a232f56c532decb99ebbd5e3cb0ca77cc679c250e5273871395ff83eef6a672",
+      "XLMUSDT": "dd7ac53013c5eac96f48c0ee5ab0331b468551727bce0112e46f08d4859616a7",
+      "XMRUSDT": "13929bed139576831a8606b70e867c23e73c7e530cbecb9ca683c4f81ac3e28f",
+      "XRPUSDT": "dec6586589a83e20a38d3f59c735872a68063e8b5368ecafff554f29c16d2bf0",
+      "XTZUSDT": "dd4f0af5e133ba65f687f906762822ca4086abb7283b8fb3898135b6d2ae6148",
+      "ZECUSDT": "31793ec42c83820950da657321d60685ddd8a20a25237545364435cdf3b842a0",
+      "ZENUSDT": "5f9414267768aa04826100456be52d5dad1b6081e98e1fdf6da06e1d3bdcadaf",
+      "ZILUSDT": "08e6346251d38216b43853fee3ad75681865ec081cf25d3e1c3580158e01ab38",
+      "ZKUSDT": "ccadcc6da89d894acfce3ed78e2c28452781dfd44f991acc58c4259954b72567",
+      "ZROUSDT": "c66d3cb7c4f75d919143a4cb75cd059b589c29b11003a12afdddf085294b9c73"
+    },
+    "source_manifest": "e783fd49c6905cd057905326e601081c37ae1b4387ac98bfe77ae7658454b061"
+  },
+  "price_results_accessed": false,
+  "sample_preflight": {
+    "checks": {
+      "development_concentration": true,
+      "development_count": true,
+      "development_symbols": true,
+      "held_out_concentration": true,
+      "held_out_count": true,
+      "held_out_symbols": true
+    },
+    "development_concentration": {
+      "by_symbol": {
+        "1000BONKUSDT": 2,
+        "1000SHIBUSDT": 1,
+        "AAVEUSDT": 1,
+        "AGLDUSDT": 1,
+        "ALGOUSDT": 2,
+        "ARBUSDT": 1,
+        "ARUSDT": 1,
+        "ATOMUSDT": 2,
+        "BTCUSDT": 2,
+        "CAKEUSDT": 1,
+        "CHZUSDT": 1,
+        "CTSIUSDT": 1,
+        "DOGEUSDT": 2,
+        "DYDXUSDT": 1,
+        "ENAUSDT": 3,
+        "ETCUSDT": 1,
+        "FETUSDT": 2,
+        "FILUSDT": 2,
+        "GALAUSDT": 1,
+        "GUSDT": 1,
+        "HBARUSDT": 1,
+        "ICPUSDT": 1,
+        "IOTAUSDT": 1,
+        "KAVAUSDT": 2,
+        "LINKUSDT": 2,
+        "LTCUSDT": 1,
+        "MANAUSDT": 2,
+        "MINAUSDT": 2,
+        "NEIROUSDT": 2,
+        "NEOUSDT": 1,
+        "ONGUSDT": 1,
+        "REZUSDT": 2,
+        "SANDUSDT": 2,
+        "SKLUSDT": 2,
+        "STXUSDT": 1,
+        "SUIUSDT": 1,
+        "TAOUSDT": 1,
+        "TIAUSDT": 2,
+        "TRBUSDT": 1,
+        "TRXUSDT": 1,
+        "WIFUSDT": 1,
+        "WLDUSDT": 1,
+        "ZECUSDT": 2,
+        "ZKUSDT": 2,
+        "ZROUSDT": 4
+      },
+      "maximum_single_symbol_share": 0.058823529411764705,
+      "symbol_count": 45
+    },
+    "development_oos_confirmations": 68,
+    "held_out_concentration": {
+      "by_symbol": {
+        "ACEUSDT": 9,
+        "ARKUSDT": 7,
+        "AXSUSDT": 7,
+        "BCHUSDT": 3,
+        "BNBUSDT": 2,
+        "CELOUSDT": 4,
+        "CELRUSDT": 3,
+        "COTIUSDT": 10,
+        "DASHUSDT": 5,
+        "EGLDUSDT": 7,
+        "ETHFIUSDT": 9,
+        "INJUSDT": 5,
+        "KASUSDT": 14,
+        "LDOUSDT": 13,
+        "NEARUSDT": 7,
+        "OPUSDT": 5,
+        "PYTHUSDT": 10,
+        "SEIUSDT": 11,
+        "XRPUSDT": 7,
+        "ZENUSDT": 6
+      },
+      "maximum_single_symbol_share": 0.09722222222222222,
+      "symbol_count": 20
+    },
+    "held_out_confirmations": 144
+  },
+  "schema_version": 1,
+  "status": "READY_FOR_PROTOCOL_V2",
+  "symbols": [
+    {
+      "count_window_confirmations": 0,
+      "full_window_confirmations": 2,
+      "partition": "DEVELOPMENT",
+      "plans": 35,
+      "rank": 1,
+      "symbol": "ETHUSDT"
+    },
+    {
+      "count_window_confirmations": 2,
+      "full_window_confirmations": 6,
+      "partition": "DEVELOPMENT",
+      "plans": 44,
+      "rank": 2,
+      "symbol": "BTCUSDT"
+    },
+    {
+      "count_window_confirmations": 2,
+      "full_window_confirmations": 6,
+      "partition": "DEVELOPMENT",
+      "plans": 32,
+      "rank": 3,
+      "symbol": "ZECUSDT"
+    },
+    {
+      "count_window_confirmations": 0,
+      "full_window_confirmations": 6,
+      "partition": "DEVELOPMENT",
+      "plans": 39,
+      "rank": 4,
+      "symbol": "SOLUSDT"
+    },
+    {
+      "count_window_confirmations": 7,
+      "full_window_confirmations": 7,
+      "partition": "HELD_OUT",
+      "plans": 50,
+      "rank": 5,
+      "symbol": "XRPUSDT"
+    },
+    {
+      "count_window_confirmations": 0,
+      "full_window_confirmations": 3,
+      "partition": "DEVELOPMENT",
+      "plans": 31,
+      "rank": 6,
+      "symbol": "ONEUSDT"
+    },
+    {
+      "count_window_confirmations": 3,
+      "full_window_confirmations": 11,
+      "partition": "DEVELOPMENT",
+      "plans": 44,
+      "rank": 7,
+      "symbol": "ENAUSDT"
+    },
+    {
+      "count_window_confirmations": 2,
+      "full_window_confirmations": 4,
+      "partition": "DEVELOPMENT",
+      "plans": 46,
+      "rank": 8,
+      "symbol": "DOGEUSDT"
+    },
+    {
+      "count_window_confirmations": 0,
+      "full_window_confirmations": 4,
+      "partition": "DEVELOPMENT",
+      "plans": 28,
+      "rank": 9,
+      "symbol": "UNIUSDT"
+    },
+    {
+      "count_window_confirmations": 7,
+      "full_window_confirmations": 7,
+      "partition": "HELD_OUT",
+      "plans": 48,
+      "rank": 10,
+      "symbol": "NEARUSDT"
+    },
+    {
+      "count_window_confirmations": 1,
+      "full_window_confirmations": 9,
+      "partition": "DEVELOPMENT",
+      "plans": 42,
+      "rank": 11,
+      "symbol": "SUIUSDT"
+    },
+    {
+      "count_window_confirmations": 0,
+      "full_window_confirmations": 6,
+      "partition": "DEVELOPMENT",
+      "plans": 48,
+      "rank": 12,
+      "symbol": "AVAXUSDT"
+    },
+    {
+      "count_window_confirmations": 0,
+      "full_window_confirmations": 4,
+      "partition": "DEVELOPMENT",
+      "plans": 37,
+      "rank": 13,
+      "symbol": "1000PEPEUSDT"
+    },
+    {
+      "count_window_confirmations": 1,
+      "full_window_confirmations": 6,
+      "partition": "DEVELOPMENT",
+      "plans": 41,
+      "rank": 14,
+      "symbol": "GUSDT"
+    },
+    {
+      "count_window_confirmations": 2,
+      "full_window_confirmations": 2,
+      "partition": "HELD_OUT",
+      "plans": 27,
+      "rank": 15,
+      "symbol": "BNBUSDT"
+    },
+    {
+      "count_window_confirmations": 2,
+      "full_window_confirmations": 9,
+      "partition": "DEVELOPMENT",
+      "plans": 35,
+      "rank": 16,
+      "symbol": "FILUSDT"
+    },
+    {
+      "count_window_confirmations": 0,
+      "full_window_confirmations": 3,
+      "partition": "DEVELOPMENT",
+      "plans": 34,
+      "rank": 17,
+      "symbol": "ADAUSDT"
+    },
+    {
+      "count_window_confirmations": 1,
+      "full_window_confirmations": 6,
+      "partition": "DEVELOPMENT",
+      "plans": 45,
+      "rank": 18,
+      "symbol": "ARUSDT"
+    },
+    {
+      "count_window_confirmations": 1,
+      "full_window_confirmations": 5,
+      "partition": "DEVELOPMENT",
+      "plans": 29,
+      "rank": 19,
+      "symbol": "TAOUSDT"
+    },
+    {
+      "count_window_confirmations": 5,
+      "full_window_confirmations": 5,
+      "partition": "HELD_OUT",
+      "plans": 51,
+      "rank": 20,
+      "symbol": "INJUSDT"
+    },
+    {
+      "count_window_confirmations": 1,
+      "full_window_confirmations": 10,
+      "partition": "DEVELOPMENT",
+      "plans": 51,
+      "rank": 21,
+      "symbol": "ARBUSDT"
+    },
+    {
+      "count_window_confirmations": 0,
+      "full_window_confirmations": 6,
+      "partition": "DEVELOPMENT",
+      "plans": 34,
+      "rank": 22,
+      "symbol": "ONDOUSDT"
+    },
+    {
+      "count_window_confirmations": 1,
+      "full_window_confirmations": 7,
+      "partition": "DEVELOPMENT",
+      "plans": 47,
+      "rank": 23,
+      "symbol": "WLDUSDT"
+    },
+    {
+      "count_window_confirmations": 2,
+      "full_window_confirmations": 7,
+      "partition": "DEVELOPMENT",
+      "plans": 40,
+      "rank": 24,
+      "symbol": "LINKUSDT"
+    },
+    {
+      "count_window_confirmations": 3,
+      "full_window_confirmations": 3,
+      "partition": "HELD_OUT",
+      "plans": 40,
+      "rank": 25,
+      "symbol": "CELRUSDT"
+    },
+    {
+      "count_window_confirmations": 0,
+      "full_window_confirmations": 5,
+      "partition": "DEVELOPMENT",
+      "plans": 44,
+      "rank": 26,
+      "symbol": "LSKUSDT"
+    },
+    {
+      "count_window_confirmations": 1,
+      "full_window_confirmations": 5,
+      "partition": "DEVELOPMENT",
+      "plans": 44,
+      "rank": 27,
+      "symbol": "AAVEUSDT"
+    },
+    {
+      "count_window_confirmations": 1,
+      "full_window_confirmations": 6,
+      "partition": "DEVELOPMENT",
+      "plans": 43,
+      "rank": 28,
+      "symbol": "LTCUSDT"
+    },
+    {
+      "count_window_confirmations": 0,
+      "full_window_confirmations": 3,
+      "partition": "DEVELOPMENT",
+      "plans": 47,
+      "rank": 29,
+      "symbol": "XLMUSDT"
+    },
+    {
+      "count_window_confirmations": 3,
+      "full_window_confirmations": 3,
+      "partition": "HELD_OUT",
+      "plans": 30,
+      "rank": 30,
+      "symbol": "BCHUSDT"
+    },
+    {
+      "count_window_confirmations": 0,
+      "full_window_confirmations": 9,
+      "partition": "DEVELOPMENT",
+      "plans": 42,
+      "rank": 31,
+      "symbol": "APTUSDT"
+    },
+    {
+      "count_window_confirmations": 0,
+      "full_window_confirmations": 7,
+      "partition": "DEVELOPMENT",
+      "plans": 41,
+      "rank": 32,
+      "symbol": "STRKUSDT"
+    },
+    {
+      "count_window_confirmations": 0,
+      "full_window_confirmations": 4,
+      "partition": "DEVELOPMENT",
+      "plans": 37,
+      "rank": 33,
+      "symbol": "XTZUSDT"
+    },
+    {
+      "count_window_confirmations": 0,
+      "full_window_confirmations": 9,
+      "partition": "DEVELOPMENT",
+      "plans": 44,
+      "rank": 34,
+      "symbol": "SYNUSDT"
+    },
+    {
+      "count_window_confirmations": 5,
+      "full_window_confirmations": 5,
+      "partition": "HELD_OUT",
+      "plans": 26,
+      "rank": 35,
+      "symbol": "DASHUSDT"
+    },
+    {
+      "count_window_confirmations": 0,
+      "full_window_confirmations": 4,
+      "partition": "DEVELOPMENT",
+      "plans": 29,
+      "rank": 36,
+      "symbol": "XMRUSDT"
+    },
+    {
+      "count_window_confirmations": 0,
+      "full_window_confirmations": 4,
+      "partition": "DEVELOPMENT",
+      "plans": 36,
+      "rank": 37,
+      "symbol": "DOTUSDT"
+    },
+    {
+      "count_window_confirmations": 1,
+      "full_window_confirmations": 10,
+      "partition": "DEVELOPMENT",
+      "plans": 53,
+      "rank": 38,
+      "symbol": "HBARUSDT"
+    },
+    {
+      "count_window_confirmations": 1,
+      "full_window_confirmations": 5,
+      "partition": "DEVELOPMENT",
+      "plans": 46,
+      "rank": 39,
+      "symbol": "1000SHIBUSDT"
+    },
+    {
+      "count_window_confirmations": 5,
+      "full_window_confirmations": 5,
+      "partition": "HELD_OUT",
+      "plans": 41,
+      "rank": 40,
+      "symbol": "OPUSDT"
+    },
+    {
+      "count_window_confirmations": 2,
+      "full_window_confirmations": 3,
+      "partition": "DEVELOPMENT",
+      "plans": 50,
+      "rank": 41,
+      "symbol": "FETUSDT"
+    },
+    {
+      "count_window_confirmations": 1,
+      "full_window_confirmations": 4,
+      "partition": "DEVELOPMENT",
+      "plans": 35,
+      "rank": 42,
+      "symbol": "ETCUSDT"
+    },
+    {
+      "count_window_confirmations": 1,
+      "full_window_confirmations": 9,
+      "partition": "DEVELOPMENT",
+      "plans": 37,
+      "rank": 43,
+      "symbol": "TRXUSDT"
+    },
+    {
+      "count_window_confirmations": 0,
+      "full_window_confirmations": 6,
+      "partition": "DEVELOPMENT",
+      "plans": 48,
+      "rank": 44,
+      "symbol": "JTOUSDT"
+    },
+    {
+      "count_window_confirmations": 10,
+      "full_window_confirmations": 10,
+      "partition": "HELD_OUT",
+      "plans": 40,
+      "rank": 45,
+      "symbol": "COTIUSDT"
+    },
+    {
+      "count_window_confirmations": 0,
+      "full_window_confirmations": 2,
+      "partition": "DEVELOPMENT",
+      "plans": 24,
+      "rank": 46,
+      "symbol": "CRVUSDT"
+    },
+    {
+      "count_window_confirmations": 2,
+      "full_window_confirmations": 9,
+      "partition": "DEVELOPMENT",
+      "plans": 50,
+      "rank": 47,
+      "symbol": "TIAUSDT"
+    },
+    {
+      "count_window_confirmations": 1,
+      "full_window_confirmations": 6,
+      "partition": "DEVELOPMENT",
+      "plans": 39,
+      "rank": 48,
+      "symbol": "ICPUSDT"
+    },
+    {
+      "count_window_confirmations": 0,
+      "full_window_confirmations": 11,
+      "partition": "DEVELOPMENT",
+      "plans": 51,
+      "rank": 49,
+      "symbol": "JUPUSDT"
+    },
+    {
+      "count_window_confirmations": 9,
+      "full_window_confirmations": 9,
+      "partition": "HELD_OUT",
+      "plans": 49,
+      "rank": 50,
+      "symbol": "ETHFIUSDT"
+    },
+    {
+      "count_window_confirmations": 1,
+      "full_window_confirmations": 6,
+      "partition": "DEVELOPMENT",
+      "plans": 49,
+      "rank": 51,
+      "symbol": "STXUSDT"
+    },
+    {
+      "count_window_confirmations": 0,
+      "full_window_confirmations": 5,
+      "partition": "DEVELOPMENT",
+      "plans": 48,
+      "rank": 52,
+      "symbol": "SAGAUSDT"
+    },
+    {
+      "count_window_confirmations": 2,
+      "full_window_confirmations": 6,
+      "partition": "DEVELOPMENT",
+      "plans": 44,
+      "rank": 53,
+      "symbol": "SKLUSDT"
+    },
+    {
+      "count_window_confirmations": 2,
+      "full_window_confirmations": 6,
+      "partition": "DEVELOPMENT",
+      "plans": 46,
+      "rank": 54,
+      "symbol": "ATOMUSDT"
+    },
+    {
+      "count_window_confirmations": 6,
+      "full_window_confirmations": 6,
+      "partition": "HELD_OUT",
+      "plans": 45,
+      "rank": 55,
+      "symbol": "ZENUSDT"
+    },
+    {
+      "count_window_confirmations": 0,
+      "full_window_confirmations": 7,
+      "partition": "DEVELOPMENT",
+      "plans": 56,
+      "rank": 56,
+      "symbol": "PENDLEUSDT"
+    },
+    {
+      "count_window_confirmations": 0,
+      "full_window_confirmations": 5,
+      "partition": "DEVELOPMENT",
+      "plans": 32,
+      "rank": 57,
+      "symbol": "ZILUSDT"
+    },
+    {
+      "count_window_confirmations": 1,
+      "full_window_confirmations": 7,
+      "partition": "DEVELOPMENT",
+      "plans": 45,
+      "rank": 58,
+      "symbol": "WIFUSDT"
+    },
+    {
+      "count_window_confirmations": 2,
+      "full_window_confirmations": 4,
+      "partition": "DEVELOPMENT",
+      "plans": 56,
+      "rank": 59,
+      "symbol": "1000BONKUSDT"
+    },
+    {
+      "count_window_confirmations": 13,
+      "full_window_confirmations": 13,
+      "partition": "HELD_OUT",
+      "plans": 50,
+      "rank": 60,
+      "symbol": "LDOUSDT"
+    },
+    {
+      "count_window_confirmations": 1,
+      "full_window_confirmations": 6,
+      "partition": "DEVELOPMENT",
+      "plans": 47,
+      "rank": 61,
+      "symbol": "ONGUSDT"
+    },
+    {
+      "count_window_confirmations": 1,
+      "full_window_confirmations": 6,
+      "partition": "DEVELOPMENT",
+      "plans": 44,
+      "rank": 62,
+      "symbol": "CAKEUSDT"
+    },
+    {
+      "count_window_confirmations": 0,
+      "full_window_confirmations": 5,
+      "partition": "DEVELOPMENT",
+      "plans": 47,
+      "rank": 63,
+      "symbol": "IOSTUSDT"
+    },
+    {
+      "count_window_confirmations": 2,
+      "full_window_confirmations": 5,
+      "partition": "DEVELOPMENT",
+      "plans": 44,
+      "rank": 64,
+      "symbol": "ALGOUSDT"
+    },
+    {
+      "count_window_confirmations": 11,
+      "full_window_confirmations": 11,
+      "partition": "HELD_OUT",
+      "plans": 49,
+      "rank": 65,
+      "symbol": "SEIUSDT"
+    },
+    {
+      "count_window_confirmations": 4,
+      "full_window_confirmations": 10,
+      "partition": "DEVELOPMENT",
+      "plans": 47,
+      "rank": 66,
+      "symbol": "ZROUSDT"
+    },
+    {
+      "count_window_confirmations": 1,
+      "full_window_confirmations": 5,
+      "partition": "DEVELOPMENT",
+      "plans": 32,
+      "rank": 67,
+      "symbol": "CTSIUSDT"
+    },
+    {
+      "count_window_confirmations": 0,
+      "full_window_confirmations": 8,
+      "partition": "DEVELOPMENT",
+      "plans": 44,
+      "rank": 68,
+      "symbol": "POLUSDT"
+    },
+    {
+      "count_window_confirmations": 0,
+      "full_window_confirmations": 4,
+      "partition": "DEVELOPMENT",
+      "plans": 46,
+      "rank": 69,
+      "symbol": "BOMEUSDT"
+    },
+    {
+      "count_window_confirmations": 7,
+      "full_window_confirmations": 7,
+      "partition": "HELD_OUT",
+      "plans": 55,
+      "rank": 70,
+      "symbol": "EGLDUSDT"
+    },
+    {
+      "count_window_confirmations": 0,
+      "full_window_confirmations": 10,
+      "partition": "DEVELOPMENT",
+      "plans": 51,
+      "rank": 71,
+      "symbol": "RENDERUSDT"
+    },
+    {
+      "count_window_confirmations": 0,
+      "full_window_confirmations": 6,
+      "partition": "DEVELOPMENT",
+      "plans": 50,
+      "rank": 72,
+      "symbol": "VETUSDT"
+    },
+    {
+      "count_window_confirmations": 0,
+      "full_window_confirmations": 1,
+      "partition": "DEVELOPMENT",
+      "plans": 32,
+      "rank": 73,
+      "symbol": "ORDIUSDT"
+    },
+    {
+      "count_window_confirmations": 2,
+      "full_window_confirmations": 7,
+      "partition": "DEVELOPMENT",
+      "plans": 46,
+      "rank": 74,
+      "symbol": "ZKUSDT"
+    },
+    {
+      "count_window_confirmations": 9,
+      "full_window_confirmations": 10,
+      "partition": "HELD_OUT",
+      "plans": 51,
+      "rank": 75,
+      "symbol": "ACEUSDT"
+    },
+    {
+      "count_window_confirmations": 0,
+      "full_window_confirmations": 4,
+      "partition": "DEVELOPMENT",
+      "plans": 40,
+      "rank": 76,
+      "symbol": "TUSDT"
+    },
+    {
+      "count_window_confirmations": 0,
+      "full_window_confirmations": 6,
+      "partition": "DEVELOPMENT",
+      "plans": 40,
+      "rank": 77,
+      "symbol": "ENSUSDT"
+    },
+    {
+      "count_window_confirmations": 0,
+      "full_window_confirmations": 6,
+      "partition": "DEVELOPMENT",
+      "plans": 38,
+      "rank": 78,
+      "symbol": "STGUSDT"
+    },
+    {
+      "count_window_confirmations": 1,
+      "full_window_confirmations": 5,
+      "partition": "DEVELOPMENT",
+      "plans": 32,
+      "rank": 79,
+      "symbol": "AGLDUSDT"
+    },
+    {
+      "count_window_confirmations": 7,
+      "full_window_confirmations": 7,
+      "partition": "HELD_OUT",
+      "plans": 37,
+      "rank": 80,
+      "symbol": "ARKUSDT"
+    },
+    {
+      "count_window_confirmations": 2,
+      "full_window_confirmations": 10,
+      "partition": "DEVELOPMENT",
+      "plans": 52,
+      "rank": 81,
+      "symbol": "MINAUSDT"
+    },
+    {
+      "count_window_confirmations": 2,
+      "full_window_confirmations": 7,
+      "partition": "DEVELOPMENT",
+      "plans": 46,
+      "rank": 82,
+      "symbol": "SANDUSDT"
+    },
+    {
+      "count_window_confirmations": 2,
+      "full_window_confirmations": 6,
+      "partition": "DEVELOPMENT",
+      "plans": 49,
+      "rank": 83,
+      "symbol": "NEIROUSDT"
+    },
+    {
+      "count_window_confirmations": 1,
+      "full_window_confirmations": 8,
+      "partition": "DEVELOPMENT",
+      "plans": 36,
+      "rank": 84,
+      "symbol": "GALAUSDT"
+    },
+    {
+      "count_window_confirmations": 10,
+      "full_window_confirmations": 10,
+      "partition": "HELD_OUT",
+      "plans": 50,
+      "rank": 85,
+      "symbol": "PYTHUSDT"
+    },
+    {
+      "count_window_confirmations": 0,
+      "full_window_confirmations": 2,
+      "partition": "DEVELOPMENT",
+      "plans": 32,
+      "rank": 86,
+      "symbol": "PEOPLEUSDT"
+    },
+    {
+      "count_window_confirmations": 0,
+      "full_window_confirmations": 5,
+      "partition": "DEVELOPMENT",
+      "plans": 41,
+      "rank": 87,
+      "symbol": "SUSHIUSDT"
+    },
+    {
+      "count_window_confirmations": 0,
+      "full_window_confirmations": 6,
+      "partition": "DEVELOPMENT",
+      "plans": 43,
+      "rank": 88,
+      "symbol": "IMXUSDT"
+    },
+    {
+      "count_window_confirmations": 1,
+      "full_window_confirmations": 6,
+      "partition": "DEVELOPMENT",
+      "plans": 37,
+      "rank": 89,
+      "symbol": "DYDXUSDT"
+    },
+    {
+      "count_window_confirmations": 14,
+      "full_window_confirmations": 14,
+      "partition": "HELD_OUT",
+      "plans": 52,
+      "rank": 90,
+      "symbol": "KASUSDT"
+    },
+    {
+      "count_window_confirmations": 0,
+      "full_window_confirmations": 5,
+      "partition": "DEVELOPMENT",
+      "plans": 48,
+      "rank": 91,
+      "symbol": "1000FLOKIUSDT"
+    },
+    {
+      "count_window_confirmations": 1,
+      "full_window_confirmations": 7,
+      "partition": "DEVELOPMENT",
+      "plans": 47,
+      "rank": 92,
+      "symbol": "CHZUSDT"
+    },
+    {
+      "count_window_confirmations": 2,
+      "full_window_confirmations": 6,
+      "partition": "DEVELOPMENT",
+      "plans": 46,
+      "rank": 93,
+      "symbol": "REZUSDT"
+    },
+    {
+      "count_window_confirmations": 1,
+      "full_window_confirmations": 8,
+      "partition": "DEVELOPMENT",
+      "plans": 44,
+      "rank": 94,
+      "symbol": "IOTAUSDT"
+    },
+    {
+      "count_window_confirmations": 7,
+      "full_window_confirmations": 7,
+      "partition": "HELD_OUT",
+      "plans": 46,
+      "rank": 95,
+      "symbol": "AXSUSDT"
+    },
+    {
+      "count_window_confirmations": 2,
+      "full_window_confirmations": 4,
+      "partition": "DEVELOPMENT",
+      "plans": 44,
+      "rank": 96,
+      "symbol": "MANAUSDT"
+    },
+    {
+      "count_window_confirmations": 1,
+      "full_window_confirmations": 6,
+      "partition": "DEVELOPMENT",
+      "plans": 30,
+      "rank": 97,
+      "symbol": "TRBUSDT"
+    },
+    {
+      "count_window_confirmations": 1,
+      "full_window_confirmations": 2,
+      "partition": "DEVELOPMENT",
+      "plans": 35,
+      "rank": 98,
+      "symbol": "NEOUSDT"
+    },
+    {
+      "count_window_confirmations": 2,
+      "full_window_confirmations": 7,
+      "partition": "DEVELOPMENT",
+      "plans": 35,
+      "rank": 99,
+      "symbol": "KAVAUSDT"
+    },
+    {
+      "count_window_confirmations": 4,
+      "full_window_confirmations": 5,
+      "partition": "HELD_OUT",
+      "plans": 23,
+      "rank": 100,
+      "symbol": "CELOUSDT"
+    }
+  ]
+}

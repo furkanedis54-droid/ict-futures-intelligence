@@ -83,14 +83,18 @@ or materially revising strategies.
   evidence. The cost-aware chronological OOS protocol is now sealed, but blind
   sample preflight found only 3 eligible development-OOS confirmations versus
   30 required and 5 held-out confirmations versus 20 required. Outcomes remain
-  closed and thresholds were not weakened. The exact next task is to freeze a
-  deterministic development/held-out partition for the existing hash-pinned
-  100-symbol historical cohort and run outcome-blind EXP-0040 feasibility over
-  it before considering protocol v2.
+  closed and thresholds were not weakened. The deterministic EXP-0022C
+  registration-rank partition then froze 80 development and 20 held-out symbols.
+  Blind expansion produced 68 development-OOS confirmations across 45 symbols
+  and 144 held-out confirmations across all 20, clearing every count and
+  concentration gate. Full blind supply is 4,203 plans, 622 confirmations,
+  1,248 distinct timestamps, 8-hour median interarrival, and 100-hour maximum
+  drought. No price result was read. Protocol v2 is sealed but replay remains
+  closed until exact-population timestamped funding is materialized and pinned.
 
 ## Last known shadow evidence — must be revalidated
 
-Snapshot time: `2026-09-25T03:08:29Z`.
+Snapshot time: `2026-09-25T03:44:45Z`.
 
 - Collector/supervisor, return panels, and the latest strategy panel were fresh.
 - Latest complete event hour was `2026-09-25T02:00:00Z`, `100/100` symbols,

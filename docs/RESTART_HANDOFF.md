@@ -246,6 +246,13 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
     costs, weekly-cluster uncertainty, concentration controls, and 30/20 sample
     gates. Count-only preflight found only 3 eligible development-OOS and 5
     held-out confirmations. Outcomes remain closed; no threshold was lowered.
+43. EXP-0040 expanded outcome-blind to the immutable EXP-0022C 100-symbol
+    histories after freezing an 80/20 registration-rank partition. Development
+    OOS has 68 confirmations across 45 symbols; held-out has 144 across all 20.
+    Full blind supply is 4,203 plans, 622 confirmations, 1,248 distinct plan
+    timestamps, 8-hour median interarrival, and 100-hour maximum drought. All
+    count/concentration gates pass without reading a price result. Protocol v2
+    is frozen and replay stays closed pending exact-population funding data.
 
 ## Frozen research decision
 
@@ -297,12 +304,11 @@ process tree and log before acting. Do not start a duplicate collector.
   reopen EXP-0038, and nominated no rescue or challenger.
 - **Completed checkpoint:** EXP-0040's outcome-blind MI-01 charter is frozen and
   validates as distinct from the incumbent and failed intraday family.
-- **Current queued research task:** freeze a deterministic, outcome-independent
-  development/held-out partition for the existing hash-pinned EXP-0022C
-  100-symbol historical cohort, then run EXP-0040 count/lifecycle feasibility
-  only. Preserve the seven-symbol result, do not open price results, and create
-  protocol v2 only if the expanded preflight clears the frozen 30/20 sample and
-  concentration requirements.
+- **Current queued research task:** materialize, validate, and hash-pin the
+  EXP-0040 timestamped funding cohort for all 100 frozen symbols and exact
+  protocol-v2 windows. Do not run outcomes. After funding and replay code are
+  synthetically validated, commit and push the complete pre-outcome seal before
+  any single write-once replay.
 - **Parallel task:** keep the HTF forward operational/edge program collecting
   and continue read-only health checks. Do not consume EXP-0038 held-out symbols
   or use a risk overlay to rescue its negative development signal.
@@ -388,6 +394,6 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **457 passed** and four existing FastAPI
+The last full suite completed with **458 passed** and four existing FastAPI
 deprecation warnings. The blind validator additionally compared **83** real BTC
 prefix-terminal facts without mismatch. No test failure is open.

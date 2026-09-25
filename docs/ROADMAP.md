@@ -483,6 +483,14 @@ expansion over the existing hash-pinned 100-symbol historical cohort, with a
 partition frozen before annotation. No engine or runtime implementation is
 authorized.
 
+The frozen 80/20 expansion has now passed that count-only gate: development OOS
+contains 68 confirmations across 45 symbols and held-out contains 144 across all
+20 symbols, with low single-symbol concentration. Full blind annotation produced
+4,203 plans and 622 confirmations at 1,248 distinct timestamps; median system
+interarrival is 8 hours and maximum drought is 100 hours. Outcomes remain
+unopened. Protocol v2 preserves the original 30/20, cost, execution, and
+uncertainty gates and is blocked on a hash-pinned 100-symbol funding cohort.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio
