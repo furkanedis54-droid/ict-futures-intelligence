@@ -512,6 +512,17 @@ and held-out stays sealed. The next gate is a materially new outcome-blind
 mechanism charter with an explicit novelty matrix, causal timeline,
 falsification rule, supply target, and architectural pre-mortem.
 
+EXP-0042 now freezes that next question as `D1_FVG_REBALANCE_CONTINUATION`.
+Unlike the incumbent, it does not begin with a 4H sweep/reclaim; unlike
+EXP-0038, it has no session-raid identity; unlike EXP-0040, it does not require
+acceptance beyond an external breakout. It begins with the first mitigation of
+a fresh Daily FVG belonging to a still-valid Daily structure leg and requires
+closed 4H re-displacement. The charter limits the family to one primary
+candidate, registers two falsification-only controls, preserves 30/20 supply
+gates, tags all prior-playbook overlaps, and records causal, data, execution,
+statistical, portfolio/complexity, and operational failure modes. Next is
+causal semantics plus prefix/timestamp-boundary tests; outcomes remain closed.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio

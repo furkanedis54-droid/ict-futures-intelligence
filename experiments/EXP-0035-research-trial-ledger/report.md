@@ -2,24 +2,25 @@
 
 Status: **SELECTION_RISK_ACCOUNTING_READY_PBO_DEFERRED**
 
-- Classified manifests: 44 / 44
+- Classified manifests: 45 / 45
 - Observed candidate configurations: 57
 - Observed descriptive questions: 8
 - Planned forward descriptive questions: 18
+- Planned outcome-blind candidates: 1
 - PBO estimate: **DEFERRED**
 - Promotion authorized: **False**
 
 ## Search-exposure families
 
-| Family | Observed configurations | Observed questions | Planned forward questions |
-| --- | ---: | ---: | ---: |
-| `LEGACY_15M_EXIT_EXECUTION_AND_ALPHA` | 34 | 0 | 0 |
-| `HTF_SWING_DESIGN_SELECTION` | 12 | 0 | 0 |
-| `HTF_DESCRIPTIVE_FEATURE_EXPLORATION` | 0 | 8 | 0 |
-| `FORWARD_SINGLE_LABEL_ATTRIBUTION` | 0 | 0 | 6 |
-| `FORWARD_CONTEXT_STABILITY_DIAGNOSTICS` | 0 | 0 | 12 |
-| `INTRADAY_PLAYBOOK_CONFIRMATORY_SEARCH` | 10 | 0 | 0 |
-| `HTF_MECHANISM_IDENTITY_SEARCH` | 1 | 0 | 0 |
+| Family | Observed configurations | Observed questions | Planned forward questions | Planned blind candidates |
+| --- | ---: | ---: | ---: | ---: |
+| `LEGACY_15M_EXIT_EXECUTION_AND_ALPHA` | 34 | 0 | 0 | 0 |
+| `HTF_SWING_DESIGN_SELECTION` | 12 | 0 | 0 | 0 |
+| `HTF_DESCRIPTIVE_FEATURE_EXPLORATION` | 0 | 8 | 0 | 0 |
+| `FORWARD_SINGLE_LABEL_ATTRIBUTION` | 0 | 0 | 6 | 0 |
+| `FORWARD_CONTEXT_STABILITY_DIAGNOSTICS` | 0 | 0 | 12 | 0 |
+| `INTRADAY_PLAYBOOK_CONFIRMATORY_SEARCH` | 10 | 0 | 0 | 0 |
+| `HTF_MECHANISM_IDENTITY_SEARCH` | 1 | 0 | 0 | 1 |
 
 ## Integrity checks
 

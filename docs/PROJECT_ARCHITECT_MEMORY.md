@@ -104,6 +104,13 @@ or materially revising strategies.
   cannot identify whether entry timing, stop geometry, location, destination,
   regime, or same-bar ambiguity caused the losses. EXP-0040 is closed without
   rescue; the next strategy task is a materially new outcome-blind mechanism.
+- EXP-0042 now freezes exactly one such question:
+  `D1_FVG_REBALANCE_CONTINUATION`. It begins with first mitigation of a fresh
+  same-leg Daily FVG inside still-valid Daily structure, then requires closed
+  4H re-displacement and uses the next contiguous H1 open as the first execution
+  reference. It requires no external sweep/reclaim, external breakout
+  acceptance, or session raid. No outcome or implementation is authorized;
+  next is causal semantics v1 plus prefix/timestamp-boundary tests.
 
 ## Continuous architectural oversight mandate
 
@@ -116,7 +123,7 @@ pre-mortem into speculative complexity or permission to bypass the active gate.
 
 ## Last known shadow evidence — must be revalidated
 
-Snapshot time: `2026-09-25T05:19:40Z`.
+Snapshot time: `2026-09-25T05:41:45Z`.
 
 - Collector/supervisor, return panels, and the latest strategy panel were fresh.
 - Latest complete event hour was `2026-09-25T04:00:00Z`, `100/100` symbols,
@@ -150,9 +157,9 @@ anything. Never launch a duplicate collector.
   filters.
 - EXP-0027 keeps trend continuation and HTF liquidity reversal separate.
 - EXP-0035 tracks all research/search exposure; PBO remains deferred until a
-  comparable return matrix exists. Its corrected inventory classifies all 44
-  manifests and counts 57 observed candidate configurations, including the ten
-  EXP-0038 cells and one EXP-0040 mechanism; negative trials remain counted.
+  comparable return matrix exists. Its corrected inventory classifies all 45
+  manifests and counts 57 observed plus one preregistered outcome-blind
+  candidate configuration; negative trials remain counted.
 - EXP-0038 is a separate Yusuf Trades-inspired intraday ICT playbook, not a
   feature added to the HTF baseline.
 - The frozen ten-symbol 1m cohort has 5,256,000 validated bars: development

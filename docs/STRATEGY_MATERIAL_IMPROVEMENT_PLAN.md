@@ -237,11 +237,14 @@ research priority is MI-01: write an outcome-blind charter for a materially
 different ICT mechanism and its falsification rule. MI-03/MI-04 only resume
 after a new base signal demonstrates credible net evidence.
 
-EXP-0040 now freezes that charter as `HTF_BREAKOUT_RETEST_CONTINUATION`.
+EXP-0040 tested `HTF_BREAKOUT_RETEST_CONTINUATION` and failed its frozen
+development gates; EXP-0041 closed it without rescue while held-out remained
+unopened. EXP-0042 now registers one materially different outcome-blind
+question: `D1_FVG_REBALANCE_CONTINUATION`.
 The immediate next dependency is causal semantics and blind feasibility—not an
-outcome replay. Acceptance beyond external liquidity must remain distinct from
-the incumbent reclaim event, and stop/destination rules must be deterministic
-before any annotation.
+outcome replay. Daily-FVG ownership, first-touch freshness, 4H
+re-displacement, overlap attribution, stop, expiry, and destination rules must
+be deterministic before any annotation.
 
 The highest-value additions are ordered as follows:
 

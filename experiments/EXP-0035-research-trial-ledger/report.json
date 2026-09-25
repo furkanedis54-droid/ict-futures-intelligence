@@ -5,7 +5,7 @@
     "no_unknown_experiment_ids": true,
     "non_negative_trial_counts": true
   },
-  "classified_count": 44,
+  "classified_count": 45,
   "duplicate_classifications": [],
   "experiment_id": "EXP-0035",
   "families": [
@@ -26,7 +26,9 @@
       "observed_candidate_configurations": 34,
       "observed_descriptive_questions": 0,
       "planned_forward_candidate_configurations": 0,
-      "planned_forward_descriptive_questions": 0
+      "planned_forward_descriptive_questions": 0,
+      "planned_outcome_blind_candidate_configurations": 0,
+      "planned_outcome_blind_descriptive_questions": 0
     },
     {
       "experiments": [
@@ -41,7 +43,9 @@
       "observed_candidate_configurations": 12,
       "observed_descriptive_questions": 0,
       "planned_forward_candidate_configurations": 0,
-      "planned_forward_descriptive_questions": 0
+      "planned_forward_descriptive_questions": 0,
+      "planned_outcome_blind_candidate_configurations": 0,
+      "planned_outcome_blind_descriptive_questions": 0
     },
     {
       "experiments": [
@@ -54,7 +58,9 @@
       "observed_candidate_configurations": 0,
       "observed_descriptive_questions": 8,
       "planned_forward_candidate_configurations": 0,
-      "planned_forward_descriptive_questions": 0
+      "planned_forward_descriptive_questions": 0,
+      "planned_outcome_blind_candidate_configurations": 0,
+      "planned_outcome_blind_descriptive_questions": 0
     },
     {
       "experiments": [
@@ -65,7 +71,9 @@
       "observed_candidate_configurations": 0,
       "observed_descriptive_questions": 0,
       "planned_forward_candidate_configurations": 0,
-      "planned_forward_descriptive_questions": 6
+      "planned_forward_descriptive_questions": 6,
+      "planned_outcome_blind_candidate_configurations": 0,
+      "planned_outcome_blind_descriptive_questions": 0
     },
     {
       "experiments": [
@@ -76,7 +84,9 @@
       "observed_candidate_configurations": 0,
       "observed_descriptive_questions": 0,
       "planned_forward_candidate_configurations": 0,
-      "planned_forward_descriptive_questions": 12
+      "planned_forward_descriptive_questions": 12,
+      "planned_outcome_blind_candidate_configurations": 0,
+      "planned_outcome_blind_descriptive_questions": 0
     },
     {
       "experiments": [
@@ -87,22 +97,27 @@
       "observed_candidate_configurations": 10,
       "observed_descriptive_questions": 0,
       "planned_forward_candidate_configurations": 0,
-      "planned_forward_descriptive_questions": 0
+      "planned_forward_descriptive_questions": 0,
+      "planned_outcome_blind_candidate_configurations": 0,
+      "planned_outcome_blind_descriptive_questions": 0
     },
     {
       "experiments": [
-        "EXP-0040"
+        "EXP-0040",
+        "EXP-0042"
       ],
       "family_id": "HTF_MECHANISM_IDENTITY_SEARCH",
       "independence_claimed": false,
       "observed_candidate_configurations": 1,
       "observed_descriptive_questions": 0,
       "planned_forward_candidate_configurations": 0,
-      "planned_forward_descriptive_questions": 0
+      "planned_forward_descriptive_questions": 0,
+      "planned_outcome_blind_candidate_configurations": 1,
+      "planned_outcome_blind_descriptive_questions": 0
     }
   ],
-  "generated_at": "2026-09-25T05:20:32.035890+00:00",
-  "manifest_count": 44,
+  "generated_at": "2026-09-25T05:41:26.046123+00:00",
+  "manifest_count": 45,
   "pbo_deferred_reason": "No validated, comparable strategy-by-time-block return matrix exists; counts are search-exposure accounting, not independent trials.",
   "pbo_estimate": null,
   "promotion_authorized": false,
@@ -113,7 +128,9 @@
     "observed_candidate_configurations": 57,
     "observed_descriptive_questions": 8,
     "planned_forward_candidate_configurations": 0,
-    "planned_forward_descriptive_questions": 18
+    "planned_forward_descriptive_questions": 18,
+    "planned_outcome_blind_candidate_configurations": 1,
+    "planned_outcome_blind_descriptive_questions": 0
   },
   "unclassified_experiments": [],
   "unknown_experiment_ids": []

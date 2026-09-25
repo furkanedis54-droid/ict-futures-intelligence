@@ -18,9 +18,13 @@ def evaluate(manifest_ids: set[str], ledger: dict) -> dict:
             (item["experiment_id"], "SELECTION_FAMILY") for item in experiments
         )
         observed = [item for item in experiments if item["evidence_state"] == "OBSERVED"]
-        planned = [
+        planned_forward = [
             item for item in experiments
             if item["evidence_state"] == "PREREGISTERED_FORWARD"
+        ]
+        planned_blind = [
+            item for item in experiments
+            if item["evidence_state"] == "PREREGISTERED_OUTCOME_BLIND"
         ]
         family_reports.append({
             "family_id": family["family_id"],
@@ -32,10 +36,16 @@ def evaluate(manifest_ids: set[str], ledger: dict) -> dict:
                 int(item["descriptive_questions"]) for item in observed
             ),
             "planned_forward_candidate_configurations": sum(
-                int(item["candidate_configurations"]) for item in planned
+                int(item["candidate_configurations"]) for item in planned_forward
             ),
             "planned_forward_descriptive_questions": sum(
-                int(item["descriptive_questions"]) for item in planned
+                int(item["descriptive_questions"]) for item in planned_forward
+            ),
+            "planned_outcome_blind_candidate_configurations": sum(
+                int(item["candidate_configurations"]) for item in planned_blind
+            ),
+            "planned_outcome_blind_descriptive_questions": sum(
+                int(item["descriptive_questions"]) for item in planned_blind
             ),
             "independence_claimed": False,
         })
@@ -89,6 +99,14 @@ def evaluate(manifest_ids: set[str], ledger: dict) -> dict:
                 item["planned_forward_descriptive_questions"]
                 for item in family_reports
             ),
+            "planned_outcome_blind_candidate_configurations": sum(
+                item["planned_outcome_blind_candidate_configurations"]
+                for item in family_reports
+            ),
+            "planned_outcome_blind_descriptive_questions": sum(
+                item["planned_outcome_blind_descriptive_questions"]
+                for item in family_reports
+            ),
         },
         "checks": checks,
         "pbo_estimate": None,
@@ -105,7 +123,8 @@ def markdown(report: dict) -> str:
     families = "\n".join(
         f"| `{item['family_id']}` | {item['observed_candidate_configurations']} | "
         f"{item['observed_descriptive_questions']} | "
-        f"{item['planned_forward_descriptive_questions']} |"
+        f"{item['planned_forward_descriptive_questions']} | "
+        f"{item['planned_outcome_blind_candidate_configurations']} |"
         for item in report["families"]
     )
     checks = "\n".join(
@@ -120,13 +139,14 @@ Status: **{report['status']}**
 - Observed candidate configurations: {report['totals']['observed_candidate_configurations']}
 - Observed descriptive questions: {report['totals']['observed_descriptive_questions']}
 - Planned forward descriptive questions: {report['totals']['planned_forward_descriptive_questions']}
+- Planned outcome-blind candidates: {report['totals']['planned_outcome_blind_candidate_configurations']}
 - PBO estimate: **DEFERRED**
 - Promotion authorized: **{report['promotion_authorized']}**
 
 ## Search-exposure families
 
-| Family | Observed configurations | Observed questions | Planned forward questions |
-| --- | ---: | ---: | ---: |
+| Family | Observed configurations | Observed questions | Planned forward questions | Planned blind candidates |
+| --- | ---: | ---: | ---: | ---: |
 {families}
 
 ## Integrity checks

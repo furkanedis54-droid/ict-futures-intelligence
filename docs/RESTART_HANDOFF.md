@@ -274,9 +274,16 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
     below one, and excessive drawdown coexisted. Aggregate evidence cannot name
     the causal repair, so no subgroup, threshold, stop, entry, or exit was mined.
 48. Architectural oversight repaired EXP-0035 selection-risk accounting: all
-    44 manifests are classified; EXP-0038's ten tested cells and EXP-0040's one
+    45 manifests are classified; EXP-0038's ten tested cells and EXP-0040's one
     tested mechanism now count as observed search exposure. The ledger reports
-    57 observed configurations and is ready again, with PBO still deferred.
+    57 observed configurations plus one preregistered outcome-blind candidate
+    and is ready again, with PBO still deferred.
+49. EXP-0042 freezes one new outcome-blind mechanism identity:
+    `D1_FVG_REBALANCE_CONTINUATION`. It is Daily-location-led rather than
+    sweep/reclaim-, session-, or external-breakout-led. The charter registers
+    novelty, one-candidate budget, null controls, frequency gates, overlap
+    accounting, and a six-family architectural pre-mortem. No data annotation,
+    outcome access, runtime change, or implementation is authorized yet.
 
 ## Frozen research decision
 
@@ -311,7 +318,7 @@ ablation and chronological out-of-sample evidence.
 - Forward funnel: `4 ARMED`, `2 CONFIRMED` (`1 LIVE`, `1 RECOVERED`), and
   `1 INVALIDATED`; the one genuine LIVE confirmation has 100% quote/L1/depth
   capture, but the 30-confirmation gate remains far from ready.
-- Read-only checkpoint generated at `2026-09-25T05:19:40Z`; collector panels,
+- Read-only checkpoint generated at `2026-09-25T05:41:45Z`; collector panels,
   heartbeat, attestation, and restore-ready backup are fresh. The latest backup
   is verified with `quick_check=ok` and `restore_probe=PASS`.
 
@@ -328,13 +335,12 @@ process tree and log before acting. Do not start a duplicate collector.
   reopen EXP-0038, and nominated no rescue or challenger.
 - **Completed checkpoint:** EXP-0040's outcome-blind MI-01 charter is frozen and
   validates as distinct from the incumbent and failed intraday family.
-- **Current queued research task:** register the next materially distinct,
-  outcome-blind mechanism charter. Before any code or outcome access, include a
-  novelty matrix against the incumbent, EXP-0038, and closed EXP-0040; a causal
-  event timeline; falsification/null controls; expected opportunity supply; and
-  a pre-mortem covering data, execution, portfolio interaction, complexity, and
-  silent-failure risks. Do not carry EXP-0040's observed stop pattern into a
-  tuned entry, stop, target, regime, direction, symbol, or subgroup rule.
+- **Current queued research task:** define EXP-0042 causal semantics v1 before
+  any data annotation. Resolve Daily-FVG/structure-leg ownership, partial/full
+  mitigation and first-touch freshness, confirmed 4H re-displacement, pullback
+  extreme ownership, Daily invalidation/expiry/destination, overlap tagging,
+  and next-H1-open execution. Add prefix/future-suffix and timestamp-boundary
+  tests before the 100-symbol count-only feasibility pass.
 - **Parallel task:** keep the HTF forward operational/edge program collecting
   and continue read-only health checks. Do not consume EXP-0038 held-out symbols
   or use a risk overlay to rescue its negative development signal.
@@ -420,8 +426,8 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **471 passed** after EXP-0041 validation
-and selection-ledger completeness coverage.
+The last full suite completed with **474 passed** after EXP-0042 charter
+validation and selection-ledger completeness coverage.
 The suite has four existing FastAPI
 deprecation warnings. The blind validator additionally compared **83** real BTC
 prefix-terminal facts without mismatch. No test failure is open.

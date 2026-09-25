@@ -40,6 +40,8 @@ def test_complete_ledger_counts_observed_and_planned_search_separately() -> None
         "observed_descriptive_questions": 0,
         "planned_forward_candidate_configurations": 0,
         "planned_forward_descriptive_questions": 2,
+        "planned_outcome_blind_candidate_configurations": 0,
+        "planned_outcome_blind_descriptive_questions": 0,
     }
     assert report["pbo_estimate"] is None
     assert report["promotion_authorized"] is False
@@ -83,5 +85,6 @@ def test_actual_ledger_classifies_every_manifest_and_counts_closed_trials() -> N
     report = evaluate(manifest_ids, ledger)
 
     assert report["status"] == "SELECTION_RISK_ACCOUNTING_READY_PBO_DEFERRED"
-    assert report["manifest_count"] == report["classified_count"] == 44
+    assert report["manifest_count"] == report["classified_count"] == 45
     assert report["totals"]["observed_candidate_configurations"] == 57
+    assert report["totals"]["planned_outcome_blind_candidate_configurations"] == 1

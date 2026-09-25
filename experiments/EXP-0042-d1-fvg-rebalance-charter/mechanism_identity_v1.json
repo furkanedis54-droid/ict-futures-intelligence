@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0042",
+  "theme": "MI-01_PLAYBOOK_IDENTITY_AND_OPPORTUNITY_SELECTIVITY",
+  "status": "FROZEN_BEFORE_CAUSAL_IMPLEMENTATION_OR_DATA_ANNOTATION",
+  "research_identity": "D1_FVG_REBALANCE_CONTINUATION",
+  "market_question": "Within an already confirmed Daily trend, does the first causal rebalance of a fresh Daily imbalance followed by closed 4H re-displacement define a distinct continuation opportunity with executable structural room?",
+  "information_family": "VALUE_REBALANCE_AND_REDISPLACEMENT",
+  "non_redundancy": "The identity begins with first mitigation of an already-created Daily FVG while Daily structure remains valid. It requires neither a same-event external-liquidity sweep/reclaim nor acceptance beyond an external level, and it has no session-range dependency.",
+  "design_origin_disclosure": "This charter was written after EXP-0038 and EXP-0040 failed. It may use their failure only to prohibit rescue and overlap; it may not convert observed stop, symbol, side, regime, entry, or target patterns into a rule.",
+  "source_pins": {
+    "active_shadow_config": {
+      "path": "configs/execution/exp0022c_delivery_shadow_100_v1.json",
+      "sha256": "cc564b3c83bbfe590c9424ac4f4294c63348df3beeb2b15a94a297c51776c279"
+    },
+    "existing_playbook_separation": {
+      "path": "experiments/EXP-0027-playbook-separation/manifest.json",
+      "sha256": "fe7ef830a54f6613c0ec6f064de4c09141f430e8bccdda70687362b71e0ee2e9"
+    },
+    "failed_intraday_postmortem": {
+      "path": "experiments/EXP-0039-exp0038-development-postmortem/report.json",
+      "sha256": "9d7af5db71259de222f83acc369460d4f250a9b9f36d109a3681f9e530e5e6fa"
+    },
+    "closed_breakout_retest_postmortem": {
+      "path": "experiments/EXP-0041-exp0040-development-postmortem/report.json",
+      "sha256": "7cea0c7608c8c9bf4cf141a9766f459f3c3840348ae6cb320ff071cebffe66c0"
+    },
+    "material_improvement_program": {
+      "path": "docs/STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md",
+      "sha256": "b964f1b4d5d0e053e0428f4c57dcb8f2d0ba1b918f1ea3db9365d4247d286199"
+    }
+  },
+  "causal_thesis": [
+    "A directional Daily structure break is confirmed and available before the candidate location is created.",
+    "A same-direction Daily FVG is created by a closed impulse belonging to that still-valid Daily structure leg.",
+    "The Daily FVG remains fresh until its first later causal 4H touch; later touches are not silently pooled with the first-touch identity.",
+    "Daily structural invalidation does not occur before confirmation, and the first touch is followed by a closed 4H re-displacement in the Daily direction.",
+    "The 4H confirmation must be objectively available and must demonstrate renewed directional structure; exact swing and close semantics are frozen before blind annotation.",
+    "The first executable reference is the next contiguous H1 open after 4H confirmation; the confirmation close is not a fill and gap/RR vetoes remain explicit.",
+    "Structural invalidation is beyond the causally known pullback extreme and the target is the nearest already-confirmed Daily external-liquidity destination with material net room."
+  ],
+  "identity_event": {
+    "location_timeframe": "1d",
+    "confirmation_timeframe": "4h",
+    "availability": "CLOSED_BAR_ONLY",
+    "direction": "MATCH_LATEST_CONFIRMED_DAILY_STRUCTURE",
+    "location": "FIRST_MITIGATION_OF_FRESH_SAME_LEG_DAILY_FVG",
+    "confirmation": "CLOSED_4H_REDISPLACEMENT_AWAY_FROM_LOCATION_IN_DAILY_DIRECTION",
+    "external_sweep_required": false,
+    "external_breakout_acceptance_required": false,
+    "session_range_required": false
+  },
+  "initial_entry_control": {
+    "entry": "NEXT_CONTIGUOUS_H1_OPEN_AFTER_4H_CONFIRMATION",
+    "confirmation_close_is_fill": false,
+    "gap_beyond_stop_or_target": "MISSED_NOT_EXECUTED",
+    "post_cost_live_rr_below_minimum": "EXECUTION_VETO",
+    "stop": "PULLBACK_EXTREME_KNOWN_AT_4H_CONFIRMATION",
+    "target": "NEAREST_CONFIRMED_DAILY_EXTERNAL_LIQUIDITY_IN_TRADE_DIRECTION",
+    "alternative_routes_authorized": false
+  },
+  "novelty_matrix": {
+    "INCUMBENT_SWEEP_RECLAIM": "Begins with a 4H external-liquidity sweep and close back through the level; EXP-0042 begins with first mitigation of a pre-existing Daily imbalance and requires neither sweep nor reclaim.",
+    "HTF_LIQUIDITY_REVERSAL": "May oppose Daily structure after a 4H raid; EXP-0042 must preserve and continue the latest confirmed Daily direction.",
+    "EXP0038_LONDON_ASIA_REVERSAL": "Begins with session liquidity and intraday wick/CHoCH behavior; EXP-0042 is session-independent and Daily-location-led.",
+    "EXP0040_BREAKOUT_RETEST": "Begins with 4H acceptance beyond confirmed external liquidity and retests a breakout-owned H1 FVG; EXP-0042 begins with a previously available Daily FVG and does not require an external breakout.",
+    "OVERLAP_POLICY": "All overlaps are tagged and counted before outcomes. They are not excluded, reassigned, or deduplicated using later returns; excessive overlap falsifies the distinctness claim."
+  },
+  "minimum_identity_gates": [
+    "DAILY_DIRECTION_AVAILABLE",
+    "SAME_LEG_DAILY_FVG_CAUSALLY_OWNED",
+    "FVG_FRESH_BEFORE_FIRST_TOUCH",
+    "FIRST_TOUCH_OBSERVED_AFTER_LOCATION_AVAILABILITY",
+    "DAILY_THESIS_STILL_VALID",
+    "CLOSED_4H_REDISPLACEMENT_CONFIRMED",
+    "STRUCTURAL_INVALIDATION_VALID",
+    "KNOWN_DAILY_DESTINATION_AVAILABLE",
+    "POSITIVE_NET_TARGET_ROOM"
+  ],
+  "supportive_only_families": [
+    "PREMIUM_DISCOUNT_LOCATION",
+    "ORDER_BLOCK_OR_BREAKER_OVERLAP",
+    "RELATIVE_VOLUME",
+    "SESSION",
+    "VOLATILITY_REGIME",
+    "FUNDING_AND_OPEN_INTEREST",
+    "RELATIVE_STRENGTH",
+    "ORDER_BOOK_DEPTH"
+  ],
+  "falsification_and_nulls": {
+    "mechanism_falsifiers": [
+      "Daily FVG ownership or freshness cannot be determined without future bars.",
+      "Most candidates overlap incumbent or EXP-0040 identities, so the claimed mechanism is not distinct.",
+      "The first-touch plus 4H confirmation funnel is too rare for evaluation or too saturated to remain selective.",
+      "A causal pullback extreme and already-known Daily destination cannot coexist with material post-cost reward.",
+      "A later preregistered OOS replay fails net expectancy, clustered uncertainty, drawdown, concentration, or 2x/3x cost stress.",
+      "Any apparent benefit requires a post-outcome symbol, side, regime, stop, target, entry, or location repair."
+    ],
+    "future_negative_controls": [
+      "MATCHED_SAME_DIRECTION_PULLBACK_WITHOUT_DAILY_FVG_LOCATION",
+      "STALE_SECOND_TOUCH_OF_THE_SAME_DAILY_FVG"
+    ],
+    "control_use": "Controls may falsify identity but may never replace the registered candidate because they look better.",
+    "maximum_primary_candidate_configurations": 1
+  },
+  "expected_supply_contract": {
+    "universe": "IMMUTABLE_EXP0022C_100_SYMBOL_REGISTRATION_RANK_COHORT",
+    "blind_outputs_only": [
+      "STAGE_AND_REASON_COUNTS",
+      "FIRST_TOUCH_AND_CONFIRMATION_COUNTS",
+      "INTERARRIVAL_AND_MAXIMUM_DROUGHT",
+      "SYMBOL_SIDE_AND_OVERLAP_CONCENTRATION",
+      "PREFIX_INVARIANCE"
+    ],
+    "minimum_for_later_protocol": {
+      "development_confirmations": 30,
+      "held_out_confirmations": 20,
+      "development_symbols": 4,
+      "held_out_symbols": 2,
+      "maximum_development_single_symbol_share": 0.40,
+      "maximum_held_out_single_symbol_share": 0.70
+    },
+    "anti_dormancy": "Failure to meet count gates blocks outcomes; gates are not weakened.",
+    "anti_spam": "Repeated touches, overlapping gaps, and same-thesis duplicates cannot inflate the opportunity count."
+  },
+  "architectural_premortem": {
+    "causality": [
+      "Daily FVG and Daily structure-leg ownership can leak future swing information.",
+      "A 4H internal swing may not be confirmed when re-displacement is declared.",
+      "First touch must use availability time, not final candle extrema."
+    ],
+    "data": [
+      "Single-venue current listings retain survivorship and delisting bias.",
+      "Missing H1/4H/D1 bars can manufacture freshness or hide an earlier touch.",
+      "Corporate-token events and extreme wicks can distort structural extremes."
+    ],
+    "execution": [
+      "A 4H close can leave the next H1 open too far from invalidation or destination.",
+      "Gap-through, spread, slippage, funding, and mark/last divergence can erase apparent room.",
+      "Hourly bars cannot prove queue position, partial fills, or depth capacity."
+    ],
+    "statistics": [
+      "Daily locations may produce long droughts despite a 100-symbol universe.",
+      "Cross-symbol crypto dependence can make nominal N much larger than effective N.",
+      "Two negative controls and prior failed families increase visible multiple-testing exposure."
+    ],
+    "portfolio_and_complexity": [
+      "Signals may cluster in the same BTC-led direction and duplicate incumbent exposure.",
+      "Three-timeframe state and gap ownership increase implementation and reconciliation complexity.",
+      "No shared paper/live capital is allowed before deterministic interaction tests and portfolio vetoes."
+    ],
+    "operations": [
+      "This research path must not mutate the running shadow engine or its journal.",
+      "A silent collector failure cannot be mistaken for absence of opportunities.",
+      "Every persisted fact requires versioned provenance and explicit availability timestamps."
+    ]
+  },
+  "reason_codes": [
+    "DAILY_STRUCTURE_UNAVAILABLE",
+    "DAILY_FVG_UNAVAILABLE",
+    "DAILY_FVG_LEG_OWNERSHIP_AMBIGUOUS",
+    "DAILY_FVG_ALREADY_MITIGATED",
+    "FIRST_TOUCH_UNAVAILABLE",
+    "DAILY_THESIS_INVALIDATED",
+    "FOUR_HOUR_REDISPLACEMENT_ABSENT",
+    "FOUR_HOUR_STRUCTURE_CONFIRMATION_UNAVAILABLE",
+    "OVERLAP_IDENTITY_TAGGED",
+    "STRUCTURAL_INVALIDATION_INVALID",
+    "DAILY_DESTINATION_UNAVAILABLE",
+    "INSUFFICIENT_NET_TARGET_ROOM",
+    "ENTRY_GAPPED_OR_ALREADY_MISSED",
+    "THESIS_EXPIRED",
+    "DATA_UNAVAILABLE"
+  ],
+  "unresolved_before_blind_annotation": [
+    "Exact causal rule binding a Daily FVG to the Daily structure leg.",
+    "Exact freshness boundary and treatment of partial versus full mitigation.",
+    "Exact closed-4H re-displacement and confirmed internal-swing semantics.",
+    "Pullback-extreme ownership when several 4H candles touch the Daily FVG.",
+    "Daily thesis invalidation, expiry, and destination hierarchy.",
+    "Overlap measurement against incumbent, EXP-0038, and EXP-0040 without outcome-based exclusion.",
+    "Dataset partitions, embargo, costs, funding, and clustered uncertainty for any later replay."
+  ],
+  "ordered_gates": [
+    "CAUSAL_SEMANTICS_V1",
+    "PREFIX_AND_TIMESTAMP_BOUNDARY_TESTS",
+    "OUTCOME_BLIND_100_SYMBOL_FEASIBILITY",
+    "FREQUENCY_OVERLAP_AND_CONCENTRATION_AUDIT",
+    "PREREGISTERED_NULLS_AND_COST_AWARE_OOS_PROTOCOL",
+    "ONE_WRITE_ONCE_OUTCOME_REPLAY",
+    "ISOLATED_FORWARD_SHADOW_ONLY_IF_ACCEPTED",
+    "INTERACTION_SAFETY_BEFORE_SHARED_CAPITAL",
+    "USER_REVIEW_BEFORE_ANY_BASELINE_CHANGE"
+  ],
+  "claim_boundaries": [
+    "This charter registers one market question, not a profitable strategy.",
+    "No outcome, probability, expectancy, win rate, or edge has been computed.",
+    "No running strategy, feature gate, risk, portfolio, execution, notification, or order behavior changes.",
+    "Supportive labels cannot be promoted to gates during blind feasibility.",
+    "Failure cannot be repaired on the same evaluation sample, and a negative control cannot become the candidate."
+  ],
+  "outcomes_accessed": false,
+  "implementation_authorized": false,
+  "promotion_authorized": false,
+  "runtime_change_authorized": false,
+  "live_order_authorized": false
+}
