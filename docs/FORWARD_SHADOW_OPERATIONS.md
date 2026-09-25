@@ -38,6 +38,12 @@ risk, portfolio, or execution decisions.
     and observed hours, symbol count, missing count, and coverage. This bounded
     cadence provides positive long-run liveness evidence without copying every
     one-minute heartbeat.
+11. Before strategy evaluation starts, each symbol's recent REST warm-up is
+    causally bridged to the hash-pinned HTF history. The bounded/paginated REST
+    repair runs under the warm-up concurrency limit, preserves recovered-source
+    provenance, and fails that symbol closed if even one expected hourly bar is
+    absent. This prevents a restart from leaving a hidden timestamp hole that
+    keeps return collection fresh while the strategy panel loops on errors.
 11. At supervisor start and every 24 hours, SQLite's online backup API creates
     a crash-consistent journal copy under `data/shadow-journal-backups/`. The
     copy must pass `PRAGMA quick_check` before atomic publication and before

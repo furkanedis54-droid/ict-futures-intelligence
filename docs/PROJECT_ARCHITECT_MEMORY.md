@@ -56,21 +56,34 @@ or materially revising strategies.
 - The initial roadmap-wide risk audit is complete in
   `docs/ROADMAP_RISK_AUDIT.md`. RA-01 end-to-end causality is closed: three real
   BTC prefix cutoffs, 481 cutoff opportunity comparisons, every route/Daily
-  state exercised, and zero future-suffix mismatches. Current queued work is
-  RA-02 minute anomaly audit, then RA-03 experiment-family/interaction freeze
-  and RA-04 executable OOS protocol. Only after all four close may the
-  chronological OOS experiment be preregistered; PnL remains closed.
+  state exercised, and zero future-suffix mismatches. RA-02 is also closed:
+  5,256,000 minute rows had zero hard integrity failures, raw rows were
+  preserved, and suspect anomalies were labeled for later corroboration.
+  RA-03 is frozen too: distinct opportunities are the analysis unit, plan
+  variants cannot inflate N, and the five-route by two-target family contains
+  exactly ten confirmatory cells with deterministic overlap resolution. Current
+  RA-04 is frozen too: the chronological split, 1x/2x/3x friction, timestamped
+  funding requirement, pessimistic ambiguity, anomaly quarantine, clustered
+  uncertainty, and decision gates are explicit. Current queued work is funding
+  data versioning and implementation of the single preregistered EXP-0038 OOS
+  replay. PnL remains unopened.
 
 ## Last known shadow evidence — must be revalidated
 
-Snapshot time: `2026-09-24T07:59:13Z`.
+Snapshot time: `2026-09-25T01:01:12Z`.
 
-- Collector/supervisor and strategy pipeline were fresh.
-- Latest complete panel was `2026-09-24T06:00:00Z`, `100/100` symbols.
-- Core-60 history: 96 complete hours; cohort-100: 95 complete hours.
-- Recorded gaps: 274, all fully recovered; unresolved: 0.
-- Funnel: 4 `ARMED`, 1 `RECOVERED CONFIRMED`, 0 genuine `LIVE` confirmations.
+- Collector/supervisor, return panels, and latest strategy panel were fresh.
+- Latest complete event hour was `2026-09-25T00:00:00Z`, `100/100` symbols,
+  with empty latest strategy bad-status counts.
+- Core-60 history: 114 complete hours; cohort-100: 113 complete hours.
+- Recorded gaps: 574, all fully recovered; unresolved: 0.
+- Funnel: 4 `ARMED`, 2 `CONFIRMED` (1 `LIVE`, 1 `RECOVERED`), 1
+  `INVALIDATED`; live quote/L1/depth capture was 1/1 for each.
 - Verified backup: `quick_check=ok`, `restore_probe=PASS`.
+- A restart-gap incident was fixed by causally bridging each pinned HTF history
+  to the recent REST warm-up. The supervised restart recovered 12 hourly bars
+  for all 100 symbols; the next natural H1 close advanced both panels without
+  `PIPELINE_ERROR`. Supervisor restart count for the new session was zero.
 - Live orders were and remain unauthorized.
 
 PIDs are ephemeral. On restart, run the read-only forward checkpoint bundle and

@@ -178,6 +178,31 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
     with the full future suffix present. Across 481 cutoff comparisons there
     were zero mismatches; every route, Daily state, and terminal lifecycle path
     was exercised. No outcome or execution was opened.
+32. RA-02 minute-data anomaly audit is complete and valid. All 5,256,000 frozen
+    minute rows passed hard integrity checks. Raw data was preserved; 83 extreme
+    close jumps, 214 extreme intrabar ranges, 5 open discontinuities, 73 stale
+    OHLC runs, 1 zero-volume bar, and 19 cohort-isolated extreme timestamps are
+    suspect labels requiring later corroboration, not automatic deletions or
+    strategy gates. Outcomes remain closed.
+33. RA-03 experiment-family and interaction freeze is complete and valid. The
+    distinct single-sided opportunity is the analysis unit; overlapping plans
+    cannot inflate N. Five route arms crossed with 2R/3R form ten confirmatory
+    cells, with fixed location/union precedence, Holm family control, weekly
+    dependence clusters, and a seven-day chronological embargo. No outcome was
+    opened.
+34. RA-04 executable OOS protocol is complete and valid. It freezes the
+    chronological split/embargo, development-screen then held-out confirmation,
+    adverse 1m execution semantics, 1x/2x/3x costs, timestamped funding,
+    stop-first ambiguity, anomaly quarantine, weekly-cluster uncertainty, and
+    accept/reject/inconclusive gates. Outcomes remain unopened.
+35. The Shadow Motor restart-loop root cause is fixed. Static pinned HTF history
+    and the rolling 100-bar REST warm-up had developed a missing-hour seam;
+    return recovery stayed fresh while aggregation failed with `TIMESTAMP_GAP`.
+    Startup now fetches a bounded/paginated causal bridge per symbol under the
+    warm-up concurrency limit and fails the shadow collector closed if any
+    bridge is incomplete. On the supervised restart, all 100 symbols recovered
+    12 bridge bars and the `2026-09-25T00:00:00Z` natural close produced fresh
+    100/100 return and strategy panels with no latest bad status.
 
 ## Frozen research decision
 
@@ -223,13 +248,12 @@ process tree and log before acting. Do not start a duplicate collector.
 - **Completed checkpoint:** EXP-0038 ten-symbol outcome-blind trade-plan
   feasibility is valid; outcomes, fills, selection, sizing, and runtime remain
   closed.
-- **Current queued task:** RA-02 minute-data anomaly audit across the frozen
-  ten-symbol cohort. Preserve raw bars, label suspect observations, and do not
-  silently filter or use outcomes to choose an anomaly rule.
-- **Following tasks:** RA-03 experiment-family and interaction freeze, then
-  RA-04 executable OOS protocol.
-- **Following conditional task:** only after RA-01–04 close, preregister the
-  chronological OOS outcome experiment before opening any PnL.
+- **Current queued task:** materialize and hash-pin the required ten-symbol
+  historical funding dataset, then implement the single preregistered EXP-0038
+  OOS replay without changing the frozen protocol.
+- **Following conditional task:** execute the now-preregistered OOS replay only
+  after funding hashes, replay code, and validators match the frozen RA-04
+  contract; do not improvise missing data or alter a gate after outcome access.
 - The initial audit inventory now also preserves four explicit concerns:
   irreducible novel-regime/model risk, a break-even live-friction margin,
   outcome-blind design bias, and multi-playbook interaction/state-space risk.
@@ -312,5 +336,5 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **422 passed** and four existing FastAPI
+The last full suite completed with **437 passed** and four existing FastAPI
 deprecation warnings. No test failure was open at handoff.

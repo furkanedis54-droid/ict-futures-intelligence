@@ -151,3 +151,52 @@ outcome protocol may be preregistered.
 A BTC-only definitions prototype is feasible with the current local dataset.
 A cost-aware multi-symbol ablation is not yet feasible and must not be inferred
 from 1H bars or current forward-only quote/depth snapshots.
+
+## RA-02 minute-data anomaly audit
+
+The preregistered, outcome-blind audit scanned all 5,256,000 frozen 1m rows and
+found zero hard integrity failures: no malformed/nonfinite values, invalid OHLC
+envelopes, non-positive prices, negative volumes, duplicates, ordering errors,
+timestamp gaps, availability mismatches, or hash drift. No raw row was deleted
+or rewritten.
+
+The audit retained 83 extreme close jumps, 214 extreme intrabar ranges, 5 open
+discontinuities, 73 stale-OHLC runs, and 1 zero-volume observation as suspect
+labels. Nineteen extreme timestamps were isolated to a single cohort symbol.
+These labels are deliberately diagnostic: they do not prove a venue error and
+cannot become strategy gates. Any later promotion evidence materially dependent
+on one requires external trade/mark/index, venue-status, depth, or second-venue
+corroboration under a preregistered rule. Outcomes and PnL remain unopened; the
+next gate is RA-03 experiment-family and interaction freeze.
+
+## RA-03 experiment-family and interaction freeze
+
+The analysis unit is now one distinct single-sided opportunity keyed by symbol,
+Asia local date, and raid side. A plan variant is not an independent sample.
+Within each route, overlapping FVG/order-block and timeframe plans collapse by
+a fixed outcome-independent order. The controlled union selects the earliest
+deduplicated route and applies a fixed tie order with 5m close-confirmed CHoCH
+first and legacy 1m CHoCH last.
+
+The confirmatory family contains exactly ten cells: four standalone routes plus
+one controlled union, each crossed with fixed 2R and 3R exits. Holm step-down
+controls the family, UTC calendar weeks define dependence clusters, and seven
+calendar days separate chronological folds. Quality, DR/IDR clock, location,
+symbol, direction, anomaly, and regime slices remain descriptive only. RA-04
+must freeze executable costs and OOS decisions before any outcome is opened.
+
+## RA-04 executable OOS protocol
+
+The final pre-outcome contract is frozen. Development-symbol evidence is read
+only in the chronological OOS interval after a seven-day embargo; it may lock
+at most one Holm-controlled candidate. The four held-out symbols then confirm
+that already locked candidate without reranking or tuning.
+
+The primary metric is mean net R at 2x friction. The replay must also report 1x
+and 3x costs, profit factor, max drawdown, effective N, and droughts using
+weekly dependence clusters. Entry is an adverse-slippage-adjusted causal 1m
+reference open, gap-through stops fill adversely, same-bar stop/target is
+stop-first, and historical timestamped funding is mandatory with its true sign.
+Suspect anomaly paths are quarantined unless externally corroborated. Passing
+can authorize only a separate forward-shadow challenger. No outcome has yet
+been computed; funding data versioning and the preregistered replay are next.

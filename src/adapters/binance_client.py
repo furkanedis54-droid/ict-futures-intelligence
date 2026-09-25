@@ -21,6 +21,12 @@ from core.domain import (
 
 
 _INTERVALS = {"15m", "1h", "4h", "1d"}
+_INTERVAL_DURATIONS = {
+    "15m": timedelta(minutes=15),
+    "1h": timedelta(hours=1),
+    "4h": timedelta(hours=4),
+    "1d": timedelta(days=1),
+}
 
 
 def fetch_current_price(symbol: str, *, timeout: float = 5.0) -> float:
@@ -225,3 +231,82 @@ def fetch_historical_candles(
             )
         )
     return sorted(candles, key=lambda candle: candle.event_time)[-limit:]
+
+
+def fetch_historical_candles_between(
+    symbol: str,
+    interval: str,
+    *,
+    start_at: datetime,
+    end_at: datetime,
+    timeout: float = 10.0,
+) -> list[Candlestick]:
+    """Return every closed kline in ``[start_at, end_at)`` using pagination.
+
+    The explicit event-time bounds make this suitable for repairing a gap
+    between a pinned research history and the recent live warm-up window.
+    No forming bar is returned and pagination must advance by exactly one
+    interval, so a malformed or stalled venue response fails closed.
+    """
+    if interval not in _INTERVALS:
+        raise ValueError("unsupported interval")
+    symbol = symbol.strip().upper()
+    if not symbol:
+        raise ValueError("symbol must not be empty")
+    for name, value in (("start_at", start_at), ("end_at", end_at)):
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError(f"{name} must be timezone-aware")
+    start_at = start_at.astimezone(timezone.utc)
+    end_at = end_at.astimezone(timezone.utc)
+    if start_at >= end_at:
+        return []
+
+    duration = _INTERVAL_DURATIONS[interval]
+    cursor = start_at
+    candles: list[Candlestick] = []
+    while cursor < end_at:
+        remaining = int((end_at - cursor) / duration)
+        page_limit = min(1500, max(1, remaining))
+        query = urlencode({
+            "symbol": symbol,
+            "interval": interval,
+            "startTime": int(cursor.timestamp() * 1000),
+            "endTime": int((end_at - timedelta(milliseconds=1)).timestamp() * 1000),
+            "limit": page_limit,
+        })
+        rows = _read_json(
+            f"https://fapi.binance.com/fapi/v1/klines?{query}", timeout=timeout
+        )
+        page: list[Candlestick] = []
+        for row in rows:
+            event_time = datetime.fromtimestamp(int(row[0]) / 1000, tz=timezone.utc)
+            available_at = (
+                datetime.fromtimestamp(int(row[6]) / 1000, tz=timezone.utc)
+                + timedelta(milliseconds=1)
+            )
+            if not start_at <= event_time < end_at or available_at > end_at:
+                continue
+            page.append(Candlestick(
+                symbol=symbol,
+                timeframe=interval,
+                event_time=event_time,
+                available_at=available_at,
+                open=float(row[1]),
+                high=float(row[2]),
+                low=float(row[3]),
+                close=float(row[4]),
+                volume=float(row[5]),
+            ))
+        page.sort(key=lambda candle: candle.event_time)
+        if not page:
+            break
+        candles.extend(page)
+        next_cursor = page[-1].event_time + duration
+        if next_cursor <= cursor:
+            raise ValueError("historical kline pagination did not advance")
+        cursor = next_cursor
+        if len(rows) < page_limit:
+            break
+
+    unique = {item.event_time: item for item in candles}
+    return [unique[key] for key in sorted(unique)]

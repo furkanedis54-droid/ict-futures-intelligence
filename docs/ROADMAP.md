@@ -417,8 +417,20 @@ later readiness gates and do not silently become strategy filters.
 RA-01 is now valid. On BTC 1m data, 120/240/330-day prefix runs exactly matched
 the corresponding completed opportunities produced with the full future suffix:
 zero mismatches across 481 cutoff comparisons, with every registered route and
-Daily state exercised. RA-02 minute-data anomaly review is next; outcomes stay
-closed.
+Daily state exercised. RA-02 is also valid: all 5,256,000 frozen minute rows
+passed hard integrity checks without deletion or rewriting. The audit retained
+83 extreme close jumps, 214 extreme intrabar ranges, 5 open discontinuities,
+73 stale-OHLC runs, and 1 zero-volume bar as suspect labels; 19 extreme
+timestamps were isolated to one cohort symbol. These are corroboration flags,
+not automatic bad-tick deletions or strategy filters. RA-03 is now frozen too:
+the opportunity—not each overlapping plan variant—is the analysis unit; five
+route arms crossed with 2R/3R create ten confirmatory cells, with deterministic
+deduplication, Holm family control, weekly dependence clusters, and a seven-day
+chronological embargo. RA-04 is now frozen as well: chronological boundaries,
+funding and 1x/2x/3x costs, pessimistic intraminute ordering, anomaly
+quarantine, weekly-cluster uncertainty, and accept/reject/inconclusive gates
+are explicit. Outcomes remain unopened. The next task is to version the
+required historical funding data and implement the one preregistered OOS replay.
 
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,

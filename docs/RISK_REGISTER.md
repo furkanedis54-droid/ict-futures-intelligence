@@ -18,7 +18,15 @@ RA-01 is now closed: a real BTC 1m end-to-end audit compared 120-, 240-, and
 330-day truncated prefixes with the same opportunities computed in the
 presence of the full suffix. All 481 cutoff opportunity comparisons matched,
 all registered routes and Daily states were exercised, and the future-suffix
-mismatch count was zero. Outcomes and runtime authority stayed closed.
+mismatch count was zero. RA-02 is also closed: a preregistered audit found zero
+hard integrity failures across 5,256,000 minute rows, retained all raw data, and
+recorded suspect anomalies for later external corroboration. RA-03 now freezes
+one observation per route arm per distinct opportunity, ten route/target cells,
+deterministic overlap resolution, Holm multiplicity control, weekly clusters,
+and a seven-day fold embargo. RA-04 freezes the chronological split, execution
+friction, timestamped funding, ambiguity, anomaly quarantine, uncertainty, and
+decision rules. Outcomes and runtime authority stayed closed; the required
+funding dataset and replay implementation are next.
 
 ## Review order
 
@@ -38,7 +46,7 @@ mismatch count was zero. Outcomes and runtime authority stayed closed.
 | ID | Risk | Current control | Remaining question / required evidence | Gate |
 |---|---|---|---|---|
 | DATA-01 | Survivorship and delisting bias | Fixed, versioned forward cohort | Build or source a point-in-time historical universe with listing/delisting and as-of liquidity membership before universe-wide historical edge claims | Before outcome-based historical edge claim |
-| DATA-02 | Extreme wick, bad tick, or venue anomaly mistaken for structure/liquidity | OHLC validity, ordering, gap, and provenance checks | Preserve raw data; add suspect-event labels and cross-check trade/mark/index, volume/depth, venue status, and where justified a second venue. Never silently delete a wick | Before affected outcomes can support promotion |
+| DATA-02 | Extreme wick, bad tick, or venue anomaly mistaken for structure/liquidity | RA-02 preserves raw rows and labels extreme range/jump, open discontinuity, stale OHLC, zero volume, and cohort-isolated events | Cross-check materially affected evidence against trade/mark/index, volume/depth, venue status, and where justified a second venue. Never silently delete a wick | Before affected outcomes can support promotion |
 | COST-01 | Multi-day funding materially changes net R | Funding is included in 1x/2x/3x stress with a conservative held-rate proxy | Replay the timestamped historical funding path and record realized forward funding; preserve paid versus received sign and interval changes | Before swing net-edge claim |
 | PORT-01 | Correlated crypto signals create hidden common-beta concentration | Static 1R symbol, 2R direction, 2R shared-cluster, and 3R total shadow caps | Retain static limits until rolling correlation/beta evidence is mature; later test an explicit concurrent-position backstop and same-symbol/playbook conflict rules | Before multi-playbook paper/live authority |
 | GOV-01 | Losses or missed trades provoke retrospective rule changes | Frozen configs, experiment ledger, champion/challenger discipline, explicit promotion gates | Formalize cooling-off, precommitment, approval, rollback, and a ban on emergency strategy edits; immediate intervention remains limited to operational safety/kill switch | Before discretionary production operation |

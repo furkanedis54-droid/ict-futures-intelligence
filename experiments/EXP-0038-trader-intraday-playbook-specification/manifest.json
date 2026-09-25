@@ -2,7 +2,7 @@
   "schema_version": 1,
   "experiment_id": "EXP-0038",
   "title": "Trader-supplied London DR/IDR and Asia-liquidity intraday playbook specification audit",
-  "status": "BLIND_TRADE_PLAN_FEASIBILITY_VALID_RISK_AUDIT_NEXT",
+  "status": "RA04_OOS_PROTOCOL_FROZEN_REPLAY_SETUP_NEXT",
   "registered_at": "2026-09-24T02:32:18.7833619Z",
   "authority": "OFFLINE_RESEARCH_ONLY",
   "parent_experiments": ["EXP-0023", "EXP-0024", "EXP-0027", "EXP-0035"],
@@ -135,6 +135,44 @@
     "outcomes_computed": false,
     "next_gate": "RA-02_MINUTE_DATA_ANOMALY_AUDIT"
   },
+  "minute_anomaly_audit": {
+    "risk_package": "RA-02",
+    "contract": "experiments/EXP-0038-trader-intraday-playbook-specification/minute_anomaly_audit_v1.json",
+    "runner": "scripts/run_exp0038_minute_anomaly_audit.py",
+    "validator": "scripts/validate_exp0038_minute_anomaly_audit.py",
+    "report": "experiments/EXP-0038-trader-intraday-playbook-specification/minute_anomaly_audit_report.json",
+    "status": "VALID_WITH_SUSPECT_LABELS",
+    "symbols": 10,
+    "rows": 5256000,
+    "hard_fail_total": 0,
+    "raw_rows_deleted_or_rewritten": false,
+    "outcomes_computed": false,
+    "next_gate": "RA-03_EXPERIMENT_FAMILY_AND_INTERACTION_FREEZE"
+  },
+  "experiment_family": {
+    "risk_package": "RA-03",
+    "contract": "experiments/EXP-0038-trader-intraday-playbook-specification/experiment_family_v1.json",
+    "validator": "scripts/validate_exp0038_experiment_family.py",
+    "status": "FROZEN_VALID",
+    "unit_of_analysis": "DISTINCT_SINGLE_SIDED_OPPORTUNITY",
+    "route_arms": 5,
+    "target_arms": 2,
+    "primary_trial_cells": 10,
+    "plan_variants_are_independent_samples": false,
+    "outcomes_computed": false,
+    "next_gate": "RA-04_EXECUTABLE_OOS_PROTOCOL"
+  },
+  "oos_protocol": {
+    "risk_package": "RA-04",
+    "contract": "experiments/EXP-0038-trader-intraday-playbook-specification/oos_protocol_v1.json",
+    "validator": "scripts/validate_exp0038_oos_protocol.py",
+    "status": "FROZEN_VALID",
+    "confirmatory_cells": 10,
+    "primary_metric": "mean_net_R_at_2x_cost",
+    "historical_funding_required": true,
+    "outcomes_computed": false,
+    "next_gate": "PREREGISTERED_EXP0038_OOS_REPLAY"
+  },
   "research_identity": "Separate ICT-aligned intraday liquidity playbook; not a feature, score, or implicit replacement for the frozen HTF baseline.",
   "claimed_sequence": [
     "derive a causal higher-timeframe directional bias from market structure and supply/demand context",
@@ -145,7 +183,7 @@
     "compare a closed 5m/15m reaction or wick route with causal structure-shift routes; keep 1m as a legacy challenger",
     "place the stop beyond structural thesis invalidation and target approximately 2R to 3R"
   ],
-  "semantic_blockers": [
+  "source_fidelity_and_transfer_limitations": [
     "DR and IDR boundary formula, body-versus-wick convention, and breakout/retest rule shown visually",
     "DST-safe London session window: source clock examples are ambiguous and cannot justify a fixed Turkey or UTC hour",
     "Asia-session start, end, and exchange-day convention",
@@ -177,5 +215,5 @@
     "Risk overlays are tested only after signal-edge analysis and cannot rescue a negative entry model.",
     "No result from development data can directly authorize production promotion."
   ],
-  "decision_rule": "EXP-0038 may only produce an implementable definitions contract, data-feasibility verdict, and a preregistered successor experiment. If any identity-defining semantic remains unresolved, outcome replay and implementation stay blocked. Production behavior remains frozen."
+  "decision_rule": "EXP-0038 uses the frozen project-owned causal operationalization, not an exact creator replica. Only the validated RA-04 replay may open historical outcomes; unresolved source-fidelity fields remain outside the tested identity and cannot be retrofitted after results. Passing can authorize only a separate prospective shadow challenger. Production behavior remains frozen."
 }

@@ -2,6 +2,7 @@ import asyncio
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 import json
+import pytest
 
 from adapters import binance_client
 from adapters.live_streamer import BinanceKlineStreamer
@@ -143,6 +144,39 @@ def test_historical_fetch_keeps_only_closed_bars(monkeypatch) -> None:
     assert "limit=101" in captured["url"]
 
 
+def test_historical_range_fetch_paginates_without_future_or_duplicate_bars(
+    monkeypatch,
+) -> None:
+    start = datetime(2026, 9, 1, tzinfo=timezone.utc)
+    items = []
+    for index in range(1501):
+        event = start + timedelta(hours=index)
+        items.append([
+            int(event.timestamp() * 1000), "100", "102", "99", "101", "10",
+            int((event + timedelta(hours=1) - timedelta(milliseconds=1)).timestamp() * 1000),
+        ])
+    calls = []
+
+    def fake_read(url: str, *, timeout: float):
+        calls.append(url)
+        return items[:1500] if len(calls) == 1 else items[1500:]
+
+    monkeypatch.setattr(binance_client, "_read_json", fake_read)
+    result = binance_client.fetch_historical_candles_between(
+        "BTCUSDT",
+        "1h",
+        start_at=start,
+        end_at=start + timedelta(hours=1501),
+    )
+
+    assert len(result) == 1501
+    assert result[0].event_time == start
+    assert result[-1].event_time == start + timedelta(hours=1500)
+    assert len(calls) == 2
+    assert "startTime=" in calls[0]
+    assert "endTime=" in calls[0]
+
+
 def test_exchange_price_steps_are_loaded_from_price_filter(monkeypatch) -> None:
     monkeypatch.setattr(
         binance_client,
@@ -198,6 +232,81 @@ def test_live_runner_warmup_hydrates_each_symbol_without_signals(monkeypatch) ->
     assert runner.diagnostics["warmup_symbols"] == 2
     assert runner.signal_history == []
     assert runner.warmup_completed_at is not None
+
+
+def test_live_runner_warmup_bridges_pinned_htf_history_before_merge(
+    monkeypatch,
+) -> None:
+    def hourly(index: int) -> Candlestick:
+        event = datetime(2026, 9, 1, tzinfo=timezone.utc) + timedelta(hours=index)
+        return Candlestick(
+            "BTCUSDT", "1h", event, event + timedelta(hours=1),
+            100.0, 102.0, 99.0, 101.0, 10.0,
+        )
+
+    recent = [hourly(5), hourly(6)]
+    monkeypatch.setattr(
+        "cli.live_runner.fetch_historical_candles",
+        lambda *_args, **_kwargs: recent,
+    )
+    bridge_calls = []
+
+    def bridge(*_args, **kwargs):
+        bridge_calls.append(kwargs)
+        return [hourly(2), hourly(3), hourly(4)]
+
+    monkeypatch.setattr("cli.live_runner.fetch_historical_candles_between", bridge)
+    runner = LiveRunner(
+        BinanceKlineStreamer("BTCUSDT", "1h"),
+        _Notifier(),
+        htf_shadow_only=True,
+    )
+    runner.htf_shadow_hourly_by_symbol["BTCUSDT"] = [hourly(0), hourly(1)]
+
+    asyncio.run(runner.warm_up(limit=2))
+
+    assert [item.event_time for item in runner.htf_shadow_hourly_by_symbol["BTCUSDT"]] == [
+        hourly(index).event_time for index in range(7)
+    ]
+    assert bridge_calls == [{
+        "start_at": hourly(2).event_time,
+        "end_at": hourly(5).event_time,
+    }]
+    assert "quality=RECOVERED" in runner.scan_logs[0]["message"]
+
+
+def test_live_runner_warmup_fails_symbol_when_htf_bridge_is_incomplete(
+    monkeypatch,
+) -> None:
+    base = datetime(2026, 9, 1, tzinfo=timezone.utc)
+
+    def hourly(index: int) -> Candlestick:
+        event = base + timedelta(hours=index)
+        return Candlestick(
+            "BTCUSDT", "1h", event, event + timedelta(hours=1),
+            100.0, 102.0, 99.0, 101.0, 10.0,
+        )
+
+    monkeypatch.setattr(
+        "cli.live_runner.fetch_historical_candles",
+        lambda *_args, **_kwargs: [hourly(5)],
+    )
+    monkeypatch.setattr(
+        "cli.live_runner.fetch_historical_candles_between",
+        lambda *_args, **_kwargs: [hourly(2)],
+    )
+    runner = LiveRunner(
+        BinanceKlineStreamer("BTCUSDT", "1h"),
+        _Notifier(),
+        htf_shadow_only=True,
+    )
+    runner.htf_shadow_hourly_by_symbol["BTCUSDT"] = [hourly(0), hourly(1)]
+
+    with pytest.raises(RuntimeError, match="HTF shadow warm-up incomplete"):
+        asyncio.run(runner.warm_up(limit=1))
+
+    assert "BTCUSDT" not in runner.candles_by_symbol
+    assert "HTF history bridge incomplete" in runner.scan_logs[0]["message"]
 
 
 def test_market_diagnostic_refresh_preserves_operational_counters() -> None:

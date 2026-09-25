@@ -26,6 +26,7 @@ from adapters.live_streamer import BinanceKlineStreamer
 from adapters.binance_client import (
     fetch_current_price,
     fetch_historical_candles,
+    fetch_historical_candles_between,
     fetch_depth_execution_snapshot,
     fetch_l1_execution_snapshot,
     fetch_price_steps,
@@ -469,6 +470,8 @@ class LiveRunner:
                         self.streamer.interval,
                         limit=limit,
                     )
+                    if candles:
+                        await self._bridge_htf_shadow_history(symbol, candles[0])
                 return symbol, candles, None
             except Exception as exc:  # one failed market must not block all others
                 return symbol, [], f"{type(exc).__name__}: {exc}"
@@ -496,9 +499,18 @@ class LiveRunner:
             self._merge_htf_shadow_source(symbol, candles)
             self._update_diagnostics_for_symbol(symbol, candles)
 
-        self.warmup_completed_at = datetime.now(timezone.utc)
         warmed = sum(bool(items) for items in self.candles_by_symbol.values())
         total = sum(len(items) for items in self.candles_by_symbol.values())
+        if self.htf_shadow_only and failures:
+            logger.error(
+                "Historical warm-up failed closed: %d/%d symbols unavailable",
+                failures,
+                len(self.symbols),
+            )
+            raise RuntimeError(
+                f"HTF shadow warm-up incomplete: failures={failures}"
+            )
+        self.warmup_completed_at = datetime.now(timezone.utc)
         self.scan_logs.append(
             {
                 "symbol": "SYSTEM",
@@ -516,6 +528,57 @@ class LiveRunner:
             len(self.symbols),
             total,
             failures,
+        )
+
+    async def _bridge_htf_shadow_history(
+        self, symbol: str, recent_first: Candlestick
+    ) -> None:
+        """Fill the causal gap between pinned HTF history and live warm-up."""
+        if symbol not in self.htf_shadow_symbols or recent_first.timeframe != "1h":
+            return
+        existing = self.htf_shadow_hourly_by_symbol.get(symbol, [])
+        if not existing:
+            return
+        duration = self._interval_duration("1h")
+        start_at = existing[-1].event_time + duration
+        if start_at >= recent_first.event_time:
+            return
+        expected = int((recent_first.event_time - start_at) / duration)
+        bridge = await asyncio.to_thread(
+            fetch_historical_candles_between,
+            symbol,
+            "1h",
+            start_at=start_at,
+            end_at=recent_first.event_time,
+        )
+        contiguous: list[Candlestick] = []
+        expected_time = start_at
+        for item in bridge:
+            if item.event_time != expected_time:
+                break
+            contiguous.append(item)
+            expected_time += duration
+        if len(contiguous) != expected:
+            raise ValueError(
+                "HTF history bridge incomplete: "
+                f"expected={expected} recovered={len(contiguous)}"
+            )
+        self._merge_htf_shadow_source(symbol, contiguous)
+        observed_at = datetime.now(timezone.utc)
+        self.scan_logs.append({
+            "symbol": symbol,
+            "available_at": observed_at.isoformat(),
+            "level": "INFO",
+            "message": (
+                "HTF history bridge recovered; stage=DATA_RECONCILIATION "
+                f"expected={expected} recovered={len(contiguous)} quality=RECOVERED"
+            ),
+        })
+        logger.info(
+            "%s HTF history bridge recovered; expected=%d recovered=%d",
+            symbol,
+            expected,
+            len(contiguous),
         )
 
     def seed_htf_shadow_history(self, root: Path, manifest_path: Path) -> None:

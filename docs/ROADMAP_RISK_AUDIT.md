@@ -1,6 +1,6 @@
 # Roadmap-Wide Risk Audit
 
-Status: **completed initial audit; RA-01 closed; RA-02–04 open**
+Status: **completed initial audit; RA-01–04 closed; OOS replay setup next**
 
 Audit date: **2026-09-25 (Europe/Istanbul)**
 
@@ -18,16 +18,20 @@ is not yet authorized. Four bounded assurance packages must close first:
    reference-entry, invalidation, room, and lifecycle output used by the blind
    feasibility pipeline. BTC's 261 opportunities exercised every route and
    Daily state; 120/240/330-day prefixes produced zero future-suffix mismatches.
-2. **RA-02 — minute-data anomaly audit:** identify suspect extreme wicks,
-   discontinuities, zero/stale activity, and venue anomalies without deleting
-   them. Preserve raw data and apply a preregistered fail-closed quality policy.
-3. **RA-03 — experiment-family and interaction freeze:** define the unit of
-   analysis, overlapping route/location arms, same-opportunity deduplication,
-   target arms, clock policy, trial-family count, embargo, and conflict ordering
-   before any performance field is read.
-4. **RA-04 — executable OOS protocol:** freeze fees, funding, spread/slippage
-   tiers, latency/reference-entry limitations, ambiguous intraminute ordering,
-   survivorship claim boundary, primary metric, uncertainty, and
+2. **RA-02 — closed:** all 5,256,000 frozen minute rows passed hard integrity
+   checks. The preregistered audit preserved every raw row and attached suspect
+   labels to extreme ranges/jumps, open discontinuities, stale OHLC runs, and
+   zero activity. A suspect label is not proof of a bad tick; materially
+   dependent promotion evidence requires external corroboration.
+3. **RA-03 — closed:** the distinct single-sided opportunity is the analysis
+   unit; overlapping plan variants cannot inflate N. Five route arms crossed
+   with 2R/3R form exactly ten confirmatory cells, with deterministic location
+   and controlled-union precedence, Holm family control, weekly dependence
+   clusters, and a seven-day chronological embargo.
+4. **RA-04 — closed:** the executable OOS protocol freezes chronological
+   boundaries and embargo, two-axis development/held-out evidence, 1x/2x/3x
+   costs, timestamped funding, adverse entry/stop behavior, stop-first same-bar
+   ambiguity, anomaly quarantine, weekly-cluster uncertainty, metrics, and
    accept/reject/inconclusive rules.
 
 Point-in-time delisting coverage remains necessary before a market-wide or
@@ -84,8 +88,11 @@ rate-limit, clock, and off-host monitoring.
 ## Closure and sequencing
 
 The audit itself is complete; its controls are not all implemented. RA-01 is
-closed with a validated real-data prefix audit. The exact next engineering
-queue is RA-02, RA-03, then RA-04. After all four pass,
-register exactly one chronological OOS protocol before opening any outcome.
+closed with a validated real-data prefix audit and RA-02 is closed with a
+preregistered, raw-preserving ten-symbol anomaly audit. RA-03 freezes the unit,
+ten-cell family, overlap resolution, dependence treatment, and interaction
+ordering. RA-04 freezes the executable OOS and decision contract. The next
+task is to version the required funding data and implement the single
+preregistered replay exactly as written; no outcome has yet been opened.
 Operational hardening continues in parallel and may block paper/live readiness,
 but it cannot be used to tune or select the historical strategy candidate.

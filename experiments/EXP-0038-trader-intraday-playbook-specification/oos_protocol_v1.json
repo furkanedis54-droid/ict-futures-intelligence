@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "risk_package": "RA-04",
+  "experiment_id": "EXP-0038",
+  "registered_at": "2026-09-25T00:53:00Z",
+  "status": "FROZEN_BEFORE_OUTCOME_ACCESS",
+  "authority": "OFFLINE_OOS_REPLAY_ONLY",
+  "family_contract": "experiments/EXP-0038-trader-intraday-playbook-specification/experiment_family_v1.json",
+  "data_window": {
+    "start_utc": "2025-09-18T03:32:00Z",
+    "end_utc_exclusive": "2026-09-18T03:32:00Z",
+    "chronological_design_end_utc_exclusive": "2026-05-25T00:00:00Z",
+    "embargo_start_utc": "2026-05-25T00:00:00Z",
+    "embargo_end_utc_exclusive": "2026-06-01T00:00:00Z",
+    "chronological_oos_start_utc": "2026-06-01T00:00:00Z",
+    "chronological_oos_end_utc_exclusive": "2026-09-18T03:32:00Z",
+    "timestamp_assignment": "reference_entry_at",
+    "design_window_outcomes_may_select_or_tune": false
+  },
+  "sequential_evidence": [
+    {
+      "stage": "DEVELOPMENT_SYMBOL_CHRONOLOGICAL_OOS",
+      "symbols": ["BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT", "ADAUSDT"],
+      "window": "chronological_oos",
+      "purpose": "Holm-controlled screen and one-candidate lock"
+    },
+    {
+      "stage": "HELD_OUT_SYMBOL_CONFIRMATION",
+      "symbols": ["DOGEUSDT", "LINKUSDT", "AVAXUSDT", "LTCUSDT"],
+      "window": "full_data_window",
+      "purpose": "confirm the already locked candidate without reranking or tuning"
+    }
+  ],
+  "execution_model": {
+    "entry": "first contiguous 1m open at confirmation availability",
+    "entry_is_fill_claim": false,
+    "structural_r": "absolute(reference_entry - structural_invalidation)",
+    "entry_slippage": "adverse by side",
+    "stop_gap_through": "fill at adverse bar open when it is beyond stop; otherwise stop price",
+    "target_positive_improvement": false,
+    "time_exit": "last closed 1m close strictly before opportunity window_end",
+    "same_bar_stop_and_target": "STOP_FIRST",
+    "price_source": "BINANCE_USDM_LAST_TRADE_KLINE",
+    "mark_price_stop_emulated": false,
+    "missing_or_noncontiguous_path": "DATA_UNAVAILABLE",
+    "suspect_path": "QUARANTINE_FROM_CONFIRMATORY_SET_UNLESS_EXTERNALLY_CORROBORATED"
+  },
+  "cost_model": {
+    "base_commission_fraction_per_fill": "0.0004",
+    "base_adverse_slippage_fraction_per_fill": "0.0002",
+    "stress_multipliers": [1, 2, 3],
+    "stress_application": "multiply commission, adverse slippage, and adverse funding debit together",
+    "historical_funding": {
+      "required": true,
+      "source": "timestamped Binance USD-M funding rates, versioned and hash-pinned before replay",
+      "long_cashflow": "negative when funding rate is positive; positive when negative",
+      "short_cashflow": "positive when funding rate is positive; negative when negative",
+      "missing_interval": "DATA_UNAVAILABLE",
+      "received_funding_may_offset_cost": true
+    }
+  },
+  "confirmatory_family": {
+    "cells": 10,
+    "routes": ["WICK_REJECTION_5M", "WICK_REJECTION_15M", "CHOCH_5M", "CHOCH_1M_LEGACY", "CONTROLLED_UNION"],
+    "targets_r": ["2", "3"],
+    "multiplicity": "HOLM_STEP_DOWN_ONE_SIDED_ALPHA_0.05",
+    "candidate_lock": "highest 2x-cost weekly-cluster lower confidence bound among cells passing every development-OOS gate; tie by lower max drawdown then canonical route/target order",
+    "held_out_reranking": false
+  },
+  "metrics": {
+    "primary": "mean_net_R_at_2x_cost",
+    "secondary": ["mean_net_R_at_1x", "mean_net_R_at_3x", "profit_factor", "max_drawdown_R", "median_net_R", "win_rate_descriptive_only", "trade_count", "effective_sample_size", "longest_drought_hours"],
+    "uncertainty": "10000-replicate UTC-week cluster bootstrap with same-timestamp cross-symbol observations in the same cluster",
+    "bootstrap_seed": 38004,
+    "confidence": "one-sided 95% lower bound"
+  },
+  "development_oos_gates": {
+    "minimum_distinct_opportunities": 30,
+    "minimum_effective_sample_size": 20,
+    "holm_adjusted_p_lt": "0.05",
+    "mean_net_r_2x_lower_bound_gt": "0",
+    "profit_factor_2x_gt": "1",
+    "max_drawdown_2x_r_lte": "10",
+    "mean_net_r_3x_gt": "0"
+  },
+  "held_out_confirmation_gates": {
+    "minimum_distinct_opportunities": 20,
+    "minimum_effective_sample_size": 12,
+    "mean_net_r_2x_lower_bound_gt": "0",
+    "profit_factor_2x_gt": "1",
+    "max_drawdown_2x_r_lte": "10",
+    "mean_net_r_3x_gte": "0"
+  },
+  "decision_states": {
+    "ACCEPT_FOR_SEPARATE_FORWARD_SHADOW": "exactly one locked cell passes every development and held-out gate",
+    "REJECT": "a locked candidate has adequate samples but fails a required held-out edge or robustness gate",
+    "INCONCLUSIVE": "no cell has required sample/effective N, funding/price-path data is incomplete, ambiguity cannot be resolved, or uncertainty crosses zero"
+  },
+  "claim_boundaries": [
+    "The fixed current-contract cohort does not support a market-wide or delisting-robust claim.",
+    "Last-trade 1m OHLC cannot prove queue position, passive fill, latency, spread, or mark-price stop behavior.",
+    "Passing this protocol permits only a separate prospective shadow challenger, never automatic baseline replacement or live trading."
+  ],
+  "prohibitions": [
+    "No threshold, route, target, cost, split, anomaly treatment, or metric changes after outcome access.",
+    "No held-out reranking, fallback winner, or subgroup rescue.",
+    "No real orders, Telegram mutation, sizing, or production authority."
+  ],
+  "outcome_replay_authorized_after_validation": true,
+  "next_gate": "PREREGISTERED_EXP0038_OOS_REPLAY"
+}

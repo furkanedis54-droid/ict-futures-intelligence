@@ -1,0 +1,1836 @@
+{
+  "schema_version": 1,
+  "risk_package": "RA-02",
+  "experiment_id": "EXP-0038",
+  "status": "VALID_WITH_SUSPECT_LABELS",
+  "authority": "OFFLINE_DATA_QUALITY_ONLY",
+  "contract_path": "experiments/EXP-0038-trader-intraday-playbook-specification/minute_anomaly_audit_v1.json",
+  "contract_sha256": "51c3c4a8a6e5982b3db82c8b885fe1db8c1bafecbd800f8c576a8c8b7c0a7905",
+  "input_manifest_path": "experiments/EXP-0038-trader-intraday-playbook-specification/minute_cohort_manifest_v1.json",
+  "input_manifest_sha256": "550eb11ba6ffd0bb59ad67f7f3c38bdaaf2c5ae431b00b380ed5eb2456c5cf42",
+  "symbols": 10,
+  "rows": 5256000,
+  "hard_fail_counts": {},
+  "hard_fail_total": 0,
+  "suspect_label_counts": {
+    "EXTREME_CLOSE_JUMP": 83,
+    "EXTREME_INTRABAR_RANGE": 214,
+    "ISOLATED_COHORT_EXTREME": 19,
+    "OPEN_DISCONTINUITY": 5,
+    "STALE_OHLC_RUN": 73,
+    "ZERO_VOLUME": 1
+  },
+  "suspect_label_total": 395,
+  "isolated_extreme_examples": [
+    {
+      "event_time": "2025-10-10T20:56:00Z",
+      "symbol": "ADAUSDT"
+    },
+    {
+      "event_time": "2025-10-10T21:12:00Z",
+      "symbol": "SOLUSDT"
+    },
+    {
+      "event_time": "2025-10-10T21:36:00Z",
+      "symbol": "DOGEUSDT"
+    },
+    {
+      "event_time": "2025-10-10T21:42:00Z",
+      "symbol": "DOGEUSDT"
+    },
+    {
+      "event_time": "2025-10-10T21:45:00Z",
+      "symbol": "ADAUSDT"
+    },
+    {
+      "event_time": "2025-10-10T21:49:00Z",
+      "symbol": "LINKUSDT"
+    },
+    {
+      "event_time": "2025-10-10T21:50:00Z",
+      "symbol": "ADAUSDT"
+    },
+    {
+      "event_time": "2025-10-10T21:51:00Z",
+      "symbol": "SOLUSDT"
+    },
+    {
+      "event_time": "2025-10-10T21:52:00Z",
+      "symbol": "LINKUSDT"
+    },
+    {
+      "event_time": "2025-10-10T22:00:00Z",
+      "symbol": "ADAUSDT"
+    },
+    {
+      "event_time": "2025-10-10T22:07:00Z",
+      "symbol": "DOGEUSDT"
+    },
+    {
+      "event_time": "2025-11-21T07:34:00Z",
+      "symbol": "AVAXUSDT"
+    },
+    {
+      "event_time": "2026-01-15T15:47:00Z",
+      "symbol": "LTCUSDT"
+    },
+    {
+      "event_time": "2026-01-19T00:01:00Z",
+      "symbol": "DOGEUSDT"
+    },
+    {
+      "event_time": "2026-02-07T16:05:00Z",
+      "symbol": "ETHUSDT"
+    },
+    {
+      "event_time": "2026-08-22T05:09:00Z",
+      "symbol": "DOGEUSDT"
+    },
+    {
+      "event_time": "2026-08-22T05:16:00Z",
+      "symbol": "DOGEUSDT"
+    },
+    {
+      "event_time": "2026-08-22T05:17:00Z",
+      "symbol": "DOGEUSDT"
+    },
+    {
+      "event_time": "2026-08-23T00:38:00Z",
+      "symbol": "SOLUSDT"
+    }
+  ],
+  "per_symbol": {
+    "BTCUSDT": {
+      "symbol": "BTCUSDT",
+      "path": "data/exp0038_usdm_1m_v1/btcusdt_usdm_1m.csv",
+      "sha256": "bce0c40061f2e71134e4e7f523ef7cba0ab74359bb3c3f243e1b95b1a03d6a68",
+      "rows": 525600,
+      "first_event_time": "2025-09-18T03:32:00Z",
+      "last_event_time": "2026-09-18T03:31:00Z",
+      "hard_fail_counts": {},
+      "hard_fail_total": 0,
+      "suspect_label_counts": {
+        "EXTREME_CLOSE_JUMP": 1,
+        "EXTREME_INTRABAR_RANGE": 1,
+        "STALE_OHLC_RUN": 13
+      },
+      "suspect_label_total": 15,
+      "examples": [
+        {
+          "row": 3701,
+          "event_time": "2025-09-20T17:11:00Z",
+          "labels": [
+            "STALE_OHLC_RUN"
+          ]
+        },
+        {
+          "row": 4200,
+          "event_time": "2025-09-21T01:30:00Z",
+          "labels": [
+            "STALE_OHLC_RUN"
+          ]
+        },
+        {
+          "row": 14399,
+          "event_time": "2025-09-28T03:29:00Z",
+          "labels": [
+            "STALE_OHLC_RUN"
+          ]
+        },
+        {
+          "row": 32749,
+          "event_time": "2025-10-10T21:19:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 165659,
+          "event_time": "2026-01-11T04:29:00Z",
+          "labels": [
+            "STALE_OHLC_RUN"
+          ]
+        },
+        {
+          "row": 165869,
+          "event_time": "2026-01-11T07:59:00Z",
+          "labels": [
+            "STALE_OHLC_RUN"
+          ]
+        },
+        {
+          "row": 437656,
+          "event_time": "2026-07-19T01:46:00Z",
+          "labels": [
+            "STALE_OHLC_RUN"
+          ]
+        },
+        {
+          "row": 457073,
+          "event_time": "2026-08-01T13:23:00Z",
+          "labels": [
+            "STALE_OHLC_RUN"
+          ]
+        },
+        {
+          "row": 467560,
+          "event_time": "2026-08-08T20:10:00Z",
+          "labels": [
+            "STALE_OHLC_RUN"
+          ]
+        },
+        {
+          "row": 468203,
+          "event_time": "2026-08-09T06:53:00Z",
+          "labels": [
+            "STALE_OHLC_RUN"
+          ]
+        },
+        {
+          "row": 470954,
+          "event_time": "2026-08-11T04:44:00Z",
+          "labels": [
+            "STALE_OHLC_RUN"
+          ]
+        },
+        {
+          "row": 477792,
+          "event_time": "2026-08-15T22:42:00Z",
+          "labels": [
+            "STALE_OHLC_RUN"
+          ]
+        },
+        {
+          "row": 478316,
+          "event_time": "2026-08-16T07:26:00Z",
+          "labels": [
+            "STALE_OHLC_RUN"
+          ]
+        },
+        {
+          "row": 517139,
+          "event_time": "2026-09-12T06:29:00Z",
+          "labels": [
+            "STALE_OHLC_RUN"
+          ]
+        }
+      ]
+    },
+    "ETHUSDT": {
+      "symbol": "ETHUSDT",
+      "path": "data/exp0038_usdm_1m_v1/ethusdt_usdm_1m.csv",
+      "sha256": "16420b7ccea15a4c62619a3623bdeb97520f08410be57e28cc4ad56c8ddf7b08",
+      "rows": 525600,
+      "first_event_time": "2025-09-18T03:32:00Z",
+      "last_event_time": "2026-09-18T03:31:00Z",
+      "hard_fail_counts": {},
+      "hard_fail_total": 0,
+      "suspect_label_counts": {
+        "EXTREME_CLOSE_JUMP": 2,
+        "EXTREME_INTRABAR_RANGE": 8
+      },
+      "suspect_label_total": 10,
+      "examples": [
+        {
+          "row": 32746,
+          "event_time": "2025-10-10T21:16:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32747,
+          "event_time": "2025-10-10T21:17:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32749,
+          "event_time": "2025-10-10T21:19:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32750,
+          "event_time": "2025-10-10T21:20:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32751,
+          "event_time": "2025-10-10T21:21:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 195313,
+          "event_time": "2026-01-31T18:43:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 195314,
+          "event_time": "2026-01-31T18:44:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 205235,
+          "event_time": "2026-02-07T16:05:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        }
+      ]
+    },
+    "BNBUSDT": {
+      "symbol": "BNBUSDT",
+      "path": "data/exp0038_usdm_1m_v1/bnbusdt_usdm_1m.csv",
+      "sha256": "d1657da35fee908e41ddafcdf7218c5efb05bdbf0ba335b281df313454989561",
+      "rows": 525600,
+      "first_event_time": "2025-09-18T03:32:00Z",
+      "last_event_time": "2026-09-18T03:31:00Z",
+      "hard_fail_counts": {},
+      "hard_fail_total": 0,
+      "suspect_label_counts": {
+        "EXTREME_CLOSE_JUMP": 4,
+        "EXTREME_INTRABAR_RANGE": 14,
+        "OPEN_DISCONTINUITY": 1,
+        "STALE_OHLC_RUN": 2
+      },
+      "suspect_label_total": 21,
+      "examples": [
+        {
+          "row": 32743,
+          "event_time": "2025-10-10T21:13:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32744,
+          "event_time": "2025-10-10T21:14:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32746,
+          "event_time": "2025-10-10T21:16:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32747,
+          "event_time": "2025-10-10T21:17:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32748,
+          "event_time": "2025-10-10T21:18:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32749,
+          "event_time": "2025-10-10T21:19:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32750,
+          "event_time": "2025-10-10T21:20:00Z",
+          "labels": [
+            "OPEN_DISCONTINUITY",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32751,
+          "event_time": "2025-10-10T21:21:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32752,
+          "event_time": "2025-10-10T21:22:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32753,
+          "event_time": "2025-10-10T21:23:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32756,
+          "event_time": "2025-10-10T21:26:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32757,
+          "event_time": "2025-10-10T21:27:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32770,
+          "event_time": "2025-10-10T21:40:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32771,
+          "event_time": "2025-10-10T21:41:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 447440,
+          "event_time": "2026-07-25T20:50:00Z",
+          "labels": [
+            "STALE_OHLC_RUN"
+          ]
+        },
+        {
+          "row": 447903,
+          "event_time": "2026-07-26T04:33:00Z",
+          "labels": [
+            "STALE_OHLC_RUN"
+          ]
+        }
+      ]
+    },
+    "SOLUSDT": {
+      "symbol": "SOLUSDT",
+      "path": "data/exp0038_usdm_1m_v1/solusdt_usdm_1m.csv",
+      "sha256": "4fc6a718ae7f2262a0282386391279f84031a1769966a3b8f789992c893b6024",
+      "rows": 525600,
+      "first_event_time": "2025-09-18T03:32:00Z",
+      "last_event_time": "2026-09-18T03:31:00Z",
+      "hard_fail_counts": {},
+      "hard_fail_total": 0,
+      "suspect_label_counts": {
+        "EXTREME_CLOSE_JUMP": 5,
+        "EXTREME_INTRABAR_RANGE": 20,
+        "STALE_OHLC_RUN": 2
+      },
+      "suspect_label_total": 27,
+      "examples": [
+        {
+          "row": 32742,
+          "event_time": "2025-10-10T21:12:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32744,
+          "event_time": "2025-10-10T21:14:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32746,
+          "event_time": "2025-10-10T21:16:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32747,
+          "event_time": "2025-10-10T21:17:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32748,
+          "event_time": "2025-10-10T21:18:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32749,
+          "event_time": "2025-10-10T21:19:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32750,
+          "event_time": "2025-10-10T21:20:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32751,
+          "event_time": "2025-10-10T21:21:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32752,
+          "event_time": "2025-10-10T21:22:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32754,
+          "event_time": "2025-10-10T21:24:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32755,
+          "event_time": "2025-10-10T21:25:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32759,
+          "event_time": "2025-10-10T21:29:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32760,
+          "event_time": "2025-10-10T21:30:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32773,
+          "event_time": "2025-10-10T21:43:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32774,
+          "event_time": "2025-10-10T21:44:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32781,
+          "event_time": "2025-10-10T21:51:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 195313,
+          "event_time": "2026-01-31T18:43:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 448858,
+          "event_time": "2026-07-26T20:28:00Z",
+          "labels": [
+            "STALE_OHLC_RUN"
+          ]
+        },
+        {
+          "row": 456850,
+          "event_time": "2026-08-01T09:40:00Z",
+          "labels": [
+            "STALE_OHLC_RUN"
+          ]
+        },
+        {
+          "row": 486820,
+          "event_time": "2026-08-22T05:10:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 486821,
+          "event_time": "2026-08-22T05:11:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 487988,
+          "event_time": "2026-08-23T00:38:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        }
+      ]
+    },
+    "XRPUSDT": {
+      "symbol": "XRPUSDT",
+      "path": "data/exp0038_usdm_1m_v1/xrpusdt_usdm_1m.csv",
+      "sha256": "b431bcbc22efbe308b2206017a7ba1a00d2769e54f392c262b423a4335349a04",
+      "rows": 525600,
+      "first_event_time": "2025-09-18T03:32:00Z",
+      "last_event_time": "2026-09-18T03:31:00Z",
+      "hard_fail_counts": {},
+      "hard_fail_total": 0,
+      "suspect_label_counts": {
+        "EXTREME_CLOSE_JUMP": 10,
+        "EXTREME_INTRABAR_RANGE": 28,
+        "STALE_OHLC_RUN": 4
+      },
+      "suspect_label_total": 42,
+      "examples": [
+        {
+          "row": 32729,
+          "event_time": "2025-10-10T20:59:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32743,
+          "event_time": "2025-10-10T21:13:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32744,
+          "event_time": "2025-10-10T21:14:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32745,
+          "event_time": "2025-10-10T21:15:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32747,
+          "event_time": "2025-10-10T21:17:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32748,
+          "event_time": "2025-10-10T21:18:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32749,
+          "event_time": "2025-10-10T21:19:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32750,
+          "event_time": "2025-10-10T21:20:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32751,
+          "event_time": "2025-10-10T21:21:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32752,
+          "event_time": "2025-10-10T21:22:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32753,
+          "event_time": "2025-10-10T21:23:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32754,
+          "event_time": "2025-10-10T21:24:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32755,
+          "event_time": "2025-10-10T21:25:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32756,
+          "event_time": "2025-10-10T21:26:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32757,
+          "event_time": "2025-10-10T21:27:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32758,
+          "event_time": "2025-10-10T21:28:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32759,
+          "event_time": "2025-10-10T21:29:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32760,
+          "event_time": "2025-10-10T21:30:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32763,
+          "event_time": "2025-10-10T21:33:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32771,
+          "event_time": "2025-10-10T21:41:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32773,
+          "event_time": "2025-10-10T21:43:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32774,
+          "event_time": "2025-10-10T21:44:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32776,
+          "event_time": "2025-10-10T21:46:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32777,
+          "event_time": "2025-10-10T21:47:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32795,
+          "event_time": "2025-10-10T22:05:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        }
+      ]
+    },
+    "ADAUSDT": {
+      "symbol": "ADAUSDT",
+      "path": "data/exp0038_usdm_1m_v1/adausdt_usdm_1m.csv",
+      "sha256": "cb323d6b7de10b7553c8073480cf29797cbac9472bc267dc1de4c108a6ba6599",
+      "rows": 525600,
+      "first_event_time": "2025-09-18T03:32:00Z",
+      "last_event_time": "2026-09-18T03:31:00Z",
+      "hard_fail_counts": {},
+      "hard_fail_total": 0,
+      "suspect_label_counts": {
+        "EXTREME_CLOSE_JUMP": 17,
+        "EXTREME_INTRABAR_RANGE": 30,
+        "STALE_OHLC_RUN": 23
+      },
+      "suspect_label_total": 70,
+      "examples": [
+        {
+          "row": 32726,
+          "event_time": "2025-10-10T20:56:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32743,
+          "event_time": "2025-10-10T21:13:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32744,
+          "event_time": "2025-10-10T21:14:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32746,
+          "event_time": "2025-10-10T21:16:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32747,
+          "event_time": "2025-10-10T21:17:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32748,
+          "event_time": "2025-10-10T21:18:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32749,
+          "event_time": "2025-10-10T21:19:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32750,
+          "event_time": "2025-10-10T21:20:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32751,
+          "event_time": "2025-10-10T21:21:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32752,
+          "event_time": "2025-10-10T21:22:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32753,
+          "event_time": "2025-10-10T21:23:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32754,
+          "event_time": "2025-10-10T21:24:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32755,
+          "event_time": "2025-10-10T21:25:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32756,
+          "event_time": "2025-10-10T21:26:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32758,
+          "event_time": "2025-10-10T21:28:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32761,
+          "event_time": "2025-10-10T21:31:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32762,
+          "event_time": "2025-10-10T21:32:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32763,
+          "event_time": "2025-10-10T21:33:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32771,
+          "event_time": "2025-10-10T21:41:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32773,
+          "event_time": "2025-10-10T21:43:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32775,
+          "event_time": "2025-10-10T21:45:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32776,
+          "event_time": "2025-10-10T21:46:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32777,
+          "event_time": "2025-10-10T21:47:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32778,
+          "event_time": "2025-10-10T21:48:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32780,
+          "event_time": "2025-10-10T21:50:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        }
+      ]
+    },
+    "DOGEUSDT": {
+      "symbol": "DOGEUSDT",
+      "path": "data/exp0038_usdm_1m_v1/dogeusdt_usdm_1m.csv",
+      "sha256": "7ef0e43e4b814c6ed1ed237c6990d9917972b37ba6e0c82574ed22a04502c3e7",
+      "rows": 525600,
+      "first_event_time": "2025-09-18T03:32:00Z",
+      "last_event_time": "2026-09-18T03:31:00Z",
+      "hard_fail_counts": {},
+      "hard_fail_total": 0,
+      "suspect_label_counts": {
+        "EXTREME_CLOSE_JUMP": 15,
+        "EXTREME_INTRABAR_RANGE": 37,
+        "OPEN_DISCONTINUITY": 1,
+        "STALE_OHLC_RUN": 4
+      },
+      "suspect_label_total": 57,
+      "examples": [
+        {
+          "row": 5912,
+          "event_time": "2025-09-22T06:02:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32743,
+          "event_time": "2025-10-10T21:13:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32744,
+          "event_time": "2025-10-10T21:14:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32745,
+          "event_time": "2025-10-10T21:15:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32746,
+          "event_time": "2025-10-10T21:16:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32747,
+          "event_time": "2025-10-10T21:17:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32748,
+          "event_time": "2025-10-10T21:18:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32749,
+          "event_time": "2025-10-10T21:19:00Z",
+          "labels": [
+            "OPEN_DISCONTINUITY",
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32750,
+          "event_time": "2025-10-10T21:20:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32751,
+          "event_time": "2025-10-10T21:21:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32752,
+          "event_time": "2025-10-10T21:22:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32753,
+          "event_time": "2025-10-10T21:23:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32754,
+          "event_time": "2025-10-10T21:24:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32755,
+          "event_time": "2025-10-10T21:25:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32756,
+          "event_time": "2025-10-10T21:26:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32757,
+          "event_time": "2025-10-10T21:27:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32759,
+          "event_time": "2025-10-10T21:29:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32761,
+          "event_time": "2025-10-10T21:31:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32762,
+          "event_time": "2025-10-10T21:32:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32763,
+          "event_time": "2025-10-10T21:33:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32766,
+          "event_time": "2025-10-10T21:36:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32770,
+          "event_time": "2025-10-10T21:40:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32772,
+          "event_time": "2025-10-10T21:42:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32778,
+          "event_time": "2025-10-10T21:48:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32795,
+          "event_time": "2025-10-10T22:05:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        }
+      ]
+    },
+    "LINKUSDT": {
+      "symbol": "LINKUSDT",
+      "path": "data/exp0038_usdm_1m_v1/linkusdt_usdm_1m.csv",
+      "sha256": "ada972ecbd0a1d57333713455cf13bb7a15c9e07ef84252ad8ba2533ade38ca9",
+      "rows": 525600,
+      "first_event_time": "2025-09-18T03:32:00Z",
+      "last_event_time": "2026-09-18T03:31:00Z",
+      "hard_fail_counts": {},
+      "hard_fail_total": 0,
+      "suspect_label_counts": {
+        "EXTREME_CLOSE_JUMP": 11,
+        "EXTREME_INTRABAR_RANGE": 31
+      },
+      "suspect_label_total": 42,
+      "examples": [
+        {
+          "row": 5912,
+          "event_time": "2025-09-22T06:02:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32743,
+          "event_time": "2025-10-10T21:13:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32744,
+          "event_time": "2025-10-10T21:14:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32746,
+          "event_time": "2025-10-10T21:16:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32747,
+          "event_time": "2025-10-10T21:17:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32748,
+          "event_time": "2025-10-10T21:18:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32749,
+          "event_time": "2025-10-10T21:19:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32750,
+          "event_time": "2025-10-10T21:20:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32751,
+          "event_time": "2025-10-10T21:21:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32752,
+          "event_time": "2025-10-10T21:22:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32753,
+          "event_time": "2025-10-10T21:23:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32754,
+          "event_time": "2025-10-10T21:24:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32755,
+          "event_time": "2025-10-10T21:25:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32757,
+          "event_time": "2025-10-10T21:27:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32758,
+          "event_time": "2025-10-10T21:28:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32759,
+          "event_time": "2025-10-10T21:29:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32760,
+          "event_time": "2025-10-10T21:30:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32763,
+          "event_time": "2025-10-10T21:33:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32771,
+          "event_time": "2025-10-10T21:41:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32773,
+          "event_time": "2025-10-10T21:43:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32774,
+          "event_time": "2025-10-10T21:44:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32778,
+          "event_time": "2025-10-10T21:48:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32779,
+          "event_time": "2025-10-10T21:49:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32782,
+          "event_time": "2025-10-10T21:52:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32795,
+          "event_time": "2025-10-10T22:05:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        }
+      ]
+    },
+    "AVAXUSDT": {
+      "symbol": "AVAXUSDT",
+      "path": "data/exp0038_usdm_1m_v1/avaxusdt_usdm_1m.csv",
+      "sha256": "eb1073190f12916b694f91811781e6b3a445dd8b18b7ce034f75d1b2a23b4c0d",
+      "rows": 525600,
+      "first_event_time": "2025-09-18T03:32:00Z",
+      "last_event_time": "2026-09-18T03:31:00Z",
+      "hard_fail_counts": {},
+      "hard_fail_total": 0,
+      "suspect_label_counts": {
+        "EXTREME_CLOSE_JUMP": 8,
+        "EXTREME_INTRABAR_RANGE": 21,
+        "OPEN_DISCONTINUITY": 1,
+        "STALE_OHLC_RUN": 2
+      },
+      "suspect_label_total": 32,
+      "examples": [
+        {
+          "row": 5912,
+          "event_time": "2025-09-22T06:02:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32729,
+          "event_time": "2025-10-10T20:59:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32743,
+          "event_time": "2025-10-10T21:13:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32744,
+          "event_time": "2025-10-10T21:14:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32745,
+          "event_time": "2025-10-10T21:15:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32746,
+          "event_time": "2025-10-10T21:16:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32747,
+          "event_time": "2025-10-10T21:17:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32748,
+          "event_time": "2025-10-10T21:18:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32749,
+          "event_time": "2025-10-10T21:19:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32750,
+          "event_time": "2025-10-10T21:20:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32751,
+          "event_time": "2025-10-10T21:21:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32752,
+          "event_time": "2025-10-10T21:22:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32754,
+          "event_time": "2025-10-10T21:24:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32755,
+          "event_time": "2025-10-10T21:25:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32756,
+          "event_time": "2025-10-10T21:26:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32770,
+          "event_time": "2025-10-10T21:40:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32771,
+          "event_time": "2025-10-10T21:41:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32795,
+          "event_time": "2025-10-10T22:05:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32796,
+          "event_time": "2025-10-10T22:06:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 92404,
+          "event_time": "2025-11-21T07:34:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 468555,
+          "event_time": "2026-08-09T12:45:00Z",
+          "labels": [
+            "STALE_OHLC_RUN"
+          ]
+        },
+        {
+          "row": 478240,
+          "event_time": "2026-08-16T06:10:00Z",
+          "labels": [
+            "STALE_OHLC_RUN"
+          ]
+        },
+        {
+          "row": 486820,
+          "event_time": "2026-08-22T05:10:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 486821,
+          "event_time": "2026-08-22T05:11:00Z",
+          "labels": [
+            "OPEN_DISCONTINUITY"
+          ]
+        }
+      ]
+    },
+    "LTCUSDT": {
+      "symbol": "LTCUSDT",
+      "path": "data/exp0038_usdm_1m_v1/ltcusdt_usdm_1m.csv",
+      "sha256": "4013892b5a0610c23dd1492b7daa3ab23cf4d7aba57e7a7724d3d1626eef84e5",
+      "rows": 525600,
+      "first_event_time": "2025-09-18T03:32:00Z",
+      "last_event_time": "2026-09-18T03:31:00Z",
+      "hard_fail_counts": {},
+      "hard_fail_total": 0,
+      "suspect_label_counts": {
+        "EXTREME_CLOSE_JUMP": 10,
+        "EXTREME_INTRABAR_RANGE": 24,
+        "OPEN_DISCONTINUITY": 2,
+        "STALE_OHLC_RUN": 23,
+        "ZERO_VOLUME": 1
+      },
+      "suspect_label_total": 60,
+      "examples": [
+        {
+          "row": 5912,
+          "event_time": "2025-09-22T06:02:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32744,
+          "event_time": "2025-10-10T21:14:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32746,
+          "event_time": "2025-10-10T21:16:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32747,
+          "event_time": "2025-10-10T21:17:00Z",
+          "labels": [
+            "OPEN_DISCONTINUITY",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32748,
+          "event_time": "2025-10-10T21:18:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32749,
+          "event_time": "2025-10-10T21:19:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32750,
+          "event_time": "2025-10-10T21:20:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32751,
+          "event_time": "2025-10-10T21:21:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32752,
+          "event_time": "2025-10-10T21:22:00Z",
+          "labels": [
+            "OPEN_DISCONTINUITY",
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32753,
+          "event_time": "2025-10-10T21:23:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32754,
+          "event_time": "2025-10-10T21:24:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32755,
+          "event_time": "2025-10-10T21:25:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32756,
+          "event_time": "2025-10-10T21:26:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32757,
+          "event_time": "2025-10-10T21:27:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32758,
+          "event_time": "2025-10-10T21:28:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32762,
+          "event_time": "2025-10-10T21:32:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32774,
+          "event_time": "2025-10-10T21:44:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32795,
+          "event_time": "2025-10-10T22:05:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 32796,
+          "event_time": "2025-10-10T22:06:00Z",
+          "labels": [
+            "EXTREME_CLOSE_JUMP",
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 172097,
+          "event_time": "2026-01-15T15:47:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 176912,
+          "event_time": "2026-01-19T00:02:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 176913,
+          "event_time": "2026-01-19T00:03:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 195314,
+          "event_time": "2026-01-31T18:44:00Z",
+          "labels": [
+            "EXTREME_INTRABAR_RANGE"
+          ]
+        },
+        {
+          "row": 271825,
+          "event_time": "2026-03-25T21:55:00Z",
+          "labels": [
+            "ZERO_VOLUME"
+          ]
+        },
+        {
+          "row": 347369,
+          "event_time": "2026-05-17T08:59:00Z",
+          "labels": [
+            "STALE_OHLC_RUN"
+          ]
+        }
+      ]
+    }
+  },
+  "raw_rows_deleted_or_rewritten": false,
+  "outcomes_computed": false,
+  "pnl_computed": false,
+  "strategy_decisions_changed": false,
+  "production_authorized": false,
+  "next_gate": "RA-03_EXPERIMENT_FAMILY_AND_INTERACTION_FREEZE",
+  "limitations": [
+    "The frozen files contain venue OHLCV only; historical trade, mark, index, depth, venue-status, and second-venue evidence are not present.",
+    "A suspect label is not proof of a bad tick; genuine liquidation or news moves may satisfy it.",
+    "The fixed current-contract cohort cannot resolve survivorship or delisting bias."
+  ]
+}

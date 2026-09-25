@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "risk_package": "RA-03",
+  "experiment_id": "EXP-0038",
+  "registered_at": "2026-09-25T00:50:00Z",
+  "status": "FROZEN_BEFORE_OUTCOME_ACCESS",
+  "authority": "OFFLINE_EXPERIMENT_DESIGN_ONLY",
+  "inputs": {
+    "trade_plan_contract": "experiments/EXP-0038-trader-intraday-playbook-specification/trade_plan_semantics_v1.json",
+    "trade_plan_report": "experiments/EXP-0038-trader-intraday-playbook-specification/trade_plan_feasibility_report.json",
+    "causality_report": "experiments/EXP-0038-trader-intraday-playbook-specification/causality_audit_report.json",
+    "anomaly_report": "experiments/EXP-0038-trader-intraday-playbook-specification/minute_anomaly_audit_report.json"
+  },
+  "unit_of_analysis": {
+    "name": "DISTINCT_SINGLE_SIDED_OPPORTUNITY",
+    "key": ["symbol", "asia_local_date", "raid_side"],
+    "dual_raid_policy": "EXCLUDE_AMBIGUOUS",
+    "maximum_observation_per_arm_per_opportunity": 1,
+    "plan_variants_are_independent_samples": false,
+    "same_timestamp_cross_symbol_dependence": "CLUSTER_TOGETHER"
+  },
+  "population": {
+    "identity_gates": ["single_sided_asia_raid", "causal_daily_trend_alignment", "structurally_valid_reference_plan"],
+    "quality_labels_are_gates": false,
+    "dr_idr_clock_is_a_gate": false,
+    "development_symbols": ["BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT", "ADAUSDT"],
+    "held_out_symbols": ["DOGEUSDT", "LINKUSDT", "AVAXUSDT", "LTCUSDT"],
+    "held_out_outcomes_used_for_design": false
+  },
+  "route_arms": [
+    "WICK_REJECTION_5M",
+    "WICK_REJECTION_15M",
+    "CHOCH_5M",
+    "CHOCH_1M_LEGACY",
+    "CONTROLLED_UNION"
+  ],
+  "target_arms_r": ["2", "3"],
+  "primary_trial_cells": 10,
+  "within_route_deduplication": {
+    "order": [
+      "earliest_confirmation_at",
+      "FVG_before_ORDER_BLOCK",
+      "5m_before_15m",
+      "earliest_location_created_at",
+      "lowest_canonical_plan_id"
+    ],
+    "rationale": "Deterministic ICT imbalance-first identity ordering; no outcome, room, stop width, or quality label participates."
+  },
+  "controlled_union": {
+    "selection": "earliest deduplicated route confirmation",
+    "same_timestamp_route_precedence": [
+      "CHOCH_5M",
+      "WICK_REJECTION_5M",
+      "WICK_REJECTION_15M",
+      "CHOCH_1M_LEGACY"
+    ],
+    "rationale": "Prefer close-confirmed 5m structure, then source-nominated 5m/15m reactions; keep legacy 1m last.",
+    "one_trade_per_opportunity": true
+  },
+  "interaction_policy": {
+    "fvg_and_order_block_are_votes": false,
+    "overlapping_location_families": "DEDUPLICATE_BY_FROZEN_ORDER",
+    "simultaneous_opposite_direction_same_symbol": "NO_TRADE_CONFLICT",
+    "overlapping_same_symbol_opportunities": "MEASURE_SEPARATELY_FOR_ISOLATED_SIGNAL_EDGE_AND_FLAG_FOR_LATER_PORTFOLIO_REPLAY",
+    "later_layer_may_override_earlier_veto": false,
+    "shared_capital_or_margin_simulation_authorized": false
+  },
+  "clock_policy": {
+    "asia_range": "ASIA_0000_0800_LONDON_V1",
+    "opportunity_end": "17:00:00 Europe/London",
+    "london_dst": "IANA_Europe/London",
+    "dr_idr_candidates": ["LONDON_OPEN_HOUR_V1", "TURKEY_1100_1200_V1"],
+    "dr_idr_selection_authorized": false,
+    "dr_idr_usage": "DESCRIPTIVE_LABEL_ONLY"
+  },
+  "multiplicity_and_dependence": {
+    "confirmatory_family_size": 10,
+    "family_definition": "five route arms crossed with fixed 2R and 3R exits",
+    "familywise_method": "HOLM_STEP_DOWN",
+    "alpha": "0.05",
+    "resampling_cluster": "UTC_CALENDAR_WEEK_WITH_SAME_TIMESTAMP_CROSS_SYMBOL_CLUSTERING",
+    "embargo": "7_CALENDAR_DAYS_BETWEEN_CHRONOLOGICAL_FOLDS",
+    "effective_sample_size_required": true,
+    "unadjusted_cell_winner_may_be_promoted": false
+  },
+  "secondary_descriptive_only": [
+    "location_family",
+    "location_timeframe",
+    "freshness",
+    "displacement",
+    "prior_liquidity",
+    "dr_idr_relationship",
+    "opposite_asia_room",
+    "anomaly_label",
+    "symbol",
+    "direction",
+    "regime"
+  ],
+  "conflict_order": [
+    "DATA_HARD_FAIL",
+    "CAUSAL_AVAILABILITY_FAIL",
+    "DUAL_RAID_AMBIGUOUS",
+    "DAILY_TREND_UNRESOLVED_OR_MISALIGNED",
+    "STRUCTURAL_INVALIDATION_WRONG_SIDE_OR_ALREADY_REACHED",
+    "WINDOW_EXPIRED",
+    "ROUTE_DEDUPLICATION",
+    "CONTROLLED_UNION_PRECEDENCE",
+    "REFERENCE_PLAN"
+  ],
+  "prohibitions": [
+    "No route, location, clock, target, label, symbol, or regime may be selected after reading outcomes.",
+    "No overlapping plan variant may inflate N.",
+    "No quality score or correlated-vote union may be introduced in this family.",
+    "No paper, forward, Telegram, portfolio, execution, sizing, or production behavior changes are authorized.",
+    "No outcome or PnL field may be opened until RA-04 is frozen and validated."
+  ],
+  "next_gate": "RA-04_EXECUTABLE_OOS_PROTOCOL"
+}

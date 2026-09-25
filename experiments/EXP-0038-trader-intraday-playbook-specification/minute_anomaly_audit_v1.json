@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "risk_package": "RA-02",
+  "experiment_id": "EXP-0038",
+  "registered_at": "2026-09-25T00:45:00Z",
+  "authority": "OFFLINE_DATA_QUALITY_ONLY",
+  "input_cohort_manifest": "experiments/EXP-0038-trader-intraday-playbook-specification/minute_cohort_manifest_v1.json",
+  "timeframe": "1m",
+  "hard_fail_checks": [
+    "MALFORMED_OR_NONFINITE",
+    "NON_POSITIVE_PRICE",
+    "OHLC_ENVELOPE_INVALID",
+    "NEGATIVE_VOLUME",
+    "DUPLICATE_TIMESTAMP",
+    "OUT_OF_ORDER_TIMESTAMP",
+    "TIMESTAMP_GAP",
+    "AVAILABILITY_MISMATCH",
+    "DATASET_HASH_MISMATCH"
+  ],
+  "suspect_labels": {
+    "ZERO_VOLUME": {"condition": "volume == 0"},
+    "OPEN_DISCONTINUITY": {"absolute_open_to_previous_close_fraction_gte": "0.01"},
+    "EXTREME_CLOSE_JUMP": {
+      "absolute_close_return_gte": "0.05",
+      "trailing_median_multiple_gte": "12",
+      "lookback_bars": 1440,
+      "minimum_history_bars": 120
+    },
+    "EXTREME_INTRABAR_RANGE": {
+      "range_over_previous_close_gte": "0.05",
+      "trailing_median_multiple_gte": "20",
+      "lookback_bars": 1440,
+      "minimum_history_bars": 120
+    },
+    "STALE_OHLC_RUN": {"consecutive_identical_ohlc_bars_gte": 5},
+    "ISOLATED_COHORT_EXTREME": {
+      "condition": "an EXTREME_CLOSE_JUMP or EXTREME_INTRABAR_RANGE timestamp appears in exactly one cohort symbol"
+    }
+  },
+  "decision_policy": {
+    "raw_rows_deleted_or_rewritten": false,
+    "hard_fail": "Any hard-fail observation blocks affected data from outcome evidence until repaired and re-versioned.",
+    "suspect": "Suspect labels do not delete bars and do not become strategy gates. Any later outcome claim materially dependent on a suspect timestamp requires external venue or trade/mark/index corroboration; absent that evidence it is excluded from promotion evidence under a preregistered rule.",
+    "threshold_tuning_after_results": false,
+    "outcome_access_authorized": false
+  },
+  "limitations": [
+    "The frozen files contain venue OHLCV only; historical trade, mark, index, depth, venue-status, and second-venue evidence are not present.",
+    "A suspect label is not proof of a bad tick; genuine liquidation or news moves may satisfy it.",
+    "The fixed current-contract cohort cannot resolve survivorship or delisting bias."
+  ]
+}
