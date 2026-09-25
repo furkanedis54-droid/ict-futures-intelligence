@@ -1,6 +1,6 @@
 # EXP-0044 — D1 External-Liquidity Reversal Charter
 
-Status: **CAUSAL_SEMANTICS_FROZEN_AWAITING_BLIND_FEASIBILITY**
+Status: **BLIND_PROTOCOL_FROZEN_AWAITING_ANNOTATION**
 
 EXP-0044 registers one outcome-blind ICT mechanism question. A candidate begins
 only when a previously confirmed Daily external swing is first raided and
@@ -35,3 +35,12 @@ deterministic, outcome-blind annotation of the frozen 100-symbol cohort to test
 development/held-out plan supply, breadth, concentration, drought, and overlap.
 No baseline, shadow, production, portfolio, Telegram, or live-order authority
 is granted.
+
+The 100-symbol blind protocol is also frozen before annotation. It reuses the
+immutable EXP-0022C registration-rank 80/20 partition and the unchanged
+EXP-0040/0042 count windows. Passing requires 30 development and 20 held-out
+plans that still retain at least 1.5R after 0.0002 adverse entry slippage, plus
+the preregistered breadth and concentration gates. Funnel attrition, geometry,
+drought, missing intervals, prefix invariance, and prior-playbook overlaps are
+descriptive only and cannot change eligibility. The write-once real report is
+absent at this checkpoint.

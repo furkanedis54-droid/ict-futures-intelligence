@@ -391,10 +391,16 @@ process tree and log before acting. Do not start a duplicate collector.
   target, adverse-slippage 1.5R, missing bars, and explicit abstention states
   have deterministic timestamp-boundary and future-suffix tests. No outcomes
   or runtime authority were opened.
-- **Current queued gate:** deterministically annotate the frozen 100-symbol
-  cohort without outcomes. Require at least 30 development and 20 held-out
-  post-slippage plans, then audit breadth, concentration, drought, duplicates,
-  missing data, and prior-playbook overlap before writing any outcome protocol.
+- **Completed checkpoint:** EXP-0044's write-once 100-symbol blind protocol is
+  frozen before annotation. It pins the EXP-0022C datasets and causal semantics,
+  reuses the immutable rank-based 80/20 split and unchanged count windows, and
+  preserves 30 development/20 held-out post-slippage 1.5R plan gates. Geometry,
+  breadth, concentration, drought, overlap, missing data, and six real-prefix
+  checks are mandatory. The real report is absent and outcomes remain closed.
+- **Current queued gate:** commit/push the pre-annotation seal, then run the
+  deterministic write-once blind annotation exactly once and validate its
+  reconciliations. A failed supply gate blocks outcome protocol work and cannot
+  be repaired on the same population.
 - **Parallel task:** keep the HTF forward operational/edge program collecting
   and continue read-only health checks. Do not consume EXP-0038 held-out symbols
   or use a risk overlay to rescue its negative development signal.

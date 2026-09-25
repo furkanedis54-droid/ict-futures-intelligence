@@ -193,7 +193,11 @@ or materially revising strategies.
   4H/H1 windows, earliest owned H1 FVG, partial/full mitigation, structural
   stop, causal destination, adverse-slippage RR, missing-data, and explicit
   abstention states. Timestamp boundaries and future-suffix invariance pass.
-  Next is deterministic outcome-blind 100-symbol funnel/payoff annotation.
+  Its 100-symbol blind protocol is now frozen before annotation: immutable
+  EXP-0022C rank-based 80/20 partitions, unchanged count windows, 30/20
+  post-slippage 1.5R plan gates, breadth/concentration, geometry, drought,
+  overlap, missing-data, and six real-prefix checks. The write-once report is
+  absent. Next is the single deterministic outcome-blind annotation run.
 
 ## Continuous architectural oversight mandate
 

@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0044",
+  "registered_at": "2026-09-25T18:22:00Z",
+  "status": "FROZEN_BEFORE_100_SYMBOL_ANNOTATION",
+  "authority": "OUTCOME_BLIND_FUNNEL_AND_PAYOFF_GEOMETRY_ONLY",
+  "source_manifest": {
+    "path": "experiments/EXP-0022C-capacity-gated-forward-100/manifest.json",
+    "sha256": "e783fd49c6905cd057905326e601081c37ae1b4387ac98bfe77ae7658454b061"
+  },
+  "causal_semantics": {
+    "path": "experiments/EXP-0044-d1-external-liquidity-reversal-charter/causal_semantics_v1.json",
+    "sha256": "a8b2e21bd04cb35ea9ea29f71305546e284bafaee7fa42253d70f05de67c4607"
+  },
+  "partition_rule": {
+    "ordering": "IMMUTABLE_EXP0022C_REGISTRATION_LIQUIDITY_RANK",
+    "held_out_assignment": "EVERY_FIFTH_RANK_ONE_BASED",
+    "development_count": 80,
+    "held_out_count": 20,
+    "uses_price_results": false,
+    "uses_candidate_counts": false
+  },
+  "count_windows": {
+    "development_oos_start_utc": "2026-03-22T00:00:00Z",
+    "held_out_start_utc": "2024-09-20T09:00:00Z",
+    "entry_end_utc_exclusive": "2026-08-19T03:00:00Z",
+    "derivation": "Unchanged EXP-0040/0042 count windows and 720-hour terminal buffer; not selected from EXP-0044 counts."
+  },
+  "sample_gates_for_later_protocol": {
+    "development_post_slippage_rr_eligible_plans_gte": 30,
+    "development_symbol_count_gte": 4,
+    "development_max_single_symbol_share_lte": "0.40",
+    "held_out_post_slippage_rr_eligible_plans_gte": 20,
+    "held_out_symbol_count_gte": 2,
+    "held_out_max_single_symbol_share_lte": "0.70"
+  },
+  "geometry": {
+    "adverse_slippage_fraction": "0.0002",
+    "minimum_live_rr": "1.5",
+    "distributions": [
+      "RAW_RR",
+      "POST_SLIPPAGE_LIVE_RR",
+      "STRUCTURAL_RISK_BPS",
+      "DESTINATION_ROOM_BPS",
+      "CONFIRMATION_TO_ENTRY_GAP_BPS"
+    ],
+    "selection_use": "NONE_COUNTS_AND_DISTRIBUTIONS_ONLY"
+  },
+  "overlap_measurement": {
+    "same_symbol_same_4h_confirmation": true,
+    "incumbent_sweep_reclaim": "CAUSAL_SAME_BAR_PREDICATE",
+    "exp0040_breakout_retest": "RERUN_FROZEN_OUTCOME_BLIND_ANNOTATOR_AND_COMPARE_4H_CONFIRMATION",
+    "exp0042_daily_fvg": "RERUN_FROZEN_OUTCOME_BLIND_ANNOTATOR_AND_COMPARE_4H_CONFIRMATION",
+    "exp0038_london_asia": "EVENT_COVERAGE_UNAVAILABLE_OUTSIDE_FROZEN_10_SYMBOL_1M_COHORT",
+    "policy": "TAG_AND_COUNT_ONLY_NEVER_EXCLUDE"
+  },
+  "overlap_source_pins": {
+    "exp0040_causal_semantics": {
+      "path": "experiments/EXP-0040-mi01-mechanism-identity-charter/causal_semantics_v1.json",
+      "sha256": "fc298b1e7bb69aa7800504ecde6605b96d24d617bf54a0666e125e4588a37edf"
+    },
+    "exp0040_annotator": {
+      "path": "scripts/run_exp0040_blind_feasibility.py",
+      "sha256": "baca708ee5bdbad7d826795850384587f340c0a973eca621d221272f5b038e3b"
+    },
+    "exp0042_causal_semantics": {
+      "path": "experiments/EXP-0042-d1-fvg-rebalance-charter/causal_semantics_v1.json",
+      "sha256": "e72307cce39d3ab5de18c16dff4c4d5f7c636fa079303395bd8ca530b447b3ea"
+    },
+    "exp0042_annotator": {
+      "path": "scripts/run_exp0042_cohort100_blind.py",
+      "sha256": "52be9ba28e51e0bf2bc89740341cd509e76ff08f8e3bf193defd9a48c5526c21"
+    }
+  },
+  "prefix_audit": {
+    "symbols": ["BTCUSDT", "ETHUSDT", "XRPUSDT"],
+    "cutoff_fractions": ["0.50", "0.75"],
+    "comparison": "TERMINAL_FACTS_AVAILABLE_BY_CUTOFF_MUST_EQUAL_FULL_RUN_FACTS_WITH_SAME_TERMINAL_TIMESTAMP",
+    "outcomes_used": false
+  },
+  "required_outputs": [
+    "STAGE_LIFECYCLE_AND_REASON_COUNTS",
+    "POST_SLIPPAGE_PLAN_COUNTS_BY_FROZEN_PARTITION",
+    "PAYOFF_GEOMETRY_DISTRIBUTIONS_WITHOUT_OUTCOMES",
+    "INTERARRIVAL_AND_MAXIMUM_DROUGHT",
+    "SYMBOL_AND_SIDE_CONCENTRATION",
+    "PRIOR_PLAYBOOK_OVERLAP_COUNTS_AND_COVERAGE",
+    "MISSING_DATA_ATTRIBUTION",
+    "PREFIX_INVARIANCE",
+    "DATASET_HASH_VERIFICATION"
+  ],
+  "prohibitions": [
+    "No exit path, PnL, return, win rate, expectancy, profit factor, MFE, MAE, funding, or label outcome may be read or computed.",
+    "No partition, threshold, stop, target, confirmation, expiry, slippage, or cost rule may change after annotation.",
+    "No symbol, side, regime, geometry bucket, or overlap class may be removed because its count is low or high.",
+    "No overlap tag may change candidate eligibility.",
+    "A failed supply gate blocks outcomes and cannot be repaired on this population.",
+    "No runtime, baseline, risk, portfolio, Telegram, execution, or live-order behavior changes."
+  ],
+  "outcomes_accessed": false,
+  "runtime_change_authorized": false,
+  "live_order_authorized": false
+}
