@@ -240,6 +240,12 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
     and maximum drought is 532 hours. Three real BTC prefixes exactly preserve
     83 eligible terminal facts. This establishes measurable supply and causal
     stability only; it does not establish edge or runtime authority.
+42. EXP-0040's cost-aware chronological OOS protocol is frozen, including one
+    canonical opportunity unit, a seven-day embargo, next-open market entry,
+    stop-first ambiguity, a 720-hour time exit, timestamped funding, 1x/2x/3x
+    costs, weekly-cluster uncertainty, concentration controls, and 30/20 sample
+    gates. Count-only preflight found only 3 eligible development-OOS and 5
+    held-out confirmations. Outcomes remain closed; no threshold was lowered.
 
 ## Frozen research decision
 
@@ -261,8 +267,8 @@ ablation and chronological out-of-sample evidence.
 
 - Supervisor PID observed: `14756`
 - Collector PID observed: `26612`
-- Latest complete panel: `2026-09-25T01:00:00+00:00`, `100/100` symbols
-- Complete panel history: core-60 `115` hours; cohort-100 `114` hours
+- Latest complete panel: `2026-09-25T02:00:00+00:00`, `100/100` symbols
+- Complete panel history: core-60 `116` hours; cohort-100 `115` hours
 - Supervisor heartbeat and verified restore-ready journal backup: **FRESH**
 - Durable audit: all `574` recorded data gaps are fully recovered and unresolved
   count is zero. Five 24-hour restart requests belong to the already-fixed
@@ -291,11 +297,12 @@ process tree and log before acting. Do not start a duplicate collector.
   reopen EXP-0038, and nominated no rescue or challenger.
 - **Completed checkpoint:** EXP-0040's outcome-blind MI-01 charter is frozen and
   validates as distinct from the incumbent and failed intraday family.
-- **Current queued research task:** preregister EXP-0040's cost-aware
-  chronological OOS protocol, including analysis unit, deduplication, time
-  split/embargo, 1x/2x/3x friction, adverse bar ordering, clustered uncertainty,
-  minimum effective sample, development/held-out access, and terminal decision
-  gates. Seal and push it before any price-result access.
+- **Current queued research task:** freeze a deterministic, outcome-independent
+  development/held-out partition for the existing hash-pinned EXP-0022C
+  100-symbol historical cohort, then run EXP-0040 count/lifecycle feasibility
+  only. Preserve the seven-symbol result, do not open price results, and create
+  protocol v2 only if the expanded preflight clears the frozen 30/20 sample and
+  concentration requirements.
 - **Parallel task:** keep the HTF forward operational/edge program collecting
   and continue read-only health checks. Do not consume EXP-0038 held-out symbols
   or use a risk overlay to rescue its negative development signal.
@@ -381,6 +388,6 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **456 passed** and four existing FastAPI
+The last full suite completed with **457 passed** and four existing FastAPI
 deprecation warnings. The blind validator additionally compared **83** real BTC
 prefix-terminal facts without mismatch. No test failure is open.

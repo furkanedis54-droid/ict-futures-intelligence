@@ -27,5 +27,9 @@ exactly. These are supply and causality facts, not performance evidence.
 
 No outcome, win rate, probability, implementation, forward-shadow activation,
 baseline change, production authority, or live-order authority is granted. The
-next gate is a separately preregistered cost-aware chronological OOS protocol;
-no price result may be opened before that protocol is sealed.
+cost-aware chronological OOS protocol is now frozen, but its count-only
+preflight found only 3 eligible development-OOS confirmations versus 30
+required and 5 held-out confirmations versus 20 required. No price result was
+opened and the gates were not weakened. The next gate is a preregistered,
+outcome-blind expansion over the existing hash-pinned 100-symbol historical
+cohort, followed by protocol v2 only if sample sufficiency is real.

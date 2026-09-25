@@ -1,0 +1,74 @@
+{
+  "authority": {
+    "live_orders": false,
+    "outcome_replay": false,
+    "runtime_change": false
+  },
+  "counts_only": true,
+  "experiment_id": "EXP-0040",
+  "identity_sha256": {
+    "DEVELOPMENT_OOS": "490e0fac6a993b1e88237f4c9047d97bfdf96efc2c625f2d97bd6dbbfcb4a876",
+    "HELD_OUT": "623eb1362f83d52c398c103fb01266cb6edacba5a9d96458c1e8e967fa7df302"
+  },
+  "input_hashes": {
+    "causal_semantics": "fc298b1e7bb69aa7800504ecde6605b96d24d617bf54a0666e125e4588a37edf",
+    "oos_protocol": "4767f6132de696556da1215956accdba33112a1d64f124391b8fd47dc6f591e1",
+    "source_manifest": "c94608d9e09ce01428e4188620432a14b6c0717ad4c5b8d769ab887989ea25e5"
+  },
+  "policy_version": "exp0040-htf-breakout-retest-v1",
+  "price_results_accessed": false,
+  "rows": [
+    {
+      "eligible_confirmations": 2,
+      "identity_sha256": "88dd62f149d9489c25bf11be0e85ec8b8bba1813315d97f35a41ecd97016fd4d",
+      "partition": "DEVELOPMENT_OOS",
+      "symbol": "BTCUSDT"
+    },
+    {
+      "eligible_confirmations": 0,
+      "identity_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "partition": "DEVELOPMENT_OOS",
+      "symbol": "ETHUSDT"
+    },
+    {
+      "eligible_confirmations": 0,
+      "identity_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "partition": "DEVELOPMENT_OOS",
+      "symbol": "BNBUSDT"
+    },
+    {
+      "eligible_confirmations": 0,
+      "identity_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "partition": "DEVELOPMENT_OOS",
+      "symbol": "SOLUSDT"
+    },
+    {
+      "eligible_confirmations": 1,
+      "identity_sha256": "d4c06ea45de0f21fc4905d551b87b48b4134aea68cdc882c6a17a5e93a8dae0b",
+      "partition": "DEVELOPMENT_OOS",
+      "symbol": "XRPUSDT"
+    },
+    {
+      "eligible_confirmations": 3,
+      "identity_sha256": "bdafa4abfdde00c7f438ad394dfbfead0927c588b0e4154ee8c411c1478539ce",
+      "partition": "HELD_OUT",
+      "symbol": "DOGEUSDT"
+    },
+    {
+      "eligible_confirmations": 2,
+      "identity_sha256": "4513cdd6b24c7b106515cc56ec49a4e318f7085802a1f88f18c3044f9698145e",
+      "partition": "HELD_OUT",
+      "symbol": "ADAUSDT"
+    }
+  ],
+  "schema_version": 1,
+  "status": "INSUFFICIENT_SAMPLE_KEEP_PRICE_RESULTS_CLOSED",
+  "summary": {
+    "development_minimum_required": 30,
+    "development_oos_confirmations_available": 3,
+    "development_oos_symbol_count": 2,
+    "held_out_confirmations_available": 5,
+    "held_out_minimum_required": 20,
+    "held_out_symbol_count": 2
+  }
+}

@@ -80,17 +80,22 @@ or materially revising strategies.
   feasibility are complete: 277 cost-approved plans, 31 H1 confirmations,
   34-hour median interarrival, 532-hour maximum drought, and zero mismatch over
   83 real BTC prefix comparisons. It is not implemented and has no performance
-  evidence. The exact next task is to preregister and seal a cost-aware
-  chronological OOS protocol before opening any price result.
+  evidence. The cost-aware chronological OOS protocol is now sealed, but blind
+  sample preflight found only 3 eligible development-OOS confirmations versus
+  30 required and 5 held-out confirmations versus 20 required. Outcomes remain
+  closed and thresholds were not weakened. The exact next task is to freeze a
+  deterministic development/held-out partition for the existing hash-pinned
+  100-symbol historical cohort and run outcome-blind EXP-0040 feasibility over
+  it before considering protocol v2.
 
 ## Last known shadow evidence — must be revalidated
 
-Snapshot time: `2026-09-25T02:24:41Z`.
+Snapshot time: `2026-09-25T03:08:29Z`.
 
 - Collector/supervisor, return panels, and the latest strategy panel were fresh.
-- Latest complete event hour was `2026-09-25T01:00:00Z`, `100/100` symbols,
+- Latest complete event hour was `2026-09-25T02:00:00Z`, `100/100` symbols,
   with empty latest strategy bad-status counts.
-- Core-60 history: 115 complete hours; cohort-100: 114 complete hours.
+- Core-60 history: 116 complete hours; cohort-100: 115 complete hours.
 - Recorded gaps: 574, all fully recovered; unresolved: 0.
 - Funnel: 4 `ARMED`, 2 `CONFIRMED` (1 `LIVE`, 1 `RECOVERED`), 1
   `INVALIDATED`; live quote/L1/depth capture was 1/1 for each.

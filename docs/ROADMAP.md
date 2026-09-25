@@ -475,8 +475,13 @@ outcome-blind feasibility pass are now valid: 6,336 4H structure breaks narrowed
 to 277 cost-approved plans and 31 closed-H1 confirmations, with a 34-hour median
 interarrival and 532-hour maximum drought. Three real BTC prefixes preserved all
 83 eligible terminal facts. These are candidate-supply and causality facts, not
-edge evidence. The next gate is a sealed cost-aware chronological OOS protocol;
-no engine or runtime implementation is authorized.
+edge evidence. The cost-aware chronological OOS protocol is now sealed, but its
+count-only preflight found only 3 eligible development-OOS confirmations versus
+30 required and 5 held-out confirmations versus 20 required. Outcomes therefore
+remain closed and thresholds remain unchanged. The next gate is an outcome-blind
+expansion over the existing hash-pinned 100-symbol historical cohort, with a
+partition frozen before annotation. No engine or runtime implementation is
+authorized.
 
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,

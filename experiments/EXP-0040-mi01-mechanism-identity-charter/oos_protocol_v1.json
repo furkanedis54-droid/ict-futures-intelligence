@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0040",
+  "registered_at": "2026-09-25T03:05:00Z",
+  "status": "FROZEN_OUTCOMES_CLOSED_SAMPLE_PREFLIGHT_INSUFFICIENT",
+  "authority": "OFFLINE_PROTOCOL_ONLY",
+  "source_pins": {
+    "causal_semantics": {
+      "path": "experiments/EXP-0040-mi01-mechanism-identity-charter/causal_semantics_v1.json",
+      "sha256": "fc298b1e7bb69aa7800504ecde6605b96d24d617bf54a0666e125e4588a37edf"
+    },
+    "blind_feasibility_report": {
+      "path": "experiments/EXP-0040-mi01-mechanism-identity-charter/blind_feasibility_report.json",
+      "sha256": "f7f6c7b3518e8f468e315adece62224ff7a15aa44397038c8585a4c9c8b4ccb1"
+    },
+    "funding_manifest": {
+      "path": "experiments/EXP-0038-trader-intraday-playbook-specification/funding_cohort_manifest_v1.json",
+      "sha256": "2cdd95616648dee34570deaac0ffced4cc2429addeeec5190dcfd717fe2196a5"
+    }
+  },
+  "analysis_unit": {
+    "name": "DISTINCT_CONFIRMED_BREAKOUT_RETEST_OPPORTUNITY",
+    "key": ["symbol", "side", "breakout_confirmed_at"],
+    "maximum_observations_per_opportunity": 1,
+    "non_confirmed_lifecycles_are_returns": false,
+    "same_timestamp_cross_symbol_dependence": "CLUSTER_TOGETHER",
+    "simultaneous_opposite_same_symbol": "EXCLUDE_BOTH_AS_IDENTITY_CONFLICT",
+    "duplicate_policy": "KEEP_CANONICAL_EARLIEST_PLAN_ONLY_WITHOUT_USING_PRICE_RESULT"
+  },
+  "partitions": {
+    "development_symbols": ["BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT"],
+    "held_out_symbols": ["DOGEUSDT", "ADAUSDT"],
+    "development_design_start_utc": "2024-09-17T10:00:00Z",
+    "development_design_end_utc_exclusive": "2026-03-15T00:00:00Z",
+    "embargo_start_utc": "2026-03-15T00:00:00Z",
+    "embargo_end_utc_exclusive": "2026-03-22T00:00:00Z",
+    "development_oos_start_utc": "2026-03-22T00:00:00Z",
+    "development_oos_entry_end_utc_exclusive": "2026-08-19T03:00:00Z",
+    "outcome_observation_end_utc_exclusive": "2026-09-18T03:00:00Z",
+    "held_out_entry_start_utc": "2025-09-18T08:00:00Z",
+    "held_out_entry_end_utc_exclusive": "2026-08-19T03:00:00Z",
+    "timestamp_assignment": "confirmation_decided_at",
+    "design_window_price_results_may_tune": false,
+    "embargo_days": 7,
+    "maximum_holding_hours": 720
+  },
+  "sequential_access": [
+    {
+      "stage": "COUNT_ONLY_SAMPLE_PREFLIGHT",
+      "price_results_accessed": false,
+      "required_before_replay": true
+    },
+    {
+      "stage": "DEVELOPMENT_CHRONOLOGICAL_OOS",
+      "access_condition": "COUNT_PREFLIGHT_PASSES_AND_REPLAY_IMPLEMENTATION_IS_SEALED",
+      "purpose": "single predeclared mechanism screen"
+    },
+    {
+      "stage": "HELD_OUT_SYMBOL_CONFIRMATION",
+      "access_condition": "DEVELOPMENT_PASSES_EVERY_GATE",
+      "reranking_or_tuning": false
+    }
+  ],
+  "execution_model": {
+    "reference_entry": "CLOSED_H1_REJECTION_CLOSE_IS_NOT_A_FILL",
+    "simulated_entry": "NEXT_CONTIGUOUS_1H_OPEN_AFTER_CONFIRMATION_PLUS_ADVERSE_SLIPPAGE",
+    "missing_next_bar": "DATA_UNAVAILABLE",
+    "gap_beyond_stop_or_target_before_entry": "MISSED_NOT_EXECUTED",
+    "post_slippage_live_rr_below_1_5": "EXECUTION_VETO_NOT_EXECUTED",
+    "stop_and_target": "FROZEN_STRUCTURAL_LEVELS_FROM_CAUSAL_PLAN",
+    "same_bar_stop_and_target": "STOP_FIRST",
+    "stop_gap_through": "ADVERSE_BAR_OPEN_WHEN_BEYOND_STOP_OTHERWISE_STOP_PRICE",
+    "target_positive_price_improvement": false,
+    "time_exit": "LAST_CLOSED_1H_CLOSE_AT_OR_BEFORE_720_HOURS_AFTER_ENTRY",
+    "price_source": "BINANCE_USDM_LAST_TRADE_KLINE",
+    "mark_price_stop_emulated": false,
+    "liquidation_or_leverage_modeled": false,
+    "missing_or_noncontiguous_path": "DATA_UNAVAILABLE"
+  },
+  "cost_model": {
+    "base_commission_fraction_per_fill": "0.0004",
+    "base_adverse_slippage_fraction_per_fill": "0.0002",
+    "stress_multipliers": [1, 2, 3],
+    "stress_application": "MULTIPLY_COMMISSION_ADVERSE_SLIPPAGE_AND_ADVERSE_FUNDING_DEBIT",
+    "funding": {
+      "required": true,
+      "timestamp_rule": "entry_time < funding_time <= exit_available_at",
+      "long_cashflow": "NEGATIVE_WHEN_RATE_POSITIVE_POSITIVE_WHEN_RATE_NEGATIVE",
+      "short_cashflow": "POSITIVE_WHEN_RATE_POSITIVE_NEGATIVE_WHEN_RATE_NEGATIVE",
+      "positive_receipt_stress": "RETAIN_AT_1X",
+      "missing_interval": "DATA_UNAVAILABLE"
+    }
+  },
+  "metrics": {
+    "primary": "MEAN_NET_R_AT_2X_COST",
+    "secondary": [
+      "MEAN_NET_R_AT_1X_COST",
+      "MEAN_NET_R_AT_3X_COST",
+      "PROFIT_FACTOR_AT_2X",
+      "MAX_DRAWDOWN_R_AT_2X",
+      "MEDIAN_NET_R_AT_2X",
+      "TRADE_COUNT",
+      "EFFECTIVE_SAMPLE_SIZE",
+      "LONGEST_DROUGHT_HOURS",
+      "SYMBOL_CONCENTRATION",
+      "WIN_RATE_DESCRIPTIVE_ONLY"
+    ],
+    "uncertainty": "10000_REPLICATE_UTC_WEEK_CLUSTER_BOOTSTRAP_WITH_SAME_TIMESTAMP_CROSS_SYMBOL_FACTS_TOGETHER",
+    "bootstrap_seed": 40004,
+    "confidence": "ONE_SIDED_95_PERCENT_LOWER_BOUND",
+    "effective_sample_size": "AR1_ADJUSTED_N_CLAMPED_TO_1_THROUGH_N"
+  },
+  "development_gates": {
+    "minimum_distinct_executed_opportunities": 30,
+    "minimum_effective_sample_size": 20,
+    "minimum_symbol_count": 4,
+    "maximum_single_symbol_share": "0.40",
+    "mean_net_r_2x_lower_bound_gt": "0",
+    "profit_factor_2x_gt": "1",
+    "max_drawdown_2x_r_lte": "10",
+    "mean_net_r_3x_gt": "0"
+  },
+  "held_out_gates": {
+    "minimum_distinct_executed_opportunities": 20,
+    "minimum_effective_sample_size": 12,
+    "minimum_symbol_count": 2,
+    "maximum_single_symbol_share": "0.70",
+    "mean_net_r_2x_lower_bound_gt": "0",
+    "profit_factor_2x_gt": "1",
+    "max_drawdown_2x_r_lte": "10",
+    "mean_net_r_3x_gte": "0"
+  },
+  "sample_preflight": {
+    "artifact": "experiments/EXP-0040-mi01-mechanism-identity-charter/sample_preflight_v1.json",
+    "development_oos_confirmations_available": 3,
+    "held_out_confirmations_available": 5,
+    "development_gate_met": false,
+    "held_out_gate_met": false,
+    "decision": "INSUFFICIENT_SAMPLE_KEEP_PRICE_RESULTS_CLOSED"
+  },
+  "decision_states": {
+    "ACCEPT_FOR_ISOLATED_FORWARD_SHADOW": "development and held-out stages each pass every preregistered gate",
+    "REJECT": "adequately sampled development passes but the unlocked held-out stage fails a required edge or robustness gate",
+    "INCONCLUSIVE": "sample/effective-N/coverage is insufficient or uncertainty crosses zero",
+    "PREFLIGHT_BLOCKED": "count-only sample availability cannot reach registered minimums"
+  },
+  "claim_boundaries": [
+    "The current seven-symbol major-only cohort has survivorship bias and cannot support a market-wide claim.",
+    "One-hour last-trade bars cannot prove latency, queue position, order-book capacity, or mark-price stop behavior.",
+    "Passing a later replay permits only an isolated prospective shadow candidate, never automatic baseline replacement or live trading."
+  ],
+  "prohibitions": [
+    "Do not lower sample, cost, uncertainty, concentration, or robustness gates to make the current cohort pass.",
+    "Do not access any development or held-out price result while sample preflight is blocked.",
+    "Do not select a symbol, direction, regime, threshold, exit, or holding period from later price results.",
+    "Do not change the running baseline, forward collector, risk, portfolio, Telegram, execution, or order authority."
+  ],
+  "outcome_replay_authorized_after_validation": false,
+  "next_gate": "OUTCOME_BLIND_COHORT_EXPANSION_AND_PROTOCOL_V2"
+}
