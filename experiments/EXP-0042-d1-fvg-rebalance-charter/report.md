@@ -1,6 +1,6 @@
 # EXP-0042 — D1 FVG Rebalance Continuation Charter
 
-Status: **OOS_PROTOCOL_FROZEN_AWAITING_IMPLEMENTATION_SEAL**
+Status: **PREOUTCOME_IMPLEMENTATION_SEALED_AWAITING_USER_REVIEW**
 
 The registered question is whether the first causal mitigation of a fresh Daily
 FVG, while its Daily structure thesis remains valid, followed by closed 4H
@@ -67,6 +67,25 @@ replace the primary candidate, or become a promoted winner. Held-out price and
 funding files may be loaded only if development passes every gate. The next
 step is to implement and synthetically test the write-once replay; real outcome
 access is still unauthorized.
+
+The implementation is now complete and hash-sealed, but the real replay has
+not run. Rather than duplicate execution math, EXP-0042 reuses and pins the
+already-tested EXP-0040 primitives for next-open fills, stop-first exits,
+funding, cost stress, cluster bootstrap, and effective N. Its own planner and
+control builders remain identity-specific.
+
+An outcome-blind 100-symbol parity audit rebuilt all 393 primary plans and
+matched every committed per-symbol count with unique Daily-FVG keys. Synthetic
+tests cover missing/missed/RR-vetoed entries, stop-first and adverse gaps,
+target-price fills, contiguous 720-hour exits, funding boundaries and signs,
+1x/2x/3x stress, deterministic weekly clustering, effective-N bounds,
+past-only/no-replacement control matching, adequate negative rejection,
+insufficient-sample inconclusiveness, and the development-first held-out file
+lock. The immutable-result validator is also sealed before outcome access.
+
+The report path remains absent and write-once. The next gate is explicit user
+review before the single real replay; baseline, forward shadow, production, and
+live-order authority remain closed regardless of the eventual result.
 
 Premium/discount, order blocks, volume, sessions, volatility, funding, relative
 strength, and depth remain supportive metadata. They cannot become hard gates

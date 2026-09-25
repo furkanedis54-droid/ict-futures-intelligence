@@ -1,0 +1,818 @@
+{
+  "actual_total": 393,
+  "authority": "OUTCOME_BLIND_PLAN_PARITY_ONLY",
+  "exits_simulated": false,
+  "expected_total": 393,
+  "experiment_id": "EXP-0042",
+  "funding_accessed": false,
+  "input_hashes": {
+    "blind_report": "7e834b0dd831a1c26f1d3001c00aa51393a21b869aee917230bf772f2b261aa3",
+    "replay_runner": "1d6fbdf9416753bde41b913266e84c203bcf74b25a6ec7eec169226554515a58",
+    "source_manifest": "e783fd49c6905cd057905326e601081c37ae1b4387ac98bfe77ae7658454b061"
+  },
+  "outcomes_accessed": false,
+  "schema_version": 1,
+  "status": "REPLAY_PLAN_PARITY_VALID",
+  "symbols": [
+    {
+      "actual": 4,
+      "exact_match": true,
+      "expected": 4,
+      "rank": 1,
+      "symbol": "ETHUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 2,
+      "exact_match": true,
+      "expected": 2,
+      "rank": 2,
+      "symbol": "BTCUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 9,
+      "exact_match": true,
+      "expected": 9,
+      "rank": 3,
+      "symbol": "ZECUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 2,
+      "exact_match": true,
+      "expected": 2,
+      "rank": 4,
+      "symbol": "SOLUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 6,
+      "exact_match": true,
+      "expected": 6,
+      "rank": 5,
+      "symbol": "XRPUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 3,
+      "exact_match": true,
+      "expected": 3,
+      "rank": 6,
+      "symbol": "ONEUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 4,
+      "exact_match": true,
+      "expected": 4,
+      "rank": 7,
+      "symbol": "ENAUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 3,
+      "exact_match": true,
+      "expected": 3,
+      "rank": 8,
+      "symbol": "DOGEUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 3,
+      "exact_match": true,
+      "expected": 3,
+      "rank": 9,
+      "symbol": "UNIUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 5,
+      "exact_match": true,
+      "expected": 5,
+      "rank": 10,
+      "symbol": "NEARUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 3,
+      "exact_match": true,
+      "expected": 3,
+      "rank": 11,
+      "symbol": "SUIUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 3,
+      "exact_match": true,
+      "expected": 3,
+      "rank": 12,
+      "symbol": "AVAXUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 2,
+      "exact_match": true,
+      "expected": 2,
+      "rank": 13,
+      "symbol": "1000PEPEUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 2,
+      "exact_match": true,
+      "expected": 2,
+      "rank": 14,
+      "symbol": "GUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 4,
+      "exact_match": true,
+      "expected": 4,
+      "rank": 15,
+      "symbol": "BNBUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 3,
+      "exact_match": true,
+      "expected": 3,
+      "rank": 16,
+      "symbol": "FILUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 3,
+      "exact_match": true,
+      "expected": 3,
+      "rank": 17,
+      "symbol": "ADAUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 5,
+      "exact_match": true,
+      "expected": 5,
+      "rank": 18,
+      "symbol": "ARUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 2,
+      "exact_match": true,
+      "expected": 2,
+      "rank": 19,
+      "symbol": "TAOUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 6,
+      "exact_match": true,
+      "expected": 6,
+      "rank": 20,
+      "symbol": "INJUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 1,
+      "exact_match": true,
+      "expected": 1,
+      "rank": 21,
+      "symbol": "ARBUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 3,
+      "exact_match": true,
+      "expected": 3,
+      "rank": 22,
+      "symbol": "ONDOUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 4,
+      "exact_match": true,
+      "expected": 4,
+      "rank": 23,
+      "symbol": "WLDUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 5,
+      "exact_match": true,
+      "expected": 5,
+      "rank": 24,
+      "symbol": "LINKUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 3,
+      "exact_match": true,
+      "expected": 3,
+      "rank": 25,
+      "symbol": "CELRUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 2,
+      "exact_match": true,
+      "expected": 2,
+      "rank": 26,
+      "symbol": "LSKUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 8,
+      "exact_match": true,
+      "expected": 8,
+      "rank": 27,
+      "symbol": "AAVEUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 1,
+      "exact_match": true,
+      "expected": 1,
+      "rank": 28,
+      "symbol": "LTCUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 4,
+      "exact_match": true,
+      "expected": 4,
+      "rank": 29,
+      "symbol": "XLMUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 4,
+      "exact_match": true,
+      "expected": 4,
+      "rank": 30,
+      "symbol": "BCHUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 3,
+      "exact_match": true,
+      "expected": 3,
+      "rank": 31,
+      "symbol": "APTUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 3,
+      "exact_match": true,
+      "expected": 3,
+      "rank": 32,
+      "symbol": "STRKUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 3,
+      "exact_match": true,
+      "expected": 3,
+      "rank": 33,
+      "symbol": "XTZUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 4,
+      "exact_match": true,
+      "expected": 4,
+      "rank": 34,
+      "symbol": "SYNUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 5,
+      "exact_match": true,
+      "expected": 5,
+      "rank": 35,
+      "symbol": "DASHUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 2,
+      "exact_match": true,
+      "expected": 2,
+      "rank": 36,
+      "symbol": "XMRUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 4,
+      "exact_match": true,
+      "expected": 4,
+      "rank": 37,
+      "symbol": "DOTUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 2,
+      "exact_match": true,
+      "expected": 2,
+      "rank": 38,
+      "symbol": "HBARUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 3,
+      "exact_match": true,
+      "expected": 3,
+      "rank": 39,
+      "symbol": "1000SHIBUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 1,
+      "exact_match": true,
+      "expected": 1,
+      "rank": 40,
+      "symbol": "OPUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 5,
+      "exact_match": true,
+      "expected": 5,
+      "rank": 41,
+      "symbol": "FETUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 6,
+      "exact_match": true,
+      "expected": 6,
+      "rank": 42,
+      "symbol": "ETCUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 7,
+      "exact_match": true,
+      "expected": 7,
+      "rank": 43,
+      "symbol": "TRXUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 7,
+      "exact_match": true,
+      "expected": 7,
+      "rank": 44,
+      "symbol": "JTOUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 5,
+      "exact_match": true,
+      "expected": 5,
+      "rank": 45,
+      "symbol": "COTIUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 3,
+      "exact_match": true,
+      "expected": 3,
+      "rank": 46,
+      "symbol": "CRVUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 3,
+      "exact_match": true,
+      "expected": 3,
+      "rank": 47,
+      "symbol": "TIAUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 4,
+      "exact_match": true,
+      "expected": 4,
+      "rank": 48,
+      "symbol": "ICPUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 3,
+      "exact_match": true,
+      "expected": 3,
+      "rank": 49,
+      "symbol": "JUPUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 7,
+      "exact_match": true,
+      "expected": 7,
+      "rank": 50,
+      "symbol": "ETHFIUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 3,
+      "exact_match": true,
+      "expected": 3,
+      "rank": 51,
+      "symbol": "STXUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 4,
+      "exact_match": true,
+      "expected": 4,
+      "rank": 52,
+      "symbol": "SAGAUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 6,
+      "exact_match": true,
+      "expected": 6,
+      "rank": 53,
+      "symbol": "SKLUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 4,
+      "exact_match": true,
+      "expected": 4,
+      "rank": 54,
+      "symbol": "ATOMUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 3,
+      "exact_match": true,
+      "expected": 3,
+      "rank": 55,
+      "symbol": "ZENUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 3,
+      "exact_match": true,
+      "expected": 3,
+      "rank": 56,
+      "symbol": "PENDLEUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 5,
+      "exact_match": true,
+      "expected": 5,
+      "rank": 57,
+      "symbol": "ZILUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 5,
+      "exact_match": true,
+      "expected": 5,
+      "rank": 58,
+      "symbol": "WIFUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 6,
+      "exact_match": true,
+      "expected": 6,
+      "rank": 59,
+      "symbol": "1000BONKUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 4,
+      "exact_match": true,
+      "expected": 4,
+      "rank": 60,
+      "symbol": "LDOUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 4,
+      "exact_match": true,
+      "expected": 4,
+      "rank": 61,
+      "symbol": "ONGUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 7,
+      "exact_match": true,
+      "expected": 7,
+      "rank": 62,
+      "symbol": "CAKEUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 8,
+      "exact_match": true,
+      "expected": 8,
+      "rank": 63,
+      "symbol": "IOSTUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 5,
+      "exact_match": true,
+      "expected": 5,
+      "rank": 64,
+      "symbol": "ALGOUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 8,
+      "exact_match": true,
+      "expected": 8,
+      "rank": 65,
+      "symbol": "SEIUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 2,
+      "exact_match": true,
+      "expected": 2,
+      "rank": 66,
+      "symbol": "ZROUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 2,
+      "exact_match": true,
+      "expected": 2,
+      "rank": 67,
+      "symbol": "CTSIUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 4,
+      "exact_match": true,
+      "expected": 4,
+      "rank": 68,
+      "symbol": "POLUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 1,
+      "exact_match": true,
+      "expected": 1,
+      "rank": 69,
+      "symbol": "BOMEUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 8,
+      "exact_match": true,
+      "expected": 8,
+      "rank": 70,
+      "symbol": "EGLDUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 3,
+      "exact_match": true,
+      "expected": 3,
+      "rank": 71,
+      "symbol": "RENDERUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 4,
+      "exact_match": true,
+      "expected": 4,
+      "rank": 72,
+      "symbol": "VETUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 2,
+      "exact_match": true,
+      "expected": 2,
+      "rank": 73,
+      "symbol": "ORDIUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 4,
+      "exact_match": true,
+      "expected": 4,
+      "rank": 74,
+      "symbol": "ZKUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 3,
+      "exact_match": true,
+      "expected": 3,
+      "rank": 75,
+      "symbol": "ACEUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 3,
+      "exact_match": true,
+      "expected": 3,
+      "rank": 76,
+      "symbol": "TUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 4,
+      "exact_match": true,
+      "expected": 4,
+      "rank": 77,
+      "symbol": "ENSUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 2,
+      "exact_match": true,
+      "expected": 2,
+      "rank": 78,
+      "symbol": "STGUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 2,
+      "exact_match": true,
+      "expected": 2,
+      "rank": 79,
+      "symbol": "AGLDUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 4,
+      "exact_match": true,
+      "expected": 4,
+      "rank": 80,
+      "symbol": "ARKUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 4,
+      "exact_match": true,
+      "expected": 4,
+      "rank": 81,
+      "symbol": "MINAUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 5,
+      "exact_match": true,
+      "expected": 5,
+      "rank": 82,
+      "symbol": "SANDUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 1,
+      "exact_match": true,
+      "expected": 1,
+      "rank": 83,
+      "symbol": "NEIROUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 2,
+      "exact_match": true,
+      "expected": 2,
+      "rank": 84,
+      "symbol": "GALAUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 5,
+      "exact_match": true,
+      "expected": 5,
+      "rank": 85,
+      "symbol": "PYTHUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 1,
+      "exact_match": true,
+      "expected": 1,
+      "rank": 86,
+      "symbol": "PEOPLEUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 5,
+      "exact_match": true,
+      "expected": 5,
+      "rank": 87,
+      "symbol": "SUSHIUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 5,
+      "exact_match": true,
+      "expected": 5,
+      "rank": 88,
+      "symbol": "IMXUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 5,
+      "exact_match": true,
+      "expected": 5,
+      "rank": 89,
+      "symbol": "DYDXUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 6,
+      "exact_match": true,
+      "expected": 6,
+      "rank": 90,
+      "symbol": "KASUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 3,
+      "exact_match": true,
+      "expected": 3,
+      "rank": 91,
+      "symbol": "1000FLOKIUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 5,
+      "exact_match": true,
+      "expected": 5,
+      "rank": 92,
+      "symbol": "CHZUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 4,
+      "exact_match": true,
+      "expected": 4,
+      "rank": 93,
+      "symbol": "REZUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 4,
+      "exact_match": true,
+      "expected": 4,
+      "rank": 94,
+      "symbol": "IOTAUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 5,
+      "exact_match": true,
+      "expected": 5,
+      "rank": 95,
+      "symbol": "AXSUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 7,
+      "exact_match": true,
+      "expected": 7,
+      "rank": 96,
+      "symbol": "MANAUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 0,
+      "exact_match": true,
+      "expected": 0,
+      "rank": 97,
+      "symbol": "TRBUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 5,
+      "exact_match": true,
+      "expected": 5,
+      "rank": 98,
+      "symbol": "NEOUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 6,
+      "exact_match": true,
+      "expected": 6,
+      "rank": 99,
+      "symbol": "KAVAUSDT",
+      "unique_primary_keys": true
+    },
+    {
+      "actual": 3,
+      "exact_match": true,
+      "expected": 3,
+      "rank": 100,
+      "symbol": "CELOUSDT",
+      "unique_primary_keys": true
+    }
+  ]
+}

@@ -557,6 +557,18 @@ over the single primary candidate. Development must pass every gate before any
 held-out price or funding file is loaded. Next is a hash-sealed replay
 implementation with synthetic behavior tests; real outcomes remain forbidden.
 
+That implementation is now hash-sealed without real outcome access. The
+identity-specific planner exactly reproduces all 393 blind primary plans across
+100 symbols, while shared and already-tested execution/funding/statistical
+primitives are reused by hash rather than duplicated. Synthetic coverage locks
+next-open and 1.5-RR veto behavior, stop-first/adverse-gap exits, target fills,
+720-hour contiguity, funding windows/signs, 1x/2x/3x costs, weekly clustering,
+effective N, both controls, adequate-negative rejection, insufficient-N
+inconclusiveness, write-once output, and development-first held-out access. An
+immutable-result validator is sealed in advance. The real report does not yet
+exist. Next is explicit user review before the one permitted write-once replay;
+no automatic outcome access or promotion is allowed.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio

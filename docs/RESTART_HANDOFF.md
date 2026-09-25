@@ -305,8 +305,8 @@ ablation and chronological out-of-sample evidence.
 
 - Supervisor PID observed: `14756`
 - Collector PID observed: `26612`
-- Latest complete panel: `2026-09-25T04:00:00+00:00`, `100/100` symbols
-- Complete panel history: core-60 `119` hours; cohort-100 `118` hours
+- Latest complete panel: `2026-09-25T06:00:00+00:00`, `100/100` symbols
+- Complete panel history: core-60 `120` hours; cohort-100 `119` hours
 - Supervisor heartbeat and verified restore-ready journal backup: **FRESH**
 - Durable audit: all `574` recorded data gaps are fully recovered and unresolved
   count is zero. Five 24-hour restart requests belong to the already-fixed
@@ -318,7 +318,7 @@ ablation and chronological out-of-sample evidence.
 - Forward funnel: `4 ARMED`, `2 CONFIRMED` (`1 LIVE`, `1 RECOVERED`), and
   `1 INVALIDATED`; the one genuine LIVE confirmation has 100% quote/L1/depth
   capture, but the 30-confirmation gate remains far from ready.
-- Read-only checkpoint generated at `2026-09-25T06:56:27Z`; collector panels,
+- Read-only checkpoint generated at `2026-09-25T07:10:09Z`; collector panels,
   heartbeat, attestation, and restore-ready backup are fresh. The latest backup
   is verified with `quick_check=ok` and `restore_probe=PASS`.
 
@@ -351,11 +351,16 @@ process tree and log before acting. Do not start a duplicate collector.
   split, time windows, funding, 1x/2x/3x costs, clustered uncertainty,
   effective-N, drawdown, concentration, and development-first held-out lock.
   Controls cannot become alternatives. No outcome was accessed.
-- **Current queued research task:** implement EXP-0042's replay runner and
-  validator, add synthetic behavior coverage for every frozen execution,
-  funding, cost, control, uncertainty, and held-out-lock rule, then hash-seal,
-  commit, and push the package. Do not run the real write-once replay during
-  that implementation checkpoint.
+- **Completed checkpoint:** EXP-0042's replay runner, pre-outcome validator,
+  immutable-result validator, controls, and synthetic behavior tests are
+  hash-sealed. The runner reproduces all 393 blind plans exactly across every
+  symbol. The real write-once report does not exist and no outcome was opened.
+- **Current queued gate:** stop for explicit user review before the single
+  `--execute-frozen-replay` run. Before execution, revalidate the seal, confirm
+  clean `HEAD == origin/main`, confirm the report path is absent, and perform a
+  read-only shadow health check. The replay may open development outcomes once;
+  held-out files remain mechanically locked unless every development gate
+  passes. Results cannot automatically modify the baseline or runtime.
 - **Parallel task:** keep the HTF forward operational/edge program collecting
   and continue read-only health checks. Do not consume EXP-0038 held-out symbols
   or use a risk overlay to rescue its negative development signal.
@@ -441,8 +446,9 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **491 passed** after EXP-0042's frozen OOS
-protocol, negative-control, cost-stress, and held-out-lock validation.
+The last full suite completed with **502 passed** after EXP-0042 replay-plan
+parity, synthetic execution/control behavior, pre-outcome seal, and immutable
+result-validator coverage.
 The suite has four existing FastAPI
 deprecation warnings. The blind validator additionally compared **83** real BTC
 prefix-terminal facts without mismatch. No test failure is open.

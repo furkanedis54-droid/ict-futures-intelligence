@@ -141,6 +141,16 @@ or materially revising strategies.
   cohort is safely reused as venue data because population and coverage match.
   Outcome replay remains unauthorized until the runner, validator, write-once
   path, and synthetic behavior suite are hash-sealed, committed, and pushed.
+- EXP-0042's replay implementation is now sealed without running outcomes. Its
+  primary planner reproduced the frozen blind population exactly: 393/393 total
+  and every per-symbol count, with unique FVG keys. It reuses the hash-pinned
+  EXP-0040 execution/funding/statistical primitives to avoid duplicated logic,
+  while EXP-0042 owns its Daily-FVG and two-control planners. Synthetic tests
+  cover all frozen execution, cost, funding, uncertainty, control, decision,
+  and held-out-lock behavior; the immutable-result validator was sealed before
+  outcomes. The write-once result path is absent. Next requires explicit user
+  review before the single real replay. Whatever the result, it cannot
+  automatically change the baseline or start forward/live execution.
 
 ## Continuous architectural oversight mandate
 
