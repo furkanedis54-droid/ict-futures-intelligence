@@ -1,6 +1,6 @@
 # EXP-0044 — D1 External-Liquidity Reversal Charter
 
-Status: **BLIND_PROTOCOL_FROZEN_AWAITING_ANNOTATION**
+Status: **BLIND_FEASIBILITY_BLOCKED_NO_OUTCOME_PROTOCOL**
 
 EXP-0044 registers one outcome-blind ICT mechanism question. A candidate begins
 only when a previously confirmed Daily external swing is first raided and
@@ -44,3 +44,22 @@ the preregistered breadth and concentration gates. Funnel attrition, geometry,
 drought, missing intervals, prefix invariance, and prior-playbook overlaps are
 descriptive only and cannot change eligibility. The write-once real report is
 absent at this checkpoint.
+
+The sealed blind annotation is complete and valid. Across 100 symbols, 19,814
+causal Daily levels produced 17,467 first raids, 10,334 direction-owned raids,
+5,378 closed-4H reclaims, 314 closed-4H reversal confirmations, 256 owned H1
+FVGs, 36 H1 rejection confirmations, and 36 structurally valid plans. Only six
+plans retained at least 1.5R after frozen adverse slippage.
+
+The frozen count windows contain five development plans across four symbols
+versus 30 required, and one held-out plan on one symbol versus 20 required.
+Development concentration narrowly meets its preregistered limit; held-out
+breadth and concentration fail. All six real prefix comparisons match, all 100
+H1 streams are contiguous, and overlap tags never changed eligibility.
+
+Median structural risk among the 36 plans is 775.46 bps while median causal
+destination room is 423.41 bps; median raw/live RR is 0.4504/0.4458. The six
+eligible plans occur at six distinct timestamps, with 278-hour median
+interarrival and a 2,231-hour maximum drought. These are supply and geometry
+facts, not outcome or edge evidence. EXP-0044 is blocked before any outcome
+protocol and must not be loosened, subgroup-mined, or rescued on this cohort.

@@ -19,6 +19,13 @@ def validate(contract: dict[str, Any], root: Path = ROOT) -> dict[str, bool]:
     gates = contract["sample_gates_for_later_protocol"]
     geometry = contract["geometry"]
     pins = contract["overlap_source_pins"]
+    report_state_valid = True
+    if REPORT_PATH.exists():
+        report = json.loads(REPORT_PATH.read_text(encoding="utf-8"))
+        report_state_valid = (
+            report.get("input_hashes", {}).get("contract") == sha256(CONTRACT_PATH)
+            and report.get("outcomes_accessed") is False
+        )
     return {
         "source_manifest_hash_matches": sha256(root / contract["source_manifest"]["path"]) == contract["source_manifest"]["sha256"],
         "causal_semantics_hash_matches": sha256(root / contract["causal_semantics"]["path"]) == contract["causal_semantics"]["sha256"],
@@ -30,7 +37,7 @@ def validate(contract: dict[str, Any], root: Path = ROOT) -> dict[str, bool]:
         "overlap_is_tag_only": contract["overlap_measurement"]["policy"].startswith("TAG_AND_COUNT_ONLY"),
         "outcomes_closed": contract["outcomes_accessed"] is False,
         "runtime_authority_closed": contract["runtime_change_authorized"] is False and contract["live_order_authorized"] is False,
-        "real_report_absent_before_annotation": not REPORT_PATH.exists(),
+        "write_once_report_absent_or_hash_bound": report_state_valid,
     }
 
 

@@ -616,7 +616,14 @@ synthetic boundary tests. The next gate is deterministic outcome-blind
 annotation of the existing hash-pinned 100-symbol cohort, measuring the frozen
 30-development/20-held-out post-slippage plan supply, symbol breadth,
 concentration, drought, and prior-playbook overlap. No price outcome or runtime
-authority has been opened.
+authority has been opened. That sealed annotation is now complete and blocked:
+only five development and one held-out post-slippage 1.5R plans survived,
+versus 30/20 required. Median structural risk was 775.46 bps against 423.41 bps
+median destination room; the six eligible plans had a 2,231-hour maximum
+drought. All prefix, continuity, hash, and reconciliation checks passed. No
+outcome protocol may be written and EXP-0044 cannot be repaired on this cohort.
+The next strategy step must nominate a materially different outcome-blind
+identity under the existing research budget, not loosen this mechanism.
 
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,

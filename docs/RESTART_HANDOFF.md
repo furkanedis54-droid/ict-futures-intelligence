@@ -305,25 +305,23 @@ ablation and chronological out-of-sample evidence.
 
 - Supervisor PID observed: `14756`
 - Collector PID observed: `31408`
-- Latest complete market-data panel: `2026-09-25T16:00:00+00:00`, `100/100`
+- Latest complete market-data panel: `2026-09-25T17:00:00+00:00`, `100/100`
   symbols
-- Complete panel history: core-60 `130` hours; cohort-100 `129` hours
+- Complete panel history: core-60 `131` hours; cohort-100 `130` hours
 - Supervisor heartbeat, market-data panels, and verified restore-ready journal
   backup: **FRESH**
 - Durable audit: all `674` recorded data gaps are fully recovered and unresolved
   count is zero. The supervisor detected the latest silent stall and restarted
   the collector after three stale checks; current-session restart count is one
   and there were no coverage disruptions.
-- EXP-0037's strategy panel is `100/100` with no latest bad status but remains
-  at `2026-09-25T06:00:00+00:00` during the replacement child's 4,500-second
-  startup grace. Do not call the full strategy pipeline fresh until the next
-  natural H1 close advances it; do not start a duplicate collector.
+- EXP-0037's strategy panel is **FRESH** at `2026-09-25T17:00:00+00:00`,
+  `100/100`, with no latest bad status. The next natural H1 close completed the
+  restart liveness proof; do not start a duplicate collector.
 - Forward funnel: `4 ARMED`, `2 CONFIRMED` (`1 LIVE`, `1 RECOVERED`), and
   `1 INVALIDATED`; the one genuine LIVE confirmation has 100% quote/L1/depth
   capture, but the 30-confirmation gate remains far from ready.
-- Read-only checkpoint generated at `2026-09-25T17:39:11Z`; market panels,
-  heartbeat, and restore-ready backup are fresh, while strategy liveness is
-  explicitly initializing/stale. The latest backup is verified with
+- Read-only checkpoint generated at `2026-09-25T18:32:29Z`; market and strategy
+  panels plus the restore-ready backup are fresh. The latest backup is verified with
   `quick_check=ok` and `restore_probe=PASS`.
 
 PIDs are ephemeral evidence, not configuration. After restart, verify the
@@ -396,11 +394,17 @@ process tree and log before acting. Do not start a duplicate collector.
   reuses the immutable rank-based 80/20 split and unchanged count windows, and
   preserves 30 development/20 held-out post-slippage 1.5R plan gates. Geometry,
   breadth, concentration, drought, overlap, missing data, and six real-prefix
-  checks are mandatory. The real report is absent and outcomes remain closed.
-- **Current queued gate:** commit/push the pre-annotation seal, then run the
-  deterministic write-once blind annotation exactly once and validate its
-  reconciliations. A failed supply gate blocks outcome protocol work and cannot
-  be repaired on the same population.
+  checks are mandatory.
+- **Completed checkpoint:** the write-once EXP-0044 blind annotation is valid
+  and `BLIND_FEASIBILITY_BLOCKED`. Its funnel is 19,814 Daily levels, 5,378
+  reclaims, 314 4H reversals, 36 H1-confirmed structurally valid plans, and six
+  post-slippage 1.5R plans. Count windows contain 5 development versus 30
+  required and 1 held-out versus 20. Median raw/live RR is 0.4504/0.4458,
+  median risk/room is 775.46/423.41 bps, and maximum drought is 2,231 hours.
+  Prefix, continuity, hash, and reconciliation gates pass; no outcome was read.
+- **Current queued gate:** close EXP-0044 without rescue and nominate one
+  materially different outcome-blind mechanism identity under the bounded
+  research budget. Do not loosen, subgroup-mine, or replay EXP-0044.
 - **Parallel task:** keep the HTF forward operational/edge program collecting
   and continue read-only health checks. Do not consume EXP-0038 held-out symbols
   or use a risk overlay to rescue its negative development signal.
@@ -486,8 +490,8 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **519 passed** after the EXP-0044 causal
-semantics checkpoint. The suite has four existing FastAPI deprecation warnings
-and no failures.
+The last full suite completed with **525 passed** after the EXP-0044 blind
+feasibility result and reconciliation validator. The suite has four existing
+FastAPI deprecation warnings and no failures.
 The blind validator additionally compared **83** real BTC prefix-terminal facts
 without mismatch. No test failure is open.

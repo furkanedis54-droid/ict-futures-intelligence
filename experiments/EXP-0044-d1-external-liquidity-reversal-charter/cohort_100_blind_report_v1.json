@@ -1,0 +1,1307 @@
+{
+  "aggregate": {
+    "distinct_eligible_plan_timestamps": 6,
+    "funnel": {
+      "DIRECTION_OWNED_FIRST_RAIDS": 10334,
+      "FIRST_RAIDS": 17467,
+      "FOUR_HOUR_RECLAIMS": 5378,
+      "FOUR_HOUR_REVERSAL_CONFIRMATIONS": 314,
+      "H1_ENTRY_CONFIRMATIONS": 36,
+      "OWNED_H1_FVGS": 256,
+      "POST_SLIPPAGE_RR_ELIGIBLE_PLANS": 6,
+      "RAW_DAILY_LEVELS": 19814,
+      "STRUCTURALLY_VALID_PLANS": 36
+    },
+    "geometry": {
+      "confirmation_to_entry_gap_bps": {
+        "count": 36,
+        "maximum": 786.604361370716,
+        "median": 74.69141710932003,
+        "minimum": 12.836970474968869,
+        "p90": 326.7895618865213
+      },
+      "destination_room_bps": {
+        "count": 36,
+        "maximum": 1178.2999308915003,
+        "median": 423.4084956886632,
+        "minimum": 3.966333690504492,
+        "p90": 1096.7852845109157
+      },
+      "post_slippage_live_rr": {
+        "count": 36,
+        "maximum": 2.9982734728185543,
+        "median": 0.4458092962128286,
+        "minimum": 0.006054744383656415,
+        "p90": 2.102905841069
+      },
+      "raw_rr": {
+        "count": 36,
+        "maximum": 3.022857142857138,
+        "median": 0.4503686700055637,
+        "minimum": 0.006825938566552621,
+        "p90": 2.1217391304347837
+      },
+      "structural_risk_bps": {
+        "count": 36,
+        "maximum": 2609.082813891363,
+        "median": 775.4584766198604,
+        "minimum": 89.51470740727888,
+        "p90": 1444.0877474585343
+      }
+    },
+    "lifecycles": {
+      "DAILY_DIRECTION_CHANGED_BEFORE_CONFIRMATION": 6,
+      "DAILY_DIRECTION_CHANGED_BEFORE_ENTRY": 35,
+      "DAILY_DIRECTION_MISMATCH": 6981,
+      "DAILY_DIRECTION_UNAVAILABLE": 152,
+      "ENTRY_CONFIRMED": 6,
+      "FOUR_HOUR_ACCEPTANCE_NOT_REVERSAL": 4861,
+      "FOUR_HOUR_CLOSE_AT_LEVEL_AMBIGUOUS": 95,
+      "FOUR_HOUR_REVERSAL_BREAK_ABSENT": 1908,
+      "H1_FVG_FULLY_MITIGATED": 95,
+      "H1_FVG_OWNERSHIP_UNAVAILABLE": 58,
+      "INSUFFICIENT_NET_TARGET_ROOM": 30,
+      "PENDING_FOUR_HOUR_REVERSAL": 24,
+      "PENDING_UNTOUCHED": 1,
+      "RAID_EXTREME_INVALIDATED_BEFORE_CONFIRMATION": 3126,
+      "THESIS_EXPIRED": 83,
+      "TOUCHED_WITHOUT_REJECTION": 6,
+      "UNRAIDED_BY_WINDOW": 2347
+    },
+    "maximum_drought_hours": 2231.0,
+    "median_interarrival_hours": 278.0,
+    "overlaps": {
+      "INCUMBENT_SWEEP_RECLAIM_SAME_BAR": 14
+    },
+    "reasons": {}
+  },
+  "authority": {
+    "live_orders": false,
+    "outcome_replay": false,
+    "runtime_change": false
+  },
+  "common_window": {
+    "end": "2026-09-20T05:00:00+00:00",
+    "start": "2024-09-19T09:00:00+00:00"
+  },
+  "counts_and_geometry_only": true,
+  "experiment_id": "EXP-0044",
+  "generated_at": "2026-09-25T18:29:37.347762+00:00",
+  "input_hashes": {
+    "causal_semantics": "a8b2e21bd04cb35ea9ea29f71305546e284bafaee7fa42253d70f05de67c4607",
+    "contract": "e6f18740288665ad27adf8929897d0fed8f8b9985e80b931db08170c57a9540b",
+    "datasets": {
+      "1000BONKUSDT": "0eba330d837ebe338bd1b3c4e96f1904aa6229c12fff943a8da8a69f87d41530",
+      "1000FLOKIUSDT": "7991b79d8a1a1f4a2f60e15856fa84f64e24b34ef845727fcbafe9c6dd0db84d",
+      "1000PEPEUSDT": "3088249e230c4092ede6dc1632e4743a53a6ba6d18f838c91d5bc44fcdc25479",
+      "1000SHIBUSDT": "49e6737aff081fc1ad22ba613da00f2a189e4bf67ac623df7eedc5824cafd2b3",
+      "AAVEUSDT": "2e1ec407549a08de0883ae076e668780a0ebcc99c905e23c2363ee7da22c8bce",
+      "ACEUSDT": "4740d9a7755ec6017601de9641a982acf6e8255d517afd440dcbbb8e583fdccc",
+      "ADAUSDT": "73d1a6b2f2cb23f2b34597a2a8827f7a0e3388641af8bb842ace55b8a3d25464",
+      "AGLDUSDT": "a654557d76f40b00bb84a50065d63ad0345caf2ea400b359f23456093a638214",
+      "ALGOUSDT": "f742df74f11e84e92ae15072a84d4922320b2da22c888ad649c7f85640e535e6",
+      "APTUSDT": "e1725da666f58a5b5b89b17d523c124d709e1acb97637f09ee0891e685b0665f",
+      "ARBUSDT": "96f5580a0f48ce396ce6532ba4d0f843193756c6b8be3c5509d7e8aa396c2264",
+      "ARKUSDT": "68a7fe8e75255f6de9b0b294ed30960ac661fe9e08d95c31ce87a0ce9dd73e9b",
+      "ARUSDT": "4dc7784f2274213f2f154bc1dca89894c90740f1645a7e95d77b8a8ec7b34fff",
+      "ATOMUSDT": "accf03d0b1ad6290fdd8f5c0c424f6ff4284de1b6144af6dc710020b613305f4",
+      "AVAXUSDT": "1b2a4a8ba13bf5ccbc2e12e3a9834f385ed0b0f08f6ee4e503563ca7c285a3a6",
+      "AXSUSDT": "4e957217fcee7540ae7b62fe1db35d44b6169ade5a016595cf6a0b51958f3540",
+      "BCHUSDT": "bcfc1cbf2c907f7669bd727d38340f5ce4f5b39446686432fe184116fe2e6c16",
+      "BNBUSDT": "d32cd9211c86dfb564ae80fe44746a241f315e08e7af829376d2fa516eb41fd4",
+      "BOMEUSDT": "8aa1e0d0f69dedb341a24c5fb1efc04adb6011c7c5039248648d2d97b6a14b2d",
+      "BTCUSDT": "c640c0849079f4729df256f347ac6071669c444197acbb7629fd57dfa6f25923",
+      "CAKEUSDT": "37555f7bf6400797a249eda9148196300e355cb807677841d4f581d3a13465fa",
+      "CELOUSDT": "90cedcfe546f07914513106448d078e173ed047f383229186253c2608e7161e1",
+      "CELRUSDT": "f1771e2a8ede25d43987f0af5711298a49f16074139091dd74a255f9b163f3b6",
+      "CHZUSDT": "ef6da4e94a084c6f2362b3b152d3c18d5686d0470b4c22d30f4a9bdd8dcd7222",
+      "COTIUSDT": "48887cf845de50102fbf3d3b58538553044f09cf3427806a6ef37af90531d754",
+      "CRVUSDT": "c83ad0952b8257e411c8efd48c8978fd4ed4985b7834fd99e5858b9f7269eb6d",
+      "CTSIUSDT": "5fc5ab79d0f7ea275a8f7ce58aaaa9160ee9b17616b8dcf365026450b0efa0ec",
+      "DASHUSDT": "a78d4341a4629d93e38d3efa8a36ebf9bcb7853b92df51b1162882bddfd5e152",
+      "DOGEUSDT": "58f7e6ff1beeb73b8eef8c13efc12d4abee034ce22769447e541aaf65baca957",
+      "DOTUSDT": "76d0e3f7b29d372ea108fbc7fb57b0a8d8bd0c92479f6e18c6a645a66baed89c",
+      "DYDXUSDT": "aefe208a147ee336f863bf6fe013d6196bac42cf75b179c1890c1e8295191307",
+      "EGLDUSDT": "bdcb80274dcbb7c4394bf494a8d699047a34cf2bc6924f02036b05be7a2edadd",
+      "ENAUSDT": "bb894bfa3be677534648e190991cdc8494804b9e5cfda870b1f4735fd4abef3c",
+      "ENSUSDT": "9c77736dab54977cea97afc534b4dcdf79ccd3eda06ca9ef8181bae506e3fec6",
+      "ETCUSDT": "b8b5ae4e5f205d98ba72d0a75d512552702f77d41b9a52b0dcfb29f1e3fc95d5",
+      "ETHFIUSDT": "168672a829ce0bae7f8480522e28711fe6ef4872126fdc524e5be6bf901f1659",
+      "ETHUSDT": "1d445e61629c8bb48d77a2d645218c78f331873c2edd71034e90e10fd0c964c5",
+      "FETUSDT": "c3946dc8a906a25885d8169754e277fd4d201659ef59bc48c9dc6df0ff65d3fd",
+      "FILUSDT": "118e04501fc762d6a9b566fb6060c70ea2f0dcfb0b2f0d9e78374884c8b5e84e",
+      "GALAUSDT": "3fb51983cc9d7c1cd7e89f09170435cca2c578361bba3992572e6f9c816450de",
+      "GUSDT": "e394adc694c89d82e7727b6a8eb5b2e733bdf80a05cbb1ef9fa74c0271f9b92c",
+      "HBARUSDT": "96741f7ad54984d09e444af6e7e3a5cd825b864c0257c3c579b6b237399f1f5c",
+      "ICPUSDT": "9d2631e145d82747d6284d00a20a65150a30cd5bf2d003172012636f008ad211",
+      "IMXUSDT": "392b62d277aaa3c765e920aa3ddde7e92ddf4254e0fc0d5010e989ec10d974fe",
+      "INJUSDT": "cdd812778c05a93943740ad214be7a77e9fc9bb256452a089441034de1c55339",
+      "IOSTUSDT": "73fca73749b03c53499cc5e7068774690ec148d83d57c83086369931090a1ffd",
+      "IOTAUSDT": "f436ce96daad680dac8f85b23e6a4740313dfa8742a7c0a3946bec847d3a1260",
+      "JTOUSDT": "1e931ba962edbdcac16433861381b90145ac87c64dcfb3ace42aca94643fb69e",
+      "JUPUSDT": "313b3209988b4fbb2cbaca051d48448fe2f7b7b37f58e232106b4cfc03b79513",
+      "KASUSDT": "6245df4f411cafde126c94a16b200db519d95456b016268d3c1ff1b1e0281d4e",
+      "KAVAUSDT": "bbb1f75c91f45f7ab6cbecd47b696faa1ab8a2ac447c0090276a9bb5949ba6a2",
+      "LDOUSDT": "fd3f5d7ebdfc4618538afd3b453a01a96fe502a9f8160f4b5bf30c8b2893decb",
+      "LINKUSDT": "8281df308610da865ced5623d352af91b4a73025f36906f917a6c9d1a170ba91",
+      "LSKUSDT": "f837678a4530135c918f4ff0b97ff4ad6932ca727f28905aa036130f97449b9b",
+      "LTCUSDT": "44d4551e0a9dfbb4de8bad3e19e7b829d2a05ff6c07faca6cb8fb90a89dfcf8f",
+      "MANAUSDT": "cad302d20eaf69018892dd7cfdc14896dee5330157c595c8bd7752b0b03f8536",
+      "MINAUSDT": "87a5d5d2f1e35378a620950bf5c61a2f31711903d719983fe9cec63c4c1ab260",
+      "NEARUSDT": "9d12016263f3681eb808bc505a76aedb87cfab9d113f58ac4c028aec67490d51",
+      "NEIROUSDT": "3ef55981303b2a07a2ab3f20f9086ea609c4d45efb4978c3307a32dc1167e7a5",
+      "NEOUSDT": "be2ce70a9556cb3e0b8e85a4fade69ac653f72fb18e7e4b1f96720630c24e2a5",
+      "ONDOUSDT": "3d5949b57436fbc320e125e8f2ee1ac3ef6c604d7b4d9ae77c6fccb9eb5d6374",
+      "ONEUSDT": "38115cf8190259c34f11638757688db98bb6533350d3ce525567b78166546eaa",
+      "ONGUSDT": "78cc5bc3a2b4f999678696a5c190e7c734322800165ff4e1a79d93b21df97930",
+      "OPUSDT": "d5741e80fe58c45406300402785d78d07363d77e137e9a79024f9b402e28e28b",
+      "ORDIUSDT": "36ff47445b90ba2f07f6fc1ddafd390b45793104cec3a414ee36f08d2315dddb",
+      "PENDLEUSDT": "7b24b2632e6e7262c2092a34caffc4d590d2532377731f8f46c360d984cca541",
+      "PEOPLEUSDT": "f1faa0cac535797496959109a074837504e7ce1c7592bc2b9471ec96ecea4486",
+      "POLUSDT": "44371cab2e79f7cc1ac52d25b0276dfa33ae2f509666e317f8873d64434b79d3",
+      "PYTHUSDT": "145c3e071b3e8b4b2e70c78bafca4d9d2fa873cda62b8e14178407af5b466c8d",
+      "RENDERUSDT": "038e2ec36febdb6b0090c647742744206cca59a91a2ea6241fa091eabd15b42a",
+      "REZUSDT": "c1677ababa8b6262f03333c4983cf4081aa627798e8fc8ae790fdb37f7fe60a3",
+      "SAGAUSDT": "5e5c403570ab4db7b948df8f7c7ef7302d1cdfdba869ba3b842439d6d1287b69",
+      "SANDUSDT": "d22dc5bdcde374444c8b5cef22730764234195380c93b493d8952e88ecd6591a",
+      "SEIUSDT": "c8a1b4a7e57931c20586a1c94d704837b88c5f90d5f5ecdd1274506d9b1e84c8",
+      "SKLUSDT": "5574c5b709dff1e0571c885ac7ea545a0bfff999cc9a17208203eeea3378ffcf",
+      "SOLUSDT": "e8d342ddcb0c631421b4c86fb588778cf4b5c49dc6164112421d9bfbc47f0dfa",
+      "STGUSDT": "1299100173936c3b3fb06278774a17d081fb2abcaa21328a7539e5d9476d366c",
+      "STRKUSDT": "7f43b17cf9ae0fc3fdf2c0af92be5f8502eab6385557f518acf693eb5f7dc25b",
+      "STXUSDT": "089a2a6dcd8d1e02f098bf5a1c8f7456039e520254351517c7625e90499f4e29",
+      "SUIUSDT": "9a798feedf6a352d2acf40222f48a547824338c25be00efd32071a5e473b8ba0",
+      "SUSHIUSDT": "b6cff579b7e544881de1a6e38443d50658cdc19fda7825aed7aba86106013c03",
+      "SYNUSDT": "635c2f494f1af0d5457cca1e1be834d52f245b5043b541a286e2701e047add7d",
+      "TAOUSDT": "4bcba4ebc0416a38ffe2e968d2aca4f1dbfd047caabeae1023e5b75fad04f75f",
+      "TIAUSDT": "054bd11e3ee1cb6213158a3212ed91a4b4870fb3f3adbb92f79be7525890a4c6",
+      "TRBUSDT": "f602d176b5ca8d4ca600049e8b6ee2246deac8f61af62ba71101c8dc55e31ef8",
+      "TRXUSDT": "bf9fb0597dd60adecf8f978d6ab15bb051af84a866cce05e35d98d47cfe517e0",
+      "TUSDT": "91f287c9370de0160fd50e94c4425260e3018294d114c75efa3a1e56deeec932",
+      "UNIUSDT": "2481afc88befbe2e1108fd6d05e25692774af1e3045d9dfc11bfe226d234562c",
+      "VETUSDT": "1eb448925fcba3f0084f395989fbd8643b38260d4f79b2010d501a80431e1d07",
+      "WIFUSDT": "dfb0cdb61f5ff12d2c5bbfea7250159324bc2bd0c49e1fd7fcba7051cafaedd2",
+      "WLDUSDT": "0a232f56c532decb99ebbd5e3cb0ca77cc679c250e5273871395ff83eef6a672",
+      "XLMUSDT": "dd7ac53013c5eac96f48c0ee5ab0331b468551727bce0112e46f08d4859616a7",
+      "XMRUSDT": "13929bed139576831a8606b70e867c23e73c7e530cbecb9ca683c4f81ac3e28f",
+      "XRPUSDT": "dec6586589a83e20a38d3f59c735872a68063e8b5368ecafff554f29c16d2bf0",
+      "XTZUSDT": "dd4f0af5e133ba65f687f906762822ca4086abb7283b8fb3898135b6d2ae6148",
+      "ZECUSDT": "31793ec42c83820950da657321d60685ddd8a20a25237545364435cdf3b842a0",
+      "ZENUSDT": "5f9414267768aa04826100456be52d5dad1b6081e98e1fdf6da06e1d3bdcadaf",
+      "ZILUSDT": "08e6346251d38216b43853fee3ad75681865ec081cf25d3e1c3580158e01ab38",
+      "ZKUSDT": "ccadcc6da89d894acfce3ed78e2c28452781dfd44f991acc58c4259954b72567",
+      "ZROUSDT": "c66d3cb7c4f75d919143a4cb75cd059b589c29b11003a12afdddf085294b9c73"
+    },
+    "overlap_sources": {
+      "exp0040_annotator": "baca708ee5bdbad7d826795850384587f340c0a973eca621d221272f5b038e3b",
+      "exp0040_causal_semantics": "fc298b1e7bb69aa7800504ecde6605b96d24d617bf54a0666e125e4588a37edf",
+      "exp0042_annotator": "52be9ba28e51e0bf2bc89740341cd509e76ff08f8e3bf193defd9a48c5526c21",
+      "exp0042_causal_semantics": "e72307cce39d3ab5de18c16dff4c4d5f7c636fa079303395bd8ca530b447b3ea"
+    },
+    "runner": "8fa449801bdc20b98a4859d10d006b918e5da12809da6bd0767583ddfbc4b45a",
+    "source_manifest": "e783fd49c6905cd057905326e601081c37ae1b4387ac98bfe77ae7658454b061"
+  },
+  "outcomes_accessed": false,
+  "overlap_coverage": {
+    "eligibility_changed_by_tag": false,
+    "exp0038": "NOT_EVENT_LEVEL_COMPARABLE_OUTSIDE_10_SYMBOL_1M_COHORT",
+    "exp0040": "100_SYMBOL_FROZEN_BLIND_ANNOTATOR",
+    "exp0042": "100_SYMBOL_FROZEN_BLIND_ANNOTATOR",
+    "incumbent": "100_SYMBOL_CAUSAL_SAME_BAR_PREDICATE"
+  },
+  "prefix_audit": [
+    {
+      "cutoff": "2025-09-19T17:00:00+00:00",
+      "exact_match": true,
+      "fraction": 0.5,
+      "full_terminal_facts": 87,
+      "prefix_terminal_facts": 87,
+      "symbol": "ETHUSDT"
+    },
+    {
+      "cutoff": "2026-03-21T11:00:00+00:00",
+      "exact_match": true,
+      "fraction": 0.75,
+      "full_terminal_facts": 131,
+      "prefix_terminal_facts": 131,
+      "symbol": "ETHUSDT"
+    },
+    {
+      "cutoff": "2025-09-19T17:00:00+00:00",
+      "exact_match": true,
+      "fraction": 0.5,
+      "full_terminal_facts": 87,
+      "prefix_terminal_facts": 87,
+      "symbol": "BTCUSDT"
+    },
+    {
+      "cutoff": "2026-03-21T11:00:00+00:00",
+      "exact_match": true,
+      "fraction": 0.75,
+      "full_terminal_facts": 137,
+      "prefix_terminal_facts": 137,
+      "symbol": "BTCUSDT"
+    },
+    {
+      "cutoff": "2025-09-19T17:00:00+00:00",
+      "exact_match": true,
+      "fraction": 0.5,
+      "full_terminal_facts": 81,
+      "prefix_terminal_facts": 81,
+      "symbol": "XRPUSDT"
+    },
+    {
+      "cutoff": "2026-03-21T11:00:00+00:00",
+      "exact_match": true,
+      "fraction": 0.75,
+      "full_terminal_facts": 127,
+      "prefix_terminal_facts": 127,
+      "symbol": "XRPUSDT"
+    }
+  ],
+  "reproducibility": {
+    "git_dirty": false,
+    "git_revision": "39da3fefe776e210d1bf8a0d2eedc0857e2f4c64"
+  },
+  "sample_preflight": {
+    "checks": {
+      "development_concentration": true,
+      "development_count": false,
+      "development_symbols": true,
+      "held_out_concentration": false,
+      "held_out_count": false,
+      "held_out_symbols": false,
+      "no_missing_hourly_intervals": true,
+      "prefix_invariance": true
+    },
+    "development": {
+      "by_side": {
+        "BUY": 5
+      },
+      "by_symbol": {
+        "1000BONKUSDT": 1,
+        "MANAUSDT": 1,
+        "MINAUSDT": 2,
+        "ONGUSDT": 1
+      },
+      "count": 5,
+      "maximum_single_symbol_share": 0.4,
+      "symbol_count": 4
+    },
+    "held_out": {
+      "by_side": {
+        "BUY": 1
+      },
+      "by_symbol": {
+        "PYTHUSDT": 1
+      },
+      "count": 1,
+      "maximum_single_symbol_share": 1.0,
+      "symbol_count": 1
+    }
+  },
+  "schema_version": 1,
+  "status": "BLIND_FEASIBILITY_BLOCKED",
+  "symbols": [
+    {
+      "four_hour_reclaims": 58,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 1,
+      "raw_daily_levels": 199,
+      "symbol": "ETHUSDT"
+    },
+    {
+      "four_hour_reclaims": 61,
+      "h1_entry_confirmations": 1,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 2,
+      "raw_daily_levels": 204,
+      "symbol": "BTCUSDT"
+    },
+    {
+      "four_hour_reclaims": 53,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 3,
+      "raw_daily_levels": 195,
+      "symbol": "ZECUSDT"
+    },
+    {
+      "four_hour_reclaims": 61,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 4,
+      "raw_daily_levels": 204,
+      "symbol": "SOLUSDT"
+    },
+    {
+      "four_hour_reclaims": 58,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "HELD_OUT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 5,
+      "raw_daily_levels": 204,
+      "symbol": "XRPUSDT"
+    },
+    {
+      "four_hour_reclaims": 48,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 6,
+      "raw_daily_levels": 191,
+      "symbol": "ONEUSDT"
+    },
+    {
+      "four_hour_reclaims": 51,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 7,
+      "raw_daily_levels": 195,
+      "symbol": "ENAUSDT"
+    },
+    {
+      "four_hour_reclaims": 69,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 8,
+      "raw_daily_levels": 209,
+      "symbol": "DOGEUSDT"
+    },
+    {
+      "four_hour_reclaims": 53,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 9,
+      "raw_daily_levels": 194,
+      "symbol": "UNIUSDT"
+    },
+    {
+      "four_hour_reclaims": 43,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "HELD_OUT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 10,
+      "raw_daily_levels": 191,
+      "symbol": "NEARUSDT"
+    },
+    {
+      "four_hour_reclaims": 60,
+      "h1_entry_confirmations": 2,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 11,
+      "raw_daily_levels": 205,
+      "symbol": "SUIUSDT"
+    },
+    {
+      "four_hour_reclaims": 41,
+      "h1_entry_confirmations": 1,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 12,
+      "raw_daily_levels": 200,
+      "symbol": "AVAXUSDT"
+    },
+    {
+      "four_hour_reclaims": 62,
+      "h1_entry_confirmations": 1,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 13,
+      "raw_daily_levels": 208,
+      "symbol": "1000PEPEUSDT"
+    },
+    {
+      "four_hour_reclaims": 68,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 14,
+      "raw_daily_levels": 205,
+      "symbol": "GUSDT"
+    },
+    {
+      "four_hour_reclaims": 66,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "HELD_OUT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 15,
+      "raw_daily_levels": 207,
+      "symbol": "BNBUSDT"
+    },
+    {
+      "four_hour_reclaims": 53,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 16,
+      "raw_daily_levels": 209,
+      "symbol": "FILUSDT"
+    },
+    {
+      "four_hour_reclaims": 41,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 17,
+      "raw_daily_levels": 185,
+      "symbol": "ADAUSDT"
+    },
+    {
+      "four_hour_reclaims": 51,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 18,
+      "raw_daily_levels": 193,
+      "symbol": "ARUSDT"
+    },
+    {
+      "four_hour_reclaims": 52,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 19,
+      "raw_daily_levels": 194,
+      "symbol": "TAOUSDT"
+    },
+    {
+      "four_hour_reclaims": 54,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "HELD_OUT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 20,
+      "raw_daily_levels": 196,
+      "symbol": "INJUSDT"
+    },
+    {
+      "four_hour_reclaims": 57,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 21,
+      "raw_daily_levels": 186,
+      "symbol": "ARBUSDT"
+    },
+    {
+      "four_hour_reclaims": 49,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 22,
+      "raw_daily_levels": 204,
+      "symbol": "ONDOUSDT"
+    },
+    {
+      "four_hour_reclaims": 60,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 23,
+      "raw_daily_levels": 197,
+      "symbol": "WLDUSDT"
+    },
+    {
+      "four_hour_reclaims": 52,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 24,
+      "raw_daily_levels": 203,
+      "symbol": "LINKUSDT"
+    },
+    {
+      "four_hour_reclaims": 52,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "HELD_OUT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 25,
+      "raw_daily_levels": 198,
+      "symbol": "CELRUSDT"
+    },
+    {
+      "four_hour_reclaims": 61,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 26,
+      "raw_daily_levels": 205,
+      "symbol": "LSKUSDT"
+    },
+    {
+      "four_hour_reclaims": 57,
+      "h1_entry_confirmations": 1,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 27,
+      "raw_daily_levels": 198,
+      "symbol": "AAVEUSDT"
+    },
+    {
+      "four_hour_reclaims": 54,
+      "h1_entry_confirmations": 1,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 28,
+      "raw_daily_levels": 205,
+      "symbol": "LTCUSDT"
+    },
+    {
+      "four_hour_reclaims": 66,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 29,
+      "raw_daily_levels": 199,
+      "symbol": "XLMUSDT"
+    },
+    {
+      "four_hour_reclaims": 65,
+      "h1_entry_confirmations": 2,
+      "missing_intervals": 0,
+      "partition": "HELD_OUT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 30,
+      "raw_daily_levels": 201,
+      "symbol": "BCHUSDT"
+    },
+    {
+      "four_hour_reclaims": 60,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 31,
+      "raw_daily_levels": 197,
+      "symbol": "APTUSDT"
+    },
+    {
+      "four_hour_reclaims": 62,
+      "h1_entry_confirmations": 1,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 32,
+      "raw_daily_levels": 197,
+      "symbol": "STRKUSDT"
+    },
+    {
+      "four_hour_reclaims": 50,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 33,
+      "raw_daily_levels": 191,
+      "symbol": "XTZUSDT"
+    },
+    {
+      "four_hour_reclaims": 72,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 34,
+      "raw_daily_levels": 189,
+      "symbol": "SYNUSDT"
+    },
+    {
+      "four_hour_reclaims": 56,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "HELD_OUT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 35,
+      "raw_daily_levels": 193,
+      "symbol": "DASHUSDT"
+    },
+    {
+      "four_hour_reclaims": 51,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 36,
+      "raw_daily_levels": 202,
+      "symbol": "XMRUSDT"
+    },
+    {
+      "four_hour_reclaims": 42,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 37,
+      "raw_daily_levels": 200,
+      "symbol": "DOTUSDT"
+    },
+    {
+      "four_hour_reclaims": 65,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 38,
+      "raw_daily_levels": 198,
+      "symbol": "HBARUSDT"
+    },
+    {
+      "four_hour_reclaims": 55,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 39,
+      "raw_daily_levels": 206,
+      "symbol": "1000SHIBUSDT"
+    },
+    {
+      "four_hour_reclaims": 39,
+      "h1_entry_confirmations": 1,
+      "missing_intervals": 0,
+      "partition": "HELD_OUT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 40,
+      "raw_daily_levels": 203,
+      "symbol": "OPUSDT"
+    },
+    {
+      "four_hour_reclaims": 55,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 41,
+      "raw_daily_levels": 194,
+      "symbol": "FETUSDT"
+    },
+    {
+      "four_hour_reclaims": 50,
+      "h1_entry_confirmations": 1,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 42,
+      "raw_daily_levels": 204,
+      "symbol": "ETCUSDT"
+    },
+    {
+      "four_hour_reclaims": 61,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 43,
+      "raw_daily_levels": 204,
+      "symbol": "TRXUSDT"
+    },
+    {
+      "four_hour_reclaims": 46,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 44,
+      "raw_daily_levels": 205,
+      "symbol": "JTOUSDT"
+    },
+    {
+      "four_hour_reclaims": 43,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "HELD_OUT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 45,
+      "raw_daily_levels": 192,
+      "symbol": "COTIUSDT"
+    },
+    {
+      "four_hour_reclaims": 56,
+      "h1_entry_confirmations": 1,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 46,
+      "raw_daily_levels": 186,
+      "symbol": "CRVUSDT"
+    },
+    {
+      "four_hour_reclaims": 49,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 47,
+      "raw_daily_levels": 190,
+      "symbol": "TIAUSDT"
+    },
+    {
+      "four_hour_reclaims": 53,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 48,
+      "raw_daily_levels": 199,
+      "symbol": "ICPUSDT"
+    },
+    {
+      "four_hour_reclaims": 56,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 49,
+      "raw_daily_levels": 199,
+      "symbol": "JUPUSDT"
+    },
+    {
+      "four_hour_reclaims": 64,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "HELD_OUT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 50,
+      "raw_daily_levels": 209,
+      "symbol": "ETHFIUSDT"
+    },
+    {
+      "four_hour_reclaims": 48,
+      "h1_entry_confirmations": 1,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 51,
+      "raw_daily_levels": 200,
+      "symbol": "STXUSDT"
+    },
+    {
+      "four_hour_reclaims": 54,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 52,
+      "raw_daily_levels": 202,
+      "symbol": "SAGAUSDT"
+    },
+    {
+      "four_hour_reclaims": 53,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 53,
+      "raw_daily_levels": 205,
+      "symbol": "SKLUSDT"
+    },
+    {
+      "four_hour_reclaims": 45,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 54,
+      "raw_daily_levels": 187,
+      "symbol": "ATOMUSDT"
+    },
+    {
+      "four_hour_reclaims": 50,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "HELD_OUT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 55,
+      "raw_daily_levels": 196,
+      "symbol": "ZENUSDT"
+    },
+    {
+      "four_hour_reclaims": 72,
+      "h1_entry_confirmations": 1,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 56,
+      "raw_daily_levels": 196,
+      "symbol": "PENDLEUSDT"
+    },
+    {
+      "four_hour_reclaims": 53,
+      "h1_entry_confirmations": 1,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 57,
+      "raw_daily_levels": 204,
+      "symbol": "ZILUSDT"
+    },
+    {
+      "four_hour_reclaims": 50,
+      "h1_entry_confirmations": 1,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 58,
+      "raw_daily_levels": 194,
+      "symbol": "WIFUSDT"
+    },
+    {
+      "four_hour_reclaims": 50,
+      "h1_entry_confirmations": 1,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 1,
+      "rank": 59,
+      "raw_daily_levels": 199,
+      "symbol": "1000BONKUSDT"
+    },
+    {
+      "four_hour_reclaims": 48,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "HELD_OUT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 60,
+      "raw_daily_levels": 202,
+      "symbol": "LDOUSDT"
+    },
+    {
+      "four_hour_reclaims": 66,
+      "h1_entry_confirmations": 1,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 1,
+      "rank": 61,
+      "raw_daily_levels": 192,
+      "symbol": "ONGUSDT"
+    },
+    {
+      "four_hour_reclaims": 51,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 62,
+      "raw_daily_levels": 208,
+      "symbol": "CAKEUSDT"
+    },
+    {
+      "four_hour_reclaims": 61,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 63,
+      "raw_daily_levels": 188,
+      "symbol": "IOSTUSDT"
+    },
+    {
+      "four_hour_reclaims": 51,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 64,
+      "raw_daily_levels": 187,
+      "symbol": "ALGOUSDT"
+    },
+    {
+      "four_hour_reclaims": 50,
+      "h1_entry_confirmations": 1,
+      "missing_intervals": 0,
+      "partition": "HELD_OUT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 65,
+      "raw_daily_levels": 199,
+      "symbol": "SEIUSDT"
+    },
+    {
+      "four_hour_reclaims": 57,
+      "h1_entry_confirmations": 2,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 66,
+      "raw_daily_levels": 195,
+      "symbol": "ZROUSDT"
+    },
+    {
+      "four_hour_reclaims": 54,
+      "h1_entry_confirmations": 1,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 67,
+      "raw_daily_levels": 204,
+      "symbol": "CTSIUSDT"
+    },
+    {
+      "four_hour_reclaims": 58,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 68,
+      "raw_daily_levels": 197,
+      "symbol": "POLUSDT"
+    },
+    {
+      "four_hour_reclaims": 53,
+      "h1_entry_confirmations": 1,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 69,
+      "raw_daily_levels": 206,
+      "symbol": "BOMEUSDT"
+    },
+    {
+      "four_hour_reclaims": 51,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "HELD_OUT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 70,
+      "raw_daily_levels": 199,
+      "symbol": "EGLDUSDT"
+    },
+    {
+      "four_hour_reclaims": 55,
+      "h1_entry_confirmations": 1,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 71,
+      "raw_daily_levels": 186,
+      "symbol": "RENDERUSDT"
+    },
+    {
+      "four_hour_reclaims": 56,
+      "h1_entry_confirmations": 1,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 72,
+      "raw_daily_levels": 201,
+      "symbol": "VETUSDT"
+    },
+    {
+      "four_hour_reclaims": 47,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 73,
+      "raw_daily_levels": 198,
+      "symbol": "ORDIUSDT"
+    },
+    {
+      "four_hour_reclaims": 58,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 74,
+      "raw_daily_levels": 199,
+      "symbol": "ZKUSDT"
+    },
+    {
+      "four_hour_reclaims": 56,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "HELD_OUT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 75,
+      "raw_daily_levels": 205,
+      "symbol": "ACEUSDT"
+    },
+    {
+      "four_hour_reclaims": 46,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 76,
+      "raw_daily_levels": 211,
+      "symbol": "TUSDT"
+    },
+    {
+      "four_hour_reclaims": 50,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 77,
+      "raw_daily_levels": 196,
+      "symbol": "ENSUSDT"
+    },
+    {
+      "four_hour_reclaims": 49,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 78,
+      "raw_daily_levels": 188,
+      "symbol": "STGUSDT"
+    },
+    {
+      "four_hour_reclaims": 71,
+      "h1_entry_confirmations": 1,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 79,
+      "raw_daily_levels": 212,
+      "symbol": "AGLDUSDT"
+    },
+    {
+      "four_hour_reclaims": 64,
+      "h1_entry_confirmations": 1,
+      "missing_intervals": 0,
+      "partition": "HELD_OUT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 80,
+      "raw_daily_levels": 210,
+      "symbol": "ARKUSDT"
+    },
+    {
+      "four_hour_reclaims": 56,
+      "h1_entry_confirmations": 2,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 2,
+      "rank": 81,
+      "raw_daily_levels": 191,
+      "symbol": "MINAUSDT"
+    },
+    {
+      "four_hour_reclaims": 47,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 82,
+      "raw_daily_levels": 198,
+      "symbol": "SANDUSDT"
+    },
+    {
+      "four_hour_reclaims": 46,
+      "h1_entry_confirmations": 1,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 83,
+      "raw_daily_levels": 200,
+      "symbol": "NEIROUSDT"
+    },
+    {
+      "four_hour_reclaims": 40,
+      "h1_entry_confirmations": 1,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 84,
+      "raw_daily_levels": 194,
+      "symbol": "GALAUSDT"
+    },
+    {
+      "four_hour_reclaims": 50,
+      "h1_entry_confirmations": 1,
+      "missing_intervals": 0,
+      "partition": "HELD_OUT",
+      "post_slippage_rr_eligible_plans": 1,
+      "rank": 85,
+      "raw_daily_levels": 200,
+      "symbol": "PYTHUSDT"
+    },
+    {
+      "four_hour_reclaims": 55,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 86,
+      "raw_daily_levels": 196,
+      "symbol": "PEOPLEUSDT"
+    },
+    {
+      "four_hour_reclaims": 36,
+      "h1_entry_confirmations": 1,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 87,
+      "raw_daily_levels": 204,
+      "symbol": "SUSHIUSDT"
+    },
+    {
+      "four_hour_reclaims": 40,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 88,
+      "raw_daily_levels": 194,
+      "symbol": "IMXUSDT"
+    },
+    {
+      "four_hour_reclaims": 49,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 89,
+      "raw_daily_levels": 187,
+      "symbol": "DYDXUSDT"
+    },
+    {
+      "four_hour_reclaims": 54,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "HELD_OUT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 90,
+      "raw_daily_levels": 193,
+      "symbol": "KASUSDT"
+    },
+    {
+      "four_hour_reclaims": 43,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 91,
+      "raw_daily_levels": 190,
+      "symbol": "1000FLOKIUSDT"
+    },
+    {
+      "four_hour_reclaims": 47,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 92,
+      "raw_daily_levels": 179,
+      "symbol": "CHZUSDT"
+    },
+    {
+      "four_hour_reclaims": 68,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 93,
+      "raw_daily_levels": 200,
+      "symbol": "REZUSDT"
+    },
+    {
+      "four_hour_reclaims": 46,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 94,
+      "raw_daily_levels": 194,
+      "symbol": "IOTAUSDT"
+    },
+    {
+      "four_hour_reclaims": 48,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "HELD_OUT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 95,
+      "raw_daily_levels": 200,
+      "symbol": "AXSUSDT"
+    },
+    {
+      "four_hour_reclaims": 51,
+      "h1_entry_confirmations": 1,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 1,
+      "rank": 96,
+      "raw_daily_levels": 193,
+      "symbol": "MANAUSDT"
+    },
+    {
+      "four_hour_reclaims": 51,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 97,
+      "raw_daily_levels": 214,
+      "symbol": "TRBUSDT"
+    },
+    {
+      "four_hour_reclaims": 53,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 98,
+      "raw_daily_levels": 196,
+      "symbol": "NEOUSDT"
+    },
+    {
+      "four_hour_reclaims": 48,
+      "h1_entry_confirmations": 1,
+      "missing_intervals": 0,
+      "partition": "DEVELOPMENT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 99,
+      "raw_daily_levels": 196,
+      "symbol": "KAVAUSDT"
+    },
+    {
+      "four_hour_reclaims": 62,
+      "h1_entry_confirmations": 0,
+      "missing_intervals": 0,
+      "partition": "HELD_OUT",
+      "post_slippage_rr_eligible_plans": 0,
+      "rank": 100,
+      "raw_daily_levels": 187,
+      "symbol": "CELOUSDT"
+    }
+  ]
+}

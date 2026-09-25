@@ -197,7 +197,14 @@ or materially revising strategies.
   EXP-0022C rank-based 80/20 partitions, unchanged count windows, 30/20
   post-slippage 1.5R plan gates, breadth/concentration, geometry, drought,
   overlap, missing-data, and six real-prefix checks. The write-once report is
-  absent. Next is the single deterministic outcome-blind annotation run.
+  now complete and valid but `BLIND_FEASIBILITY_BLOCKED`: 19,814 Daily levels
+  narrowed to 5,378 reclaims, 314 4H reversal confirmations, 36 H1-confirmed
+  structurally valid plans, and only six post-slippage 1.5R plans. Count-window
+  supply is 5 development versus 30 required and 1 held-out versus 20. Median
+  raw/live RR is 0.4504/0.4458; median risk/destination room is 775.46/423.41
+  bps; maximum eligible-plan drought is 2,231 hours. All six prefixes and all
+  100 contiguous histories pass. No outcomes were read. Close without rescue;
+  next is a materially different outcome-blind identity, not threshold repair.
 
 ## Continuous architectural oversight mandate
 
@@ -210,30 +217,26 @@ pre-mortem into speculative complexity or permission to bypass the active gate.
 
 ## Last known shadow evidence — must be revalidated
 
-Snapshot time: `2026-09-25T17:39:11Z`.
+Snapshot time: `2026-09-25T18:32:29Z`.
 
 - The supervisor detected a silent stale collector after the computer/network
   interruption and automatically restarted it after three stale checks. The
   replacement collector recovered ten closed hours for each of 100 symbols.
-- Market-data panels are fresh through `2026-09-25T16:00:00Z`, `100/100`
-  symbols. Core-60 history has 130 complete hours and cohort-100 has 129.
-- The strategy panel remains at `2026-09-25T06:00:00Z` while the restarted
-  child is inside its 4,500-second strategy startup grace. Latest bad-status
-  counts are empty, but strategy-pipeline freshness is **not yet certified**;
-  recheck after the next natural H1 close rather than starting a duplicate.
+- Market-data and strategy panels are both fresh through
+  `2026-09-25T17:00:00Z`, `100/100` symbols, with no latest bad status. The
+  natural H1 close completed the post-restart liveness proof. Core-60 history
+  has 131 complete hours and cohort-100 has 130.
 - Recorded gaps: 674, all fully recovered; unresolved: 0.
 - Funnel: 4 `ARMED`, 2 `CONFIRMED` (1 `LIVE`, 1 `RECOVERED`), 1
   `INVALIDATED`; live quote/L1/depth capture was 1/1 for each.
-- Latest strategy panel has 100/100 coverage and no latest bad status, but is
-  stale during supervised restart warm-up. The research readiness gate remains
-  unready.
+- The research readiness gate remains unready because forward sample targets,
+  not runtime freshness, remain incomplete.
 - Supervisor/collector PIDs observed were 14756/31408, current-session restart
   count was one, and real-order submission remained false.
 - Verified backup: `quick_check=ok`, `restore_probe=PASS`.
 - The earlier restart-gap seam fix remains effective: this restart recovered
-  all ten missing hourly bars for every symbol and then connected the
-  100-symbol WebSocket. Strategy evaluation of the next natural H1 close is the
-  remaining liveness proof.
+  all ten missing hourly bars for every symbol, connected the 100-symbol
+  WebSocket, and advanced strategy evaluation at the next natural H1 close.
 - Live orders were and remain unauthorized.
 
 PIDs are ephemeral. On restart, run the read-only forward checkpoint bundle and
