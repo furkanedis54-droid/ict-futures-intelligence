@@ -2,7 +2,7 @@
 
 Status: **SELECTION_RISK_ACCOUNTING_READY_PBO_DEFERRED**
 
-- Classified manifests: 41 / 41
+- Classified manifests: 42 / 42
 - Observed candidate configurations: 46
 - Observed descriptive questions: 8
 - Planned forward descriptive questions: 18

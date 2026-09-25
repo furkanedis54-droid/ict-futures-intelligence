@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0039",
+  "source_report": "experiments/EXP-0038-trader-intraday-playbook-specification/oos_replay_report.json",
+  "source_sha256": "13e423b3bf0a78b1754ee3cc7ca8f4d0b28426b96e97058d9d6cd11485359ee7",
+  "required_source_decision": "INCONCLUSIVE",
+  "required_held_out_accessed": false,
+  "allowed_fields": [
+    "development_oos.cells",
+    "development_oos.passing_cells",
+    "development_oos.locked_candidate",
+    "decision",
+    "decision_reason",
+    "held_out_accessed"
+  ],
+  "registered_questions": [
+    "Did every cell fail the frozen sample-size gate?",
+    "Was weakness already present at base 1x costs rather than appearing only under stress?",
+    "Did stop exits dominate every tested cell?",
+    "Did changing 2R to 3R rescue any route at 2x costs?",
+    "Did the controlled union improve on the best standalone route?",
+    "Did any aggregate development evidence justify a revised challenger?"
+  ],
+  "fixed_classification_rules": {
+    "sample_insufficient_all_cells": "trade_count < 30 for every cell",
+    "negative_at_base_cost_all_cells": "mean_net_r_1x < 0 for every cell",
+    "negative_at_2x_all_cells": "mean_net_r_2x < 0 and mean_net_r_2x_lower_95 < 0 for every cell",
+    "profit_factor_below_one_all_cells": "profit_factor_2x < 1 for every cell",
+    "stop_dominated_all_cells": "STOP / trade_count > 0.5 for every cell",
+    "no_target_arm_rescue": "no 2R or 3R cell has mean_net_r_2x > 0",
+    "union_does_not_improve_best_standalone": "best controlled-union mean_net_r_2x <= best standalone mean_net_r_2x"
+  },
+  "terminal_decision": "NO_REVISION_NOMINATED_FROM_AGGREGATE_EVIDENCE",
+  "next_research_boundary": "A materially different mechanism requires a new preregistration and untouched future evidence.",
+  "promotion_authorized": false,
+  "held_out_access_authorized": false,
+  "runtime_change_authorized": false
+}

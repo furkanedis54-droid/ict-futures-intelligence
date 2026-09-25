@@ -216,6 +216,18 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
     2x-cost mean/lower-bound expectancy with profit factor below one. No
     candidate was locked, held-out outcomes remained unopened, and no baseline,
     forward-shadow, production, sizing, or live authority changed.
+38. EXP-0039 completed the bounded aggregate post-mortem using only the
+    hash-pinned EXP-0038 report. The least-negative cell was `CHOCH_5M|3R` at
+    -0.1659 R under 1x and -0.3237 R under 2x costs. Every cell was negative at
+    1x, below sample/effective-N requirements, and stop-dominated; target choice
+    and controlled union did not rescue the family. Held-out data stayed sealed
+    and no revised challenger was nominated.
+39. The unified checkpoint no longer confuses EXP-0037's cumulative historical
+    error evidence with current strategy-pipeline health. Historical errors
+    remain visible and keep the research readiness gate unready; operational
+    health now follows the supervisor's latest complete 100-symbol panel and
+    latest bad-status set. Tests cover both historical-error/current-healthy
+    and current-error attention cases.
 
 ## Frozen research decision
 
@@ -237,20 +249,20 @@ ablation and chronological out-of-sample evidence.
 
 - Supervisor PID observed: `14756`
 - Collector PID observed: `26612`
-- Latest complete panel: `2026-09-25T00:00:00+00:00`, `100/100` symbols
-- Complete panel history: core-60 `114` hours; cohort-100 `113` hours
+- Latest complete panel: `2026-09-25T01:00:00+00:00`, `100/100` symbols
+- Complete panel history: core-60 `115` hours; cohort-100 `114` hours
 - Supervisor heartbeat and verified restore-ready journal backup: **FRESH**
 - Durable audit: all `574` recorded data gaps are fully recovered and unresolved
   count is zero. Five 24-hour restart requests belong to the already-fixed
   static-history/warm-up seam incident; the current session restart count is
   zero and there were no coverage disruptions.
 - EXP-0037's latest strategy panel is **FRESH**, `100/100`, with no latest bad
-  status. The unified checkpoint still reports the new session inside its
-  bounded startup grace; this is not an active pipeline failure.
+  status. The unified checkpoint reports current operational health as fresh
+  while keeping cumulative historical errors in the separate evidence gate.
 - Forward funnel: `4 ARMED`, `2 CONFIRMED` (`1 LIVE`, `1 RECOVERED`), and
   `1 INVALIDATED`; the one genuine LIVE confirmation has 100% quote/L1/depth
   capture, but the 30-confirmation gate remains far from ready.
-- Read-only checkpoint generated at `2026-09-25T01:49:01Z`; collector panels,
+- Read-only checkpoint generated at `2026-09-25T02:05:04Z`; collector panels,
   heartbeat, attestation, and restore-ready backup are fresh. The latest backup
   is verified with `quick_check=ok` and `restore_probe=PASS`.
 
@@ -263,13 +275,15 @@ process tree and log before acting. Do not start a duplicate collector.
 
 - **Completed checkpoint:** EXP-0038's preregistered replay is valid and
   `INCONCLUSIVE`; there is no candidate and the held-out cohort remains sealed.
-- **Current queued task:** preserve that terminal result, commit/push the report
-  and continuity documents, then resume the parallel HTF forward operational
-  evidence program and its read-only health checks.
-- **Following research task:** register any revised London/Asia mechanism as a
-  new challenger only after an explicit post-mortem and with untouched future
-  evidence. Do not retune EXP-0038, consume its held-out symbols, or use a risk
-  overlay to rescue its negative development signal.
+- **Completed checkpoint:** EXP-0039's aggregate post-mortem is valid, did not
+  reopen EXP-0038, and nominated no rescue or challenger.
+- **Current queued research task:** create an outcome-blind MI-01
+  mechanism-identity charter for the next materially distinct ICT challenger.
+  It must state the new causal question and falsification rule before data or
+  outcomes are inspected; threshold repair of EXP-0038 is out of scope.
+- **Parallel task:** keep the HTF forward operational/edge program collecting
+  and continue read-only health checks. Do not consume EXP-0038 held-out symbols
+  or use a risk overlay to rescue its negative development signal.
 - The initial audit inventory now also preserves four explicit concerns:
   irreducible novel-regime/model risk, a break-even live-friction margin,
   outcome-blind design bias, and multi-playbook interaction/state-space risk.
@@ -352,5 +366,5 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **445 passed** and four existing FastAPI
+The last full suite completed with **449 passed** and four existing FastAPI
 deprecation warnings. No test failure was open at handoff.

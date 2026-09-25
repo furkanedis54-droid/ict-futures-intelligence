@@ -29,6 +29,12 @@ def _reports(*, operational_ready: bool = False) -> dict:
             "fresh": True,
             "restart_count": 0,
             "journal_backup": {"status": "VERIFIED", "fresh": True},
+            "strategy_pipeline": {
+                "status": "FRESH",
+                "latest_bad_statuses": {},
+                "missing_symbols": [],
+                "observed_symbol_count": 100,
+            },
         },
         "OPERATIONAL": {
             "funnel": {},
@@ -134,6 +140,7 @@ def test_initial_strategy_panel_within_startup_grace_is_not_false_attention() ->
     reports["EXP-0037"]["status"] = "COLLECTING_STRATEGY_PIPELINE_LIVENESS"
     reports["EXP-0037"]["complete_live_hours"] = 0
     reports["SUPERVISOR"]["strategy_pipeline_within_startup_grace"] = True
+    reports["SUPERVISOR"]["strategy_pipeline"]["status"] = "INITIALIZING"
 
     report = summarize(reports, generated_at="2026-09-21T01:00:00+00:00")
 
@@ -141,6 +148,33 @@ def test_initial_strategy_panel_within_startup_grace_is_not_false_attention() ->
     assert report["collector_health"]["fresh"] is True
     assert report["collector_health"]["strategy_pipeline_fresh"] is False
     assert report["collector_health"]["strategy_pipeline_initializing"] is True
+
+
+def test_historical_pipeline_errors_do_not_poison_current_operational_health() -> None:
+    reports = _reports()
+    reports["EXP-0037"]["status"] = "COLLECTING_STRATEGY_PIPELINE_LIVENESS"
+    reports["EXP-0037"]["live_status_counts"] = {
+        "PIPELINE_ERROR": 36,
+        "EVALUATED": 100,
+    }
+
+    report = summarize(reports, generated_at="2026-09-21T01:00:00+00:00")
+
+    assert report["collector_health"]["strategy_pipeline_fresh"] is True
+    assert report["collector_health"]["strategy_pipeline_evidence_ready"] is False
+    assert report["overall_status"] == "COLLECTING_FORWARD_EVIDENCE"
+
+
+def test_current_pipeline_error_requests_attention_even_if_history_gate_is_ready() -> None:
+    reports = _reports()
+    reports["SUPERVISOR"]["strategy_pipeline"]["latest_bad_statuses"] = {
+        "PIPELINE_ERROR": 1
+    }
+
+    report = summarize(reports, generated_at="2026-09-21T01:00:00+00:00")
+
+    assert report["collector_health"]["strategy_pipeline_fresh"] is False
+    assert report["overall_status"] == "OPERATIONAL_ATTENTION_REQUIRED"
 
 
 def test_missing_supervisor_heartbeat_requests_attention() -> None:

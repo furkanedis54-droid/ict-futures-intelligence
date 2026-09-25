@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0039",
+  "title": "EXP-0038 aggregate development-OOS failure attribution",
+  "status": "COMPLETE_VALIDATED_DIAGNOSTIC_ONLY",
+  "registered_at": "2026-09-25T02:00:00Z",
+  "authority": "OFFLINE_POST_OUTCOME_DIAGNOSTIC_ONLY",
+  "parent_experiments": ["EXP-0038", "EXP-0035"],
+  "contract": "experiments/EXP-0039-exp0038-development-postmortem/postmortem_contract_v1.json",
+  "runner": "scripts/run_exp0039_development_postmortem.py",
+  "validator": "scripts/validate_exp0039_development_postmortem.py",
+  "report": "experiments/EXP-0039-exp0038-development-postmortem/report.json",
+  "scope": "HASH_PINNED_EXP0038_AGGREGATE_DEVELOPMENT_OOS_REPORT_ONLY",
+  "result": {
+    "terminal_decision": "NO_REVISION_NOMINATED_FROM_AGGREGATE_EVIDENCE",
+    "best_observed_cell_1x": "CHOCH_5M|3R",
+    "best_observed_mean_net_r_1x": -0.16585404,
+    "best_observed_mean_net_r_2x": -0.3236824,
+    "held_out_accessed": false,
+    "new_challenger_nominated": false
+  },
+  "invariants": [
+    "Do not rerun or overwrite EXP-0038.",
+    "Do not open held-out symbol outcomes or raw minute/funding paths.",
+    "Do not test new thresholds, filters, routes, targets, sessions, symbols, or subgroups.",
+    "Do not nominate a challenger from post-outcome descriptive evidence.",
+    "Do not change the baseline, forward shadow, portfolio, execution, sizing, Telegram, or live-order authority."
+  ]
+}

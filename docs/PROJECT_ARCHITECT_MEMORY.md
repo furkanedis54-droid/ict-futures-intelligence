@@ -67,21 +67,28 @@ or materially revising strategies.
   required 30, all 2x-cost means and lower bounds were negative, and all 2x
   profit factors were below one. No candidate was locked and held-out outcomes
   remain unopened. EXP-0038 creates no challenger or runtime authority.
+- EXP-0039 completed a hash-pinned aggregate post-mortem without rerunning
+  EXP-0038 or opening held-out data. All cells were negative even at 1x costs,
+  all were stop-dominated, neither 2R nor 3R rescued a route, and the union did
+  not improve the best standalone route. No revision was nominated. The next
+  strategy task is an outcome-blind MI-01 mechanism-identity charter, not
+  threshold repair of the failed London/Asia family.
 
 ## Last known shadow evidence — must be revalidated
 
-Snapshot time: `2026-09-25T01:49:01Z`.
+Snapshot time: `2026-09-25T02:05:04Z`.
 
 - Collector/supervisor, return panels, and the latest strategy panel were fresh.
-- Latest complete event hour was `2026-09-25T00:00:00Z`, `100/100` symbols,
+- Latest complete event hour was `2026-09-25T01:00:00Z`, `100/100` symbols,
   with empty latest strategy bad-status counts.
-- Core-60 history: 114 complete hours; cohort-100: 113 complete hours.
+- Core-60 history: 115 complete hours; cohort-100: 114 complete hours.
 - Recorded gaps: 574, all fully recovered; unresolved: 0.
 - Funnel: 4 `ARMED`, 2 `CONFIRMED` (1 `LIVE`, 1 `RECOVERED`), 1
   `INVALIDATED`; live quote/L1/depth capture was 1/1 for each.
-- Latest strategy panel had 100/100 coverage and no bad status. The checkpoint
-  classified the new supervisor session within its bounded strategy startup
-  grace; the heartbeat's direct latest-panel check was `FRESH`.
+- Latest strategy panel had 100/100 coverage and no bad status. The unified
+  checkpoint now separates current operational health from EXP-0037's retained
+  historical-error evidence; current health is `FRESH`, while the research
+  readiness gate correctly remains unready.
 - Supervisor/collector PIDs observed were 14756/26612, current-session restart
   count was zero, and real-order submission remained false.
 - Verified backup: `quick_check=ok`, `restore_probe=PASS`.
@@ -113,6 +120,9 @@ anything. Never launch a duplicate collector.
 - The preregistered EXP-0038 development-OOS replay is complete and
   inconclusive. No route/target winner, clock selection, sizing, forward
   activation, production change, or held-out outcome access is authorized.
+- EXP-0039 attributes the aggregate failure to weak base-cost behavior plus
+  stop dominance, with insufficient N adding uncertainty. It authorizes no
+  subgroup rescue, new filter, replay, or promotion.
 
 ## Strategy-development map
 

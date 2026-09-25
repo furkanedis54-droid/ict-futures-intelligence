@@ -74,6 +74,7 @@
     {"experiment_id": "EXP-0033", "role": "FORWARD_METADATA_COLLECTION"},
     {"experiment_id": "EXP-0035", "role": "SELECTION_RISK_AUDIT"},
     {"experiment_id": "EXP-0037", "role": "OPERATIONAL_LIVENESS_GATE"},
-    {"experiment_id": "EXP-0038", "role": "PLAYBOOK_SPECIFICATION_AUDIT"}
+    {"experiment_id": "EXP-0038", "role": "PLAYBOOK_SPECIFICATION_AUDIT"},
+    {"experiment_id": "EXP-0039", "role": "POST_OUTCOME_DIAGNOSTIC_AUDIT"}
   ]
 }

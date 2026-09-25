@@ -1,0 +1,60 @@
+{
+  "best_observed_cell_1x": {
+    "cell_id": "CHOCH_5M|3R",
+    "mean_net_r": -0.16585404
+  },
+  "best_observed_cell_2x": {
+    "cell_id": "CHOCH_5M|3R",
+    "mean_net_r": -0.3236824
+  },
+  "best_standalone_cell_2x": {
+    "cell_id": "CHOCH_5M|3R",
+    "mean_net_r": -0.3236824
+  },
+  "best_union_cell_2x": {
+    "cell_id": "CONTROLLED_UNION|2R",
+    "mean_net_r": -1.11884677
+  },
+  "cells_analyzed": 10,
+  "checks": {
+    "effective_n_insufficient_all_cells": true,
+    "holm_not_significant_all_cells": true,
+    "negative_at_2x_all_cells": true,
+    "negative_at_base_cost_all_cells": true,
+    "no_target_arm_rescue": true,
+    "profit_factor_below_one_all_cells": true,
+    "sample_insufficient_all_cells": true,
+    "stop_dominated_all_cells": true,
+    "union_does_not_improve_best_standalone": true
+  },
+  "diagnosis": [
+    "SAMPLE_TOO_SMALL_FOR_CONFIRMATORY_CLAIM",
+    "WEAKNESS_PRESENT_AT_BASE_COST_NOT_ONLY_STRESS_COST",
+    "STOP_DOMINANCE_ACROSS_ALL_TESTED_CELLS",
+    "FIXED_TARGET_CHANGE_DID_NOT_RESCUE_ANY_ROUTE",
+    "CONTROLLED_UNION_ADDED_FREQUENCY_WITHOUT_EDGE"
+  ],
+  "effective_sample_size_range": [
+    2.575877,
+    19.0
+  ],
+  "experiment_id": "EXP-0039",
+  "held_out_accessed": false,
+  "new_route_tested": false,
+  "new_threshold_tested": false,
+  "next_research_boundary": "A materially different mechanism requires a new preregistration and untouched future evidence.",
+  "promotion_authorized": false,
+  "runtime_change_authorized": false,
+  "schema_version": 1,
+  "source_decision": "INCONCLUSIVE",
+  "source_decision_reason": "NO_DEVELOPMENT_CELL_CLEARED_ALL_FROZEN_GATES",
+  "source_experiment": "EXP-0038",
+  "source_sha256": "13e423b3bf0a78b1754ee3cc7ca8f4d0b28426b96e97058d9d6cd11485359ee7",
+  "status": "COMPLETE_DIAGNOSTIC_ONLY",
+  "subgroup_mining_performed": false,
+  "terminal_decision": "NO_REVISION_NOMINATED_FROM_AGGREGATE_EVIDENCE",
+  "trade_count_range": [
+    6,
+    19
+  ]
+}

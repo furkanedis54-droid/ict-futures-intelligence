@@ -452,6 +452,17 @@ without promotion. A revised London/Asia thesis requires a newly registered
 hypothesis and genuinely untouched future evidence; post-outcome threshold or
 route repair is prohibited.
 
+EXP-0039 then performed the bounded aggregate post-mortem without rerunning
+EXP-0038, opening held-out outcomes, or reading raw paths. Every tested cell was
+below the sample and effective-N gates, but weakness was not merely a sample or
+3x-cost artifact: all ten cells were already negative at base 1x costs, all
+were stop-dominated, neither fixed target rescued a route, and the controlled
+union increased frequency without improving on the best standalone route. The
+least-negative observation was `CHOCH_5M|3R` at -0.1659 R under 1x costs and
+-0.3237 R under 2x costs. No revised challenger was nominated. The next
+strategy task returns to MI-01 mechanism identity: define a materially different
+ICT thesis before registering any new outcome-bearing experiment.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio

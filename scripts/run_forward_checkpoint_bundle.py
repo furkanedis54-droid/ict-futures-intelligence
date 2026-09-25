@@ -378,6 +378,23 @@ def supervisor_heartbeat(root: Path, *, now: datetime) -> dict:
             "strategy_pipeline_within_startup_grace": heartbeat.get(
                 "strategy_pipeline_within_startup_grace", False
             ),
+            "strategy_pipeline": {
+                "status": heartbeat.get("strategy_pipeline_health", {}).get(
+                    "status"
+                ),
+                "latest_complete_event_time": heartbeat.get(
+                    "strategy_pipeline_health", {}
+                ).get("latest_complete_event_time"),
+                "latest_bad_statuses": heartbeat.get(
+                    "strategy_pipeline_health", {}
+                ).get("latest_bad_statuses", {}),
+                "missing_symbols": heartbeat.get(
+                    "strategy_pipeline_health", {}
+                ).get("latest_observed_missing_symbols", []),
+                "observed_symbol_count": heartbeat.get(
+                    "strategy_pipeline_health", {}
+                ).get("latest_observed_symbol_count"),
+            },
             "symbol_coverage": {
                 "latest_observed_event_time": heartbeat.get("panel_health", {}).get(
                     "latest_observed_event_time"
@@ -432,10 +449,20 @@ def summarize(reports: dict[str, dict], *, generated_at: str) -> dict:
     panels_fresh = all(
         item["status"] == "FRESH" for item in freshness.values()
     )
-    strategy_pipeline_fresh = (
+    strategy_pipeline_evidence_ready = (
         reports["EXP-0037"]["status"] == "READY_STRATEGY_PIPELINE_LIVENESS"
     )
     supervisor = reports["SUPERVISOR"]
+    current_strategy = supervisor.get("strategy_pipeline", {})
+    if current_strategy.get("status") is not None:
+        strategy_pipeline_fresh = bool(
+            current_strategy.get("status") == "FRESH"
+            and not current_strategy.get("latest_bad_statuses", {})
+            and not current_strategy.get("missing_symbols", [])
+        )
+    else:
+        # Backward-compatible fallback for an older heartbeat/test fixture.
+        strategy_pipeline_fresh = strategy_pipeline_evidence_ready
     strategy_pipeline_initializing = bool(
         not strategy_pipeline_fresh
         and reports["EXP-0037"]["status"]
@@ -495,6 +522,7 @@ def summarize(reports: dict[str, dict], *, generated_at: str) -> dict:
             "fresh": collector_fresh,
             "panels_fresh": panels_fresh,
             "strategy_pipeline_fresh": strategy_pipeline_fresh,
+            "strategy_pipeline_evidence_ready": strategy_pipeline_evidence_ready,
             "strategy_pipeline_initializing": strategy_pipeline_initializing,
             "strategy_pipeline": {
                 "status": reports["EXP-0037"]["status"],

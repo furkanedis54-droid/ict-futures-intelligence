@@ -230,6 +230,13 @@ only when their search exposure remains visible and bounded.
 
 ## Priority after the current EXP-0038 checkpoint
 
+EXP-0038 is now terminal `INCONCLUSIVE`, and EXP-0039 found no aggregate basis
+for a route, target, union, or threshold repair. Therefore MI-09/MI-10 are not
+used to mine a favorable coordinate from this failed family. The immediate
+research priority is MI-01: write an outcome-blind charter for a materially
+different ICT mechanism and its falsification rule. MI-03/MI-04 only resume
+after a new base signal demonstrates credible net evidence.
+
 The highest-value additions are ordered as follows:
 
 1. `MI-09` falsification controls and `MI-10` stability topology, because they
