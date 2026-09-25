@@ -10,7 +10,7 @@
   },
   "causal_semantics": {
     "path": "experiments/EXP-0045-d1-dealing-range-value-repricing-charter/causal_semantics_v1.json",
-    "sha256": "7d196b5b97dbea04f11e2f028685e2ab41273b6d84f3482caeac7a46dba2c9bc"
+    "sha256": "90c0097df0c597eb0fb36aa16b1e762ec55978ae288cf4baeceb31ff7e49f738"
   },
   "partition_rule": {
     "ordering": "IMMUTABLE_EXP0022C_REGISTRATION_LIQUIDITY_RANK",
@@ -52,7 +52,7 @@
       "POST_SLIPPAGE_RR_ELIGIBLE_PLANS"
     ],
     "monotonicity": "EACH_STAGE_COUNT_LTE_PREVIOUS_STAGE_COUNT",
-    "terminal_reconciliation": "EVERY_INTERNAL_4H_DISPLACEMENT_HAS_EXACTLY_ONE_TERMINAL_LIFECYCLE_OR_DATA_UNAVAILABLE_REASON",
+    "terminal_reconciliation": "EVERY_INTERNAL_4H_DISPLACEMENT_HAS_EXACTLY_ONE_TERMINAL_LIFECYCLE_DATA_UNAVAILABLE_OR_EXPLICIT_PENDING_RIGHT_CENSORED_STATE",
     "duplicates": "PRIMARY_KEY_MUST_BE_UNIQUE_REPEATED_REJECTIONS_NEVER_INCREASE_N"
   },
   "sample_gates_for_later_outcome_protocol": {
@@ -95,6 +95,10 @@
     "policy": "TAG_AND_COUNT_ONLY_NEVER_EXCLUDE"
   },
   "overlap_source_pins": {
+    "exp0040_causal_semantics": {
+      "path": "experiments/EXP-0040-mi01-mechanism-identity-charter/causal_semantics_v1.json",
+      "sha256": "fc298b1e7bb69aa7800504ecde6605b96d24d617bf54a0666e125e4588a37edf"
+    },
     "exp0040_annotator": {
       "path": "scripts/run_exp0040_blind_feasibility.py",
       "sha256": "baca708ee5bdbad7d826795850384587f340c0a973eca621d221272f5b038e3b"

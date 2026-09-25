@@ -246,6 +246,11 @@ or materially revising strategies.
   episode semantics are not yet registered; it cannot be invented from counts.
   Exactly one outcome-blind annotation is next. Exit paths, returns, runtime,
   baseline, and live-order authority remain closed.
+- Pre-annotation consistency correction: “correct Daily value half” requires
+  full FVG containment, not only the equilibrium side. Bullish bounds are
+  `range low <= FVG bottom < FVG top <= equilibrium`; bearish bounds are
+  `equilibrium <= FVG bottom < FVG top <= range high`. The semantics hash and
+  blind protocol pin were updated before any EXP-0045 cohort count was read.
 
 ## Continuous architectural oversight mandate
 

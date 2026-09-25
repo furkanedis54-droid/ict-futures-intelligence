@@ -436,6 +436,10 @@ process tree and log before acting. Do not start a duplicate collector.
   prefix checks are mandatory. Wrong-half and equilibrium-span controls cannot
   change eligibility; stale second repricing is deferred until separately
   defined. No outcome was opened.
+- **Pre-annotation correction:** the correct-half predicate now requires the
+  whole FVG to remain inside the frozen Daily range as well as on the correct
+  side of equilibrium. The causal-semantics hash and protocol pin were updated
+  before any EXP-0045 cohort annotation or count was produced.
 - **Current queued gate:** implement and run the single hash-bound EXP-0045
   outcome-blind 100-symbol annotation, then validate and reconcile its immutable
   report. Do not read exits/returns or repair a failed gate on this population.

@@ -234,9 +234,19 @@ def fvg_in_correct_value_half(
     if gap.symbol != dealing_range.symbol or gap.timeframe != "4h":
         return False
     if direction is MarketTrend.BULLISH and gap.fvg_type is FVGType.BULLISH:
-        return gap.top_price <= dealing_range.equilibrium_price
+        return (
+            dealing_range.low_swing.price
+            <= gap.bottom_price
+            < gap.top_price
+            <= dealing_range.equilibrium_price
+        )
     if direction is MarketTrend.BEARISH and gap.fvg_type is FVGType.BEARISH:
-        return gap.bottom_price >= dealing_range.equilibrium_price
+        return (
+            dealing_range.equilibrium_price
+            <= gap.bottom_price
+            < gap.top_price
+            <= dealing_range.high_swing.price
+        )
     return False
 
 

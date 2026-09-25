@@ -37,7 +37,7 @@ def validate(contract: dict[str, Any], root: Path = ROOT) -> dict[str, bool]:
         "pre_impulse_anchor": impulse["anchor"].endswith("STRICTLY_EARLIER_IN_EVENT_TIME"),
         "strict_inside_range": impulse["inside_range_rule"].startswith("IMPULSE_CLOSE_STRICTLY_BETWEEN"),
         "exact_fvg_ownership": fvg["ownership"].startswith("FVG_CREATED_EXACTLY_FOUR_HOURS"),
-        "whole_fvg_value_half": "TOP_LE_EQUILIBRIUM" in fvg["bullish_value_half"] and "BOTTOM_GE_EQUILIBRIUM" in fvg["bearish_value_half"],
+        "whole_fvg_inside_value_half": "LOW_LE_BOTTOM" in fvg["bullish_value_half"] and "TOP_LE_EQUILIBRIUM" in fvg["bullish_value_half"] and "EQUILIBRIUM_LE_BOTTOM" in fvg["bearish_value_half"] and "TOP_LE_HIGH" in fvg["bearish_value_half"],
         "first_partial_only": entry["entry_reference"].startswith("FIRST_PARTIAL_TOUCH") and entry["later_rejection_or_second_repricing"].startswith("STALE"),
         "fixed_contiguous_h1_window": entry["entry_window"].endswith("INCLUSIVE") and entry["window_reused_not_tuned"] and entry["contiguous_h1_required"],
         "full_mitigation_precedes_rejection": entry["full_mitigation_precedence"].startswith("INVALIDATED_BEFORE"),

@@ -151,8 +151,12 @@ def test_value_half_requires_whole_fvg_and_treats_equilibrium_symmetrically():
     spanning = FairValueGap("BTCUSDT", "4h", FVGType.BULLISH, 101, 99, T0 + timedelta(hours=80))
     assert fvg_in_correct_value_half(touching, bull.dealing_range, MarketTrend.BULLISH)
     assert not fvg_in_correct_value_half(spanning, bull.dealing_range, MarketTrend.BULLISH)
+    below_range = FairValueGap("BTCUSDT", "4h", FVGType.BULLISH, 92, 88, T0 + timedelta(hours=80))
+    assert not fvg_in_correct_value_half(below_range, bull.dealing_range, MarketTrend.BULLISH)
     bear = displacement(MarketTrend.BEARISH)
     assert fvg_in_correct_value_half(gap(MarketTrend.BEARISH), bear.dealing_range, MarketTrend.BEARISH)
+    above_range = FairValueGap("BTCUSDT", "4h", FVGType.BEARISH, 112, 108, T0 + timedelta(hours=80))
+    assert not fvg_in_correct_value_half(above_range, bear.dealing_range, MarketTrend.BEARISH)
 
 
 def test_first_partial_touch_rejection_uses_distal_stop_and_causal_target():
