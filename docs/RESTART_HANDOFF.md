@@ -306,7 +306,7 @@ ablation and chronological out-of-sample evidence.
 - Supervisor PID observed: `14756`
 - Collector PID observed: `26612`
 - Latest complete panel: `2026-09-25T04:00:00+00:00`, `100/100` symbols
-- Complete panel history: core-60 `118` hours; cohort-100 `117` hours
+- Complete panel history: core-60 `119` hours; cohort-100 `118` hours
 - Supervisor heartbeat and verified restore-ready journal backup: **FRESH**
 - Durable audit: all `574` recorded data gaps are fully recovered and unresolved
   count is zero. Five 24-hour restart requests belong to the already-fixed
@@ -318,7 +318,7 @@ ablation and chronological out-of-sample evidence.
 - Forward funnel: `4 ARMED`, `2 CONFIRMED` (`1 LIVE`, `1 RECOVERED`), and
   `1 INVALIDATED`; the one genuine LIVE confirmation has 100% quote/L1/depth
   capture, but the 30-confirmation gate remains far from ready.
-- Read-only checkpoint generated at `2026-09-25T05:54:30Z`; collector panels,
+- Read-only checkpoint generated at `2026-09-25T06:50:47Z`; collector panels,
   heartbeat, attestation, and restore-ready backup are fresh. The latest backup
   is verified with `quick_check=ok` and `restore_probe=PASS`.
 
@@ -341,11 +341,17 @@ process tree and log before acting. Do not start a duplicate collector.
   Daily expiry/destination, tag-only overlap, and exact next-H1-open timing.
   Synthetic timestamp boundaries and future-suffix invariance pass with no
   outcome access.
-- **Current queued research task:** implement the EXP-0042 100-symbol
-  outcome-blind feasibility annotator. Report only funnel/reason counts,
-  interarrival/drought, symbol/side concentration, overlap tags, missing-data
-  attribution, and prefix invariance. Do not calculate returns, read funding,
-  select a subgroup, or alter the running shadow engine.
+- **Completed checkpoint:** EXP-0042's hash-pinned 100-symbol outcome-blind
+  feasibility passes every frozen supply, breadth, concentration, continuity,
+  and prefix gate. It has 43 development and 93 held-out count-window
+  confirmations, 393 full-window executable references, 44-hour median
+  interarrival, and 488-hour maximum drought. No outcome was accessed.
+- **Current queued research task:** freeze EXP-0042's negative controls and
+  cost-aware chronological OOS protocol. It must preserve one primary
+  candidate, use the existing 80/20 symbol split and chronological windows,
+  carry the EXP-0038 overlap coverage limitation, include 1x/2x/3x costs,
+  funding, clustered uncertainty, effective-N, drawdown, concentration, and a
+  development-first held-out lock. Do not run the replay yet.
 - **Parallel task:** keep the HTF forward operational/edge program collecting
   and continue read-only health checks. Do not consume EXP-0038 held-out symbols
   or use a risk overlay to rescue its negative development signal.
@@ -431,8 +437,8 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **483 passed** after EXP-0042 causal-semantics
-validation and timestamp/future-suffix boundary coverage.
+The last full suite completed with **487 passed** after EXP-0042 100-symbol
+blind-feasibility reconciliation, source-pin, and prefix-invariance coverage.
 The suite has four existing FastAPI
 deprecation warnings. The blind validator additionally compared **83** real BTC
 prefix-terminal facts without mismatch. No test failure is open.

@@ -532,6 +532,19 @@ non-trades. Boundary and future-suffix tests pass. Next is the 100-symbol
 outcome-blind feasibility, overlap, drought, and concentration audit; no return
 outcomes or runtime behavior may be opened or changed.
 
+The 100-symbol blind audit now passes its frozen supply gates. It records 43
+development-window confirmations across 34 symbols and 93 held-out-window
+confirmations across all 20 reserved symbols; maximum single-symbol shares are
+6.98% and 8.60%. Six real prefix comparisons match exactly, all source H1
+streams are contiguous, median interarrival is 44 hours, and maximum drought is
+488 hours. Of 6,339 partial first touches, only 439 reached closed 4H
+re-displacement and 393 retained a next-H1 executable reference. This attrition
+is a mechanism diagnostic, not permission to loosen rules. Overlap tags found
+48 incumbent same-bar events and seven EXP-0040 events without changing
+eligibility; EXP-0038 event-level coverage is unavailable and explicitly not
+assumed zero. Next is the preregistered null/control and cost-aware
+chronological OOS protocol. PnL and held-out outcomes remain closed.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio

@@ -1,6 +1,6 @@
 # EXP-0042 — D1 FVG Rebalance Continuation Charter
 
-Status: **CAUSAL_SEMANTICS_FROZEN_AWAITING_BLIND_FEASIBILITY**
+Status: **BLIND_FEASIBILITY_PASSED_AWAITING_OOS_PROTOCOL**
 
 The registered question is whether the first causal mitigation of a fresh Daily
 FVG, while its Daily structure thesis remains valid, followed by closed 4H
@@ -32,6 +32,24 @@ full mitigation, pre-bar swing availability, the inclusive 24-hour expiry
 edge, Daily invalidation, next-H1 contiguity, and future-suffix invariance. No
 return, win-rate, expectancy, or exit outcome was accessed. The next gate is a
 100-symbol count-only feasibility and overlap/concentration pass.
+
+That pass is now complete. Across the full frozen cohort it found 393
+next-H1 executable references at 256 distinct 4H timestamps. The preregistered
+count windows contain 43 development confirmations across 34 symbols and 93
+held-out confirmations across 20 symbols. Maximum single-symbol shares are
+6.98% and 8.60%, and all six real BTC/ETH/XRP prefix checks match exactly.
+
+The funnel also exposes the main mechanism risk: 3,058 first touches fully
+mitigated immediately, 2,424 partial touches later reached the distal edge, and
+2,665 expired without causal 4H re-displacement. Median system interarrival is
+44 hours and maximum drought is 488 hours. Same-bar tags counted 48 incumbent
+sweep/reclaim and seven EXP-0040 breakout events; tags never changed
+eligibility. EXP-0038 event-level overlap remains explicitly unmeasurable from
+its aggregate-only frozen reports and is not treated as zero.
+
+These are supply, selectivity, causality, and concentration facts only. The
+next gate is a preregistered negative-control and cost-aware chronological OOS
+protocol. Outcomes remain unopened.
 
 Premium/discount, order blocks, volume, sessions, volatility, funding, relative
 strength, and depth remain supportive metadata. They cannot become hard gates

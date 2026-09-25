@@ -118,6 +118,18 @@ or materially revising strategies.
   non-trades. Timestamp-boundary and future-suffix tests pass. No outcome or
   implementation is authorized; next is 100-symbol outcome-blind feasibility,
   overlap, drought, missing-data, and concentration measurement.
+- That blind feasibility gate now passes: 43 development-window confirmations
+  span 34 symbols and 93 held-out-window confirmations span all 20 reserved
+  symbols, with 6.98%/8.60% maximum symbol shares. All 100 H1 histories are
+  contiguous and six BTC/ETH/XRP future-suffix comparisons match exactly.
+  Full-window counts are 393 executable references at 256 distinct timestamps;
+  median interarrival is 44 hours and maximum drought is 488 hours. The main
+  attrition is before confirmation (3,058 full first touches, 2,424 later distal
+  invalidations, 2,665 expiries). Incumbent/EXP-0040 same-bar tags are 48/7 and
+  never alter eligibility. EXP-0038 event-level overlap is unavailable from its
+  aggregate frozen artifacts and is not treated as zero. No outcomes were read.
+  Next is a negative-control and cost-aware chronological OOS protocol, not a
+  replay.
 
 ## Continuous architectural oversight mandate
 
