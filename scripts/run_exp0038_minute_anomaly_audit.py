@@ -71,6 +71,7 @@ def audit_dataset(path: Path, symbol: str, policy: dict[str, Any]) -> dict[str, 
     hard: Counter[str] = Counter()
     examples: list[dict[str, Any]] = []
     extreme_times: set[str] = set()
+    suspect_times: set[str] = set()
     previous_time: datetime | None = None
     previous_close: Decimal | None = None
     previous_ohlc: tuple[Decimal, ...] | None = None
@@ -154,6 +155,8 @@ def audit_dataset(path: Path, symbol: str, policy: dict[str, Any]) -> dict[str, 
                     "event_time": event_text,
                     "labels": row_labels,
                 })
+            if row_labels:
+                suspect_times.add(event_text)
             previous_time = event
             previous_close = close
             previous_ohlc = ohlc
@@ -173,6 +176,7 @@ def audit_dataset(path: Path, symbol: str, policy: dict[str, Any]) -> dict[str, 
         "hard_fail_total": sum(hard.values()),
         "suspect_label_counts": dict(sorted(counts.items())),
         "suspect_label_total": sum(counts.values()),
+        "suspect_timestamps": sorted(suspect_times),
         "extreme_timestamps": sorted(extreme_times),
         "examples": examples,
     }

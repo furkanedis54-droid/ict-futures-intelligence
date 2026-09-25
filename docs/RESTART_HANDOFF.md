@@ -1,6 +1,6 @@
 # Restart Handoff
 
-Recorded: **2026-09-24 (Europe/Istanbul)**
+Recorded: **2026-09-25 (Europe/Istanbul)**
 
 Branch: **main**
 
@@ -203,6 +203,12 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
     bridge is incomplete. On the supervised restart, all 100 symbols recovered
     12 bridge bars and the `2026-09-25T00:00:00Z` natural close produced fresh
     100/100 return and strategy panels with no latest bad status.
+36. EXP-0038's funding dependency is materialized: 10 symbols, 1,095 rows each,
+    10,950 timestamped Binance USD-M funding facts total, with valid coverage
+    and SHA-256 manifests. The write-once OOS replay implementation is complete
+    and synthetically tested. It records code/input hashes, keeps held-out files
+    closed unless one development cell passes every gate, and changes no
+    runtime behavior. Real outcomes have not yet been opened.
 
 ## Frozen research decision
 
@@ -248,9 +254,9 @@ process tree and log before acting. Do not start a duplicate collector.
 - **Completed checkpoint:** EXP-0038 ten-symbol outcome-blind trade-plan
   feasibility is valid; outcomes, fills, selection, sizing, and runtime remain
   closed.
-- **Current queued task:** materialize and hash-pin the required ten-symbol
-  historical funding dataset, then implement the single preregistered EXP-0038
-  OOS replay without changing the frozen protocol.
+- **Current queued task:** commit and push the funding cohort plus replay source
+  as the pre-outcome checkpoint, then execute the immutable replay exactly once
+  and validate its write-once report.
 - **Following conditional task:** execute the now-preregistered OOS replay only
   after funding hashes, replay code, and validators match the frozen RA-04
   contract; do not improvise missing data or alter a gate after outcome access.
@@ -336,5 +342,5 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **437 passed** and four existing FastAPI
+The last full suite completed with **445 passed** and four existing FastAPI
 deprecation warnings. No test failure was open at handoff.

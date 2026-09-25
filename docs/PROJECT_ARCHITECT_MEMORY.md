@@ -4,7 +4,7 @@ This file is the durable continuity source for a new Codex/agent session. Read
 it together with `AGENTS.md` and `RESTART_HANDOFF.md` before acting. Conversation
 memory may disappear; repository evidence must not.
 
-Last updated: **2026-09-24**
+Last updated: **2026-09-25**
 
 ## Role and mandate
 
@@ -66,7 +66,10 @@ or materially revising strategies.
   funding requirement, pessimistic ambiguity, anomaly quarantine, clustered
   uncertainty, and decision gates are explicit. Current queued work is funding
   data versioning and implementation of the single preregistered EXP-0038 OOS
-  replay. PnL remains unopened.
+  replay. The funding cohort is now materialized with 10,950 valid hash-pinned
+  rows and the write-once replay is synthetically validated. The exact next
+  action is to commit/push this pre-outcome state, then execute it once. PnL
+  remains unopened at this checkpoint.
 
 ## Last known shadow evidence — must be revalidated
 

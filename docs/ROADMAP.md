@@ -432,6 +432,15 @@ quarantine, weekly-cluster uncertainty, and accept/reject/inconclusive gates
 are explicit. Outcomes remain unopened. The next task is to version the
 required historical funding data and implement the one preregistered OOS replay.
 
+That final dependency is now prepared without outcome access. The ten-symbol
+Binance USD-M funding cohort contains 10,950 timestamped, hash-pinned rows with
+valid boundary/internal coverage and no duplicates, ordering errors, nonfinite
+rates, or non-positive mark prices. The write-once replay implementation is
+synthetically tested and freezes effective-N, weekly bootstrap, funding-sign,
+slippage/commission, barrier, anomaly-quarantine, and conditional held-out
+access details. It must be committed and pushed as the pre-outcome checkpoint
+before the real replay is executed.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio

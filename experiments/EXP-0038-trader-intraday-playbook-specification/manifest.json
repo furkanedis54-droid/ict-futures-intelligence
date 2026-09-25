@@ -2,7 +2,7 @@
   "schema_version": 1,
   "experiment_id": "EXP-0038",
   "title": "Trader-supplied London DR/IDR and Asia-liquidity intraday playbook specification audit",
-  "status": "RA04_OOS_PROTOCOL_FROZEN_REPLAY_SETUP_NEXT",
+  "status": "OOS_REPLAY_IMPLEMENTED_AWAITING_PREREG_COMMIT",
   "registered_at": "2026-09-24T02:32:18.7833619Z",
   "authority": "OFFLINE_RESEARCH_ONLY",
   "parent_experiments": ["EXP-0023", "EXP-0024", "EXP-0027", "EXP-0035"],
@@ -172,6 +172,25 @@
     "historical_funding_required": true,
     "outcomes_computed": false,
     "next_gate": "PREREGISTERED_EXP0038_OOS_REPLAY"
+  },
+  "funding_cohort": {
+    "contract": "experiments/EXP-0038-trader-intraday-playbook-specification/funding_cohort_v1.json",
+    "manifest": "experiments/EXP-0038-trader-intraday-playbook-specification/funding_cohort_manifest_v1.json",
+    "runner": "scripts/register_exp0038_funding_cohort.py",
+    "validator": "scripts/validate_exp0038_funding_cohort.py",
+    "status": "MATERIALIZED_VALID",
+    "symbols": 10,
+    "rows": 10950,
+    "outcomes_computed": false
+  },
+  "oos_replay_implementation": {
+    "contract": "experiments/EXP-0038-trader-intraday-playbook-specification/oos_replay_implementation_v1.json",
+    "runner": "scripts/run_exp0038_oos_replay.py",
+    "validator": "scripts/validate_exp0038_oos_replay.py",
+    "status": "SYNTHETICALLY_VALIDATED_AWAITING_PREREG_COMMIT",
+    "real_outcome_accessed": false,
+    "held_out_access_is_conditional": true,
+    "runtime_authority_changed": false
   },
   "research_identity": "Separate ICT-aligned intraday liquidity playbook; not a feature, score, or implicit replacement for the frozen HTF baseline.",
   "claimed_sequence": [

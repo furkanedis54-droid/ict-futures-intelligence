@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "contract_id": "exp0038-usdm-funding-cohort-v1",
+  "experiment_id": "EXP-0038",
+  "status": "REGISTERED_BEFORE_OUTCOME_ACCESS",
+  "authority": "RESEARCH_DATA_ACQUISITION_ONLY",
+  "venue": "BINANCE_USD_M_FUTURES",
+  "instrument_type": "USDT_PERPETUAL",
+  "source": {
+    "endpoint": "https://fapi.binance.com/fapi/v1/fundingRate",
+    "interval_semantics": "fundingTime in [start_utc, end_utc)",
+    "fields": ["funding_time", "funding_rate", "mark_price"],
+    "pagination_limit": 1000
+  },
+  "window": {
+    "start_utc": "2025-09-18T03:32:00Z",
+    "end_utc": "2026-09-18T03:32:00Z",
+    "common_window_required": true,
+    "maximum_boundary_or_internal_gap_hours": 12
+  },
+  "selection": {
+    "symbols": ["BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT", "ADAUSDT", "DOGEUSDT", "LINKUSDT", "AVAXUSDT", "LTCUSDT"],
+    "development_symbols": ["BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT", "ADAUSDT"],
+    "held_out_symbols": ["DOGEUSDT", "LINKUSDT", "AVAXUSDT", "LTCUSDT"],
+    "membership_matches_minute_cohort": true
+  },
+  "quality_requirements": {
+    "duplicate_timestamps_allowed": 0,
+    "out_of_order_rows_allowed": 0,
+    "malformed_or_nonfinite_rows_allowed": 0,
+    "non_positive_mark_price_rows_allowed": 0,
+    "maximum_gap_hours": 12,
+    "fixed_eight_hour_cadence_assumed": false,
+    "file_sha256_required": true,
+    "atomic_publish_required": true
+  },
+  "gates": {
+    "download_authorized": true,
+    "oos_replay_authorized_after_validation": true,
+    "strategy_decisions_changed": false,
+    "forward_shadow_changed": false,
+    "production_authorized": false
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "experiment_id": "EXP-0038",
+  "registered_before_real_outcome_access": true,
+  "status": "IMPLEMENTED_SYNTHETICALLY_VALIDATED_AWAITING_PREREG_COMMIT",
+  "authority": "OFFLINE_OOS_REPLAY_ONLY",
+  "runner": "scripts/run_exp0038_oos_replay.py",
+  "validator": "scripts/validate_exp0038_oos_replay.py",
+  "report": "experiments/EXP-0038-trader-intraday-playbook-specification/oos_replay_report.json",
+  "exact_implementation_choices": {
+    "effective_sample_size": "AR1-adjusted N = N*(1-rho1)/(1+rho1), rho1 clamped to [-0.99,0.99], result clamped to [1,N]",
+    "bootstrap": "10000 UTC-ISO-week cluster resamples with replacement; all same-week and same-timestamp cross-symbol records remain together",
+    "bootstrap_p_value": "(1 + count(bootstrap_mean <= 0)) / (replicates + 1)",
+    "bootstrap_lower_bound": "empirical fifth percentile",
+    "funding_inclusion": "reference_entry_at < funding_time <= exit_bar_available_at",
+    "funding_stress": "negative funding cashflow multiplied by 1x/2x/3x; positive funding receipt retained at 1x",
+    "slippage": "adverse on entry and exit at each stress multiplier",
+    "commission": "entry plus exit notional at each stress multiplier",
+    "barrier_scan": "entry bar through bars whose event_time is before window_end",
+    "time_exit": "last bar whose available_at is strictly before window_end",
+    "same_bar_ambiguity": "stop first",
+    "gap_through_stop": "adverse bar open",
+    "held_out_access": "held-out files are not loaded unless one development cell clears every gate"
+  },
+  "immutability": {
+    "report_write_once": true,
+    "source_sha256_recorded_in_report": true,
+    "git_revision_recorded_in_report": true,
+    "all_input_hashes_recorded_in_report": true,
+    "threshold_change_after_outcome_access": false
+  },
+  "runtime_authority_changed": false,
+  "production_authorized": false
+}

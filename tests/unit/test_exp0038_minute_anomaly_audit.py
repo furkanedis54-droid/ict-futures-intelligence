@@ -53,4 +53,5 @@ def test_anomaly_audit_labels_extreme_without_rewriting_raw_rows(tmp_path) -> No
     assert result["hard_fail_total"] == 0
     assert result["suspect_label_counts"]["EXTREME_CLOSE_JUMP"] == 1
     assert result["suspect_label_counts"]["EXTREME_INTRABAR_RANGE"] == 1
+    assert len(result["suspect_timestamps"]) == 1
     assert path.read_text(encoding="utf-8").count("\n") == 126

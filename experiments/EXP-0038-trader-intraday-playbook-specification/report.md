@@ -200,3 +200,17 @@ stop-first, and historical timestamped funding is mandatory with its true sign.
 Suspect anomaly paths are quarantined unless externally corroborated. Passing
 can authorize only a separate forward-shadow challenger. No outcome has yet
 been computed; funding data versioning and the preregistered replay are next.
+
+The funding dependency is now satisfied without opening a trade outcome. The
+ten symbols each have 1,095 timestamped Binance USD-M funding observations
+(10,950 total), preserved with their true signed rates and mark prices. Every
+file passed duplicate, ordering, finite-value, positive-mark, boundary, gap,
+and SHA-256 checks.
+
+The write-once replay implementation is also synthetically validated. It
+freezes AR(1)-adjusted effective N, 10,000 UTC-week cluster bootstraps, Holm
+adjustment, adverse entry/exit slippage, two-fill commissions, signed funding,
+stop-first ambiguity, gap-through stops, strict time exit, and anomaly-path
+quarantine. Held-out symbol files are not loaded unless one development-OOS
+cell clears every frozen gate. This code and its input manifests must be
+committed before the real replay runs.
