@@ -54,9 +54,11 @@ or materially revising strategies.
   have at least 2R opposing-Asia room. No outcome, fill, route/target selection,
   risk sizing, forward activation, or edge claim was opened.
 - The initial roadmap-wide risk audit is complete in
-  `docs/ROADMAP_RISK_AUDIT.md`. Current queued work is RA-01 through RA-04:
-  end-to-end causality, minute anomaly audit, experiment-family/interaction
-  freeze, and executable OOS protocol. Only after all four close may the
+  `docs/ROADMAP_RISK_AUDIT.md`. RA-01 end-to-end causality is closed: three real
+  BTC prefix cutoffs, 481 cutoff opportunity comparisons, every route/Daily
+  state exercised, and zero future-suffix mismatches. Current queued work is
+  RA-02 minute anomaly audit, then RA-03 experiment-family/interaction freeze
+  and RA-04 executable OOS protocol. Only after all four close may the
   chronological OOS experiment be preregistered; PnL remains closed.
 
 ## Last known shadow evidence — must be revalidated

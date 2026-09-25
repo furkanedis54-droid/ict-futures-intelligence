@@ -173,6 +173,11 @@ restart. The detailed authoritative plans remain `ROADMAP.md`,
     end-to-end causality, RA-02 minute anomaly audit, RA-03 experiment-family
     and interaction freeze, and RA-04 executable OOS protocol. Paper/live risks
     remain assigned to later readiness gates.
+31. RA-01 end-to-end causality is complete and valid. BTC 1m prefixes at 120,
+    240, and 330 days exactly matched the same completed opportunity signatures
+    with the full future suffix present. Across 481 cutoff comparisons there
+    were zero mismatches; every route, Daily state, and terminal lifecycle path
+    was exercised. No outcome or execution was opened.
 
 ## Frozen research decision
 
@@ -218,10 +223,11 @@ process tree and log before acting. Do not start a duplicate collector.
 - **Completed checkpoint:** EXP-0038 ten-symbol outcome-blind trade-plan
   feasibility is valid; outcomes, fills, selection, sizing, and runtime remain
   closed.
-- **Current queued task:** implement RA-01, the complete EXP-0038 derived-fact
-  causality matrix and end-to-end prefix/boundary proof, without outcomes.
-- **Following tasks:** RA-02 minute-data anomaly audit, RA-03 experiment-family
-  and interaction freeze, then RA-04 executable OOS protocol.
+- **Current queued task:** RA-02 minute-data anomaly audit across the frozen
+  ten-symbol cohort. Preserve raw bars, label suspect observations, and do not
+  silently filter or use outcomes to choose an anomaly rule.
+- **Following tasks:** RA-03 experiment-family and interaction freeze, then
+  RA-04 executable OOS protocol.
 - **Following conditional task:** only after RA-01–04 close, preregister the
   chronological OOS outcome experiment before opening any PnL.
 - The initial audit inventory now also preserves four explicit concerns:

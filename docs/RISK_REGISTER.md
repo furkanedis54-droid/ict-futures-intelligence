@@ -14,6 +14,12 @@ experiment-family and interaction freeze, and RA-04 executable OOS protocol.
 Other open risks remain attached to their paper, live, scaling, or continuous
 operations gates rather than blocking unrelated offline research.
 
+RA-01 is now closed: a real BTC 1m end-to-end audit compared 120-, 240-, and
+330-day truncated prefixes with the same opportunities computed in the
+presence of the full suffix. All 481 cutoff opportunity comparisons matched,
+all registered routes and Daily states were exercised, and the future-suffix
+mismatch count was zero. Outcomes and runtime authority stayed closed.
+
 ## Review order
 
 1. Resume and complete the currently queued EXP-0038 ten-symbol outcome-blind

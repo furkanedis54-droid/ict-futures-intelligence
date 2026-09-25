@@ -1,0 +1,95 @@
+{
+  "authority": "OFFLINE_CAUSALITY_AUDIT_ONLY",
+  "comparisons": [
+    {
+      "cutoff": "2026-01-16T03:33:00+00:00",
+      "cutoff_days": 120,
+      "exact_match": true,
+      "full_eligible_opportunities": 81,
+      "full_eligible_signature_sha256": "a6c788f44c035404345e296b014abe219026fa252a59d1859c2aca8329180a50",
+      "mismatch_count": 0,
+      "mismatch_keys": [],
+      "prefix_opportunities": 81,
+      "prefix_rows": 172801,
+      "prefix_signature_sha256": "a6c788f44c035404345e296b014abe219026fa252a59d1859c2aca8329180a50"
+    },
+    {
+      "cutoff": "2026-05-16T03:33:00+00:00",
+      "cutoff_days": 240,
+      "exact_match": true,
+      "full_eligible_opportunities": 167,
+      "full_eligible_signature_sha256": "8ac7efa82a7eb07d133ab85f28520ad54e238448b5c5a0c29650d935f2a8a6dd",
+      "mismatch_count": 0,
+      "mismatch_keys": [],
+      "prefix_opportunities": 167,
+      "prefix_rows": 345601,
+      "prefix_signature_sha256": "8ac7efa82a7eb07d133ab85f28520ad54e238448b5c5a0c29650d935f2a8a6dd"
+    },
+    {
+      "cutoff": "2026-08-14T03:33:00+00:00",
+      "cutoff_days": 330,
+      "exact_match": true,
+      "full_eligible_opportunities": 233,
+      "full_eligible_signature_sha256": "da2d4658136f4fe9cee6db200d5e6d79e5613c25bd2749d25a8573998e662a3c",
+      "mismatch_count": 0,
+      "mismatch_keys": [],
+      "prefix_opportunities": 233,
+      "prefix_rows": 475201,
+      "prefix_signature_sha256": "da2d4658136f4fe9cee6db200d5e6d79e5613c25bd2749d25a8573998e662a3c"
+    }
+  ],
+  "coverage": {
+    "daily_states": {
+      "BEARISH": 80,
+      "BULLISH": 88,
+      "UNRESOLVED": 93
+    },
+    "lifecycle_states": {
+      "EXPIRED": 6,
+      "INVALIDATED": 369,
+      "MISSED": 37,
+      "NO_TRADE": 58
+    },
+    "room_labels": {
+      "GE_2R_LT_3R": 5,
+      "GE_3R": 28,
+      "LT_2R": 4
+    },
+    "routes": {
+      "CHOCH_1M_LEGACY": 231,
+      "CHOCH_5M": 109,
+      "WICK_REJECTION_15M": 36,
+      "WICK_REJECTION_5M": 94
+    }
+  },
+  "dataset_rows": 525600,
+  "dataset_symbol": "BTCUSDT",
+  "execution_simulated": false,
+  "experiment_id": "EXP-0038",
+  "future_suffix_mismatch_count": 0,
+  "input_hashes": {
+    "contract_sha256": "843ea38dc600dffd1570c67a910d6d430298fc3ddf19f1922a0e15c8ee3f82b6",
+    "dataset_sha256": "bce0c40061f2e71134e4e7f523ef7cba0ab74359bb3c3f243e1b95b1a03d6a68",
+    "definitions_sha256": "97d6fda80414ab42489e7f1424b21fa3df88f2e5e21b29f44ae2ba9a050fbb95"
+  },
+  "opportunities_audited": 261,
+  "outcomes_computed": false,
+  "production_authorized": false,
+  "required_chain": [
+    "SESSION_RANGE",
+    "FIRST_RAID",
+    "LOCATION_CREATION_AND_TOUCH",
+    "STRICT_SWING_CONFIRMATION",
+    "CLOSE_CONFIRMED_MSS",
+    "DAILY_TREND_AT_RAID",
+    "REFERENCE_ENTRY_AVAILABILITY",
+    "STRUCTURAL_INVALIDATION",
+    "TARGET_ROOM_GEOMETRY",
+    "TERMINAL_LIFECYCLE"
+  ],
+  "risk_package": "RA-01",
+  "route_or_target_selected": false,
+  "schema_version": 1,
+  "status": "END_TO_END_CAUSALITY_PROVEN",
+  "strategy_decisions_changed": false
+}

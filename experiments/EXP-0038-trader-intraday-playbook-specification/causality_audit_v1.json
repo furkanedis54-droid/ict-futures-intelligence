@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "contract_id": "exp0038-derived-fact-causality-audit-v1",
+  "experiment_id": "EXP-0038",
+  "risk_package": "RA-01",
+  "authority": "OFFLINE_CAUSALITY_AUDIT_ONLY",
+  "status": "REGISTERED_BEFORE_OUTCOME_ACCESS",
+  "dataset_symbol": "BTCUSDT",
+  "prefix_cutoff_days": [120, 240, 330],
+  "required_chain": [
+    "SESSION_RANGE",
+    "FIRST_RAID",
+    "LOCATION_CREATION_AND_TOUCH",
+    "STRICT_SWING_CONFIRMATION",
+    "CLOSE_CONFIRMED_MSS",
+    "DAILY_TREND_AT_RAID",
+    "REFERENCE_ENTRY_AVAILABILITY",
+    "STRUCTURAL_INVALIDATION",
+    "TARGET_ROOM_GEOMETRY",
+    "TERMINAL_LIFECYCLE"
+  ],
+  "comparison": "For every opportunity whose window closed by the cutoff, the canonical derived signature from the truncated prefix must exactly equal the same opportunity signature produced with the full future suffix present.",
+  "requirements": {
+    "all_cutoffs_exact_match": true,
+    "mismatch_count": 0,
+    "all_registered_routes_observed": true,
+    "daily_states_observed": ["BULLISH", "BEARISH", "UNRESOLVED"],
+    "no_outcomes_or_execution": true
+  },
+  "gates": {
+    "outcome_replay_authorized": false,
+    "route_or_target_selection_authorized": false,
+    "forward_shadow_authorized": false,
+    "production_authorized": false
+  }
+}

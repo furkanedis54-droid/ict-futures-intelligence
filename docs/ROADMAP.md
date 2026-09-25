@@ -414,6 +414,12 @@ freeze, and RA-04 executable OOS protocol remain mandatory before any EXP-0038
 performance field is opened. Paper/live-only controls remain attached to their
 later readiness gates and do not silently become strategy filters.
 
+RA-01 is now valid. On BTC 1m data, 120/240/330-day prefix runs exactly matched
+the corresponding completed opportunities produced with the full future suffix:
+zero mismatches across 481 cutoff comparisons, with every registered route and
+Daily state exercised. RA-02 minute-data anomaly review is next; outcomes stay
+closed.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio

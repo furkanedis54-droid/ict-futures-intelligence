@@ -120,6 +120,21 @@
     "route_or_target_selected": false,
     "next_gate": "ROADMAP_WIDE_RISK_AUDIT_BEFORE_OUTCOME_PROTOCOL"
   },
+  "causality_audit": {
+    "risk_package": "RA-01",
+    "contract": "experiments/EXP-0038-trader-intraday-playbook-specification/causality_audit_v1.json",
+    "runner": "scripts/run_exp0038_causality_audit.py",
+    "validator": "scripts/validate_exp0038_causality_audit.py",
+    "report": "experiments/EXP-0038-trader-intraday-playbook-specification/causality_audit_report.json",
+    "status": "VALID",
+    "dataset_symbol": "BTCUSDT",
+    "prefix_cutoff_days": [120, 240, 330],
+    "opportunities_audited": 261,
+    "future_suffix_mismatch_count": 0,
+    "all_routes_and_daily_states_exercised": true,
+    "outcomes_computed": false,
+    "next_gate": "RA-02_MINUTE_DATA_ANOMALY_AUDIT"
+  },
   "research_identity": "Separate ICT-aligned intraday liquidity playbook; not a feature, score, or implicit replacement for the frozen HTF baseline.",
   "claimed_sequence": [
     "derive a causal higher-timeframe directional bias from market structure and supply/demand context",

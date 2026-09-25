@@ -1,6 +1,6 @@
 # Roadmap-Wide Risk Audit
 
-Status: **completed initial audit; pre-outcome blockers open**
+Status: **completed initial audit; RA-01 closed; RA-02–04 open**
 
 Audit date: **2026-09-25 (Europe/Istanbul)**
 
@@ -13,10 +13,11 @@ paper, Telegram, demo-order, or live authority.
 The architecture is suitable to continue research, but EXP-0038 outcome access
 is not yet authorized. Four bounded assurance packages must close first:
 
-1. **RA-01 — end-to-end causality proof:** prove prefix invariance and exact
+1. **RA-01 — end-to-end causality proof — CLOSED:** prove prefix invariance and exact
    availability for every session, raid, location, swing, MSS, Daily trend,
    reference-entry, invalidation, room, and lifecycle output used by the blind
-   feasibility pipeline.
+   feasibility pipeline. BTC's 261 opportunities exercised every route and
+   Daily state; 120/240/330-day prefixes produced zero future-suffix mismatches.
 2. **RA-02 — minute-data anomaly audit:** identify suspect extreme wicks,
    discontinuities, zero/stale activity, and venue anomalies without deleting
    them. Preserve raw data and apply a preregistered fail-closed quality policy.
@@ -82,8 +83,9 @@ rate-limit, clock, and off-host monitoring.
 
 ## Closure and sequencing
 
-The audit itself is complete; its controls are not all implemented. The exact
-next engineering queue is RA-01, RA-02, RA-03, then RA-04. After all four pass,
+The audit itself is complete; its controls are not all implemented. RA-01 is
+closed with a validated real-data prefix audit. The exact next engineering
+queue is RA-02, RA-03, then RA-04. After all four pass,
 register exactly one chronological OOS protocol before opening any outcome.
 Operational hardening continues in parallel and may block paper/live readiness,
 but it cannot be used to tune or select the historical strategy candidate.
