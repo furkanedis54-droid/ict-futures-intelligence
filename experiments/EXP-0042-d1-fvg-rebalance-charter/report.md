@@ -1,6 +1,6 @@
 # EXP-0042 — D1 FVG Rebalance Continuation Charter
 
-Status: **PREOUTCOME_IMPLEMENTATION_SEALED_AWAITING_USER_REVIEW**
+Status: **OOS_REPLAY_COMPLETE_INCONCLUSIVE**
 
 The registered question is whether the first causal mitigation of a fresh Daily
 FVG, while its Daily structure thesis remains valid, followed by closed 4H
@@ -83,9 +83,31 @@ past-only/no-replacement control matching, adequate negative rejection,
 insufficient-sample inconclusiveness, and the development-first held-out file
 lock. The immutable-result validator is also sealed before outcome access.
 
-The report path remains absent and write-once. The next gate is explicit user
-review before the single real replay; baseline, forward shadow, production, and
-live-order authority remain closed regardless of the eventual result.
+The user authorized the single write-once replay on 2026-09-25 after the final
+seal, clean Git/origin equality, absent-report check, full test suite, and
+healthy 100-symbol shadow checkpoint all passed. The immutable result validates
+at SHA-256 `a56e0ea1cef48d986832b3b13b5e8fc35bfb5be10397e42f96b1dcb32bebbd4c`.
+
+The development decision is `INCONCLUSIVE`, not an acceptance and not a
+statistically supported rejection. Of 43 preregistered development plans, 41
+failed the inherited pre-outcome 1.5 live-RR execution gate. Only two primary
+opportunities executed, across two symbols, for effective N 2.0; both stopped.
+Their mean net result was -1.0198R at 1x, -1.0421R at 2x, and -1.0643R at 3x,
+with 2.0841R maximum drawdown and zero profit factor. These two observations
+are descriptive only because the registered minimums were 30 executions,
+effective N 20, and four symbols.
+
+The no-Daily-FVG control produced five executions, all stops; the stale-second-
+touch control produced none. Neither control is eligible for promotion. Since
+development did not pass every gate, held-out price and funding files remained
+mechanically closed. The baseline, forward shadow, production, and live-order
+authority remain unchanged.
+
+The next bounded question is why causal confirmations so rarely retain 1.5R of
+executable room at the next H1 open. That diagnostic may decompose entry delay,
+stop distance, destination distance, slippage, and gap/missing-data exclusions
+using development geometry, but it may not tune thresholds, widen stops, move
+targets, inspect held-out outcomes, rerun this report, or rescue EXP-0042.
 
 Premium/discount, order blocks, volume, sessions, volatility, funding, relative
 strength, and depth remain supportive metadata. They cannot become hard gates

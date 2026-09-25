@@ -1,0 +1,87 @@
+{
+  "authority": "OFFLINE_OOS_REPLAY_ONLY",
+  "baseline_changed": false,
+  "code_revision": "5ec6d9c3eda0bce2edea1e9fe9694d01b21a9280",
+  "decision": "INCONCLUSIVE",
+  "development_oos": {
+    "control_summaries": {
+      "NO_DAILY_FVG": {
+        "effective_sample_size": 5.0,
+        "exit_reasons": {
+          "STOP": 5
+        },
+        "max_drawdown_2x_r": 6.99892219,
+        "maximum_single_symbol_share": 0.2,
+        "mean_net_r_1x": -1.19989214,
+        "mean_net_r_2x": -1.39978444,
+        "mean_net_r_2x_lower_95": -1.75507288,
+        "mean_net_r_3x": -1.5996769,
+        "median_net_r_2x": -1.28577072,
+        "one_sided_p_value": 1.0,
+        "profit_factor_2x": 0.0,
+        "symbol_count": 5,
+        "trade_count": 5
+      },
+      "STALE_SECOND_TOUCH": {
+        "effective_sample_size": 0.0,
+        "exit_reasons": {},
+        "max_drawdown_2x_r": 0.0,
+        "maximum_single_symbol_share": null,
+        "mean_net_r_1x": null,
+        "mean_net_r_2x": null,
+        "mean_net_r_2x_lower_95": null,
+        "mean_net_r_3x": null,
+        "median_net_r_2x": null,
+        "one_sided_p_value": null,
+        "profit_factor_2x": null,
+        "symbol_count": 0,
+        "trade_count": 0
+      }
+    },
+    "exclusions": {
+      "NO_DAILY_FVG": {
+        "EXECUTION_RR_VETO": 3
+      },
+      "PRIMARY": {
+        "EXECUTION_RR_VETO": 41
+      },
+      "STALE_SECOND_TOUCH": {}
+    },
+    "passes_all_gates": false,
+    "primary_summary": {
+      "effective_sample_size": 2.0,
+      "exit_reasons": {
+        "STOP": 2
+      },
+      "max_drawdown_2x_r": 2.08410006,
+      "maximum_single_symbol_share": 0.5,
+      "mean_net_r_1x": -1.01978183,
+      "mean_net_r_2x": -1.04205003,
+      "mean_net_r_2x_lower_95": -1.05464497,
+      "mean_net_r_3x": -1.06431839,
+      "median_net_r_2x": -1.04205003,
+      "one_sided_p_value": 1.0,
+      "profit_factor_2x": 0.0,
+      "symbol_count": 2,
+      "trade_count": 2
+    }
+  },
+  "experiment_id": "EXP-0042",
+  "forward_shadow_changed": false,
+  "held_out_accessed": false,
+  "held_out_confirmation": null,
+  "input_hashes": {
+    "blind_contract": "56bff7b27d97f1157b89ee072c0904e0ecdb1d6ddcb76d28dc321be046d621c1",
+    "blind_report": "7e834b0dd831a1c26f1d3001c00aa51393a21b869aee917230bf772f2b261aa3",
+    "funding_manifest": "487c4ce44308f26891585ff7e3e2118cea3ce26665c61919c26aa98ffa2483bb",
+    "protocol": "47900a141bb6b19997f1477cd56407ea1198dc96e299029500e9e1324c48c498",
+    "semantics": "e72307cce39d3ab5de18c16dff4c4d5f7c636fa079303395bd8ca530b447b3ea",
+    "source_manifest": "e783fd49c6905cd057905326e601081c37ae1b4387ac98bfe77ae7658454b061"
+  },
+  "live_order_authorized": false,
+  "production_authorized": false,
+  "run_at": "2026-09-25T07:19:00.939941+00:00",
+  "schema_version": 1,
+  "source_sha256": "865c2261e01b544a0f404fecb81d211d8ed20222211e8dae381bd74c18c2910c",
+  "status": "OOS_REPLAY_COMPLETE"
+}

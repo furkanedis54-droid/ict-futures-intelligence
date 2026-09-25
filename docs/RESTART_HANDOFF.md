@@ -358,13 +358,19 @@ process tree and log before acting. Do not start a duplicate collector.
   A final pre-outcome optimization replaced repeated no-FVG touch scans with a
   causal indexed lookup; plan parity remains exactly 393/393 and all 502 tests
   pass. Post-replay seal/result validation was defined before outcome access.
-- **Current queued gate:** the user explicitly authorized the single
-  `--execute-frozen-replay` run on 2026-09-25. Commit and push the final
-  pre-outcome seal, then revalidate it, confirm clean `HEAD == origin/main`,
-  confirm the report path is absent, and perform a read-only shadow health
-  check. Execute exactly once. The replay may open development outcomes once;
-  held-out files remain mechanically locked unless every development gate
-  passes. Results cannot automatically modify the baseline or runtime.
+- **Completed checkpoint:** after explicit user authorization, the final
+  pre-outcome seal was committed/pushed and the single write-once EXP-0042
+  replay ran exactly once. Its immutable result validates. Development is
+  `INCONCLUSIVE`: 41/43 plans failed the frozen 1.5R execution-RR gate, leaving
+  two executions across two symbols (effective N 2.0), both stops. Held-out
+  price and funding remained mechanically closed. No baseline or runtime
+  authority changed; never rerun or overwrite this result.
+- **Current queued gate:** perform a bounded development-only execution-
+  geometry diagnostic explaining the 41/43 RR-veto attrition. Separate next-H1
+  entry delay, structural stop distance, causal destination distance, slippage,
+  and data/gap exclusions. This is diagnosis, not threshold tuning or rescue;
+  do not inspect held-out outcomes, widen stops, move targets, or nominate a
+  challenger until a new outcome-blind identity is separately preregistered.
 - **Parallel task:** keep the HTF forward operational/edge program collecting
   and continue read-only health checks. Do not consume EXP-0038 held-out symbols
   or use a risk overlay to rescue its negative development signal.

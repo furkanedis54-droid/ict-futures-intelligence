@@ -26,11 +26,20 @@ def validate(manifest: dict[str, Any], contract: dict[str, Any], root: Path) -> 
     authority = [
         contract["outcomes_accessed"], contract["implementation_authorized"],
         contract["promotion_authorized"], contract["runtime_change_authorized"],
-        contract["live_order_authorized"], manifest["outcomes_accessed"],
+        contract["live_order_authorized"],
         manifest["implementation_authorized"], manifest["baseline_change_authorized"],
         manifest["forward_shadow_change_authorized"], manifest["production_authorized"],
         manifest["live_order_authorized"],
     ]
+    lifecycle_valid = (
+        manifest["status"] == "PREOUTCOME_IMPLEMENTATION_SEALED_AWAITING_USER_REVIEW"
+        and manifest["outcomes_accessed"] is False
+    ) or (
+        manifest["status"] == "OOS_REPLAY_COMPLETE_INCONCLUSIVE"
+        and manifest["outcomes_accessed"] is True
+        and manifest["held_out_accessed"] is False
+        and (root / manifest["oos_replay_report"]).is_file()
+    )
     return {
         "manifest_contract_match": manifest["contract"].endswith(CONTRACT_PATH.name),
         "identity_match": manifest["nominated_identity"] == contract["research_identity"],
@@ -49,6 +58,7 @@ def validate(manifest: dict[str, Any], contract: dict[str, Any], root: Path) -> 
         "semantics_precede_annotation": gates.index("CAUSAL_SEMANTICS_V1") < gates.index("OUTCOME_BLIND_100_SYMBOL_FEASIBILITY"),
         "blind_feasibility_precedes_outcomes": gates.index("OUTCOME_BLIND_100_SYMBOL_FEASIBILITY") < gates.index("ONE_WRITE_ONCE_OUTCOME_REPLAY"),
         "interaction_precedes_baseline_change": gates.index("INTERACTION_SAFETY_BEFORE_SHARED_CAPITAL") < gates.index("USER_REVIEW_BEFORE_ANY_BASELINE_CHANGE"),
+        "manifest_lifecycle_valid": lifecycle_valid,
         "all_authority_closed": not any(authority),
     }
 

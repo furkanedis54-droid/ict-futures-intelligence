@@ -153,9 +153,14 @@ or materially revising strategies.
   exactly 393/393 and the full suite stayed at 502 passing tests. The seal also
   supports post-replay validation without weakening the runner's pre-outcome
   absence check. The user authorized the single real replay on 2026-09-25.
-  Commit and push this final pre-outcome seal, recheck Git/shadow/report state,
-  then execute it once. Whatever the result, it cannot automatically change
-  the baseline or start forward/live execution.
+  The final seal was committed and pushed, Git/shadow/report preflight passed,
+  and the user-authorized write-once replay ran exactly once. The immutable
+  decision is `INCONCLUSIVE`: 41/43 development plans failed the frozen 1.5R
+  execution-RR gate; only two trades across two symbols executed (effective N
+  2.0), and both stopped. Held-out outcomes stayed closed. Do not rerun, tune,
+  promote, or reinterpret this as an adequate-sample rejection. Next is a
+  bounded development-only execution-geometry diagnostic, with no held-out,
+  runtime, baseline, production, or live-order authority.
 
 ## Continuous architectural oversight mandate
 

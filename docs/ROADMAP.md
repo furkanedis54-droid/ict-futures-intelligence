@@ -557,7 +557,7 @@ over the single primary candidate. Development must pass every gate before any
 held-out price or funding file is loaded. Next is a hash-sealed replay
 implementation with synthetic behavior tests; real outcomes remain forbidden.
 
-That implementation is now hash-sealed without real outcome access. The
+That implementation was hash-sealed without real outcome access. The
 identity-specific planner exactly reproduces all 393 blind primary plans across
 100 symbols, while shared and already-tested execution/funding/statistical
 primitives are reused by hash rather than duplicated. Synthetic coverage locks
@@ -565,9 +565,16 @@ next-open and 1.5-RR veto behavior, stop-first/adverse-gap exits, target fills,
 720-hour contiguity, funding windows/signs, 1x/2x/3x costs, weekly clustering,
 effective N, both controls, adequate-negative rejection, insufficient-N
 inconclusiveness, write-once output, and development-first held-out access. An
-immutable-result validator is sealed in advance. The real report does not yet
-exist. Next is explicit user review before the one permitted write-once replay;
-no automatic outcome access or promotion is allowed.
+immutable-result validator was sealed in advance. After explicit user approval,
+the one permitted write-once replay completed and independently validated. Its
+development decision is `INCONCLUSIVE`: 41 of 43 plans failed the inherited
+1.5 live-RR execution gate, leaving only two executed observations across two
+symbols (effective N 2.0), both stops. That is far below the registered 30
+executions, effective N 20, and four-symbol minimums, so it is neither evidence
+for promotion nor an adequate-sample rejection. Held-out outcomes remained
+mechanically closed. No baseline, shadow, production, or live-order authority
+changed. Next is a bounded development-only execution-geometry diagnostic;
+threshold tuning, stop/target rescue, replay, and held-out access are forbidden.
 
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
