@@ -15,6 +15,8 @@
   "request_weight_capacity": 600,
   "request_weight_window_seconds": 60,
   "backup_retention_count": 14,
+  "recovery_lookback_intervals": 12,
+  "recovery_max_targets_per_cycle": 1,
   "strategy_decisions": false,
   "telegram_mutation": false,
   "real_order_submission": false

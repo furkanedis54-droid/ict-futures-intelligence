@@ -337,6 +337,19 @@ or materially revising strategies.
   trigger a futile restart loop. Stale/unsafe/non-terminal states retain the
   existing bounded restart policy. `paper_orders=false` is now part of the
   supervisor's authority check.
+- The readiness gate now reconciles the append-only derivatives supervisor
+  journal: sessions, child starts, restart requests, health transitions,
+  six-hour attestation gaps, invalid lines, and authority violations. A current
+  heartbeat alone is insufficient evidence.
+- Deployment restart exposed an unrecorded skipped 5m target. A bounded
+  12-interval catch-up now recovers only older missing kline/OI targets with
+  exact timestamps, late availability, append-only gap/recovery events, and
+  `quality=RECOVERED`. Catch-up is capped at one full target per cycle. OI gap
+  identity uses the true OI timestamp. The newest
+  target is excluded from catch-up and remains the normal LIVE cycle. Targets
+  `15:25Z`, `15:40Z`, and `15:45Z` are immutably recovered; none counts toward
+  operational uptime. The 24h gate is now based on the contiguous all-LIVE
+  suffix after the last recovered panel, while 30d completeness reports both.
 
 ## Continuous architectural oversight mandate
 

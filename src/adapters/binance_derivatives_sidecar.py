@@ -146,10 +146,26 @@ class BinanceDerivativesPublicClient:
     def exchange_info(self) -> PublicPayload:
         return self.get("/fapi/v1/exchangeInfo", {}, weight=1)
 
-    def closed_klines(self, symbol: str) -> PublicPayload:
+    def closed_klines(
+        self, symbol: str, *, event_at: datetime | None = None
+    ) -> PublicPayload:
+        params: dict[str, object] = {
+            "symbol": symbol,
+            "interval": "5m",
+            "limit": 3,
+        }
+        if event_at is not None:
+            event_ms = int(event_at.astimezone(timezone.utc).timestamp() * 1000)
+            params = {
+                "symbol": symbol,
+                "interval": "5m",
+                "startTime": event_ms,
+                "endTime": event_ms + 5 * 60 * 1000 - 1,
+                "limit": 1,
+            }
         return self.get(
             "/fapi/v1/klines",
-            {"symbol": symbol, "interval": "5m", "limit": 3},
+            params,
             weight=1,
         )
 

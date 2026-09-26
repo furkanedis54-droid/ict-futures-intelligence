@@ -17,10 +17,16 @@ from adapters.binance_derivatives_sidecar import (
     parse_premium_snapshots,
 )
 from adapters.derivatives_sidecar_store import DerivativesSidecarStore
-from data.derivative_observations import FundingSettlement, PerpetualKline5m
+from data.derivative_observations import (
+    FundingSettlement,
+    OpenInterest5m,
+    PerpetualKline5m,
+)
 from scripts.run_derivatives_sidecar import (
     create_verified_backup,
     load_policy,
+    recover_missing_panels,
+    recovery_targets,
     target_boundary,
 )
 
@@ -166,6 +172,8 @@ def test_policy_fails_closed_on_authority_and_pins_cohort(tmp_path: Path) -> Non
         "request_timeout_seconds": 10, "request_max_attempts": 4,
         "request_weight_capacity": 600, "request_weight_window_seconds": 60,
         "backup_retention_count": 14, "strategy_decisions": False,
+        "recovery_lookback_intervals": 12,
+        "recovery_max_targets_per_cycle": 1,
         "telegram_mutation": False, "real_order_submission": False,
     }
     config.write_text(json.dumps(base), encoding="utf-8")
@@ -181,6 +189,109 @@ def test_target_boundary_is_last_fully_closed_five_minute_open() -> None:
     assert target_boundary(datetime(2026, 9, 26, 12, 7, 19, tzinfo=UTC)) == datetime(
         2026, 9, 26, 12, 0, tzinfo=UTC
     )
+
+
+def test_recovery_targets_are_bounded_oldest_first() -> None:
+    through = datetime(2026, 9, 26, 12, 15, tzinfo=UTC)
+    assert recovery_targets(through, lookback_intervals=3) == (
+        datetime(2026, 9, 26, 12, 5, tzinfo=UTC),
+        datetime(2026, 9, 26, 12, 10, tzinfo=UTC),
+        datetime(2026, 9, 26, 12, 15, tzinfo=UTC),
+    )
+
+
+def test_store_finds_missing_panel_symbols_with_oi_boundary_offset(
+    tmp_path: Path,
+) -> None:
+    target = datetime(2026, 9, 26, 12, 0, tzinfo=UTC)
+    received = target + timedelta(minutes=11)
+    payload = PublicPayload(
+        path="/futures/data/openInterestHist",
+        query="symbol=BTCUSDT",
+        requested_at=received,
+        received_at=received,
+        content_type="application/json",
+        body=b"[]",
+    )
+    with DerivativesSidecarStore(tmp_path / "sidecar.sqlite3") as store:
+        store.store_raw("OPEN_INTEREST_5M", payload)
+        store.insert_open_interest(OpenInterest5m(
+            symbol="BTCUSDT",
+            event_at=target + timedelta(minutes=5),
+            received_at=received,
+            available_at=received,
+            raw_sha256=payload.sha256,
+            contracts=Decimal("1"),
+            quote_value=Decimal("100"),
+        ))
+        assert store.missing_panel_symbols(
+            family="OPEN_INTEREST_5M",
+            target_event_at=target,
+            eligible_symbols=("BTCUSDT", "ETHUSDT"),
+        ) == ("ETHUSDT",)
+
+
+def test_bounded_catchup_marks_late_facts_recovered_and_reconciles_gaps(
+    tmp_path: Path,
+) -> None:
+    target = datetime(2026, 9, 26, 12, 0, tzinfo=UTC)
+    received = target + timedelta(minutes=11)
+
+    class Client:
+        def closed_klines(self, symbol: str, *, event_at: datetime) -> PublicPayload:
+            close_ms = int(
+                (event_at + timedelta(minutes=5) - timedelta(milliseconds=1))
+                .timestamp() * 1000
+            )
+            return _payload("/fapi/v1/klines", [[
+                int(event_at.timestamp() * 1000), "100", "102", "99", "101", "12",
+                close_ms, "1212", 42, "7", "707", "0",
+            ]], received)
+
+        def open_interest_history(
+            self, symbol: str, *, event_at: datetime
+        ) -> PublicPayload:
+            return _payload("/futures/data/openInterestHist", [{
+                "symbol": symbol,
+                "sumOpenInterest": "123.4",
+                "sumOpenInterestValue": "456.7",
+                "timestamp": int(event_at.timestamp() * 1000),
+            }], received)
+
+    with DerivativesSidecarStore(tmp_path / "sidecar.sqlite3") as store:
+        result = recover_missing_panels(
+            store=store,
+            client=Client(),
+            eligible=("BTCUSDT",),
+            now=received,
+            lookback_intervals=2,
+            max_targets_per_cycle=1,
+        )
+
+        assert result["missing_target_count"] == 1
+        assert result["recovered_fact_count"] == 2
+        assert result["failure_count"] == 0
+        kline = store.connection.execute(
+            "SELECT event_at,quality,available_at FROM perpetual_klines_5m"
+        ).fetchone()
+        oi = store.connection.execute(
+            "SELECT event_at,quality,available_at FROM open_interest_5m"
+        ).fetchone()
+        assert kline["event_at"] == (target - timedelta(minutes=5)).isoformat()
+        assert oi["event_at"] == target.isoformat()
+        assert kline["quality"] == "RECOVERED"
+        assert kline["available_at"] == received.isoformat()
+        assert oi["quality"] == "RECOVERED"
+        assert oi["available_at"] == received.isoformat()
+        events = store.connection.execute(
+            "SELECT family,expected_event_at,event_type FROM collection_gap_events "
+            "ORDER BY family,event_type"
+        ).fetchall()
+        assert len(events) == 4
+        assert {row["event_type"] for row in events} == {"DETECTED", "RECOVERED"}
+        assert store.health(cohort_size=1, eligible_size=1)[
+            "unresolved_gap_count"
+        ] == 0
 
 
 def test_backup_is_restore_ready_and_leaves_no_temp_sidecars(tmp_path: Path) -> None:

@@ -537,6 +537,19 @@ process tree and log before acting. Do not start a duplicate collector.
   schema mismatch, and unsafe paper-order authority receive explicit reason
   codes. They create a health transition/attestation but do not cause a restart
   loop; stale, unsafe, or non-terminal heartbeats remain restart-eligible.
+- **Durable-event and missed-panel audit complete:** the readiness checkpoint
+  now validates supervisor sessions, child starts, restart requests, health
+  transitions, authority, malformed events, and maximum attestation gaps.
+  During controlled deployment it exposed an unrecorded skipped `15:25Z`
+  panel. The collector now performs bounded 12-interval exact-target catch-up,
+  capped at one full target per cycle, uses the actual OI event timestamp for
+  gap identity, preserves late facts as
+  `RECOVERED`, and excludes the newest target from catch-up. Initial activation
+  recovered `15:25Z`; an upper-bound defect also caused `15:40Z` and `15:45Z`
+  to be recovered before correction. Those immutable quality labels remain
+  visible and do not count as LIVE uptime. The genuine 24h gate now measures
+  the contiguous all-LIVE suffix after `15:45Z`; research completeness and LIVE
+  operational continuity are separate metrics.
 - **Remaining decision path:** eight conditional gates precede limited-live
   review: intake/charter; causal semantics/prefix tests; blind 100-symbol
   supply/payoff preflight; chronological cost-aware OOS; isolated forward
@@ -629,8 +642,9 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **579 passed** after sidecar supervision
-gained explicit fresh-but-degraded data-quality classification. The suite has
+The last full suite completed with **585 passed** after durable supervisor-event
+auditing, bounded panel recovery, OI gap-key correction, and LIVE-suffix
+attestation semantics. The suite has
 four existing FastAPI deprecation warnings and no failures.
 The blind validator additionally compared **83** real BTC prefix-terminal facts
 without mismatch. No test failure is open.

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 import hashlib
 import json
@@ -48,6 +48,8 @@ class SidecarPolicy:
     request_weight_capacity: int
     request_weight_window_seconds: int
     backup_retention_count: int
+    recovery_lookback_intervals: int
+    recovery_max_targets_per_cycle: int
     real_order_submission: bool
     telegram_mutation: bool
     strategy_decisions: bool
@@ -91,6 +93,10 @@ def load_policy(root: Path, path: Path) -> SidecarPolicy:
         request_weight_capacity=int(payload["request_weight_capacity"]),
         request_weight_window_seconds=int(payload["request_weight_window_seconds"]),
         backup_retention_count=int(payload["backup_retention_count"]),
+        recovery_lookback_intervals=int(payload["recovery_lookback_intervals"]),
+        recovery_max_targets_per_cycle=int(
+            payload["recovery_max_targets_per_cycle"]
+        ),
         real_order_submission=payload["real_order_submission"],
         telegram_mutation=payload["telegram_mutation"],
         strategy_decisions=payload["strategy_decisions"],
@@ -104,6 +110,8 @@ def load_policy(root: Path, path: Path) -> SidecarPolicy:
         policy.request_weight_capacity,
         policy.request_weight_window_seconds,
         policy.backup_retention_count,
+        policy.recovery_lookback_intervals,
+        policy.recovery_max_targets_per_cycle,
     ) <= 0:
         raise ValueError("sidecar timing, budget, and retention values must be positive")
     if not 0 <= policy.boundary_delay_seconds < policy.poll_interval_seconds:
@@ -134,6 +142,113 @@ def _atomic_json(path: Path, payload: dict[str, Any]) -> None:
 
 def _error_code(exc: Exception) -> str:
     return f"{type(exc).__name__.upper()}:{str(exc)[:160]}"
+
+
+def recovery_targets(
+    through_target: datetime, *, lookback_intervals: int
+) -> tuple[datetime, ...]:
+    through_target = through_target.astimezone(timezone.utc)
+    return tuple(
+        through_target - timedelta(minutes=5 * offset)
+        for offset in reversed(range(lookback_intervals))
+    )
+
+
+def recover_missing_panels(
+    *,
+    store: DerivativesSidecarStore,
+    client: BinanceDerivativesPublicClient,
+    eligible: tuple[str, ...],
+    now: datetime,
+    lookback_intervals: int,
+    max_targets_per_cycle: int,
+) -> dict[str, Any]:
+    """Recover bounded kline/OI holes without relabeling them as live facts."""
+    # The newest closed target belongs to the normal live cycle immediately
+    # following catch-up. Only older targets are eligible for recovery.
+    through_target = target_boundary(now) - timedelta(minutes=5)
+    recovered_facts = 0
+    failures: list[dict[str, str]] = []
+    missing_targets: set[datetime] = set()
+    for target in recovery_targets(
+        through_target, lookback_intervals=lookback_intervals
+    ):
+        for family in ("KLINE_5M", "OPEN_INTEREST_5M"):
+            missing = store.missing_panel_symbols(
+                family=family,
+                target_event_at=target,
+                eligible_symbols=eligible,
+            )
+            if missing:
+                missing_targets.add(target)
+            for symbol in missing:
+                expected_event_at = (
+                    target if family == "KLINE_5M" else target + timedelta(minutes=5)
+                )
+                store.record_gap(
+                    family=family,
+                    symbol=symbol,
+                    expected_event_at=expected_event_at,
+                    occurred_at=now,
+                    reason_code="BOUNDED_CATCHUP_MISSING_PANEL",
+                )
+                try:
+                    if family == "KLINE_5M":
+                        payload = client.closed_klines(symbol, event_at=target)
+                        store.store_raw(family, payload)
+                        observation = parse_latest_closed_kline(
+                            symbol, payload, now=now
+                        )
+                        if observation.event_at != target:
+                            raise ValueError("exact kline boundary was not returned")
+                        observation = replace(
+                            observation,
+                            available_at=max(
+                                observation.available_at, payload.received_at
+                            ),
+                            quality="RECOVERED",
+                        )
+                        store.insert_kline(observation)
+                    else:
+                        payload = client.open_interest_history(
+                            symbol, event_at=expected_event_at
+                        )
+                        store.store_raw(family, payload)
+                        observation = parse_latest_open_interest(
+                            symbol,
+                            payload,
+                            expected_event_at=expected_event_at,
+                        )
+                        observation = replace(observation, quality="RECOVERED")
+                        store.insert_open_interest(observation)
+                    store.record_recovery(
+                        family=family,
+                        symbol=symbol,
+                        event_at=expected_event_at,
+                        occurred_at=payload.received_at,
+                    )
+                    recovered_facts += 1
+                except VenueCircuitOpen:
+                    raise
+                except Exception as exc:
+                    failures.append({
+                        "family": family,
+                        "symbol": symbol,
+                        "target_event_at": target.isoformat(),
+                        "error": _error_code(exc),
+                    })
+        if len(missing_targets) >= max_targets_per_cycle:
+            break
+    store.commit()
+    return {
+        "through_target_at": through_target.isoformat(),
+        "lookback_intervals": lookback_intervals,
+        "max_targets_per_cycle": max_targets_per_cycle,
+        "missing_target_count": len(missing_targets),
+        "recovered_fact_count": recovered_facts,
+        "failure_count": len(failures),
+        "failures": failures[:100],
+    }
 
 
 def collect_once(
@@ -173,7 +288,7 @@ def collect_once(
 
     for symbol in eligible:
         try:
-            payload = client.closed_klines(symbol)
+            payload = client.closed_klines(symbol, event_at=target)
             store.store_raw("KLINE_5M", payload)
             observation = parse_latest_closed_kline(symbol, payload, now=started_at)
             store.insert_kline(observation)
@@ -212,7 +327,8 @@ def collect_once(
         except Exception as exc:
             failures.append({"family": "OPEN_INTEREST_5M", "symbol": symbol, "error": _error_code(exc)})
             store.record_gap(
-                family="OPEN_INTEREST_5M", symbol=symbol, expected_event_at=target,
+                family="OPEN_INTEREST_5M", symbol=symbol,
+                expected_event_at=expected_oi_at,
                 occurred_at=datetime.now(timezone.utc), reason_code="REQUEST_OR_PARSE_FAILED",
             )
 
@@ -362,10 +478,48 @@ def run(root: Path, policy: SidecarPolicy, *, once: bool) -> int:
             while True:
                 now = datetime.now(timezone.utc)
                 try:
+                    snapshot_at = now.replace(
+                        hour=0, minute=0, second=0, microsecond=0
+                    )
+                    eligible = store.latest_instrument_eligibility(
+                        snapshot_at=snapshot_at, cohort=cohort
+                    )
+                    recovery = (
+                        recover_missing_panels(
+                            store=store,
+                            client=client,
+                            eligible=eligible,
+                            now=now,
+                            lookback_intervals=policy.recovery_lookback_intervals,
+                            max_targets_per_cycle=(
+                                policy.recovery_max_targets_per_cycle
+                            ),
+                        )
+                        if eligible is not None
+                        else {
+                            "through_target_at": target_boundary(now).isoformat(),
+                            "lookback_intervals": policy.recovery_lookback_intervals,
+                            "max_targets_per_cycle": (
+                                policy.recovery_max_targets_per_cycle
+                            ),
+                            "missing_target_count": 0,
+                            "recovered_fact_count": 0,
+                            "failure_count": 0,
+                            "failures": [],
+                            "status": "DEFERRED_UNTIL_INVENTORY",
+                        }
+                    )
                     result = collect_once(
                         store=store, client=client, cohort_id=cohort_id,
                         cohort=cohort, now=now, poll_funding=once,
                     )
+                    result["recovery"] = recovery
+                    if recovery["failure_count"]:
+                        result["status"] = "DEGRADED"
+                        result["failure_count"] += recovery["failure_count"]
+                        result["failures"] = (
+                            result["failures"] + recovery["failures"]
+                        )[:100]
                     backup_due = (
                         last_backup_at is None
                         or (datetime.now(timezone.utc) - last_backup_at) >= timedelta(days=1)

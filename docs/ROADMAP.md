@@ -772,6 +772,14 @@ touching strategy logic: fresh-but-damaged collection state is now reported as
 failure is restart-eligible. This prevents silent data-quality failure and
 avoids restart loops that cannot repair historical gaps.
 
+The same deployment revealed a skipped-boundary scheduler defect. Bounded
+one-hour catch-up now records and recovers older exact kline/OI targets as
+`RECOVERED`, while the newest target is reserved for LIVE collection. The
+checkpoint separately reports total completeness, recovered panels, and the
+contiguous LIVE suffix. Consequently the genuine 24-hour attestation restarts
+after the last recovered panel rather than counting repaired history as live
+uptime. This is an evidence reset, not lost research data.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio

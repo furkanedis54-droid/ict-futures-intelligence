@@ -25,6 +25,7 @@ class ReadinessPolicy:
     database_path: Path
     sidecar_heartbeat_path: Path
     supervisor_heartbeat_path: Path
+    supervisor_event_journal_path: Path
     backup_status_path: Path
     report_path: Path
     operational_epoch_target_at: datetime
@@ -33,6 +34,7 @@ class ReadinessPolicy:
     expected_eligible_size: int
     expected_ineligible_symbols: tuple[str, ...]
     supervisor_fresh_seconds: int
+    supervisor_attestation_max_gap_seconds: int
     sidecar_fresh_seconds: int
     backup_fresh_seconds: int
     storage_baseline_at: datetime
@@ -82,6 +84,9 @@ def load_policy(root: Path, path: Path) -> ReadinessPolicy:
         database_path=_resolve(root, payload["database_path"]),
         sidecar_heartbeat_path=_resolve(root, payload["sidecar_heartbeat_path"]),
         supervisor_heartbeat_path=_resolve(root, payload["supervisor_heartbeat_path"]),
+        supervisor_event_journal_path=_resolve(
+            root, payload["supervisor_event_journal_path"]
+        ),
         backup_status_path=_resolve(root, payload["backup_status_path"]),
         report_path=_resolve(root, payload["report_path"]),
         operational_epoch_target_at=_utc(payload["operational_epoch_target_at"]),
@@ -90,6 +95,9 @@ def load_policy(root: Path, path: Path) -> ReadinessPolicy:
         expected_eligible_size=int(payload["expected_eligible_size"]),
         expected_ineligible_symbols=tuple(payload["expected_ineligible_symbols"]),
         supervisor_fresh_seconds=int(payload["supervisor_fresh_seconds"]),
+        supervisor_attestation_max_gap_seconds=int(
+            payload["supervisor_attestation_max_gap_seconds"]
+        ),
         sidecar_fresh_seconds=int(payload["sidecar_fresh_seconds"]),
         backup_fresh_seconds=int(payload["backup_fresh_seconds"]),
         storage_baseline_at=_utc(payload["storage_baseline_at"]),
@@ -104,6 +112,7 @@ def load_policy(root: Path, path: Path) -> ReadinessPolicy:
     numeric = (
         policy.interval_seconds, policy.expected_cohort_size,
         policy.expected_eligible_size, policy.supervisor_fresh_seconds,
+        policy.supervisor_attestation_max_gap_seconds,
         policy.sidecar_fresh_seconds, policy.backup_fresh_seconds,
         policy.storage_baseline_logical_bytes, policy.minimum_free_bytes,
         policy.attestation_24h_required_panels,
@@ -132,20 +141,24 @@ def panel_continuity(
     eligible_symbols: set[str],
     epoch: datetime,
     interval_seconds: int,
-    kline_rows: Iterable[tuple[str, str]],
-    oi_rows: Iterable[tuple[str, str]],
+    kline_rows: Iterable[tuple[str, str, str]],
+    oi_rows: Iterable[tuple[str, str, str]],
 ) -> dict[str, Any]:
     kline: dict[datetime, set[str]] = {}
     oi_by_target: dict[datetime, set[str]] = {}
+    kline_quality: dict[datetime, dict[str, str]] = {}
+    oi_quality_by_target: dict[datetime, dict[str, str]] = {}
     interval = timedelta(seconds=interval_seconds)
-    for symbol, event_at in kline_rows:
+    for symbol, event_at, quality in kline_rows:
         timestamp = _utc(event_at)
         if timestamp >= epoch:
             kline.setdefault(timestamp, set()).add(symbol)
-    for symbol, event_at in oi_rows:
+            kline_quality.setdefault(timestamp, {})[symbol] = quality
+    for symbol, event_at, quality in oi_rows:
         target = _utc(event_at) - interval
         if target >= epoch:
             oi_by_target.setdefault(target, set()).add(symbol)
+            oi_quality_by_target.setdefault(target, {})[symbol] = quality
     common_latest_candidates = []
     if kline:
         common_latest_candidates.append(max(kline))
@@ -154,7 +167,9 @@ def panel_continuity(
     latest_common = min(common_latest_candidates) if len(common_latest_candidates) == 2 else None
     targets = expected_targets(epoch, latest_common, interval_seconds=interval_seconds) if latest_common else ()
     complete: list[datetime] = []
+    live_complete: list[datetime] = []
     missing: list[dict[str, Any]] = []
+    non_live: list[dict[str, Any]] = []
     for target in targets:
         missing_kline = sorted(eligible_symbols - kline.get(target, set()))
         missing_oi = sorted(eligible_symbols - oi_by_target.get(target, set()))
@@ -162,6 +177,22 @@ def panel_continuity(
         extra_oi = sorted(oi_by_target.get(target, set()) - eligible_symbols)
         if not (missing_kline or missing_oi or extra_kline or extra_oi):
             complete.append(target)
+            non_live_kline = sorted(
+                symbol for symbol in eligible_symbols
+                if kline_quality.get(target, {}).get(symbol) != "LIVE"
+            )
+            non_live_oi = sorted(
+                symbol for symbol in eligible_symbols
+                if oi_quality_by_target.get(target, {}).get(symbol) != "LIVE"
+            )
+            if not (non_live_kline or non_live_oi):
+                live_complete.append(target)
+            else:
+                non_live.append({
+                    "target_event_at": target.isoformat(),
+                    "non_live_kline_symbols": non_live_kline,
+                    "non_live_oi_symbols": non_live_oi,
+                })
         else:
             missing.append({
                 "target_event_at": target.isoformat(),
@@ -175,14 +206,23 @@ def panel_continuity(
         if target not in complete:
             break
         contiguous_prefix += 1
+    live_contiguous_suffix = 0
+    for target in reversed(targets):
+        if target not in live_complete:
+            break
+        live_contiguous_suffix += 1
     return {
         "epoch_target_at": epoch.isoformat(),
         "latest_common_target_at": latest_common.isoformat() if latest_common else None,
         "expected_panel_count": len(targets),
         "complete_panel_count": len(complete),
         "contiguous_prefix_panel_count": contiguous_prefix,
+        "live_complete_panel_count": len(live_complete),
+        "live_contiguous_suffix_panel_count": live_contiguous_suffix,
         "missing_or_invalid_panel_count": len(missing),
         "missing_or_invalid_panels": missing[:20],
+        "non_live_panel_count": len(non_live),
+        "non_live_panels": non_live[:20],
         "all_expected_panels_complete": bool(targets) and not missing,
     }
 
@@ -256,6 +296,118 @@ def _backup_health(path: Path, *, now: datetime, maximum_age: int) -> dict[str, 
         return {"status": "INVALID", "fresh": False, "verified": False, "error": f"{type(exc).__name__}: {exc}"}
 
 
+def supervisor_event_audit(
+    path: Path,
+    *,
+    epoch: datetime,
+    now: datetime,
+    maximum_attestation_gap_seconds: int,
+) -> dict[str, Any]:
+    """Validate durable supervisor continuity without treating restarts as gaps."""
+    if not path.exists():
+        return {
+            "status": "MISSING",
+            "healthy": False,
+            "event_count": 0,
+            "invalid_line_count": 0,
+            "authority_violation_count": 0,
+            "attestation_continuity_ok": False,
+        }
+    events: list[dict[str, Any]] = []
+    invalid_lines = 0
+    authority_violations = 0
+    with path.open("r", encoding="utf-8") as handle:
+        for line in handle:
+            if not line.strip():
+                continue
+            try:
+                event = json.loads(line)
+                occurred_at = _utc(str(event["occurred_at"]))
+                if event.get("schema_version") != 1:
+                    raise ValueError("unexpected supervisor event schema")
+                authority_safe = bool(
+                    event.get("authority") == "OBSERVATION_ONLY"
+                    and event.get("strategy_decisions") is False
+                    and event.get("telegram_mutation") is False
+                    and event.get("real_order_submission") is False
+                )
+                if not authority_safe:
+                    authority_violations += 1
+                if occurred_at >= epoch:
+                    events.append({**event, "_occurred_at": occurred_at})
+            except (json.JSONDecodeError, KeyError, TypeError, ValueError):
+                invalid_lines += 1
+    events.sort(key=lambda item: item["_occurred_at"])
+    attestations = [
+        event for event in events if event.get("event_type") == "HEALTH_ATTESTATION"
+    ]
+    attestation_times = [event["_occurred_at"] for event in attestations]
+    attestation_gaps = [
+        (current - previous).total_seconds()
+        for previous, current in zip(attestation_times, attestation_times[1:])
+    ]
+    first_attestation_delay = (
+        (attestation_times[0] - epoch).total_seconds() if attestation_times else None
+    )
+    last_attestation_age = (
+        max(0.0, (now - attestation_times[-1]).total_seconds())
+        if attestation_times else None
+    )
+    maximum_observed_gap = max(attestation_gaps, default=0.0)
+    attestation_continuity_ok = bool(
+        attestation_times
+        and first_attestation_delay is not None
+        and first_attestation_delay <= maximum_attestation_gap_seconds
+        and last_attestation_age is not None
+        and last_attestation_age <= maximum_attestation_gap_seconds
+        and maximum_observed_gap <= maximum_attestation_gap_seconds
+    )
+    health_changes = [
+        event for event in events if event.get("event_type") == "SIDECAR_HEALTH_CHANGED"
+    ]
+    latest_health_status = None
+    if health_changes:
+        latest_health_status = health_changes[-1].get("details", {}).get("to_status")
+    elif attestations:
+        latest_health_status = attestations[-1].get("details", {}).get("health_status")
+    health_status_counts: dict[str, int] = {}
+    for event in health_changes:
+        status = str(event.get("details", {}).get("to_status", "UNKNOWN"))
+        health_status_counts[status] = health_status_counts.get(status, 0) + 1
+    healthy = bool(
+        invalid_lines == 0
+        and authority_violations == 0
+        and attestation_continuity_ok
+        and latest_health_status == "FRESH"
+    )
+    return {
+        "status": "HEALTHY" if healthy else "DEGRADED",
+        "healthy": healthy,
+        "event_count": len(events),
+        "invalid_line_count": invalid_lines,
+        "authority_violation_count": authority_violations,
+        "session_count": len({event.get("session_id") for event in events}),
+        "supervisor_start_count": sum(
+            event.get("event_type") == "SUPERVISOR_STARTED" for event in events
+        ),
+        "child_start_count": sum(
+            event.get("event_type") == "CHILD_STARTED" for event in events
+        ),
+        "restart_request_count": sum(
+            event.get("event_type") == "CHILD_RESTART_REQUESTED" for event in events
+        ),
+        "attestation_count": len(attestations),
+        "attestation_continuity_ok": attestation_continuity_ok,
+        "first_attestation_delay_seconds": first_attestation_delay,
+        "last_attestation_age_seconds": last_attestation_age,
+        "maximum_attestation_gap_seconds": maximum_observed_gap,
+        "allowed_attestation_gap_seconds": maximum_attestation_gap_seconds,
+        "latest_health_status": latest_health_status,
+        "health_transition_counts": health_status_counts,
+        "last_event_at": events[-1]["_occurred_at"].isoformat() if events else None,
+    }
+
+
 def _atomic_json(path: Path, payload: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + ".tmp")
@@ -287,12 +439,12 @@ def build_checkpoint(policy: ReadinessPolicy, *, now: datetime) -> dict[str, Any
         eligible = {str(row["symbol"]) for row in instrument_rows if row["eligible"]}
         ineligible = {str(row["symbol"]) for row in instrument_rows if not row["eligible"]}
         kline_rows = [tuple(row) for row in connection.execute(
-            "SELECT symbol,event_at FROM perpetual_klines_5m WHERE event_at>=?",
+            "SELECT symbol,event_at,quality FROM perpetual_klines_5m WHERE event_at>=?",
             (policy.operational_epoch_target_at.isoformat(),),
         )]
         oi_epoch = policy.operational_epoch_target_at + timedelta(seconds=policy.interval_seconds)
         oi_rows = [tuple(row) for row in connection.execute(
-            "SELECT symbol,event_at FROM open_interest_5m WHERE event_at>=?",
+            "SELECT symbol,event_at,quality FROM open_interest_5m WHERE event_at>=?",
             (oi_epoch.isoformat(),),
         )]
         continuity = panel_continuity(
@@ -333,9 +485,9 @@ def build_checkpoint(policy: ReadinessPolicy, *, now: datetime) -> dict[str, Any
         and set(cohort) == eligible | ineligible
     )
     panel_count = int(continuity["contiguous_prefix_panel_count"])
+    live_panel_count = int(continuity["live_contiguous_suffix_panel_count"])
     attestation_ready = bool(
-        panel_count >= policy.attestation_24h_required_panels
-        and continuity["all_expected_panels_complete"]
+        live_panel_count >= policy.attestation_24h_required_panels
         and unresolved_gaps == 0
     )
     warmup_ready = bool(
@@ -355,6 +507,14 @@ def build_checkpoint(policy: ReadinessPolicy, *, now: datetime) -> dict[str, Any
     backup = _backup_health(
         policy.backup_status_path, now=now,
         maximum_age=policy.backup_fresh_seconds,
+    )
+    supervisor_events = supervisor_event_audit(
+        policy.supervisor_event_journal_path,
+        epoch=policy.operational_epoch_target_at,
+        now=now,
+        maximum_attestation_gap_seconds=(
+            policy.supervisor_attestation_max_gap_seconds
+        ),
     )
     storage_paths = (
         policy.database_path,
@@ -377,6 +537,7 @@ def build_checkpoint(policy: ReadinessPolicy, *, now: datetime) -> dict[str, Any
     health_ok = bool(
         quick_check == "ok" and user_version == 2 and inventory_ok
         and supervisor["fresh"] and sidecar["fresh"] and backup["fresh"]
+        and supervisor_events["healthy"]
         and unresolved_gaps == 0 and run_failures == 0
         and continuity["missing_or_invalid_panel_count"] == 0
         and disk_safe
@@ -403,8 +564,10 @@ def build_checkpoint(policy: ReadinessPolicy, *, now: datetime) -> dict[str, Any
         "continuity": continuity,
         "attestation_24h": {
             "required_panels": policy.attestation_24h_required_panels,
-            "observed_contiguous_panels": panel_count,
-            "progress": min(1.0, panel_count / policy.attestation_24h_required_panels),
+            "observed_contiguous_panels": live_panel_count,
+            "progress": min(
+                1.0, live_panel_count / policy.attestation_24h_required_panels
+            ),
             "ready": attestation_ready,
         },
         "warmup_30d": {
@@ -423,6 +586,7 @@ def build_checkpoint(policy: ReadinessPolicy, *, now: datetime) -> dict[str, Any
             "supervisor": supervisor,
             "sidecar": sidecar,
             "backup": backup,
+            "supervisor_events": supervisor_events,
             "database_quick_check": quick_check,
             "database_user_version": user_version,
             "storage_bytes_including_wal_shm": storage_bytes,

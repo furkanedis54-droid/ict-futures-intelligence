@@ -134,3 +134,29 @@ unverified backup, failed SQLite quick-check, or the wrong storage schema is
 reported as `DEGRADED` with explicit reason codes but is not placed in a blind
 restart loop. The durable health-change event and unified checkpoint make the
 condition visible for diagnosis while the collector continues recovery work.
+
+The readiness checkpoint now validates the append-only supervisor event
+journal as well as the current heartbeat. It reports session/child starts,
+restart requests, health transitions, authority violations, invalid records,
+and six-hour attestation gaps. A fresh final heartbeat therefore cannot conceal
+an interrupted durable history.
+
+Controlled deployment restart exposed a separate scheduler hole: if one
+collection cycle finished after the next 5m boundary, the loop could jump to
+the newest target without recording the skipped target. The collector now
+scans a bounded 12-interval window before each normal cycle, explicitly records
+missing kline/OI facts, fetches exact historical boundaries, and appends
+recovery events. At most one complete target is repaired per cycle so recovery
+cannot starve the newest LIVE panel or create a reconnect request storm.
+Recovered facts retain late receipt/availability time and
+`quality=RECOVERED`; they never become `LIVE`. The OI gap key was also corrected
+to its actual OI event timestamp (`kline target + 5m`). The catch-up upper bound
+excludes the newest closed target, which always belongs to the immediately
+following normal live cycle.
+
+The incident preserved every immutable fact. Targets `15:25Z`, `15:40Z`, and
+`15:45Z` were recovered during deployment; the latter two exposed and verified
+the catch-up upper-bound correction. The operational 24-hour gate uses the
+contiguous all-LIVE suffix, not total/recovered completeness, so its clock
+honestly restarts after the last recovered panel. The 30-day completeness view
+continues to expose recovered panels separately.

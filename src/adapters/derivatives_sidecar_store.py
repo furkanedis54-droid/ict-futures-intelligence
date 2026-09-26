@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 import hashlib
 import json
@@ -368,6 +368,30 @@ class DerivativesSidecarStore:
                    VALUES (?,?,?,'RECOVERED',?,'LATE_FACT_OBSERVED')""",
                 (family, symbol, event_at.isoformat(), occurred_at.isoformat()),
             )
+
+    def missing_panel_symbols(
+        self,
+        *,
+        family: str,
+        target_event_at: datetime,
+        eligible_symbols: tuple[str, ...],
+    ) -> tuple[str, ...]:
+        if family == "KLINE_5M":
+            table = "perpetual_klines_5m"
+            event_at = target_event_at
+        elif family == "OPEN_INTEREST_5M":
+            table = "open_interest_5m"
+            event_at = target_event_at + timedelta(minutes=5)
+        else:
+            raise ValueError("unsupported panel family")
+        observed = {
+            str(row["symbol"])
+            for row in self.connection.execute(
+                f'SELECT symbol FROM "{table}" WHERE event_at=?',
+                (event_at.astimezone(timezone.utc).isoformat(),),
+            )
+        }
+        return tuple(symbol for symbol in eligible_symbols if symbol not in observed)
 
     def commit(self) -> None:
         self.connection.commit()
