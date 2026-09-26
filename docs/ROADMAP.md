@@ -759,6 +759,13 @@ attestation covering heartbeat continuity, panel continuity, gap/recovery
 history, disk growth, and the next daily verified backup. It cannot be closed
 early by a synthetic clock.
 
+That gate now has a frozen, read-only evaluator. The derivatives checkpoint is
+included in the unified forward bundle and measures the contiguous post-V2
+epoch from `2026-09-26T14:00:00Z`. Its first integrated reading was healthy at
+11/288 required 5m panels, with 3/90 minimum funding observations. Continue
+natural collection; do not backfill this 24-hour operational attestation or
+promote the candidate from warm-up counts.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio

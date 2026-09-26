@@ -520,6 +520,17 @@ process tree and log before acting. Do not start a duplicate collector.
   not simulate elapsed time or attach it to the HTF supervisor. Blind
   annotation remains blocked until 30 complete OI days and 90 funding
   settlements per eligible symbol pass integrity and prefix gates.
+- **Checkpoint instrumentation complete:**
+  `scripts/run_derivatives_sidecar_checkpoint.py` and its versioned policy
+  audit that gate read-only and are now included under
+  `parallel_collectors.derivatives_sidecar` in the unified forward bundle. At
+  `2026-09-26T15:01:28Z`, health was true: 11/11 expected post-V2 panels were
+  complete, 99 eligible symbols were coherent, gaps/non-complete runs were
+  zero, both heartbeats and the verified backup were fresh, SQLite V2 passed
+  `quick_check`, and 579.9 GB disk remained free. Progress was only 11/288 for
+  24h, 11/8640 for 30d, and 3/90 minimum funding. The approximately 2.50 GB/30d
+  early logical-growth projection is provisional and must be recalculated at
+  24h; no annotation or EXP-0046 authority was opened.
 - **Remaining decision path:** eight conditional gates precede limited-live
   review: intake/charter; causal semantics/prefix tests; blind 100-symbol
   supply/payoff preflight; chronological cost-aware OOS; isolated forward
@@ -595,7 +606,8 @@ queued task.
 4. Run `scripts/run_forward_checkpoint_bundle.py` for one read-only snapshot of
    every active gate. It explicitly includes both EXP-0028 core-60 and
    EXP-0028B 100-symbol dependence panels, plus EXP-0030/32/33/34/35/36/37 and
-   the operational funnel. Its generated files live under ignored `artifacts/`.
+   the operational funnel, plus the independent derivatives-sidecar readiness
+   checkpoint. Its generated files live under ignored `artifacts/`.
 5. Preserve all SQLite facts. Do not reset, backfill as `LIVE`, or reinterpret
    recovered observations.
 6. Preserve EXP-0038 as terminal `INCONCLUSIVE`; do not rerun, overwrite, or
@@ -611,9 +623,8 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **572 passed** after the frozen derivative-
-crowding semantics, data-availability audit, sidecar implementation, and
-contract tests. The suite has
+The last full suite completed with **578 passed** after the read-only sidecar
+readiness checkpoint was integrated into the unified forward bundle. The suite has
 four existing FastAPI deprecation warnings and no failures.
 The blind validator additionally compared **83** real BTC prefix-terminal facts
 without mismatch. No test failure is open.

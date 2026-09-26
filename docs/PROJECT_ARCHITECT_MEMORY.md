@@ -321,6 +321,15 @@ or materially revising strategies.
   existing hashes deterministically, and passed `quick_check=ok`. Persistent
   warm-up is provisionally active; the genuine first 24-hour continuity and
   daily-backup attestation remains the exact next gate.
+- A versioned read-only sidecar readiness policy/checkpoint now audits the
+  post-V2 epoch from `2026-09-26T14:00:00Z`: exact 5m kline/OI alignment,
+  contiguous-prefix integrity, inventory, funding minimum, current heartbeat
+  authority, backup hash/restore status, schema health, gaps, failed runs, and
+  disk headroom. It is embedded in the unified forward bundle but is not an
+  edge gate. The first integrated reading at `15:01:28Z` was healthy with
+  11/288 24h panels, 11/8640 30d panels, and 3/90 minimum funding; all research
+  and order authorities remain false. The early disk-growth estimate is
+  provisional until the real 24-hour sample removes startup/page overhead.
 
 ## Continuous architectural oversight mandate
 

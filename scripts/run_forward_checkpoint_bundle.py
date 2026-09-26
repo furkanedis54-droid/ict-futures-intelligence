@@ -13,6 +13,10 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts.run_forward_edge_readiness import evaluate as evaluate_edge
+from scripts.run_derivatives_sidecar_checkpoint import (
+    build_checkpoint as build_derivatives_checkpoint,
+    load_policy as load_derivatives_policy,
+)
 from scripts.run_forward_regime_session_stability import evaluate as evaluate_context
 from scripts.run_forward_stratified_attribution import evaluate as evaluate_attribution
 from scripts.run_portfolio_dependence_readiness import run as evaluate_dependence
@@ -35,6 +39,9 @@ MANIFESTS = {
     "EXP-0037": "experiments/EXP-0037-strategy-pipeline-liveness/manifest.json",
 }
 SUPERVISOR_CONFIG = "configs/operations/forward_shadow_supervisor_v1.json"
+DERIVATIVES_READINESS_CONFIG = (
+    "configs/operations/derivatives_sidecar_readiness_v1.json"
+)
 
 
 def _json(path: Path) -> dict:
@@ -597,10 +604,28 @@ def collect(root: Path, *, generated_at: str | None = None) -> dict:
     }
     reports["EXP-0035"] = evaluate_trial_ledger(manifest_ids, ledger)
     reports["SUPERVISOR"] = supervisor_heartbeat(root, now=evaluated_at)
-    return summarize(
+    report = summarize(
         reports,
         generated_at=evaluated_at.isoformat(),
     )
+    derivatives_policy_path = root / DERIVATIVES_READINESS_CONFIG
+    derivatives_policy = load_derivatives_policy(root, derivatives_policy_path)
+    derivatives_checkpoint = build_derivatives_checkpoint(
+        derivatives_policy, now=evaluated_at
+    )
+    return attach_parallel_collectors(report, derivatives_checkpoint)
+
+
+def attach_parallel_collectors(
+    report: dict, derivatives_checkpoint: dict
+) -> dict:
+    """Attach independent collectors without turning warm-up into an edge gate."""
+    report["parallel_collectors"] = {
+        "derivatives_sidecar": derivatives_checkpoint,
+    }
+    if not derivatives_checkpoint.get("health_ok", False):
+        report["overall_status"] = "OPERATIONAL_ATTENTION_REQUIRED"
+    return report
 
 
 def markdown(report: dict) -> str:
@@ -612,6 +637,24 @@ def markdown(report: dict) -> str:
     evidence = report["evidence"]
     health = report["collector_health"]
     checkpoints = report["operational"]["checkpoints"]
+    derivatives = report.get("parallel_collectors", {}).get(
+        "derivatives_sidecar", {}
+    )
+    attestation = derivatives.get("attestation_24h", {})
+    warmup = derivatives.get("warmup_30d", {})
+    funding = derivatives.get("funding_warmup", {})
+    derivatives_lines = ""
+    if derivatives:
+        derivatives_lines = f"""
+## Derivatives sidecar
+
+- Status: {derivatives.get('status')}
+- Health: {'HEALTHY' if derivatives.get('health_ok') else 'ATTENTION REQUIRED'}
+- 24h continuity: {attestation.get('observed_contiguous_panels')} / {attestation.get('required_panels')} panels ({attestation.get('progress', 0):.1%})
+- 30d warm-up: {warmup.get('observed_contiguous_panels')} / {warmup.get('required_panels')} panels ({warmup.get('progress', 0):.1%})
+- Funding minimum: {funding.get('minimum_observed_per_eligible_symbol')} / {funding.get('required_per_eligible_symbol')} per eligible symbol ({funding.get('progress', 0):.1%})
+- Authority: {derivatives.get('authority', {}).get('mode')}
+"""
     return f"""# Forward Checkpoint Bundle
 
 Status: **{report['overall_status']}**
@@ -633,6 +676,7 @@ Status: **{report['overall_status']}**
 | Gate | Status | State |
 | --- | --- | --- |
 {gate_rows}
+{derivatives_lines}
 
 This bundle is read-only. It does not combine the gates into an edge claim and
 cannot change strategy, risk, portfolio, execution, Telegram, or order state.

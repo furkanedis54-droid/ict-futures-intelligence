@@ -50,7 +50,7 @@ reconstruction without storing repeated payloads.
   database size, authority flags, and the last collection result.
 - A one-shot run creates an online SQLite backup, verifies `quick_check`, checks
   every required table, calculates SHA-256, and records a restore-ready status.
-  Persistent scheduling/supervision is a separate next gate.
+  Persistent scheduling/supervision is isolated under its own task and lock.
 
 ## Retention and expected growth
 
@@ -105,3 +105,24 @@ The service is now collecting warm-up evidence. The first 24-hour supervisor,
 gap, and daily-backup attestation remains pending and must be observed rather
 than simulated. Until it passes, persistent operation is provisional and no
 blind annotation clock is certified complete.
+
+## Read-only readiness checkpoint
+
+`configs/operations/derivatives_sidecar_readiness_v1.json` pins the first clean
+post-migration target (`2026-09-26T14:00:00Z`) as the operational epoch.
+`scripts/run_derivatives_sidecar_checkpoint.py` reads SQLite with `mode=ro` and
+checks exact 5m kline/OI alignment, a gap-free contiguous prefix, frozen
+inventory, funding coverage, current heartbeat authority/freshness, verified
+backup integrity, schema/quick-check state, and disk capacity. It is also
+embedded as `parallel_collectors.derivatives_sidecar` in the unified forward
+checkpoint bundle. A sidecar health failure raises operational attention, but
+warm-up progress is not an edge gate and cannot authorize annotation.
+
+The first integrated observation at `2026-09-26T15:01:28Z` found 11/11
+post-epoch panels complete for all 99 eligible symbols, zero unresolved gaps,
+zero non-complete post-epoch runs, fresh supervisor and worker heartbeats, a
+verified backup, and SQLite `quick_check=ok` at schema V2. This is only 11/288
+panels for the 24-hour attestation and 3/90 minimum funding settlements; the
+gate remains `COLLECTING_24H_ATTESTATION`. The early disk projection is
+provisional because fixed startup/page-allocation overhead dominates a sample
+of roughly one hour; it must be recomputed after the genuine 24-hour window.

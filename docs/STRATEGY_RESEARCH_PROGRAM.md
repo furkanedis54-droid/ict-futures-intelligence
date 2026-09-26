@@ -309,6 +309,13 @@ remains protected. The post-migration cycle is clean. The first real 24-hour
 heartbeat/panel/backup continuity attestation is still pending, so this is
 provisional warm-up evidence rather than authorization to annotate outcomes.
 
+The provisional clock is now mechanically audited by a read-only readiness
+checkpoint and surfaced inside the unified forward checkpoint bundle. The
+first integrated snapshot was healthy but only 11/288 panels into the genuine
+24-hour attestation and 3/90 funding settlements at the weakest eligible
+symbol. This instrumentation changes no experiment identity or strategy
+decision; EXP-0046 and blind annotation remain closed.
+
 ## Promotion gate
 
 A candidate can be proposed—not automatically promoted—only when all of the

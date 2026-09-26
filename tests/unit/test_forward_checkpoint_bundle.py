@@ -6,6 +6,7 @@ import json
 
 from scripts.run_forward_checkpoint_bundle import (
     MANIFESTS,
+    attach_parallel_collectors,
     summarize,
     supervisor_event_history,
     supervisor_heartbeat,
@@ -112,6 +113,36 @@ def test_summary_includes_both_dependence_cohorts_and_keeps_authority_closed() -
     assert report["collector_health"]["fresh"] is True
     assert report["operational"]["confirmation_quality"]["RECOVERED"] == 1
     assert not any(report["authority"].values())
+
+
+def test_parallel_sidecar_warmup_is_visible_without_becoming_an_edge_gate() -> None:
+    report = summarize(_reports(), generated_at="2026-09-21T01:00:00+00:00")
+
+    attached = attach_parallel_collectors(
+        report,
+        {
+            "status": "COLLECTING_24H_ATTESTATION",
+            "health_ok": True,
+            "authority": {"mode": "READ_ONLY_OBSERVATION_AUDIT"},
+        },
+    )
+
+    assert attached["overall_status"] == "COLLECTING_FORWARD_EVIDENCE"
+    assert (
+        attached["parallel_collectors"]["derivatives_sidecar"]["status"]
+        == "COLLECTING_24H_ATTESTATION"
+    )
+
+
+def test_unhealthy_parallel_sidecar_requests_operational_attention() -> None:
+    report = summarize(_reports(), generated_at="2026-09-21T01:00:00+00:00")
+
+    attached = attach_parallel_collectors(
+        report,
+        {"status": "DEGRADED", "health_ok": False},
+    )
+
+    assert attached["overall_status"] == "OPERATIONAL_ATTENTION_REQUIRED"
 
 
 def test_summary_does_not_claim_joint_readiness_from_one_ready_gate() -> None:
