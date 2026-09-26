@@ -150,33 +150,58 @@ def sidecar_health(path: Path, *, now: datetime, stale_after_seconds: int) -> di
         generated_at = datetime.fromisoformat(str(payload["generated_at"]).replace("Z", "+00:00"))
         age_seconds = max(0.0, (now.astimezone(timezone.utc) - generated_at).total_seconds())
         last_run = payload.get("last_run") or {}
+        storage = payload.get("storage") or {}
+        backup = payload.get("backup") or {}
         authority_safe = bool(
             payload.get("authority") == "OBSERVATION_ONLY"
             and payload.get("strategy_decisions") is False
             and payload.get("telegram_mutation") is False
+            and payload.get("paper_orders") is False
             and payload.get("real_order_submission") is False
         )
         last_run_status = last_run.get("status")
+        failure_count = int(last_run.get("failure_count", 0))
+        unresolved_gap_count = int(storage.get("unresolved_gap_count", 0))
+        backup_status = backup.get("status")
+        database_quick_check = storage.get("quick_check")
+        database_schema_version = storage.get("schema_version")
         stale = bool(
             age_seconds > stale_after_seconds
             or not authority_safe
             or last_run_status not in {"COMPLETE", "DEGRADED"}
         )
+        degraded_reasons: list[str] = []
+        if last_run_status == "DEGRADED":
+            degraded_reasons.append("LAST_RUN_DEGRADED")
+        if failure_count > 0:
+            degraded_reasons.append("COLLECTION_FAILURES_PRESENT")
+        if unresolved_gap_count > 0:
+            degraded_reasons.append("UNRESOLVED_GAPS_PRESENT")
+        if backup_status != "VERIFIED":
+            degraded_reasons.append("BACKUP_NOT_VERIFIED")
+        if database_quick_check != "ok":
+            degraded_reasons.append("DATABASE_QUICK_CHECK_FAILED")
+        if database_schema_version != 2:
+            degraded_reasons.append("DATABASE_SCHEMA_MISMATCH")
+        operational_degraded = bool(degraded_reasons)
+        status = "STALE" if stale else "DEGRADED" if operational_degraded else "FRESH"
         return {
-            "status": "FRESH" if not stale else "STALE",
+            "status": status,
             "stale": stale,
+            "operational_degraded": operational_degraded,
+            "degraded_reasons": degraded_reasons,
             "generated_at": generated_at.astimezone(timezone.utc).isoformat(),
             "age_seconds": age_seconds,
             "last_run_status": last_run_status,
             "last_run_id": last_run.get("run_id"),
             "target_event_at": last_run.get("target_event_at"),
             "eligible_size": last_run.get("eligible_size"),
-            "failure_count": last_run.get("failure_count"),
-            "unresolved_gap_count": (payload.get("storage") or {}).get(
-                "unresolved_gap_count"
-            ),
+            "failure_count": failure_count,
+            "unresolved_gap_count": unresolved_gap_count,
             "authority_safe": authority_safe,
-            "backup_status": (payload.get("backup") or {}).get("status"),
+            "backup_status": backup_status,
+            "database_quick_check": database_quick_check,
+            "database_schema_version": database_schema_version,
         }
     except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
         return {

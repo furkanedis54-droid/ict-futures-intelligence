@@ -126,3 +126,11 @@ panels for the 24-hour attestation and 3/90 minimum funding settlements; the
 gate remains `COLLECTING_24H_ATTESTATION`. The early disk projection is
 provisional because fixed startup/page-allocation overhead dominates a sample
 of roughly one hour; it must be recomputed after the genuine 24-hour window.
+
+The independent supervisor also distinguishes liveness from data quality. A
+stale, unsafe, or non-terminal heartbeat remains restart-eligible. A fresh
+heartbeat carrying a degraded run, request failures, unresolved gaps, an
+unverified backup, failed SQLite quick-check, or the wrong storage schema is
+reported as `DEGRADED` with explicit reason codes but is not placed in a blind
+restart loop. The durable health-change event and unified checkpoint make the
+condition visible for diagnosis while the collector continues recovery work.

@@ -766,6 +766,12 @@ epoch from `2026-09-26T14:00:00Z`. Its first integrated reading was healthy at
 natural collection; do not backfill this 24-hour operational attestation or
 promote the candidate from warm-up counts.
 
+During this natural wait, supervisor classification was hardened without
+touching strategy logic: fresh-but-damaged collection state is now reported as
+`DEGRADED` with attributable reasons, while only genuine liveness/authority
+failure is restart-eligible. This prevents silent data-quality failure and
+avoids restart loops that cannot repair historical gaps.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio

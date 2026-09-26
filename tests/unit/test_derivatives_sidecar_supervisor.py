@@ -81,17 +81,75 @@ def test_sidecar_health_requires_fresh_safe_terminal_heartbeat(tmp_path: Path) -
             "target_event_at": "2026-09-26T11:50:00+00:00",
             "eligible_size": 99, "failure_count": 0,
         },
-        "storage": {"unresolved_gap_count": 0},
+        "storage": {
+            "unresolved_gap_count": 0,
+            "quick_check": "ok",
+            "schema_version": 2,
+        },
         "backup": {"status": "VERIFIED"},
+        "paper_orders": False,
     }
     path.write_text(json.dumps(payload), encoding="utf-8")
     health = sidecar_health(path, now=now, stale_after_seconds=480)
     assert health["status"] == "FRESH"
+    assert health["operational_degraded"] is False
+    assert health["degraded_reasons"] == []
     assert health["authority_safe"] is True
     assert health["unresolved_gap_count"] == 0
 
     path.write_text(json.dumps({**payload, "real_order_submission": True}), encoding="utf-8")
     assert sidecar_health(path, now=now, stale_after_seconds=480)["status"] == "STALE"
+
+    path.write_text(json.dumps({**payload, "paper_orders": True}), encoding="utf-8")
+    assert sidecar_health(path, now=now, stale_after_seconds=480)["status"] == "STALE"
+
+
+def test_sidecar_health_surfaces_data_degradation_without_restart_loop(
+    tmp_path: Path,
+) -> None:
+    now = datetime(2026, 9, 26, 12, 0, tzinfo=UTC)
+    path = tmp_path / "heartbeat.json"
+    payload = {
+        "generated_at": now.isoformat(),
+        "authority": "OBSERVATION_ONLY",
+        "strategy_decisions": False,
+        "telegram_mutation": False,
+        "paper_orders": False,
+        "real_order_submission": False,
+        "last_run": {
+            "status": "DEGRADED",
+            "run_id": "run-2",
+            "target_event_at": "2026-09-26T11:50:00+00:00",
+            "eligible_size": 99,
+            "failure_count": 1,
+        },
+        "storage": {
+            "unresolved_gap_count": 2,
+            "quick_check": "ok",
+            "schema_version": 2,
+        },
+        "backup": {"status": "FAILED"},
+    }
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+    health = sidecar_health(path, now=now, stale_after_seconds=480)
+
+    assert health["status"] == "DEGRADED"
+    assert health["stale"] is False
+    assert health["operational_degraded"] is True
+    assert health["degraded_reasons"] == [
+        "LAST_RUN_DEGRADED",
+        "COLLECTION_FAILURES_PRESENT",
+        "UNRESOLVED_GAPS_PRESENT",
+        "BACKUP_NOT_VERIFIED",
+    ]
+    assert supervision_action(
+        child_running=True,
+        health_stale=health["stale"],
+        consecutive_stale_checks=0,
+        stale_checks_before_restart=3,
+        within_startup_grace=False,
+    ) == "MONITOR"
 
     path.write_text(json.dumps({
         **payload, "generated_at": (now - timedelta(seconds=481)).isoformat()

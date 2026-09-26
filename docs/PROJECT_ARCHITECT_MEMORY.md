@@ -330,6 +330,13 @@ or materially revising strategies.
   11/288 24h panels, 11/8640 30d panels, and 3/90 minimum funding; all research
   and order authorities remain false. The early disk-growth estimate is
   provisional until the real 24-hour sample removes startup/page overhead.
+- Sidecar supervision now separates process liveness from operational data
+  quality. Fresh heartbeat states with a degraded run, failures, unresolved
+  gaps, unverified backup, failed quick-check, or schema mismatch publish
+  `DEGRADED` plus reason codes and a durable health transition, but do not
+  trigger a futile restart loop. Stale/unsafe/non-terminal states retain the
+  existing bounded restart policy. `paper_orders=false` is now part of the
+  supervisor's authority check.
 
 ## Continuous architectural oversight mandate
 

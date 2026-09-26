@@ -531,6 +531,12 @@ process tree and log before acting. Do not start a duplicate collector.
   24h, 11/8640 for 30d, and 3/90 minimum funding. The approximately 2.50 GB/30d
   early logical-growth projection is provisional and must be recalculated at
   24h; no annotation or EXP-0046 authority was opened.
+- **Silent-degradation guard complete:** the derivatives supervisor no longer
+  treats every fresh heartbeat as healthy. `DEGRADED` runs, positive failure
+  or unresolved-gap counts, unverified backups, failed database quick-check,
+  schema mismatch, and unsafe paper-order authority receive explicit reason
+  codes. They create a health transition/attestation but do not cause a restart
+  loop; stale, unsafe, or non-terminal heartbeats remain restart-eligible.
 - **Remaining decision path:** eight conditional gates precede limited-live
   review: intake/charter; causal semantics/prefix tests; blind 100-symbol
   supply/payoff preflight; chronological cost-aware OOS; isolated forward
@@ -623,8 +629,8 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **578 passed** after the read-only sidecar
-readiness checkpoint was integrated into the unified forward bundle. The suite has
+The last full suite completed with **579 passed** after sidecar supervision
+gained explicit fresh-but-degraded data-quality classification. The suite has
 four existing FastAPI deprecation warnings and no failures.
 The blind validator additionally compared **83** real BTC prefix-terminal facts
 without mismatch. No test failure is open.
