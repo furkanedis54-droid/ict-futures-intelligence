@@ -10,6 +10,9 @@ reserved for the normal live cycle.
 `operations/derivatives_sidecar_supervisor_v1.json` configures the independent
 sidecar liveness supervisor. It may restart only the exact sidecar command and
 must never share the HTF supervisor lock, heartbeat, logs, or task identity.
+It also runs the read-only readiness checkpoint every 15 minutes and appends a
+bounded summary to its existing durable event journal; readiness failure never
+grants authority or directly restarts a healthy collector.
 
 `operations/derivatives_sidecar_readiness_v1.json` freezes the read-only
 operational epoch and the 24-hour, 30-day, 90-funding, heartbeat, backup, and

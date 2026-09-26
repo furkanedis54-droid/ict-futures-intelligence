@@ -550,6 +550,12 @@ process tree and log before acting. Do not start a duplicate collector.
   visible and do not count as LIVE uptime. The genuine 24h gate now measures
   the contiguous all-LIVE suffix after `15:45Z`; research completeness and LIVE
   operational continuity are separate metrics.
+- **Automatic readiness evidence complete:** the existing sidecar supervisor
+  now evaluates the read-only readiness checkpoint every 900 seconds, updates
+  the latest ignored report atomically, and appends a compact
+  `READINESS_ATTESTATION` to the durable supervisor journal. Failures append
+  `READINESS_ATTESTATION_FAILED` and never directly restart a healthy child.
+  No additional scheduled task or trading authority was introduced.
 - **Remaining decision path:** eight conditional gates precede limited-live
   review: intake/charter; causal semantics/prefix tests; blind 100-symbol
   supply/payoff preflight; chronological cost-aware OOS; isolated forward
@@ -642,9 +648,8 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **585 passed** after durable supervisor-event
-auditing, bounded panel recovery, OI gap-key correction, and LIVE-suffix
-attestation semantics. The suite has
+The last full suite completed with **586 passed** after automatic durable
+readiness attestation was added to the existing derivatives supervisor. The suite has
 four existing FastAPI deprecation warnings and no failures.
 The blind validator additionally compared **83** real BTC prefix-terminal facts
 without mismatch. No test failure is open.

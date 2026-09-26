@@ -350,6 +350,11 @@ or materially revising strategies.
   `15:25Z`, `15:40Z`, and `15:45Z` are immutably recovered; none counts toward
   operational uptime. The 24h gate is now based on the contiguous all-LIVE
   suffix after the last recovered panel, while 30d completeness reports both.
+- The existing derivatives supervisor now runs the same read-only readiness
+  checkpoint every 15 minutes, refreshes the ignored latest report, and appends
+  a compact `READINESS_ATTESTATION` to its durable event journal. Exceptions
+  become `READINESS_ATTESTATION_FAILED`; they do not crash/restart the collector
+  or change strategy/order state. No second watchdog or Windows task was added.
 
 ## Continuous architectural oversight mandate
 

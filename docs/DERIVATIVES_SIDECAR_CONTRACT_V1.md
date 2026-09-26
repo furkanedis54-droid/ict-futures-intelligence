@@ -160,3 +160,13 @@ the catch-up upper-bound correction. The operational 24-hour gate uses the
 contiguous all-LIVE suffix, not total/recovered completeness, so its clock
 honestly restarts after the last recovered panel. The 30-day completeness view
 continues to expose recovered panels separately.
+
+Readiness is no longer dependent on a manual terminal check. The existing
+independent supervisor evaluates the same read-only checkpoint every 15 minutes,
+atomically refreshes the ignored latest report, and appends a compact
+`READINESS_ATTESTATION` to its durable event journal. The record includes
+checkpoint/health status, latest common target, total/missing/recovered panels,
+the contiguous LIVE suffix, unresolved gaps, failed runs, SQLite health, disk
+safety, and observation-only authority. Evaluation exceptions append
+`READINESS_ATTESTATION_FAILED` rather than crashing or restarting the collector.
+These events are operational evidence only and cannot change trading decisions.

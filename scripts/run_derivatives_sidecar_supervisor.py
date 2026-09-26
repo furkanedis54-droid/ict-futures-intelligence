@@ -15,7 +15,14 @@ import time
 from typing import Any
 from uuid import uuid4
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from adapters.process_lock import SingleInstanceLock
+from scripts.run_derivatives_sidecar_checkpoint import (
+    build_checkpoint as build_readiness_checkpoint,
+    load_policy as load_readiness_policy,
+    write_checkpoint,
+)
 
 
 POLICY_VERSION = "derivatives-sidecar-supervisor-v1"
@@ -26,6 +33,7 @@ LOGGER = logging.getLogger("derivatives-sidecar-supervisor")
 class SupervisorPolicy:
     authority: str
     sidecar_config: Path
+    readiness_config: Path
     sidecar_heartbeat_path: Path
     heartbeat_path: Path
     event_journal_path: Path
@@ -37,6 +45,7 @@ class SupervisorPolicy:
     child_startup_grace_seconds: int
     sidecar_stale_after_seconds: int
     health_attestation_interval_seconds: int
+    readiness_attestation_interval_seconds: int
     stale_checks_before_restart: int
     child_stop_grace_seconds: int
     restart_backoff_seconds: int
@@ -62,6 +71,7 @@ def load_policy(root: Path, path: Path) -> SupervisorPolicy:
     policy = SupervisorPolicy(
         authority=payload["authority"],
         sidecar_config=_resolve(root, payload["sidecar_config"]),
+        readiness_config=_resolve(root, payload["readiness_config"]),
         sidecar_heartbeat_path=_resolve(root, payload["sidecar_heartbeat_path"]),
         heartbeat_path=_resolve(root, payload["heartbeat_path"]),
         event_journal_path=_resolve(root, payload["event_journal_path"]),
@@ -73,6 +83,9 @@ def load_policy(root: Path, path: Path) -> SupervisorPolicy:
         child_startup_grace_seconds=int(payload["child_startup_grace_seconds"]),
         sidecar_stale_after_seconds=int(payload["sidecar_stale_after_seconds"]),
         health_attestation_interval_seconds=int(payload["health_attestation_interval_seconds"]),
+        readiness_attestation_interval_seconds=int(
+            payload["readiness_attestation_interval_seconds"]
+        ),
         stale_checks_before_restart=int(payload["stale_checks_before_restart"]),
         child_stop_grace_seconds=int(payload["child_stop_grace_seconds"]),
         restart_backoff_seconds=int(payload["restart_backoff_seconds"]),
@@ -80,7 +93,7 @@ def load_policy(root: Path, path: Path) -> SupervisorPolicy:
         telegram_mutation=payload["telegram_mutation"],
         strategy_decisions=payload["strategy_decisions"],
     )
-    for required in (policy.sidecar_config,):
+    for required in (policy.sidecar_config, policy.readiness_config):
         if not required.exists():
             raise FileNotFoundError(required)
     if min(
@@ -88,6 +101,7 @@ def load_policy(root: Path, path: Path) -> SupervisorPolicy:
         policy.child_startup_grace_seconds,
         policy.sidecar_stale_after_seconds,
         policy.health_attestation_interval_seconds,
+        policy.readiness_attestation_interval_seconds,
         policy.stale_checks_before_restart,
         policy.child_stop_grace_seconds,
         policy.restart_backoff_seconds,
@@ -249,6 +263,39 @@ def _configure_logging(path: Path) -> None:
     )
 
 
+def readiness_attestation(
+    root: Path, config_path: Path, *, now: datetime
+) -> dict[str, Any]:
+    """Persist and summarize one read-only checkpoint for durable supervision."""
+    policy = load_readiness_policy(root, config_path)
+    checkpoint = build_readiness_checkpoint(policy, now=now)
+    write_checkpoint(policy.report_path, checkpoint)
+    continuity = checkpoint["continuity"]
+    operations = checkpoint["operations"]
+    return {
+        "checkpoint_status": checkpoint["status"],
+        "health_ok": checkpoint["health_ok"],
+        "latest_common_target_at": continuity["latest_common_target_at"],
+        "complete_panel_count": continuity["complete_panel_count"],
+        "missing_or_invalid_panel_count": continuity[
+            "missing_or_invalid_panel_count"
+        ],
+        "non_live_panel_count": continuity["non_live_panel_count"],
+        "live_contiguous_suffix_panel_count": continuity[
+            "live_contiguous_suffix_panel_count"
+        ],
+        "unresolved_gap_count": operations["unresolved_gap_count"],
+        "post_epoch_non_complete_run_count": operations[
+            "post_epoch_non_complete_run_count"
+        ],
+        "database_quick_check": operations["database_quick_check"],
+        "database_user_version": operations["database_user_version"],
+        "disk_space_safe": operations["disk_space_safe"],
+        "authority": checkpoint["authority"]["mode"],
+        "changes_trading_decisions": False,
+    }
+
+
 def run(root: Path, policy: SupervisorPolicy) -> int:
     _configure_logging(policy.supervisor_log_path)
     lock = SingleInstanceLock(policy.supervisor_lock_path)
@@ -261,6 +308,7 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
     consecutive_stale = 0
     previous_health_status: str | None = None
     last_attestation_at: datetime | None = None
+    last_readiness_attestation_at: datetime | None = None
     child_started_monotonic = 0.0
     stop_event = "SUPERVISOR_STOPPED"
     append_event(
@@ -366,6 +414,30 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
                 "paper_orders": False,
                 "real_order_submission": False,
             })
+            if (
+                last_readiness_attestation_at is None
+                or (now - last_readiness_attestation_at).total_seconds()
+                >= policy.readiness_attestation_interval_seconds
+            ):
+                try:
+                    details = readiness_attestation(
+                        root, policy.readiness_config, now=now
+                    )
+                    event_type = "READINESS_ATTESTATION"
+                except Exception as exc:
+                    details = {
+                        "error": f"{type(exc).__name__}: {str(exc)[:240]}",
+                        "changes_trading_decisions": False,
+                    }
+                    event_type = "READINESS_ATTESTATION_FAILED"
+                append_event(
+                    policy.event_journal_path,
+                    event_type=event_type,
+                    session_id=session_id,
+                    occurred_at=now,
+                    details=details,
+                )
+                last_readiness_attestation_at = now
             if action.startswith("RESTART_"):
                 append_event(
                     policy.event_journal_path,

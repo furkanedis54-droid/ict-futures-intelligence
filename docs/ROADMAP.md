@@ -780,6 +780,12 @@ contiguous LIVE suffix. Consequently the genuine 24-hour attestation restarts
 after the last recovered panel rather than counting repaired history as live
 uptime. This is an evidence reset, not lost research data.
 
+The readiness evaluator is now invoked automatically every 15 minutes by the
+already-isolated derivatives supervisor. Its bounded result is durable in the
+same append-only event journal, while failures are recorded rather than used as
+automatic restart or promotion authority. This closes the manual-only
+monitoring gap without adding another scheduled task.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio

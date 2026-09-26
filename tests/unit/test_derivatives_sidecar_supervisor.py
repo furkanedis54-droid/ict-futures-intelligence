@@ -5,11 +5,13 @@ import json
 from pathlib import Path
 
 import pytest
+import scripts.run_derivatives_sidecar_supervisor as supervisor_module
 
 from scripts.run_derivatives_sidecar_supervisor import (
     append_event,
     child_command,
     load_policy,
+    readiness_attestation,
     sidecar_health,
     supervision_action,
 )
@@ -21,11 +23,14 @@ UTC = timezone.utc
 def _policy_tree(tmp_path: Path) -> tuple[Path, object]:
     sidecar = tmp_path / "sidecar.json"
     sidecar.write_text("{}", encoding="utf-8")
+    readiness = tmp_path / "readiness.json"
+    readiness.write_text("{}", encoding="utf-8")
     config = tmp_path / "supervisor.json"
     config.write_text(json.dumps({
         "policy_version": "derivatives-sidecar-supervisor-v1",
         "authority": "OBSERVATION_ONLY",
         "sidecar_config": "sidecar.json",
+        "readiness_config": "readiness.json",
         "sidecar_heartbeat_path": "sidecar-heartbeat.json",
         "heartbeat_path": "supervisor-heartbeat.json",
         "event_journal_path": "events.jsonl",
@@ -37,6 +42,7 @@ def _policy_tree(tmp_path: Path) -> tuple[Path, object]:
         "child_startup_grace_seconds": 600,
         "sidecar_stale_after_seconds": 480,
         "health_attestation_interval_seconds": 21600,
+        "readiness_attestation_interval_seconds": 900,
         "stale_checks_before_restart": 3,
         "child_stop_grace_seconds": 30,
         "restart_backoff_seconds": 15,
@@ -193,3 +199,54 @@ def test_supervisor_event_journal_is_append_only_and_authority_bounded(tmp_path:
     ]
     assert all(event["authority"] == "OBSERVATION_ONLY" for event in events)
     assert all(event["real_order_submission"] is False for event in events)
+
+
+def test_readiness_attestation_persists_and_summarizes_without_authority(
+    tmp_path: Path, monkeypatch,
+) -> None:
+    report_path = tmp_path / "checkpoint.json"
+    policy = type("Policy", (), {"report_path": report_path})()
+    checkpoint = {
+        "status": "COLLECTING_24H_ATTESTATION",
+        "health_ok": True,
+        "continuity": {
+            "latest_common_target_at": "2026-09-26T16:00:00+00:00",
+            "complete_panel_count": 25,
+            "missing_or_invalid_panel_count": 0,
+            "non_live_panel_count": 3,
+            "live_contiguous_suffix_panel_count": 3,
+        },
+        "operations": {
+            "unresolved_gap_count": 0,
+            "post_epoch_non_complete_run_count": 0,
+            "database_quick_check": "ok",
+            "database_user_version": 2,
+            "disk_space_safe": True,
+        },
+        "authority": {"mode": "READ_ONLY_OBSERVATION_AUDIT"},
+    }
+    monkeypatch.setattr(
+        supervisor_module, "load_readiness_policy", lambda _root, _path: policy
+    )
+    monkeypatch.setattr(
+        supervisor_module,
+        "build_readiness_checkpoint",
+        lambda _policy, now: checkpoint,
+    )
+    monkeypatch.setattr(
+        supervisor_module,
+        "write_checkpoint",
+        lambda path, payload: path.write_text(json.dumps(payload), encoding="utf-8"),
+    )
+
+    summary = readiness_attestation(
+        tmp_path,
+        tmp_path / "readiness.json",
+        now=datetime(2026, 9, 26, 16, 1, tzinfo=UTC),
+    )
+
+    assert json.loads(report_path.read_text(encoding="utf-8")) == checkpoint
+    assert summary["checkpoint_status"] == "COLLECTING_24H_ATTESTATION"
+    assert summary["health_ok"] is True
+    assert summary["live_contiguous_suffix_panel_count"] == 3
+    assert summary["changes_trading_decisions"] is False
