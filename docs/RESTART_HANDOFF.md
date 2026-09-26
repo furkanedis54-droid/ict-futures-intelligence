@@ -304,28 +304,34 @@ ablation and chronological out-of-sample evidence.
 ## Runtime snapshot at handoff
 
 - Supervisor PID observed: `14756`
-- Collector PID observed: `31408`
-- Latest complete market-data panel: `2026-09-25T22:00:00+00:00`, `100/100`
+- Collector PID observed: `2652`
+- Latest complete market-data panel: `2026-09-26T13:00:00+00:00`, `100/100`
   symbols
-- Complete panel history: core-60 `136` hours; cohort-100 `135` hours
+- Complete panel history: core-60 `151` hours; cohort-100 `150` hours
 - Supervisor heartbeat, market-data panels, and verified restore-ready journal
   backup: **FRESH**
-- Durable audit: all `674` recorded data gaps are fully recovered and unresolved
+- Durable audit: all `774` recorded data gaps are fully recovered and unresolved
   count is zero. The supervisor detected the latest silent stall and restarted
-  the collector after three stale checks; current-session restart count is one
+  the collector after three stale checks; current-session restart count is two
   and there were no coverage disruptions.
-- EXP-0037's strategy panel is **FRESH** at `2026-09-25T22:00:00+00:00`,
+- EXP-0037's strategy panel is **FRESH** at `2026-09-26T13:00:00+00:00`,
   `100/100`, with no latest bad status. The next natural H1 close completed the
   restart liveness proof; do not start a duplicate collector.
 - Forward funnel: `4 ARMED`, `2 CONFIRMED` (`1 LIVE`, `1 RECOVERED`), and
   `1 INVALIDATED`; the one genuine LIVE confirmation has 100% quote/L1/depth
   capture, but the 30-confirmation gate remains far from ready.
-- Read-only checkpoint generated at `2026-09-25T23:17:27Z`; market and strategy
+- Read-only checkpoint generated at `2026-09-26T14:09:48Z`; market and strategy
   panels plus the restore-ready backup are fresh. The latest backup is verified with
   `quick_check=ok` and `restore_probe=PASS`.
-- The durable event audit remains `DEGRADED` because two historical attestation
-  intervals exceeded the configured gap; current heartbeat, both data panels,
-  strategy coverage, and backup are fresh.
+- The durable event audit remains `DEGRADED` because three historical
+  attestation intervals and one historical backup interval exceeded configured
+  gaps; current heartbeat, both data panels, strategy coverage, and backup are
+  fresh.
+- Derivatives sidecar task observed **Running** after the final controlled
+  restart. Ephemeral observations were supervisor PID `30128`, Popen child PID
+  `32948`, and sidecar-reported worker PID `30628`; verify rather than trust
+  them after restart. Its post-migration `14:00Z` target was `COMPLETE` with
+  99/99 kline/OI coverage, zero failures/gaps, schema V2, and verified backup.
 
 PIDs are ephemeral evidence, not configuration. After restart, verify the
 process tree and log before acting. Do not start a duplicate collector.
@@ -493,12 +499,27 @@ process tree and log before acting. Do not start a duplicate collector.
   timestamps when polling crossed a boundary; those non-admissible artifacts
   were moved intact to `data/quarantine/`, exact OI timestamps were added, and
   the clean smoke replaced it.
-- **Current queued gate:** add an independent sidecar supervisor/scheduled task,
-  then prove at least two natural 5m boundaries, singleton restart behavior,
-  gap detection/recovery, heartbeat freshness, and daily backup continuity.
-  Do not attach it to or alter the active HTF supervisor. Blind annotation
-  remains blocked until 30 complete OI days and 90 funding settlements per
-  eligible symbol pass integrity and prefix gates.
+- **Completed checkpoint:** the independent `ICT Derivatives Sidecar
+  Supervisor` Windows task is installed and running under its own config,
+  lock, heartbeat, event journal, and logs. Two natural scheduled targets
+  (`13:45Z`, `13:50Z`) completed with 99/99 kline/OI coverage, zero failures,
+  and zero gaps. A concurrent collector failed closed on the singleton lock.
+  An exact-command controlled task restart replaced only the two sidecar
+  launcher/worker processes; the HTF task was untouched.
+- **Completed checkpoint:** restart testing exposed 60 funding redelivery
+  conflicts because delivery provenance was incorrectly included in immutable
+  fact identity. Storage schema V2 now excludes receipt/availability/raw hash/
+  quality from semantic identity, preserves the first receipt, accepts exact
+  economic redelivery idempotently, and still rejects a changed rate/mark for
+  the same key. Existing hashes migrated deterministically with
+  `user_version=2` and `quick_check=ok`. The post-restart `14:00Z` target was
+  `COMPLETE`: 99/99 kline/OI, zero failures, zero gaps, verified backup.
+- **Current queued gate:** observe the first genuine 24-hour sidecar window and
+  verify supervisor/heartbeat continuity, every natural panel, gap/recovery
+  history, measured disk growth, and the next daily restore-ready backup. Do
+  not simulate elapsed time or attach it to the HTF supervisor. Blind
+  annotation remains blocked until 30 complete OI days and 90 funding
+  settlements per eligible symbol pass integrity and prefix gates.
 - **Remaining decision path:** eight conditional gates precede limited-live
   review: intake/charter; causal semantics/prefix tests; blind 100-symbol
   supply/payoff preflight; chronological cost-aware OOS; isolated forward
@@ -590,7 +611,7 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **565 passed** after the frozen derivative-
+The last full suite completed with **572 passed** after the frozen derivative-
 crowding semantics, data-availability audit, sidecar implementation, and
 contract tests. The suite has
 four existing FastAPI deprecation warnings and no failures.

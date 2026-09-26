@@ -5,4 +5,8 @@ data recorder used to build the derivative-crowding research dataset. Its
 authority flags must remain false, and its database/lock must remain separate
 from the active HTF Shadow runtime.
 
+`operations/derivatives_sidecar_supervisor_v1.json` configures the independent
+sidecar liveness supervisor. It may restart only the exact sidecar command and
+must never share the HTF supervisor lock, heartbeat, logs, or task identity.
+
 Only versioned, non-secret configuration belongs here. Concrete Phase 1 files follow the configuration-format decision. See `docs/CONFIGURATION.md`.

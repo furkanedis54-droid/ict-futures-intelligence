@@ -309,6 +309,18 @@ or materially revising strategies.
   was caught, corrected through exact timestamp requests, and quarantined.
   Next is isolated persistent supervision and natural-boundary/restart proof;
   the 30-day/90-settlement evidence clock is not yet operationally certified.
+- The independent `ICT Derivatives Sidecar Supervisor` scheduled task is now
+  installed and running. Two natural targets (`13:45Z`, `13:50Z`) completed at
+  99/99 kline/OI coverage with zero failures/gaps; a second collector was
+  rejected by the singleton lock. Exact-scoped controlled restart created new
+  supervisor/child processes and a post-restart `14:00Z` cycle completed with
+  99/99 coverage, zero failures/gaps, and verified backup. Restart testing
+  exposed funding redelivery falsely conflicting on receipt metadata. Schema
+  V2 excludes receipt/availability/raw hash/quality from semantic fact identity,
+  preserves first provenance, still rejects changed economics, migrated the
+  existing hashes deterministically, and passed `quick_check=ok`. Persistent
+  warm-up is provisionally active; the genuine first 24-hour continuity and
+  daily-backup attestation remains the exact next gate.
 
 ## Continuous architectural oversight mandate
 
@@ -327,20 +339,21 @@ Snapshot time: `2026-09-25T22:45:14Z`.
   interruption and automatically restarted it after three stale checks. The
   replacement collector recovered ten closed hours for each of 100 symbols.
 - Market-data and strategy panels are both fresh through
-  `2026-09-25T22:00:00Z`, `100/100` symbols, with no latest bad status. The
+  `2026-09-26T13:00:00Z`, `100/100` symbols, with no latest bad status. The
   natural H1 close completed the post-restart liveness proof. Core-60 history
-  has 136 complete hours and cohort-100 has 135.
-- Recorded gaps: 674, all fully recovered; unresolved: 0.
+  has 151 complete hours and cohort-100 has 150.
+- Recorded gaps: 774, all fully recovered; unresolved: 0.
 - Funnel: 4 `ARMED`, 2 `CONFIRMED` (1 `LIVE`, 1 `RECOVERED`), 1
   `INVALIDATED`; live quote/L1/depth capture was 1/1 for each.
 - The research readiness gate remains unready because forward sample targets,
   not runtime freshness, remain incomplete.
-- Supervisor/collector PIDs observed were 14756/31408, current-session restart
-  count was one, and real-order submission remained false.
+- Supervisor/collector PIDs observed were 14756/2652, current-session restart
+  count was two, and real-order submission remained false.
 - Verified backup: `quick_check=ok`, `restore_probe=PASS`.
 - Current panels, heartbeat, and backup are fresh. The durable attestation audit
-  remains `DEGRADED` only because two historical attestation intervals exceeded
-  the configured gap; it is not a current collector or coverage failure.
+  remains `DEGRADED` because three historical attestation intervals and one
+  historical backup interval exceeded their configured gaps; it is not a
+  current collector, coverage, or backup failure.
 - The earlier restart-gap seam fix remains effective: this restart recovered
   all ten missing hourly bars for every symbol, connected the 100-symbol
   WebSocket, and advanced strategy evaluation at the next natural H1 close.

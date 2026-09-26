@@ -1,0 +1,137 @@
+from __future__ import annotations
+
+from datetime import datetime, timedelta, timezone
+import json
+from pathlib import Path
+
+import pytest
+
+from scripts.run_derivatives_sidecar_supervisor import (
+    append_event,
+    child_command,
+    load_policy,
+    sidecar_health,
+    supervision_action,
+)
+
+
+UTC = timezone.utc
+
+
+def _policy_tree(tmp_path: Path) -> tuple[Path, object]:
+    sidecar = tmp_path / "sidecar.json"
+    sidecar.write_text("{}", encoding="utf-8")
+    config = tmp_path / "supervisor.json"
+    config.write_text(json.dumps({
+        "policy_version": "derivatives-sidecar-supervisor-v1",
+        "authority": "OBSERVATION_ONLY",
+        "sidecar_config": "sidecar.json",
+        "sidecar_heartbeat_path": "sidecar-heartbeat.json",
+        "heartbeat_path": "supervisor-heartbeat.json",
+        "event_journal_path": "events.jsonl",
+        "supervisor_log_path": "supervisor.log",
+        "child_stdout_path": "stdout.log",
+        "child_stderr_path": "stderr.log",
+        "supervisor_lock_path": "supervisor.lock",
+        "heartbeat_interval_seconds": 60,
+        "child_startup_grace_seconds": 600,
+        "sidecar_stale_after_seconds": 480,
+        "health_attestation_interval_seconds": 21600,
+        "stale_checks_before_restart": 3,
+        "child_stop_grace_seconds": 30,
+        "restart_backoff_seconds": 15,
+        "strategy_decisions": False,
+        "telegram_mutation": False,
+        "real_order_submission": False,
+    }), encoding="utf-8")
+    return config, load_policy(tmp_path, config)
+
+
+def test_supervisor_command_is_scoped_to_sidecar_without_once(tmp_path: Path) -> None:
+    _config, policy = _policy_tree(tmp_path)
+    command = child_command(tmp_path, policy, python_executable="python")
+    assert command == [
+        "python", "-B", str(tmp_path / "scripts" / "run_derivatives_sidecar.py"),
+        "--config", str(tmp_path / "sidecar.json"),
+    ]
+    assert "--once" not in command
+    assert "live_runner" not in " ".join(command)
+
+
+def test_supervisor_policy_rejects_every_mutating_authority(tmp_path: Path) -> None:
+    config, _policy = _policy_tree(tmp_path)
+    baseline = json.loads(config.read_text(encoding="utf-8"))
+    for field in ("strategy_decisions", "telegram_mutation", "real_order_submission"):
+        config.write_text(json.dumps({**baseline, field: True}), encoding="utf-8")
+        with pytest.raises(ValueError, match=field):
+            load_policy(tmp_path, config)
+
+
+def test_sidecar_health_requires_fresh_safe_terminal_heartbeat(tmp_path: Path) -> None:
+    now = datetime(2026, 9, 26, 12, 0, tzinfo=UTC)
+    path = tmp_path / "heartbeat.json"
+    payload = {
+        "generated_at": (now - timedelta(seconds=30)).isoformat(),
+        "authority": "OBSERVATION_ONLY",
+        "strategy_decisions": False,
+        "telegram_mutation": False,
+        "real_order_submission": False,
+        "last_run": {
+            "status": "COMPLETE", "run_id": "run-1",
+            "target_event_at": "2026-09-26T11:50:00+00:00",
+            "eligible_size": 99, "failure_count": 0,
+        },
+        "storage": {"unresolved_gap_count": 0},
+        "backup": {"status": "VERIFIED"},
+    }
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    health = sidecar_health(path, now=now, stale_after_seconds=480)
+    assert health["status"] == "FRESH"
+    assert health["authority_safe"] is True
+    assert health["unresolved_gap_count"] == 0
+
+    path.write_text(json.dumps({**payload, "real_order_submission": True}), encoding="utf-8")
+    assert sidecar_health(path, now=now, stale_after_seconds=480)["status"] == "STALE"
+
+    path.write_text(json.dumps({
+        **payload, "generated_at": (now - timedelta(seconds=481)).isoformat()
+    }), encoding="utf-8")
+    assert sidecar_health(path, now=now, stale_after_seconds=480)["status"] == "STALE"
+
+
+def test_restart_requires_persistent_staleness_and_respects_startup_grace() -> None:
+    assert supervision_action(
+        child_running=True, health_stale=True, consecutive_stale_checks=3,
+        stale_checks_before_restart=3, within_startup_grace=True,
+    ) == "MONITOR_STARTUP_GRACE"
+    assert supervision_action(
+        child_running=True, health_stale=True, consecutive_stale_checks=2,
+        stale_checks_before_restart=3, within_startup_grace=False,
+    ) == "MONITOR"
+    assert supervision_action(
+        child_running=True, health_stale=True, consecutive_stale_checks=3,
+        stale_checks_before_restart=3, within_startup_grace=False,
+    ) == "RESTART_STALE_CHILD"
+    assert supervision_action(
+        child_running=False, health_stale=False, consecutive_stale_checks=0,
+        stale_checks_before_restart=3, within_startup_grace=False,
+    ) == "RESTART_EXITED_CHILD"
+
+
+def test_supervisor_event_journal_is_append_only_and_authority_bounded(tmp_path: Path) -> None:
+    path = tmp_path / "events.jsonl"
+    now = datetime(2026, 9, 26, 12, 0, tzinfo=UTC)
+    append_event(
+        path, event_type="SUPERVISOR_STARTED", session_id="session",
+        occurred_at=now, details={"supervisor_pid": 1},
+    )
+    append_event(
+        path, event_type="CHILD_STARTED", session_id="session",
+        occurred_at=now, details={"child_pid": 2},
+    )
+    events = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    assert [event["event_type"] for event in events] == [
+        "SUPERVISOR_STARTED", "CHILD_STARTED"
+    ]
+    assert all(event["authority"] == "OBSERVATION_ONLY" for event in events)
+    assert all(event["real_order_submission"] is False for event in events)

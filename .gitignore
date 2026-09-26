@@ -23,6 +23,7 @@ python-*-amd64.exe
 archive-IDJA9u/
 *.log
 data/forward_shadow_supervisor_events.jsonl
+data/derivatives_sidecar_supervisor_events.jsonl
 *.tmp
 *.lock
 data/raw/
@@ -35,3 +36,5 @@ artifacts/
 *.parquet
 *.duckdb
 *.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm

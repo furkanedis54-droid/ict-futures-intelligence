@@ -17,7 +17,7 @@ from adapters.binance_derivatives_sidecar import (
     parse_premium_snapshots,
 )
 from adapters.derivatives_sidecar_store import DerivativesSidecarStore
-from data.derivative_observations import PerpetualKline5m
+from data.derivative_observations import FundingSettlement, PerpetualKline5m
 from scripts.run_derivatives_sidecar import (
     create_verified_backup,
     load_policy,
@@ -197,3 +197,64 @@ def test_backup_is_restore_ready_and_leaves_no_temp_sidecars(tmp_path: Path) -> 
     assert status["status"] == "VERIFIED"
     assert status["restore_probe"] == "PASS"
     assert not list((tmp_path / "backups").glob("*.tmp-*"))
+
+
+def test_gap_recovery_is_append_only_and_idempotent(tmp_path: Path) -> None:
+    event_at = datetime(2026, 9, 26, 12, 0, tzinfo=UTC)
+    with DerivativesSidecarStore(tmp_path / "sidecar.sqlite3") as store:
+        store.record_gap(
+            family="OPEN_INTEREST_5M", symbol="BTCUSDT",
+            expected_event_at=event_at, occurred_at=event_at + timedelta(minutes=1),
+            reason_code="REQUEST_OR_PARSE_FAILED",
+        )
+        store.record_recovery(
+            family="OPEN_INTEREST_5M", symbol="BTCUSDT", event_at=event_at,
+            occurred_at=event_at + timedelta(minutes=2),
+        )
+        store.record_recovery(
+            family="OPEN_INTEREST_5M", symbol="BTCUSDT", event_at=event_at,
+            occurred_at=event_at + timedelta(minutes=3),
+        )
+        store.commit()
+        rows = store.connection.execute(
+            "SELECT event_type FROM collection_gap_events ORDER BY id"
+        ).fetchall()
+        assert [row["event_type"] for row in rows] == ["DETECTED", "RECOVERED"]
+        assert store.health(cohort_size=1, eligible_size=1)["unresolved_gap_count"] == 0
+
+
+def test_repeated_delivery_preserves_first_provenance_without_fact_conflict(
+    tmp_path: Path,
+) -> None:
+    event_at = datetime(2026, 9, 26, 8, 0, tzinfo=UTC)
+    first_received = event_at + timedelta(minutes=1)
+    second_received = event_at + timedelta(hours=1)
+    first_payload = _payload("/fapi/v1/fundingRate", [{"version": 1}], first_received)
+    second_payload = _payload("/fapi/v1/fundingRate", [{"version": 2}], second_received)
+    with DerivativesSidecarStore(tmp_path / "sidecar.sqlite3") as store:
+        store.store_raw("FUNDING_SETTLEMENT", first_payload)
+        first = FundingSettlement(
+            symbol="BTCUSDT", event_at=event_at, received_at=first_received,
+            available_at=first_received, raw_sha256=first_payload.sha256,
+            funding_rate=Decimal("0.0001"), mark_price=Decimal("65000"),
+        )
+        assert store.insert_funding(first) is True
+        store.store_raw("FUNDING_SETTLEMENT", second_payload)
+        repeated = FundingSettlement(
+            symbol="BTCUSDT", event_at=event_at, received_at=second_received,
+            available_at=second_received, raw_sha256=second_payload.sha256,
+            funding_rate=Decimal("0.0001"), mark_price=Decimal("65000"),
+        )
+        assert store.insert_funding(repeated) is False
+        row = store.connection.execute(
+            "SELECT received_at, raw_sha256 FROM funding_settlements"
+        ).fetchone()
+        assert row["received_at"] == first_received.isoformat()
+        assert row["raw_sha256"] == first_payload.sha256
+        changed = FundingSettlement(
+            symbol="BTCUSDT", event_at=event_at, received_at=second_received,
+            available_at=second_received, raw_sha256=second_payload.sha256,
+            funding_rate=Decimal("0.0002"), mark_price=Decimal("65000"),
+        )
+        with pytest.raises(ValueError, match="immutable fact conflict"):
+            store.insert_funding(changed)

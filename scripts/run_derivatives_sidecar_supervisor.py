@@ -1,0 +1,399 @@
+"""Independent liveness supervisor for the observation-only derivatives sidecar."""
+
+from __future__ import annotations
+
+import argparse
+from dataclasses import dataclass
+from datetime import datetime, timezone
+import json
+import logging
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+from typing import Any
+from uuid import uuid4
+
+from adapters.process_lock import SingleInstanceLock
+
+
+POLICY_VERSION = "derivatives-sidecar-supervisor-v1"
+LOGGER = logging.getLogger("derivatives-sidecar-supervisor")
+
+
+@dataclass(frozen=True, slots=True)
+class SupervisorPolicy:
+    authority: str
+    sidecar_config: Path
+    sidecar_heartbeat_path: Path
+    heartbeat_path: Path
+    event_journal_path: Path
+    supervisor_log_path: Path
+    child_stdout_path: Path
+    child_stderr_path: Path
+    supervisor_lock_path: Path
+    heartbeat_interval_seconds: int
+    child_startup_grace_seconds: int
+    sidecar_stale_after_seconds: int
+    health_attestation_interval_seconds: int
+    stale_checks_before_restart: int
+    child_stop_grace_seconds: int
+    restart_backoff_seconds: int
+    real_order_submission: bool
+    telegram_mutation: bool
+    strategy_decisions: bool
+
+
+def _resolve(root: Path, value: str) -> Path:
+    path = Path(value)
+    return path if path.is_absolute() else root / path
+
+
+def load_policy(root: Path, path: Path) -> SupervisorPolicy:
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if payload.get("policy_version") != POLICY_VERSION:
+        raise ValueError("unexpected sidecar supervisor policy_version")
+    if payload.get("authority") != "OBSERVATION_ONLY":
+        raise ValueError("supervisor authority must be OBSERVATION_ONLY")
+    for forbidden in ("real_order_submission", "telegram_mutation", "strategy_decisions"):
+        if payload.get(forbidden) is not False:
+            raise ValueError(f"{forbidden} must be false")
+    policy = SupervisorPolicy(
+        authority=payload["authority"],
+        sidecar_config=_resolve(root, payload["sidecar_config"]),
+        sidecar_heartbeat_path=_resolve(root, payload["sidecar_heartbeat_path"]),
+        heartbeat_path=_resolve(root, payload["heartbeat_path"]),
+        event_journal_path=_resolve(root, payload["event_journal_path"]),
+        supervisor_log_path=_resolve(root, payload["supervisor_log_path"]),
+        child_stdout_path=_resolve(root, payload["child_stdout_path"]),
+        child_stderr_path=_resolve(root, payload["child_stderr_path"]),
+        supervisor_lock_path=_resolve(root, payload["supervisor_lock_path"]),
+        heartbeat_interval_seconds=int(payload["heartbeat_interval_seconds"]),
+        child_startup_grace_seconds=int(payload["child_startup_grace_seconds"]),
+        sidecar_stale_after_seconds=int(payload["sidecar_stale_after_seconds"]),
+        health_attestation_interval_seconds=int(payload["health_attestation_interval_seconds"]),
+        stale_checks_before_restart=int(payload["stale_checks_before_restart"]),
+        child_stop_grace_seconds=int(payload["child_stop_grace_seconds"]),
+        restart_backoff_seconds=int(payload["restart_backoff_seconds"]),
+        real_order_submission=payload["real_order_submission"],
+        telegram_mutation=payload["telegram_mutation"],
+        strategy_decisions=payload["strategy_decisions"],
+    )
+    for required in (policy.sidecar_config,):
+        if not required.exists():
+            raise FileNotFoundError(required)
+    if min(
+        policy.heartbeat_interval_seconds,
+        policy.child_startup_grace_seconds,
+        policy.sidecar_stale_after_seconds,
+        policy.health_attestation_interval_seconds,
+        policy.stale_checks_before_restart,
+        policy.child_stop_grace_seconds,
+        policy.restart_backoff_seconds,
+    ) <= 0:
+        raise ValueError("all supervisor timing and count values must be positive")
+    return policy
+
+
+def child_command(
+    root: Path, policy: SupervisorPolicy, *, python_executable: str
+) -> list[str]:
+    return [
+        python_executable,
+        "-B",
+        str(root / "scripts" / "run_derivatives_sidecar.py"),
+        "--config",
+        str(policy.sidecar_config),
+    ]
+
+
+def append_event(
+    path: Path,
+    *,
+    event_type: str,
+    session_id: str,
+    occurred_at: datetime,
+    details: dict[str, Any],
+) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    event = {
+        "schema_version": 1,
+        "event_type": event_type,
+        "session_id": session_id,
+        "occurred_at": occurred_at.astimezone(timezone.utc).isoformat(),
+        "details": details,
+        "authority": "OBSERVATION_ONLY",
+        "strategy_decisions": False,
+        "telegram_mutation": False,
+        "real_order_submission": False,
+    }
+    with path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(event, sort_keys=True, separators=(",", ":")) + "\n")
+
+
+def _atomic_json(path: Path, payload: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    os.replace(temporary, path)
+
+
+def sidecar_health(path: Path, *, now: datetime, stale_after_seconds: int) -> dict[str, Any]:
+    if not path.exists():
+        return {
+            "status": "MISSING", "stale": True, "generated_at": None,
+            "age_seconds": None, "last_run_status": None,
+        }
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        generated_at = datetime.fromisoformat(str(payload["generated_at"]).replace("Z", "+00:00"))
+        age_seconds = max(0.0, (now.astimezone(timezone.utc) - generated_at).total_seconds())
+        last_run = payload.get("last_run") or {}
+        authority_safe = bool(
+            payload.get("authority") == "OBSERVATION_ONLY"
+            and payload.get("strategy_decisions") is False
+            and payload.get("telegram_mutation") is False
+            and payload.get("real_order_submission") is False
+        )
+        last_run_status = last_run.get("status")
+        stale = bool(
+            age_seconds > stale_after_seconds
+            or not authority_safe
+            or last_run_status not in {"COMPLETE", "DEGRADED"}
+        )
+        return {
+            "status": "FRESH" if not stale else "STALE",
+            "stale": stale,
+            "generated_at": generated_at.astimezone(timezone.utc).isoformat(),
+            "age_seconds": age_seconds,
+            "last_run_status": last_run_status,
+            "last_run_id": last_run.get("run_id"),
+            "target_event_at": last_run.get("target_event_at"),
+            "eligible_size": last_run.get("eligible_size"),
+            "failure_count": last_run.get("failure_count"),
+            "unresolved_gap_count": (payload.get("storage") or {}).get(
+                "unresolved_gap_count"
+            ),
+            "authority_safe": authority_safe,
+            "backup_status": (payload.get("backup") or {}).get("status"),
+        }
+    except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
+        return {
+            "status": "INVALID", "stale": True, "generated_at": None,
+            "age_seconds": None, "last_run_status": None,
+            "error": f"{type(exc).__name__}: {exc}",
+        }
+
+
+def supervision_action(
+    *,
+    child_running: bool,
+    health_stale: bool,
+    consecutive_stale_checks: int,
+    stale_checks_before_restart: int,
+    within_startup_grace: bool,
+) -> str:
+    if not child_running:
+        return "RESTART_EXITED_CHILD"
+    if within_startup_grace:
+        return "MONITOR_STARTUP_GRACE"
+    if health_stale and consecutive_stale_checks >= stale_checks_before_restart:
+        return "RESTART_STALE_CHILD"
+    return "MONITOR"
+
+
+def _stop_child(child: subprocess.Popen[Any], grace_seconds: int) -> None:
+    if child.poll() is not None:
+        return
+    child.terminate()
+    try:
+        child.wait(timeout=grace_seconds)
+    except subprocess.TimeoutExpired:
+        child.kill()
+        child.wait(timeout=grace_seconds)
+
+
+def _configure_logging(path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(message)s",
+        handlers=[logging.FileHandler(path, encoding="utf-8")],
+        force=True,
+    )
+
+
+def run(root: Path, policy: SupervisorPolicy) -> int:
+    _configure_logging(policy.supervisor_log_path)
+    lock = SingleInstanceLock(policy.supervisor_lock_path)
+    lock.acquire()
+    session_id = str(uuid4())
+    child: subprocess.Popen[Any] | None = None
+    stdout_handle: Any = None
+    stderr_handle: Any = None
+    restart_count = 0
+    consecutive_stale = 0
+    previous_health_status: str | None = None
+    last_attestation_at: datetime | None = None
+    child_started_monotonic = 0.0
+    stop_event = "SUPERVISOR_STOPPED"
+    append_event(
+        policy.event_journal_path,
+        event_type="SUPERVISOR_STARTED",
+        session_id=session_id,
+        occurred_at=datetime.now(timezone.utc),
+        details={"supervisor_pid": os.getpid()},
+    )
+    try:
+        while True:
+            if child is None:
+                policy.child_stdout_path.parent.mkdir(parents=True, exist_ok=True)
+                policy.child_stderr_path.parent.mkdir(parents=True, exist_ok=True)
+                stdout_handle = policy.child_stdout_path.open("a", encoding="utf-8")
+                stderr_handle = policy.child_stderr_path.open("a", encoding="utf-8")
+                child = subprocess.Popen(
+                    child_command(root, policy, python_executable=sys.executable),
+                    cwd=root,
+                    stdout=stdout_handle,
+                    stderr=stderr_handle,
+                    text=True,
+                )
+                child_started_monotonic = time.monotonic()
+                consecutive_stale = 0
+                append_event(
+                    policy.event_journal_path,
+                    event_type="CHILD_STARTED",
+                    session_id=session_id,
+                    occurred_at=datetime.now(timezone.utc),
+                    details={"child_pid": child.pid, "restart_count": restart_count},
+                )
+
+            now = datetime.now(timezone.utc)
+            child_running = child.poll() is None
+            health = sidecar_health(
+                policy.sidecar_heartbeat_path,
+                now=now,
+                stale_after_seconds=policy.sidecar_stale_after_seconds,
+            )
+            if health["status"] != previous_health_status:
+                append_event(
+                    policy.event_journal_path,
+                    event_type="SIDECAR_HEALTH_CHANGED",
+                    session_id=session_id,
+                    occurred_at=now,
+                    details={
+                        "from_status": previous_health_status,
+                        "to_status": health["status"],
+                        "child_pid": child.pid,
+                    },
+                )
+                previous_health_status = health["status"]
+            within_grace = (
+                time.monotonic() - child_started_monotonic
+                < policy.child_startup_grace_seconds
+            )
+            consecutive_stale = consecutive_stale + 1 if health["stale"] else 0
+            action = supervision_action(
+                child_running=child_running,
+                health_stale=bool(health["stale"]),
+                consecutive_stale_checks=consecutive_stale,
+                stale_checks_before_restart=policy.stale_checks_before_restart,
+                within_startup_grace=within_grace,
+            )
+            if (
+                last_attestation_at is None
+                or (now - last_attestation_at).total_seconds()
+                >= policy.health_attestation_interval_seconds
+            ):
+                append_event(
+                    policy.event_journal_path,
+                    event_type="HEALTH_ATTESTATION",
+                    session_id=session_id,
+                    occurred_at=now,
+                    details={
+                        "child_pid": child.pid,
+                        "child_running": child_running,
+                        "health_status": health["status"],
+                        "last_run_id": health.get("last_run_id"),
+                        "target_event_at": health.get("target_event_at"),
+                        "unresolved_gap_count": health.get("unresolved_gap_count"),
+                        "backup_status": health.get("backup_status"),
+                    },
+                )
+                last_attestation_at = now
+            _atomic_json(policy.heartbeat_path, {
+                "schema_version": 1,
+                "policy_version": POLICY_VERSION,
+                "generated_at": now.isoformat(),
+                "supervisor_pid": os.getpid(),
+                "child_pid": child.pid,
+                "child_running": child_running,
+                "child_return_code": child.poll(),
+                "restart_count": restart_count,
+                "consecutive_stale_checks": consecutive_stale,
+                "within_startup_grace": within_grace,
+                "action": action,
+                "sidecar_health": health,
+                "authority": "OBSERVATION_ONLY",
+                "strategy_decisions": False,
+                "telegram_mutation": False,
+                "paper_orders": False,
+                "real_order_submission": False,
+            })
+            if action.startswith("RESTART_"):
+                append_event(
+                    policy.event_journal_path,
+                    event_type="CHILD_RESTART_REQUESTED",
+                    session_id=session_id,
+                    occurred_at=now,
+                    details={
+                        "reason": action,
+                        "child_pid": child.pid,
+                        "child_return_code": child.poll(),
+                        "restart_count_before": restart_count,
+                    },
+                )
+                _stop_child(child, policy.child_stop_grace_seconds)
+                stdout_handle.close()
+                stderr_handle.close()
+                child = None
+                stdout_handle = stderr_handle = None
+                restart_count += 1
+                time.sleep(policy.restart_backoff_seconds)
+                continue
+            time.sleep(policy.heartbeat_interval_seconds)
+    except KeyboardInterrupt:
+        stop_event = "SUPERVISOR_INTERRUPTED"
+        return 0
+    finally:
+        if child is not None:
+            _stop_child(child, policy.child_stop_grace_seconds)
+        if stdout_handle is not None:
+            stdout_handle.close()
+        if stderr_handle is not None:
+            stderr_handle.close()
+        append_event(
+            policy.event_journal_path,
+            event_type=stop_event,
+            session_id=session_id,
+            occurred_at=datetime.now(timezone.utc),
+            details={"supervisor_pid": os.getpid()},
+        )
+        lock.release()
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--config",
+        default="configs/operations/derivatives_sidecar_supervisor_v1.json",
+    )
+    args = parser.parse_args()
+    root = Path(__file__).resolve().parents[1]
+    policy = load_policy(root, _resolve(root, args.config))
+    return run(root, policy)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

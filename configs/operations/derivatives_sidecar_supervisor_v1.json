@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "policy_version": "derivatives-sidecar-supervisor-v1",
+  "authority": "OBSERVATION_ONLY",
+  "sidecar_config": "configs/operations/derivatives_sidecar_v1.json",
+  "sidecar_heartbeat_path": "artifacts/derivatives_sidecar/heartbeat.json",
+  "heartbeat_path": "artifacts/derivatives-sidecar-supervisor/heartbeat.json",
+  "event_journal_path": "data/derivatives_sidecar_supervisor_events.jsonl",
+  "supervisor_log_path": "data/derivatives_sidecar_supervisor.log",
+  "child_stdout_path": "data/derivatives_sidecar.stdout.log",
+  "child_stderr_path": "data/derivatives_sidecar.stderr.log",
+  "supervisor_lock_path": "data/derivatives_sidecar_supervisor.lock",
+  "heartbeat_interval_seconds": 60,
+  "child_startup_grace_seconds": 600,
+  "sidecar_stale_after_seconds": 480,
+  "health_attestation_interval_seconds": 21600,
+  "stale_checks_before_restart": 3,
+  "child_stop_grace_seconds": 30,
+  "restart_backoff_seconds": 15,
+  "strategy_decisions": false,
+  "telegram_mutation": false,
+  "real_order_submission": false
+}

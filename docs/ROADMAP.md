@@ -749,6 +749,16 @@ independent persistent supervisor/scheduled-task gate plus natural-boundary and
 restart recovery proof; only then may the 30-day/90-settlement warm-up clock be
 treated as operational evidence.
 
+The independent scheduled supervisor is now installed and running. Singleton
+enforcement, two natural 5m cycles, exact-process controlled restart, schema-v2
+fact migration, post-restart 99/99 panels, zero gaps, and restore-ready backup
+all pass. Restart testing also found and fixed a funding redelivery identity
+bug without rewriting first-receipt provenance. This begins provisional warm-
+up collection. The next operational gate is the first genuine 24-hour
+attestation covering heartbeat continuity, panel continuity, gap/recovery
+history, disk growth, and the next daily verified backup. It cannot be closed
+early by a synthetic clock.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio

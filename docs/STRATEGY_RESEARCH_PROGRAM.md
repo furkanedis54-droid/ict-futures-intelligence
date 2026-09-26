@@ -300,6 +300,15 @@ natural-boundary/restart proof, and gap recovery. Thirty complete OI days and
 90 funding settlements per eligible symbol remain mandatory before blind
 supply/payoff annotation.
 
+Persistent collection is now active under an independent Windows scheduled
+supervisor. Two natural boundaries and one controlled restart retained 99/99
+kline/OI coverage with zero gaps. The restart revealed and caused correction
+of semantic-versus-delivery identity for repeated funding facts; storage schema
+V2 now treats delivery metadata as provenance while immutable rate/mark content
+remains protected. The post-migration cycle is clean. The first real 24-hour
+heartbeat/panel/backup continuity attestation is still pending, so this is
+provisional warm-up evidence rather than authorization to annotate outcomes.
+
 ## Promotion gate
 
 A candidate can be proposed—not automatically promoted—only when all of the

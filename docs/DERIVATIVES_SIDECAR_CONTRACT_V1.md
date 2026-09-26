@@ -1,6 +1,6 @@
 # Derivatives Observation Sidecar Contract V1
 
-Status: **IMPLEMENTED AND LIVE-SMOKE VALIDATED; NOT YET INSTALLED AS A PERSISTENT SERVICE**
+Status: **PERSISTENT OBSERVATION-ONLY COLLECTION ACTIVE; 24-HOUR ATTESTATION PENDING**
 
 This component closes the data-availability prerequisite for the frozen
 `ICT_DERIVATIVE_CROWDING_EXHAUSTION_REVERSAL` research branch. It is a market-
@@ -83,3 +83,25 @@ and the restore probe passed. An earlier smoke exposed cross-boundary OI skew;
 that non-admissible run was moved intact to `data/quarantine/` and the client
 was corrected to request the run-frozen OI timestamp explicitly before the
 clean smoke was accepted.
+
+The independent `ICT Derivatives Sidecar Supervisor` scheduled task was then
+installed and started on 2026-09-26. It uses its own supervisor lock,
+heartbeat, append-only event journal, logs, and exact command ownership. Two
+natural scheduled boundaries (`13:45Z` and `13:50Z`) completed with 99/99
+kline/OI coverage, zero failures, and zero unresolved gaps. A concurrent second
+collector was rejected by the sidecar singleton lock. Controlled task restart
+created new supervisor/child processes and the post-restart `14:00Z` target
+completed with 99/99 coverage, zero failures, zero gaps, and a verified backup.
+
+The restart proof exposed a repeated-funding delivery bug: first-receipt
+provenance had incorrectly participated in the immutable economic-fact hash.
+V2 storage now keeps `received_at`, `available_at`, quality, and raw-response
+hash outside semantic identity. Re-delivery is idempotent and preserves the
+first receipt; an actual rate/mark change for the same symbol/settlement still
+fails closed. Existing fact hashes migrated deterministically under SQLite
+`user_version=2`, followed by `quick_check=ok` and a clean live cycle.
+
+The service is now collecting warm-up evidence. The first 24-hour supervisor,
+gap, and daily-backup attestation remains pending and must be observed rather
+than simulated. Until it passes, persistent operation is provisional and no
+blind annotation clock is certified complete.

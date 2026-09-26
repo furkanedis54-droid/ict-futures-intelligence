@@ -22,7 +22,7 @@ from data.derivative_observations import (
 )
 
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 REQUIRED_TABLES = (
     "raw_payloads",
     "raw_payload_receipts",
@@ -47,7 +47,12 @@ def _text(value: object) -> object:
 
 
 def _fingerprint(payload: dict[str, object]) -> str:
-    canonical = {key: _text(value) for key, value in payload.items() if key != "received_at"}
+    provenance_fields = {"received_at", "available_at", "raw_sha256", "quality"}
+    canonical = {
+        key: _text(value)
+        for key, value in payload.items()
+        if key not in provenance_fields
+    }
     encoded = json.dumps(canonical, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()
 
@@ -187,7 +192,34 @@ class DerivativesSidecarStore:
                 ON collection_gap_events(family, symbol, expected_event_at, event_type);
             """
         )
+        current_version = int(self.connection.execute("PRAGMA user_version").fetchone()[0])
+        if current_version < SCHEMA_VERSION:
+            self._rebuild_fact_fingerprints()
+            self.connection.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
         self.connection.commit()
+
+    def _rebuild_fact_fingerprints(self) -> None:
+        fact_tables = (
+            "perpetual_klines_5m",
+            "open_interest_5m",
+            "premium_snapshots",
+            "funding_settlements",
+            "instrument_snapshots",
+        )
+        for table in fact_tables:
+            rows = self.connection.execute(
+                f'SELECT rowid, * FROM "{table}"'
+            ).fetchall()
+            for row in rows:
+                payload = {
+                    key: row[key]
+                    for key in row.keys()
+                    if key not in {"rowid", "fact_sha256"}
+                }
+                self.connection.execute(
+                    f'UPDATE "{table}" SET fact_sha256=? WHERE rowid=?',
+                    (_fingerprint(payload), row["rowid"]),
+                )
 
     def store_raw(self, family: str, payload: PublicPayload) -> None:
         self.connection.execute(
