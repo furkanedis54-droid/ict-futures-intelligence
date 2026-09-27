@@ -48,6 +48,7 @@ class SidecarPolicy:
     request_weight_capacity: int
     request_weight_window_seconds: int
     backup_retention_count: int
+    recovery_floor_target_at: datetime
     recovery_lookback_intervals: int
     recovery_max_targets_per_cycle: int
     real_order_submission: bool
@@ -66,6 +67,13 @@ def _sha256(path: Path) -> str:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def _parse_utc_datetime(value: str, *, field: str) -> datetime:
+    parsed = datetime.fromisoformat(value)
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise ValueError(f"{field} must include a UTC offset")
+    return parsed.astimezone(timezone.utc)
 
 
 def load_policy(root: Path, path: Path) -> SidecarPolicy:
@@ -93,6 +101,9 @@ def load_policy(root: Path, path: Path) -> SidecarPolicy:
         request_weight_capacity=int(payload["request_weight_capacity"]),
         request_weight_window_seconds=int(payload["request_weight_window_seconds"]),
         backup_retention_count=int(payload["backup_retention_count"]),
+        recovery_floor_target_at=_parse_utc_datetime(
+            payload["recovery_floor_target_at"], field="recovery_floor_target_at"
+        ),
         recovery_lookback_intervals=int(payload["recovery_lookback_intervals"]),
         recovery_max_targets_per_cycle=int(
             payload["recovery_max_targets_per_cycle"]
@@ -116,6 +127,12 @@ def load_policy(root: Path, path: Path) -> SidecarPolicy:
         raise ValueError("sidecar timing, budget, and retention values must be positive")
     if not 0 <= policy.boundary_delay_seconds < policy.poll_interval_seconds:
         raise ValueError("boundary delay must fit inside poll interval")
+    if (
+        policy.recovery_floor_target_at.second != 0
+        or policy.recovery_floor_target_at.microsecond != 0
+        or policy.recovery_floor_target_at.minute % 5 != 0
+    ):
+        raise ValueError("recovery floor must align to a five-minute target")
     return policy
 
 
@@ -145,13 +162,19 @@ def _error_code(exc: Exception) -> str:
 
 
 def recovery_targets(
-    through_target: datetime, *, lookback_intervals: int
+    through_target: datetime,
+    *,
+    lookback_intervals: int,
+    floor_target_at: datetime | None = None,
 ) -> tuple[datetime, ...]:
     through_target = through_target.astimezone(timezone.utc)
-    return tuple(
-        through_target - timedelta(minutes=5 * offset)
-        for offset in reversed(range(lookback_intervals))
-    )
+    first_target = through_target - timedelta(minutes=5 * (lookback_intervals - 1))
+    if floor_target_at is not None:
+        first_target = max(first_target, floor_target_at.astimezone(timezone.utc))
+    if first_target > through_target:
+        return ()
+    count = int((through_target - first_target).total_seconds() // 300) + 1
+    return tuple(first_target + timedelta(minutes=5 * offset) for offset in range(count))
 
 
 def recover_missing_panels(
@@ -160,6 +183,7 @@ def recover_missing_panels(
     client: BinanceDerivativesPublicClient,
     eligible: tuple[str, ...],
     now: datetime,
+    floor_target_at: datetime | None = None,
     lookback_intervals: int,
     max_targets_per_cycle: int,
 ) -> dict[str, Any]:
@@ -171,7 +195,9 @@ def recover_missing_panels(
     failures: list[dict[str, str]] = []
     missing_targets: set[datetime] = set()
     for target in recovery_targets(
-        through_target, lookback_intervals=lookback_intervals
+        through_target,
+        lookback_intervals=lookback_intervals,
+        floor_target_at=floor_target_at,
     ):
         for family in ("KLINE_5M", "OPEN_INTEREST_5M"):
             missing = store.missing_panel_symbols(
@@ -242,6 +268,11 @@ def recover_missing_panels(
     store.commit()
     return {
         "through_target_at": through_target.isoformat(),
+        "floor_target_at": (
+            floor_target_at.astimezone(timezone.utc).isoformat()
+            if floor_target_at is not None
+            else None
+        ),
         "lookback_intervals": lookback_intervals,
         "max_targets_per_cycle": max_targets_per_cycle,
         "missing_target_count": len(missing_targets),
@@ -490,6 +521,7 @@ def run(root: Path, policy: SidecarPolicy, *, once: bool) -> int:
                             client=client,
                             eligible=eligible,
                             now=now,
+                            floor_target_at=policy.recovery_floor_target_at,
                             lookback_intervals=policy.recovery_lookback_intervals,
                             max_targets_per_cycle=(
                                 policy.recovery_max_targets_per_cycle
@@ -498,6 +530,9 @@ def run(root: Path, policy: SidecarPolicy, *, once: bool) -> int:
                         if eligible is not None
                         else {
                             "through_target_at": target_boundary(now).isoformat(),
+                            "floor_target_at": (
+                                policy.recovery_floor_target_at.isoformat()
+                            ),
                             "lookback_intervals": policy.recovery_lookback_intervals,
                             "max_targets_per_cycle": (
                                 policy.recovery_max_targets_per_cycle

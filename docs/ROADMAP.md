@@ -773,8 +773,12 @@ failure is restart-eligible. This prevents silent data-quality failure and
 avoids restart loops that cannot repair historical gaps.
 
 The same deployment revealed a skipped-boundary scheduler defect. Bounded
-one-hour catch-up now records and recovers older exact kline/OI targets as
-`RECOVERED`, while the newest target is reserved for LIVE collection. The
+catch-up now records and recovers older exact kline/OI targets as `RECOVERED`,
+while the newest target is reserved for LIVE collection. After a real multi-
+hour sleep exposed the original one-hour horizon, the scan was extended oldest-
+first from the frozen forward epoch up to a hard 30-day bound, while retaining
+the one-target-per-cycle rate limit. It cannot fetch or invent pre-epoch
+observations. The
 checkpoint separately reports total completeness, recovered panels, and the
 contiguous LIVE suffix. Consequently the genuine 24-hour attestation restarts
 after the last recovered panel rather than counting repaired history as live

@@ -3,9 +3,11 @@
 `operations/derivatives_sidecar_v1.json` configures the isolated public-market-
 data recorder used to build the derivative-crowding research dataset. Its
 authority flags must remain false, and its database/lock must remain separate
-from the active HTF Shadow runtime. Its bounded recovery window may repair only
-older missed 5m kline/OI targets as `RECOVERED`; the newest closed target is
-reserved for the normal live cycle.
+from the active HTF Shadow runtime. Its recovery scan is UTC-floored at the
+frozen forward epoch and bounded to Binance's 30-day OI horizon. It repairs at
+most one older missed 5m kline/OI target per cycle as `RECOVERED`; the newest
+closed target is reserved for the normal live cycle. This permits rate-safe
+recovery after a long sleep/power outage without inventing pre-epoch history.
 
 `operations/derivatives_sidecar_supervisor_v1.json` configures the independent
 sidecar liveness supervisor. It may restart only the exact sidecar command and

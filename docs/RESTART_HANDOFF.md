@@ -1,6 +1,6 @@
 # Restart Handoff
 
-Recorded: **2026-09-26 (Europe/Istanbul)**
+Recorded: **2026-09-27 (Europe/Istanbul)**
 
 Branch: **main**
 
@@ -541,7 +541,7 @@ process tree and log before acting. Do not start a duplicate collector.
   now validates supervisor sessions, child starts, restart requests, health
   transitions, authority, malformed events, and maximum attestation gaps.
   During controlled deployment it exposed an unrecorded skipped `15:25Z`
-  panel. The collector now performs bounded 12-interval exact-target catch-up,
+  panel. The collector initially performed 12-interval exact-target catch-up,
   capped at one full target per cycle, uses the actual OI event timestamp for
   gap identity, preserves late facts as
   `RECOVERED`, and excludes the newest target from catch-up. Initial activation
@@ -556,6 +556,16 @@ process tree and log before acting. Do not start a duplicate collector.
   `READINESS_ATTESTATION` to the durable supervisor journal. Failures append
   `READINESS_ATTESTATION_FAILED` and never directly restart a healthy child.
   No additional scheduled task or trading authority was introduced.
+- **Sleep/outage recovery hardening:** on `2026-09-27`, both supervisors
+  resumed after an approximately ten-hour collection interruption, classified
+  their children stale, and issued scoped restart requests. HTF startup
+  recovery restored ten hourly bars per symbol as `RECOVERED`. The derivatives
+  sidecar resumed the newest LIVE cycle, but its former 12-interval catch-up
+  horizon could not reach the oldest outage boundary. Recovery is now pinned
+  to the `2026-09-26T14:00:00Z` forward epoch, bounded to 8,640 five-minute
+  intervals (30 days), oldest-first, and capped at one target per cycle. Verify
+  each deployed heartbeat reports this floor and that the backlog drains
+  without any recovered panel entering the LIVE suffix.
 - **Remaining decision path:** eight conditional gates precede limited-live
   review: intake/charter; causal semantics/prefix tests; blind 100-symbol
   supply/payoff preflight; chronological cost-aware OOS; isolated forward
@@ -648,8 +658,10 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **586 passed** after automatic durable
-readiness attestation was added to the existing derivatives supervisor. The suite has
+The last full suite completed with **588 passed** after long-outage derivatives
+recovery was floored and extended without changing its one-target-per-cycle
+budget. The targeted sleep/outage recovery suite completed with **28 passed**.
+The suite has
 four existing FastAPI deprecation warnings and no failures.
 The blind validator additionally compared **83** real BTC prefix-terminal facts
 without mismatch. No test failure is open.

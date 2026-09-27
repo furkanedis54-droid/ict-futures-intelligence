@@ -143,16 +143,26 @@ an interrupted durable history.
 
 Controlled deployment restart exposed a separate scheduler hole: if one
 collection cycle finished after the next 5m boundary, the loop could jump to
-the newest target without recording the skipped target. The collector now
-scans a bounded 12-interval window before each normal cycle, explicitly records
-missing kline/OI facts, fetches exact historical boundaries, and appends
-recovery events. At most one complete target is repaired per cycle so recovery
-cannot starve the newest LIVE panel or create a reconnect request storm.
+the newest target without recording the skipped target. The collector first
+used a bounded 12-interval window, which covered scheduler overruns but not a
+multi-hour computer sleep. Its scan is now bounded by both the frozen forward
+epoch (`2026-09-26T14:00:00Z`) and Binance's 30-day OI horizon. It explicitly
+records missing kline/OI facts, fetches the oldest exact recoverable boundary,
+and appends recovery events. At most one complete target is repaired per cycle
+so recovery cannot starve the newest LIVE panel or create a reconnect storm.
 Recovered facts retain late receipt/availability time and
 `quality=RECOVERED`; they never become `LIVE`. The OI gap key was also corrected
 to its actual OI event timestamp (`kline target + 5m`). The catch-up upper bound
 excludes the newest closed target, which always belongs to the immediately
 following normal live cycle.
+
+The first sleep/resume exercise on `2026-09-27` produced approximately ten
+hours without natural collection. Both independent supervisors detected stale
+children after resume and requested scoped restarts. HTF startup recovery
+replayed the missed hourly bars with `RECOVERED` provenance. The derivatives
+backlog remains observation-only and drains oldest-first under the one-target-
+per-cycle budget. Repaired panels improve research completeness but preserve
+their historical label and never count toward the contiguous LIVE uptime gate.
 
 The incident preserved every immutable fact. Targets `15:25Z`, `15:40Z`, and
 `15:45Z` were recovered during deployment; the latter two exposed and verified

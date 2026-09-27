@@ -172,6 +172,7 @@ def test_policy_fails_closed_on_authority_and_pins_cohort(tmp_path: Path) -> Non
         "request_timeout_seconds": 10, "request_max_attempts": 4,
         "request_weight_capacity": 600, "request_weight_window_seconds": 60,
         "backup_retention_count": 14, "strategy_decisions": False,
+        "recovery_floor_target_at": "2026-09-26T14:00:00+00:00",
         "recovery_lookback_intervals": 12,
         "recovery_max_targets_per_cycle": 1,
         "telegram_mutation": False, "real_order_submission": False,
@@ -183,6 +184,13 @@ def test_policy_fails_closed_on_authority_and_pins_cohort(tmp_path: Path) -> Non
         config.write_text(json.dumps(changed), encoding="utf-8")
         with pytest.raises(ValueError, match=forbidden):
             load_policy(tmp_path, config)
+
+    config.write_text(
+        json.dumps({**base, "recovery_floor_target_at": "2026-09-26T14:00:00"}),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="must include a UTC offset"):
+        load_policy(tmp_path, config)
 
 
 def test_target_boundary_is_last_fully_closed_five_minute_open() -> None:
@@ -198,6 +206,29 @@ def test_recovery_targets_are_bounded_oldest_first() -> None:
         datetime(2026, 9, 26, 12, 10, tzinfo=UTC),
         datetime(2026, 9, 26, 12, 15, tzinfo=UTC),
     )
+
+
+def test_recovery_targets_respect_forward_floor_during_long_outage() -> None:
+    floor = datetime(2026, 9, 26, 14, 0, tzinfo=UTC)
+    through = datetime(2026, 9, 27, 6, 35, tzinfo=UTC)
+    targets = recovery_targets(
+        through,
+        lookback_intervals=8640,
+        floor_target_at=floor,
+    )
+
+    assert targets[0] == floor
+    assert targets[-1] == through
+    assert len(targets) == 200
+
+
+def test_recovery_targets_never_cross_floor_when_floor_is_in_future() -> None:
+    through = datetime(2026, 9, 26, 12, 15, tzinfo=UTC)
+    assert recovery_targets(
+        through,
+        lookback_intervals=8640,
+        floor_target_at=through + timedelta(minutes=5),
+    ) == ()
 
 
 def test_store_finds_missing_panel_symbols_with_oi_boundary_offset(
@@ -264,6 +295,7 @@ def test_bounded_catchup_marks_late_facts_recovered_and_reconciles_gaps(
             client=Client(),
             eligible=("BTCUSDT",),
             now=received,
+            floor_target_at=target - timedelta(minutes=5),
             lookback_intervals=2,
             max_targets_per_cycle=1,
         )
@@ -271,6 +303,9 @@ def test_bounded_catchup_marks_late_facts_recovered_and_reconciles_gaps(
         assert result["missing_target_count"] == 1
         assert result["recovered_fact_count"] == 2
         assert result["failure_count"] == 0
+        assert result["floor_target_at"] == (
+            target - timedelta(minutes=5)
+        ).isoformat()
         kline = store.connection.execute(
             "SELECT event_at,quality,available_at FROM perpetual_klines_5m"
         ).fetchone()

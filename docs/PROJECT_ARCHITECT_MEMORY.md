@@ -4,7 +4,7 @@ This file is the durable continuity source for a new Codex/agent session. Read
 it together with `AGENTS.md` and `RESTART_HANDOFF.md` before acting. Conversation
 memory may disappear; repository evidence must not.
 
-Last updated: **2026-09-26**
+Last updated: **2026-09-27**
 
 ## Role and mandate
 
@@ -341,8 +341,8 @@ or materially revising strategies.
   journal: sessions, child starts, restart requests, health transitions,
   six-hour attestation gaps, invalid lines, and authority violations. A current
   heartbeat alone is insufficient evidence.
-- Deployment restart exposed an unrecorded skipped 5m target. A bounded
-  12-interval catch-up now recovers only older missing kline/OI targets with
+- Deployment restart exposed an unrecorded skipped 5m target. The initial
+  12-interval catch-up recovered only older missing kline/OI targets with
   exact timestamps, late availability, append-only gap/recovery events, and
   `quality=RECOVERED`. Catch-up is capped at one full target per cycle. OI gap
   identity uses the true OI timestamp. The newest
@@ -355,6 +355,15 @@ or materially revising strategies.
   a compact `READINESS_ATTESTATION` to its durable event journal. Exceptions
   become `READINESS_ATTESTATION_FAILED`; they do not crash/restart the collector
   or change strategy/order state. No second watchdog or Windows task was added.
+- The first overnight sleep/resume audit on `2026-09-27` proved that both
+  supervisors detect stale children and request scoped restarts, and the HTF
+  collector recovered ten missed hourly bars per symbol with explicit
+  `RECOVERED` provenance. It also falsified the derivatives collector's original
+  12-interval recovery assumption: a roughly ten-hour outage exceeded it. The
+  sidecar recovery scan is therefore UTC-floored at the frozen `14:00Z` forward
+  epoch, capped at the 30-day OI horizon, oldest-first, and still limited to one
+  complete target per cycle. It never relabels recovery as LIVE or touches
+  strategy/order authority.
 
 ## Continuous architectural oversight mandate
 
