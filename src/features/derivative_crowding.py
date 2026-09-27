@@ -9,7 +9,14 @@ from enum import StrEnum
 from math import isfinite
 from typing import Sequence
 
-from core.domain import Candlestick, MarketTrend, SwingPoint, SwingType
+from core.domain import (
+    Candlestick,
+    FVGType,
+    FairValueGap,
+    MarketTrend,
+    SwingPoint,
+    SwingType,
+)
 from data.derivative_observations import (
     FundingSettlement,
     OpenInterest5m,
@@ -57,6 +64,12 @@ class PostRaidMSSStatus(StrEnum):
     WAITING = "WAITING"
     EXPIRED = "EXPIRED"
     INTERNAL_SWING_UNAVAILABLE = "INTERNAL_SWING_UNAVAILABLE"
+    DATA_CONTINUITY_UNAVAILABLE = "DATA_CONTINUITY_UNAVAILABLE"
+
+
+class RaidToMSSFVGStatus(StrEnum):
+    OWNED = "OWNED"
+    NO_ELIGIBLE_FVG = "NO_ELIGIBLE_FVG"
     DATA_CONTINUITY_UNAVAILABLE = "DATA_CONTINUITY_UNAVAILABLE"
 
 
@@ -138,6 +151,22 @@ class PostRaidMSSObservation:
     missing_bar_count: int = 0
     broken_internal_swing: SwingPoint | None = None
     confirmation_bar: Candlestick | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class RaidToMSSFVGObservation:
+    symbol: str
+    reversal_direction: MarketTrend
+    raid_bar: Candlestick
+    mss_bar: Candlestick
+    decision_at: datetime
+    status: RaidToMSSFVGStatus
+    expected_bar_count: int
+    missing_bar_count: int = 0
+    directional_candidate_count: int = 0
+    owned_fvg: FairValueGap | None = None
+    source_bars: tuple[Candlestick, Candlestick, Candlestick] | None = None
+    ownership_rule: str = "EARLIEST_DIRECTIONAL_THREE_CANDLE_FVG"
 
 
 def _utc(value: datetime, name: str) -> datetime:
@@ -442,6 +471,100 @@ def observe_post_raid_mss(
     else:
         status = PostRaidMSSStatus.WAITING
     return PostRaidMSSObservation(**common, status=status)
+
+
+def observe_earliest_raid_to_mss_fvg(
+    bars: Sequence[Candlestick],
+    *,
+    mss: PostRaidMSSObservation,
+    decision_at: datetime,
+) -> RaidToMSSFVGObservation:
+    """Own the earliest reversal-direction FVG created from raid through MSS."""
+    from engine.imbalance import FVGDetector
+
+    decision_at = _utc(decision_at, "decision_at")
+    if mss.status is not PostRaidMSSStatus.CONFIRMED:
+        raise ValueError("mss must be confirmed before FVG ownership")
+    if mss.confirmation_bar is None or mss.broken_internal_swing is None:
+        raise ValueError("confirmed mss must include its bar and broken swing")
+    raid = mss.raid_bar
+    mss_bar = mss.confirmation_bar
+    if decision_at < mss_bar.available_at:
+        raise ValueError("decision_at must include the MSS bar close")
+    if any(item.symbol != raid.symbol or item.timeframe != "5m" for item in bars):
+        raise ValueError("FVG bars must match the raid 5m stream")
+
+    first_event = raid.event_time
+    last_event = mss_bar.event_time
+    expected_count = int((last_event - first_event).total_seconds() // 300) + 1
+    relevant = [
+        item
+        for item in bars
+        if first_event <= item.event_time <= last_event
+        and item.available_at <= decision_at
+    ]
+    if len({item.event_time for item in relevant}) != len(relevant):
+        raise ValueError("FVG bar event times must be unique")
+    by_event = {item.event_time: item for item in relevant}
+    expected = tuple(
+        first_event + timedelta(minutes=5 * index)
+        for index in range(expected_count)
+    )
+    missing = tuple(item for item in expected if item not in by_event)
+    common = {
+        "symbol": raid.symbol,
+        "reversal_direction": mss.reversal_direction,
+        "raid_bar": raid,
+        "mss_bar": mss_bar,
+        "decision_at": decision_at,
+        "expected_bar_count": expected_count,
+    }
+    if missing:
+        return RaidToMSSFVGObservation(
+            **common,
+            status=RaidToMSSFVGStatus.DATA_CONTINUITY_UNAVAILABLE,
+            missing_bar_count=len(missing),
+        )
+    if by_event[first_event] != raid or by_event[last_event] != mss_bar:
+        raise ValueError("FVG window endpoints must match the owned raid and MSS bars")
+
+    ordered = [by_event[item] for item in expected]
+    required_type = (
+        FVGType.BULLISH
+        if mss.reversal_direction is MarketTrend.BULLISH
+        else FVGType.BEARISH
+    )
+    candidates: list[
+        tuple[FairValueGap, tuple[Candlestick, Candlestick, Candlestick]]
+    ] = []
+    detector = FVGDetector()
+    for index in range(len(ordered) - 2):
+        source = tuple(ordered[index : index + 3])
+        detected = detector.detect_fvgs(list(source), as_of=source[-1].available_at)
+        candidates.extend(
+            (gap, source) for gap in detected if gap.fvg_type is required_type
+        )
+    if not candidates:
+        return RaidToMSSFVGObservation(
+            **common,
+            status=RaidToMSSFVGStatus.NO_ELIGIBLE_FVG,
+        )
+    owned, source = min(
+        candidates,
+        key=lambda item: (
+            item[0].created_at,
+            item[1][0].event_time,
+            item[0].bottom_price,
+            item[0].top_price,
+        ),
+    )
+    return RaidToMSSFVGObservation(
+        **common,
+        status=RaidToMSSFVGStatus.OWNED,
+        directional_candidate_count=len(candidates),
+        owned_fvg=owned,
+        source_bars=source,
+    )
 
 
 def observe_quote_volume_participation(

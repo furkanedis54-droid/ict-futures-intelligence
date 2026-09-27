@@ -341,6 +341,13 @@ swing-high anchor. Wick/equal closes do not qualify, continuity is mandatory,
 and expiry versus missing-anchor terminality remains attributable. No entry or
 outcome path is open.
 
+Earliest reversal-direction 5m FVG ownership is now causal as well. It reuses
+the shared detector and accepts only complete triples in the inclusive
+raid-through-MSS window, available at the third source close. The earliest gap
+owns the episode; later/pre-raid/post-MSS gaps cannot replace it. No eligible
+gap and missing continuity are explicit outcomes. Touch/rejection and entry
+logic are still intentionally unopened.
+
 ## Promotion gate
 
 A candidate can be proposed—not automatically promoted—only when all of the

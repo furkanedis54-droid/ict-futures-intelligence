@@ -801,6 +801,16 @@ terminal. Anchor timing, latest-anchor behavior, symmetry, exact expiry,
 missing/late data, and future suffixes pass. It is not wired to runtime and
 opens no outcome, EXP-0046, entry, or order authority.
 
+The sixth outcome-free causal increment implements earliest directional FVG
+ownership over the inclusive raid-through-MSS window. It reuses the shared
+three-candle `FVGDetector`, so availability remains the third source-bar close.
+Only reversal-direction gaps whose complete source triples lie inside the
+contiguous window are candidates; the earliest owns the episode and later gaps
+cannot replace it. Missing/late bars fail closed, no gap remains explicit, and
+future/post-MSS suffixes or duplicate events cannot rewrite ownership.
+Direction symmetry and multiple-gap ordering pass. Retrace, rejection, entry,
+outcomes, EXP-0046, runtime, and orders remain closed.
+
 The independent scheduled supervisor is now installed and running. Singleton
 enforcement, two natural 5m cycles, exact-process controlled restart, schema-v2
 fact migration, post-restart 99/99 panels, zero gaps, and restore-ready backup

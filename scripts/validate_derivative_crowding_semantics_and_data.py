@@ -37,6 +37,7 @@ def validate_semantics(
     participation = semantics["participation"]
     raid = semantics["raid"]
     mss = semantics["mss"]
+    entry_route = semantics["entry_route"]
     risk_reward = semantics["risk_reward"]
     claims = semantics["claim_boundaries"]
     return {
@@ -122,9 +123,20 @@ def validate_semantics(
             and mss["indicator_confirmation_authorized"] is False
         ),
         "single_entry_route": (
-            semantics["entry_route"]["reference_entry"]
+            entry_route["fvg"]
+            == "EARLIEST_DIRECTIONAL_5M_FVG_FROM_RAID_THROUGH_MSS"
+            and entry_route["source_window"]
+            == "INCLUSIVE_RAID_BAR_THROUGH_MSS_BAR"
+            and entry_route["direction"]
+            == "REVERSAL_DIRECTION_OPPOSITE_SQUEEZE"
+            and entry_route["availability"] == "THIRD_SOURCE_BAR_CLOSE"
+            and entry_route["complete_source_continuity_required"] is True
+            and entry_route["maximum_owned_fvgs_per_episode"] == 1
+            and entry_route["later_fvg_replacement_authorized"] is False
+            and entry_route["pre_raid_or_post_mss_bars_authorized"] is False
+            and entry_route["reference_entry"]
             == "NEXT_EXACTLY_CONTIGUOUS_5M_OPEN"
-            and semantics["entry_route"]["full_mitigation_terminal"] is True
+            and entry_route["full_mitigation_terminal"] is True
         ),
         "structural_stop_and_causal_target": (
             risk_reward["stop"]

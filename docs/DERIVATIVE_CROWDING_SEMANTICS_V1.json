@@ -108,7 +108,13 @@
   },
   "entry_route": {
     "fvg": "EARLIEST_DIRECTIONAL_5M_FVG_FROM_RAID_THROUGH_MSS",
+    "source_window": "INCLUSIVE_RAID_BAR_THROUGH_MSS_BAR",
+    "direction": "REVERSAL_DIRECTION_OPPOSITE_SQUEEZE",
     "availability": "THIRD_SOURCE_BAR_CLOSE",
+    "complete_source_continuity_required": true,
+    "maximum_owned_fvgs_per_episode": 1,
+    "later_fvg_replacement_authorized": false,
+    "pre_raid_or_post_mss_bars_authorized": false,
     "touch": "FIRST_PARTIAL_RETRACE_AFTER_AVAILABILITY",
     "full_mitigation_terminal": true,
     "requires_directional_rejection_close": true,

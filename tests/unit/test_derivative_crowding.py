@@ -5,7 +5,7 @@ from decimal import Decimal
 
 import pytest
 
-from core.domain import Candlestick, MarketTrend, SwingPoint, SwingType
+from core.domain import Candlestick, FVGType, MarketTrend, SwingPoint, SwingType
 from data.derivative_observations import (
     FundingSettlement,
     OpenInterest5m,
@@ -19,9 +19,11 @@ from features.derivative_crowding import (
     OIBuildupStatus,
     PostRaidMSSStatus,
     QuoteVolumeParticipationStatus,
+    RaidToMSSFVGStatus,
     empirical_nearest_rank,
     observe_funding_tail,
     observe_first_five_minute_swing_raid,
+    observe_earliest_raid_to_mss_fvg,
     observe_oi_buildup,
     observe_post_raid_mss,
     observe_quote_volume_participation,
@@ -1083,3 +1085,195 @@ def test_mss_future_suffix_cannot_rewrite_confirmation() -> None:
         observed_through_event_at=first.event_time,
         decision_at=first.available_at,
     ) == initial
+
+
+def confirmed_bearish_mss_window() -> tuple[
+    PostRaidMSSObservation, list[Candlestick]
+]:
+    raid = raid_bar(0, high=111, low=108, close=109)
+    anchor = internal_swing(
+        SwingType.SWING_LOW,
+        96,
+        event_at=raid.event_time - timedelta(minutes=15),
+        confirmed_at=raid.event_time,
+        bar_index=1,
+    )
+    post = [
+        raid_bar(1, high=107, low=102, close=104),
+        raid_bar(2, high=100, low=96, close=97),
+        raid_bar(3, high=98, low=94, close=95),
+    ]
+    mss = observe_post_raid_mss(
+        post,
+        [anchor],
+        raid_bar=raid,
+        squeeze_direction=MarketTrend.BULLISH,
+        observed_through_event_at=post[-1].event_time,
+        decision_at=post[-1].available_at,
+    )
+    assert mss.status is PostRaidMSSStatus.CONFIRMED
+    return mss, [raid, *post]
+
+
+def test_raid_to_mss_owns_earliest_directional_fvg_at_third_close() -> None:
+    mss, bars = confirmed_bearish_mss_window()
+
+    result = observe_earliest_raid_to_mss_fvg(
+        bars,
+        mss=mss,
+        decision_at=mss.confirmation_bar.available_at,
+    )
+
+    assert result.status is RaidToMSSFVGStatus.OWNED
+    assert result.owned_fvg is not None
+    assert result.owned_fvg.fvg_type is FVGType.BEARISH
+    assert result.owned_fvg.created_at == bars[2].available_at
+    assert result.owned_fvg.top_price == bars[0].low
+    assert result.owned_fvg.bottom_price == bars[2].high
+    assert result.source_bars == tuple(bars[:3])
+    assert result.directional_candidate_count == 2
+
+
+def test_raid_to_mss_fvg_is_directionally_symmetric() -> None:
+    raid = raid_bar(0, high=92, low=89, close=90)
+    anchor = internal_swing(
+        SwingType.SWING_HIGH,
+        100,
+        event_at=raid.event_time - timedelta(minutes=15),
+        confirmed_at=raid.event_time,
+        bar_index=1,
+    )
+    post = [
+        raid_bar(1, high=96, low=92, close=94),
+        raid_bar(2, high=100, low=97, close=98),
+        raid_bar(3, high=103, low=99, close=101),
+    ]
+    mss = observe_post_raid_mss(
+        post,
+        [anchor],
+        raid_bar=raid,
+        squeeze_direction=MarketTrend.BEARISH,
+        observed_through_event_at=post[-1].event_time,
+        decision_at=post[-1].available_at,
+    )
+
+    result = observe_earliest_raid_to_mss_fvg(
+        [raid, *post],
+        mss=mss,
+        decision_at=post[-1].available_at,
+    )
+
+    assert result.status is RaidToMSSFVGStatus.OWNED
+    assert result.owned_fvg is not None
+    assert result.owned_fvg.fvg_type is FVGType.BULLISH
+    assert result.owned_fvg.created_at == post[1].available_at
+
+
+def test_raid_to_mss_reports_no_directional_fvg_without_forcing_one() -> None:
+    raid = raid_bar(0, high=105, low=95, close=100)
+    anchor = internal_swing(
+        SwingType.SWING_LOW,
+        98,
+        event_at=raid.event_time - timedelta(minutes=15),
+        confirmed_at=raid.event_time,
+        bar_index=1,
+    )
+    post = [
+        raid_bar(1, high=104, low=96, close=100),
+        raid_bar(2, high=103, low=95, close=99),
+        raid_bar(3, high=102, low=94, close=97),
+    ]
+    mss = observe_post_raid_mss(
+        post,
+        [anchor],
+        raid_bar=raid,
+        squeeze_direction=MarketTrend.BULLISH,
+        observed_through_event_at=post[-1].event_time,
+        decision_at=post[-1].available_at,
+    )
+
+    result = observe_earliest_raid_to_mss_fvg(
+        [raid, *post],
+        mss=mss,
+        decision_at=post[-1].available_at,
+    )
+
+    assert result.status is RaidToMSSFVGStatus.NO_ELIGIBLE_FVG
+    assert result.owned_fvg is None
+    assert result.source_bars is None
+
+
+def test_raid_to_mss_fvg_missing_or_late_bar_fails_closed() -> None:
+    mss, bars = confirmed_bearish_mss_window()
+    missing = observe_earliest_raid_to_mss_fvg(
+        bars[:1] + bars[2:],
+        mss=mss,
+        decision_at=mss.confirmation_bar.available_at,
+    )
+    source = bars[1]
+    late = Candlestick(
+        symbol=source.symbol,
+        timeframe=source.timeframe,
+        event_time=source.event_time,
+        available_at=mss.confirmation_bar.available_at + timedelta(minutes=1),
+        open=source.open,
+        high=source.high,
+        low=source.low,
+        close=source.close,
+        volume=source.volume,
+    )
+    unavailable = observe_earliest_raid_to_mss_fvg(
+        [bars[0], late, *bars[2:]],
+        mss=mss,
+        decision_at=mss.confirmation_bar.available_at,
+    )
+
+    assert missing.status is RaidToMSSFVGStatus.DATA_CONTINUITY_UNAVAILABLE
+    assert missing.missing_bar_count == 1
+    assert unavailable.status is RaidToMSSFVGStatus.DATA_CONTINUITY_UNAVAILABLE
+    assert unavailable.missing_bar_count == 1
+
+
+def test_raid_to_mss_fvg_ignores_future_suffix_and_rejects_duplicates() -> None:
+    mss, bars = confirmed_bearish_mss_window()
+    first = observe_earliest_raid_to_mss_fvg(
+        bars,
+        mss=mss,
+        decision_at=mss.confirmation_bar.available_at,
+    )
+    future = raid_bar(4, high=1000, low=1, close=2)
+
+    assert observe_earliest_raid_to_mss_fvg(
+        [*bars, future],
+        mss=mss,
+        decision_at=mss.confirmation_bar.available_at,
+    ) == first
+    with pytest.raises(ValueError, match="event times must be unique"):
+        observe_earliest_raid_to_mss_fvg(
+            [*bars, bars[-1]],
+            mss=mss,
+            decision_at=mss.confirmation_bar.available_at,
+        )
+
+
+def test_raid_to_mss_fvg_rejects_rewritten_window_endpoint() -> None:
+    mss, bars = confirmed_bearish_mss_window()
+    source = bars[-1]
+    rewritten_mss = Candlestick(
+        symbol=source.symbol,
+        timeframe=source.timeframe,
+        event_time=source.event_time,
+        available_at=source.available_at,
+        open=source.open,
+        high=source.high + 1,
+        low=source.low,
+        close=source.close,
+        volume=source.volume,
+    )
+
+    with pytest.raises(ValueError, match="endpoints must match"):
+        observe_earliest_raid_to_mss_fvg(
+            [*bars[:-1], rewritten_mss],
+            mss=mss,
+            decision_at=mss.confirmation_bar.available_at,
+        )

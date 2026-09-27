@@ -149,6 +149,13 @@ crowding-side hypothesis; the later ICT event supplies reversal direction.
 - Use the earliest directional three-candle 5m FVG created no earlier than the
   raid bar and no later than the MSS bar close, in the reversal direction.
 - The FVG becomes available only when its third source bar closes.
+- Its three source bars must lie inside the inclusive raid-through-MSS window;
+  pre-raid and post-MSS bars cannot create or replace the owned gap. The whole
+  source window must be contiguous and available at the decision timestamp.
+- At most one FVG is owned per episode. If several reversal-direction gaps
+  exist, earliest `created_at` wins with source-event/bounds as deterministic
+  tie-breaks; later gaps cannot replace it. No matching gap is explicit
+  `NO_ELIGIBLE_FVG`, not a forced entry route.
 - Only its first partial retrace after availability is eligible. Full
   mitigation before or on that first touch is terminal `FVG_FULLY_MITIGATED`.
 - The first partial touch must close back in the reversal direction without
