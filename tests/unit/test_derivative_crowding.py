@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
@@ -8,6 +9,7 @@ import pytest
 from core.domain import Candlestick, FVGType, MarketTrend, SwingPoint, SwingType
 from data.derivative_observations import (
     FundingSettlement,
+    InstrumentSnapshot,
     OpenInterest5m,
     PerpetualKline5m,
     PremiumSnapshot,
@@ -23,6 +25,7 @@ from features.derivative_crowding import (
     QuoteVolumeParticipationStatus,
     RaidToMSSFVGObservation,
     RaidToMSSFVGStatus,
+    StructuralStopStatus,
     empirical_nearest_rank,
     observe_funding_tail,
     observe_first_five_minute_swing_raid,
@@ -32,6 +35,7 @@ from features.derivative_crowding import (
     observe_oi_buildup,
     observe_post_raid_mss,
     observe_quote_volume_participation,
+    observe_structural_stop,
     required_oi_observation_count,
     select_nearest_confirmed_four_hour_swing,
 )
@@ -1686,3 +1690,247 @@ def test_next_open_carries_bullish_direction_without_path_dependency() -> None:
     assert result.status is FiveMinuteEntryReferenceStatus.OWNED
     assert result.direction is MarketTrend.BULLISH
     assert result.reference_open_price == 102
+
+
+def instrument_snapshot(
+    entry_at: datetime,
+    *,
+    tick_size: Decimal | None,
+    available_offset_minutes: int = -1,
+    eligible: bool = True,
+    status: str = "TRADING",
+) -> InstrumentSnapshot:
+    available_at = entry_at + timedelta(minutes=available_offset_minutes)
+    return InstrumentSnapshot(
+        symbol="BTCUSDT",
+        snapshot_at=available_at - timedelta(seconds=2),
+        received_at=available_at - timedelta(seconds=1),
+        available_at=available_at,
+        status=status,
+        eligible=eligible,
+        onboard_at=None,
+        delivery_at=None,
+        tick_size=tick_size,
+        quantity_step=Decimal("0.001"),
+        minimum_notional=Decimal("5"),
+        raw_sha256=HASH,
+    )
+
+
+def owned_bearish_entry():
+    rejection = confirmed_bearish_rejection()
+    entry_bar = retrace_bar(5, open_=98, high=101, low=96, close=100)
+    entry = observe_next_contiguous_five_minute_open(
+        [entry_bar],
+        rejection=rejection,
+        decision_at=entry_bar.available_at,
+    )
+    assert entry.status is FiveMinuteEntryReferenceStatus.OWNED
+    return rejection, entry
+
+
+def test_bearish_structural_stop_rounds_up_then_adds_one_tick() -> None:
+    rejection, entry = owned_bearish_entry()
+    snapshot = instrument_snapshot(
+        entry.reference_entry_at,
+        tick_size=Decimal("0.7"),
+    )
+
+    result = observe_structural_stop(
+        entry,
+        rejection,
+        [snapshot],
+        venue="BINANCE_USDM",
+        decision_at=entry.evidence_available_at,
+    )
+
+    assert result.status is StructuralStopStatus.READY
+    assert result.raid_extreme == Decimal("111")
+    assert result.tick_size == Decimal("0.7")
+    assert result.stop_price == Decimal("112.0")
+    assert result.stop_distance == Decimal("14.0")
+    assert result.adverse_tick_count == 1
+
+
+def test_bullish_structural_stop_rounds_down_then_subtracts_one_tick() -> None:
+    ownership, source = bullish_fvg_ownership()
+    touch = retrace_bar(4, open_=101, high=104, low=94, close=101)
+    rejection = observe_first_fvg_retrace_rejection(
+        [source[-1], touch],
+        ownership=ownership,
+        observed_through_event_at=touch.event_time,
+        decision_at=touch.available_at,
+    )
+    entry_bar = retrace_bar(5, open_=102, high=105, low=100, close=104)
+    entry = observe_next_contiguous_five_minute_open(
+        [entry_bar],
+        rejection=rejection,
+        decision_at=entry_bar.available_at,
+    )
+    snapshot = instrument_snapshot(
+        entry.reference_entry_at,
+        tick_size=Decimal("0.7"),
+    )
+
+    result = observe_structural_stop(
+        entry,
+        rejection,
+        [snapshot],
+        venue="BINANCE_USDM",
+        decision_at=entry.evidence_available_at,
+    )
+
+    assert result.status is StructuralStopStatus.READY
+    assert result.raid_extreme == Decimal("89")
+    assert result.stop_price == Decimal("88.2")
+    assert result.stop_distance == Decimal("13.8")
+
+
+def test_structural_stop_uses_latest_tick_known_at_entry_and_ignores_future() -> None:
+    rejection, entry = owned_bearish_entry()
+    old = instrument_snapshot(
+        entry.reference_entry_at,
+        tick_size=Decimal("0.1"),
+        available_offset_minutes=-2,
+    )
+    latest = instrument_snapshot(
+        entry.reference_entry_at,
+        tick_size=Decimal("0.2"),
+        available_offset_minutes=-1,
+    )
+    future = instrument_snapshot(
+        entry.reference_entry_at,
+        tick_size=Decimal("0.001"),
+        available_offset_minutes=1,
+    )
+    first = observe_structural_stop(
+        entry,
+        rejection,
+        [old, latest],
+        venue="BINANCE_USDM",
+        decision_at=entry.evidence_available_at,
+    )
+
+    assert first.tick_size == Decimal("0.2")
+    assert observe_structural_stop(
+        entry,
+        rejection,
+        [old, latest, future],
+        venue="BINANCE_USDM",
+        decision_at=entry.evidence_available_at,
+    ) == first
+
+
+def test_structural_stop_reports_missing_or_invalid_tick_metadata() -> None:
+    rejection, entry = owned_bearish_entry()
+    future = instrument_snapshot(
+        entry.reference_entry_at,
+        tick_size=Decimal("0.1"),
+        available_offset_minutes=1,
+    )
+    unavailable = observe_structural_stop(
+        entry,
+        rejection,
+        [future],
+        venue="BINANCE_USDM",
+        decision_at=entry.evidence_available_at,
+    )
+    invalid_snapshot = instrument_snapshot(
+        entry.reference_entry_at,
+        tick_size=None,
+    )
+    invalid = observe_structural_stop(
+        entry,
+        rejection,
+        [invalid_snapshot],
+        venue="BINANCE_USDM",
+        decision_at=entry.evidence_available_at,
+    )
+
+    assert unavailable.status is StructuralStopStatus.TICK_METADATA_UNAVAILABLE
+    assert unavailable.stop_price is None
+    assert invalid.status is StructuralStopStatus.TICK_METADATA_INVALID
+    assert invalid.stop_price is None
+
+
+def test_structural_stop_rejects_non_positive_entry_distance() -> None:
+    rejection, entry = owned_bearish_entry()
+    impossible_entry = replace(entry, reference_open_price=200)
+    snapshot = instrument_snapshot(
+        entry.reference_entry_at,
+        tick_size=Decimal("0.1"),
+    )
+
+    result = observe_structural_stop(
+        impossible_entry,
+        rejection,
+        [snapshot],
+        venue="BINANCE_USDM",
+        decision_at=entry.evidence_available_at,
+    )
+
+    assert result.status is StructuralStopStatus.INVALID_STOP_GEOMETRY
+    assert result.stop_distance == Decimal("-88.9")
+
+
+def test_structural_stop_requires_unique_metadata_and_owned_entry() -> None:
+    rejection, entry = owned_bearish_entry()
+    snapshot = instrument_snapshot(
+        entry.reference_entry_at,
+        tick_size=Decimal("0.1"),
+    )
+    with pytest.raises(ValueError, match="snapshots must be unique"):
+        observe_structural_stop(
+            entry,
+            rejection,
+            [snapshot, snapshot],
+            venue="BINANCE_USDM",
+            decision_at=entry.evidence_available_at,
+        )
+    conflicting = replace(snapshot, tick_size=Decimal("0.2"))
+    with pytest.raises(ValueError, match="snapshot identities must be unique"):
+        observe_structural_stop(
+            entry,
+            rejection,
+            [snapshot, conflicting],
+            venue="BINANCE_USDM",
+            decision_at=entry.evidence_available_at,
+        )
+
+    waiting_entry = replace(
+        entry,
+        status=FiveMinuteEntryReferenceStatus.WAITING_FOR_EXACT_BAR_CLOSE,
+        reference_entry_at=None,
+        evidence_available_at=None,
+        reference_open_price=None,
+    )
+    with pytest.raises(ValueError, match="entry reference must be owned"):
+        observe_structural_stop(
+            waiting_entry,
+            rejection,
+            [snapshot],
+            venue="BINANCE_USDM",
+            decision_at=entry.evidence_available_at,
+        )
+
+
+def test_structural_stop_rejects_invalid_snapshot_chronology() -> None:
+    rejection, entry = owned_bearish_entry()
+    snapshot = instrument_snapshot(
+        entry.reference_entry_at,
+        tick_size=Decimal("0.1"),
+    )
+    malformed = replace(
+        snapshot,
+        snapshot_at=snapshot.available_at + timedelta(seconds=1),
+    )
+
+    result = observe_structural_stop(
+        entry,
+        rejection,
+        [malformed],
+        venue="BINANCE_USDM",
+        decision_at=entry.evidence_available_at,
+    )
+
+    assert result.status is StructuralStopStatus.TICK_METADATA_INVALID

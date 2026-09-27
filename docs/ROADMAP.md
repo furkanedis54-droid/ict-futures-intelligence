@@ -828,8 +828,16 @@ the open price enters the reference: the same bar's high/low/close/volume and
 future suffix are excluded, preventing path outcomes from leaking into entry
 ownership. This is not a live-fill claim or runtime wiring. Next is the
 structural stop/tick-rounding primitive; target and payoff remain unopened.
-Direction symmetry and multiple-gap ordering pass. Retrace, rejection, entry,
-outcomes, EXP-0046, runtime, and orders remain closed.
+
+The ninth outcome-free causal increment implements that structural stop. It
+uses the latest instrument snapshot available by reference-entry event time;
+that fact must be eligible, `TRADING`, and chronologically valid. Decimal-only
+arithmetic floors the bullish owned raid low to the venue grid then subtracts
+one tick; bearish stops ceil raid high then
+add one tick. Missing/invalid metadata and non-positive price/distance fail
+closed, while future metadata cannot rewrite the result. ATR and universal-bps
+stops remain forbidden. This is observation-only; next is causal target
+ownership, with payoff and outcomes still closed.
 
 The independent scheduled supervisor is now installed and running. Singleton
 enforcement, two natural 5m cycles, exact-process controlled restart, schema-v2

@@ -136,6 +136,14 @@
   },
   "risk_reward": {
     "stop": "ONE_ADVERSE_TICK_BEYOND_OWNED_RAID_EXTREME",
+    "tick_source": "LATEST_INSTRUMENT_SNAPSHOT_AVAILABLE_BY_REFERENCE_ENTRY_EVENT_TIME_MUST_BE_ELIGIBLE_TRADING_AND_CHRONOLOGICALLY_VALID",
+    "numeric_type": "DECIMAL",
+    "bullish_stop_rounding": "FLOOR_RAID_LOW_TO_TICK_GRID_THEN_SUBTRACT_ONE_TICK",
+    "bearish_stop_rounding": "CEIL_RAID_HIGH_TO_TICK_GRID_THEN_ADD_ONE_TICK",
+    "missing_tick_metadata": "TICK_METADATA_UNAVAILABLE",
+    "invalid_tick_metadata": "TICK_METADATA_INVALID",
+    "positive_stop_price_and_entry_distance_required": true,
+    "future_tick_metadata_authorized": false,
     "volatility_generated_stop_authorized": false,
     "target_hierarchy": [
       "NEAREST_CAUSALLY_KNOWN_1H_EXTERNAL_SWING_IN_TRADE_DIRECTION",

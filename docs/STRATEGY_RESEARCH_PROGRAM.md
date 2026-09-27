@@ -360,7 +360,15 @@ observation-only primitive. It binds event time to the rejection close and
 audit availability to the exact next bar close, rejects missing/late exact bars
 without a later substitute, and reads only the open price. Same-bar path fields
 and future suffixes cannot rewrite it. It is neither a simulated/live fill nor
-runtime authority. Structural stop, target, payoff, and outcomes remain closed.
+runtime authority. That checkpoint opened no stop, target, payoff, or outcome.
+
+The structural stop primitive is now implemented outcome-free. It consumes the
+latest instrument metadata known by reference-entry event time and requires it
+to be eligible, trading, and chronologically valid. Decimal direction-aware
+grid rounding places one additional adverse tick beyond the owned raid extreme.
+Missing/invalid metadata, invalid distance,
+symmetry, and future-metadata invariance are explicit. It does not introduce an
+ATR/bps stop or live authority. Target, payoff, and outcomes remain closed.
 
 ## Promotion gate
 

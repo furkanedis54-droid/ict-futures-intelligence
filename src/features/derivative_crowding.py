@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
-from decimal import Decimal, ROUND_CEILING
+from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
 from enum import StrEnum
 from math import isfinite
 from typing import Sequence
@@ -19,6 +19,7 @@ from core.domain import (
 )
 from data.derivative_observations import (
     FundingSettlement,
+    InstrumentSnapshot,
     OpenInterest5m,
     PerpetualKline5m,
     PremiumSnapshot,
@@ -87,6 +88,13 @@ class FiveMinuteEntryReferenceStatus(StrEnum):
     WAITING_FOR_EXACT_BAR_CLOSE = "WAITING_FOR_EXACT_BAR_CLOSE"
     OWNED = "OWNED"
     ENTRY_DATA_UNAVAILABLE = "ENTRY_DATA_UNAVAILABLE"
+
+
+class StructuralStopStatus(StrEnum):
+    READY = "READY"
+    TICK_METADATA_UNAVAILABLE = "TICK_METADATA_UNAVAILABLE"
+    TICK_METADATA_INVALID = "TICK_METADATA_INVALID"
+    INVALID_STOP_GEOMETRY = "INVALID_STOP_GEOMETRY"
 
 
 @dataclass(frozen=True, slots=True)
@@ -216,6 +224,26 @@ class FiveMinuteEntryReferenceObservation:
     reference_open_price: float | None = None
     observation_only: bool = True
     ownership_rule: str = "NEXT_EXACTLY_CONTIGUOUS_5M_OPEN"
+
+
+@dataclass(frozen=True, slots=True)
+class StructuralStopObservation:
+    symbol: str
+    venue: str
+    direction: MarketTrend
+    decision_at: datetime
+    reference_entry_at: datetime
+    reference_entry_price: Decimal
+    raid_extreme: Decimal
+    status: StructuralStopStatus
+    tick_size: Decimal | None = None
+    tick_snapshot_at: datetime | None = None
+    tick_available_at: datetime | None = None
+    stop_price: Decimal | None = None
+    stop_distance: Decimal | None = None
+    adverse_tick_count: int = 1
+    rounding_rule: str = "DIRECTIONAL_GRID_THEN_ONE_ADVERSE_TICK"
+    observation_only: bool = True
 
 
 def _utc(value: datetime, name: str) -> datetime:
@@ -793,6 +821,126 @@ def observe_next_contiguous_five_minute_open(
         reference_entry_at=bar.event_time,
         evidence_available_at=bar.available_at,
         reference_open_price=bar.open,
+    )
+
+
+def observe_structural_stop(
+    entry: FiveMinuteEntryReferenceObservation,
+    rejection: FVGRejectionObservation,
+    instrument_snapshots: Sequence[InstrumentSnapshot],
+    *,
+    venue: str,
+    decision_at: datetime,
+) -> StructuralStopObservation:
+    """Place one venue-valid adverse tick beyond the owned raid extreme."""
+    decision_at = _utc(decision_at, "decision_at")
+    if entry.status is not FiveMinuteEntryReferenceStatus.OWNED:
+        raise ValueError("entry reference must be owned before stop construction")
+    if rejection.status is not FVGRejectionStatus.REJECTION_CONFIRMED:
+        raise ValueError("rejection must be confirmed before stop construction")
+    if entry.reference_entry_at is None or entry.reference_open_price is None:
+        raise ValueError("owned entry reference must preserve time and open price")
+    if entry.evidence_available_at is None:
+        raise ValueError("owned entry reference must preserve evidence availability")
+    if entry.symbol != rejection.symbol or entry.direction is not rejection.reversal_direction:
+        raise ValueError("entry and rejection identity must match")
+    if entry.rejection_bar != rejection.terminal_bar:
+        raise ValueError("entry must preserve the confirmed rejection endpoint")
+    if decision_at < entry.evidence_available_at:
+        raise ValueError("decision_at cannot precede entry evidence availability")
+    if not venue or venue != venue.upper():
+        raise ValueError("venue must be non-empty uppercase")
+    if any(item.symbol != entry.symbol for item in instrument_snapshots):
+        raise ValueError("instrument snapshots must match the entry symbol")
+    if len(set(instrument_snapshots)) != len(instrument_snapshots):
+        raise ValueError("instrument snapshots must be unique")
+    identities = [
+        (item.snapshot_at, item.available_at) for item in instrument_snapshots
+    ]
+    if len(set(identities)) != len(identities):
+        raise ValueError("instrument snapshot identities must be unique")
+
+    entry_price = Decimal(str(entry.reference_open_price))
+    raid_extreme = Decimal(
+        str(
+            rejection.raid_bar.low
+            if entry.direction is MarketTrend.BULLISH
+            else rejection.raid_bar.high
+        )
+    )
+    common = {
+        "symbol": entry.symbol,
+        "venue": venue,
+        "direction": entry.direction,
+        "decision_at": decision_at,
+        "reference_entry_at": entry.reference_entry_at,
+        "reference_entry_price": entry_price,
+        "raid_extreme": raid_extreme,
+    }
+    eligible = [
+        item
+        for item in instrument_snapshots
+        if item.available_at <= entry.reference_entry_at
+    ]
+    if not eligible:
+        return StructuralStopObservation(
+            **common,
+            status=StructuralStopStatus.TICK_METADATA_UNAVAILABLE,
+        )
+    snapshot = max(
+        eligible,
+        key=lambda item: (item.available_at, item.snapshot_at, item.received_at),
+    )
+    tick = snapshot.tick_size
+    chronology_valid = (
+        snapshot.snapshot_at <= snapshot.received_at <= snapshot.available_at
+    )
+    if (
+        not chronology_valid
+        or not snapshot.eligible
+        or snapshot.status != "TRADING"
+        or tick is None
+    ):
+        return StructuralStopObservation(
+            **common,
+            status=StructuralStopStatus.TICK_METADATA_INVALID,
+            tick_size=tick,
+            tick_snapshot_at=snapshot.snapshot_at,
+            tick_available_at=snapshot.available_at,
+        )
+
+    if entry.direction is MarketTrend.BULLISH:
+        grid_extreme = (
+            raid_extreme / tick
+        ).to_integral_value(rounding=ROUND_FLOOR) * tick
+        stop = grid_extreme - tick
+        distance = entry_price - stop
+    elif entry.direction is MarketTrend.BEARISH:
+        grid_extreme = (
+            raid_extreme / tick
+        ).to_integral_value(rounding=ROUND_CEILING) * tick
+        stop = grid_extreme + tick
+        distance = stop - entry_price
+    else:
+        raise ValueError("entry direction must be BULLISH or BEARISH")
+
+    metadata = {
+        "tick_size": tick,
+        "tick_snapshot_at": snapshot.snapshot_at,
+        "tick_available_at": snapshot.available_at,
+        "stop_price": stop,
+        "stop_distance": distance,
+    }
+    if stop <= 0 or distance <= 0:
+        return StructuralStopObservation(
+            **common,
+            **metadata,
+            status=StructuralStopStatus.INVALID_STOP_GEOMETRY,
+        )
+    return StructuralStopObservation(
+        **common,
+        **metadata,
+        status=StructuralStopStatus.READY,
     )
 
 

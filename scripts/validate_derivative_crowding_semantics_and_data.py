@@ -165,6 +165,18 @@ def validate_semantics(
         "structural_stop_and_causal_target": (
             risk_reward["stop"]
             == "ONE_ADVERSE_TICK_BEYOND_OWNED_RAID_EXTREME"
+            and risk_reward["tick_source"]
+            == "LATEST_INSTRUMENT_SNAPSHOT_AVAILABLE_BY_REFERENCE_ENTRY_EVENT_TIME_MUST_BE_ELIGIBLE_TRADING_AND_CHRONOLOGICALLY_VALID"
+            and risk_reward["numeric_type"] == "DECIMAL"
+            and risk_reward["bullish_stop_rounding"]
+            == "FLOOR_RAID_LOW_TO_TICK_GRID_THEN_SUBTRACT_ONE_TICK"
+            and risk_reward["bearish_stop_rounding"]
+            == "CEIL_RAID_HIGH_TO_TICK_GRID_THEN_ADD_ONE_TICK"
+            and risk_reward["missing_tick_metadata"]
+            == "TICK_METADATA_UNAVAILABLE"
+            and risk_reward["invalid_tick_metadata"] == "TICK_METADATA_INVALID"
+            and risk_reward["positive_stop_price_and_entry_distance_required"] is True
+            and risk_reward["future_tick_metadata_authorized"] is False
             and risk_reward["volatility_generated_stop_authorized"] is False
             and len(risk_reward["target_hierarchy"]) == 2
             and risk_reward["minimum_net_rr_1x"] == 1.5

@@ -373,10 +373,18 @@ or materially revising strategies.
   only open price and timing, so same-bar high/low/close/volume and future
   suffixes cannot leak path outcomes. It is observation-only, not a live-fill
   claim, and has no EXP-0046/runtime/order authority.
-- The next parallel outcome-free task is the structural stop primitive: use one
-  venue-valid adverse tick beyond the owned raid extreme with decimal-safe
-  direction-aware rounding, explicit missing/invalid tick metadata, and
-  positive-distance/prefix tests. Do not yet add target/payoff or outcomes.
+- The ninth outcome-free causal increment implements the structural stop using
+  the latest instrument snapshot available by entry event time, which must
+  itself be eligible, `TRADING`, and chronologically valid. Decimal-only
+  rounding floors bullish raid low then subtracts one tick,
+  while bearish rounding ceils raid high then adds one tick. Missing/invalid
+  tick metadata and non-positive stop geometry fail closed; future metadata
+  cannot rewrite the result. It remains observation-only with no ATR/bps stop,
+  EXP-0046, runtime, order, payoff, or outcome authority.
+- The next parallel outcome-free task is causal target ownership: choose the
+  nearest directionally valid external swing already confirmed by entry event
+  time, preferring 1H and falling back to 4H, with deterministic ties, missing
+  target, wrong-side, availability, and future-suffix tests. Keep payoff closed.
 - Deployment check at `2026-09-27T07:59Z`: the derivatives task was restarted
   in isolation so its long-running readiness process loaded the corrected
   8,653-panel policy. It returned `FRESH`, `OBSERVATION_ONLY`, and real-order
@@ -419,6 +427,12 @@ or materially revising strategies.
   unresolved gaps were zero, and real orders were false. Complete panels reached
   170, contiguous prefix 121, missing outage panels fell to 81, LIVE suffix
   reached 35, and minimum funding remained 8/91. Aggregate `DEGRADED` remains
+  historical attestation/unfinished warm-up evidence.
+- Post-structural-stop checkpoint at `2026-09-27T11:13Z`: HTF remained
+  `FRESH/MONITOR`; derivatives worker/supervisor were `FRESH`, SQLite was `ok`,
+  unresolved gaps were zero, and real orders were false. Complete panels reached
+  176, contiguous prefix 124, missing outage panels fell to 78, LIVE suffix
+  reached 38, and minimum funding remained 8/91. Aggregate `DEGRADED` remains
   historical attestation/unfinished warm-up evidence.
 - The independent `ICT Derivatives Sidecar Supervisor` scheduled task is now
   installed and running. Two natural targets (`13:45Z`, `13:50Z`) completed at

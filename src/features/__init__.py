@@ -18,6 +18,8 @@ from .derivative_crowding import (
     PostRaidMSSStatus,
     RaidToMSSFVGObservation,
     RaidToMSSFVGStatus,
+    StructuralStopObservation,
+    StructuralStopStatus,
     QuoteVolumeParticipationObservation,
     QuoteVolumeParticipationStatus,
     empirical_nearest_rank,
@@ -29,6 +31,7 @@ from .derivative_crowding import (
     observe_oi_buildup,
     observe_post_raid_mss,
     observe_quote_volume_participation,
+    observe_structural_stop,
     required_oi_observation_count,
     select_nearest_confirmed_four_hour_swing,
 )
@@ -51,6 +54,8 @@ __all__ = [
     "PostRaidMSSStatus",
     "RaidToMSSFVGObservation",
     "RaidToMSSFVGStatus",
+    "StructuralStopObservation",
+    "StructuralStopStatus",
     "QuoteVolumeParticipationObservation",
     "QuoteVolumeParticipationStatus",
     "empirical_nearest_rank",
@@ -62,6 +67,7 @@ __all__ = [
     "observe_oi_buildup",
     "observe_post_raid_mss",
     "observe_quote_volume_participation",
+    "observe_structural_stop",
     "required_oi_observation_count",
     "select_nearest_confirmed_four_hour_swing",
 ]

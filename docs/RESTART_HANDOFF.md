@@ -587,10 +587,16 @@ process tree and log before acting. Do not start a duplicate collector.
   open price and timing enter the result, so same-bar high/low/close/volume and
   future suffixes cannot leak outcomes. This is observation-only, not a live
   fill, and creates no EXP-0046/runtime/order authority.
-- **Next parallel outcome-free task:** implement the structural stop one
-  venue-valid adverse tick beyond the owned raid extreme, with decimal-safe
-  direction-aware rounding, missing/invalid tick metadata, positive distance,
-  and prefix tests. Keep target, payoff, outcomes, and runtime closed.
+- **Decimal structural stop complete:** the latest instrument fact known by
+  entry event time must be eligible, trading, and chronologically valid before
+  it supplies the venue grid. Bullish stops floor raid low and
+  subtract one tick; bearish stops ceil raid high and add one tick. Missing or
+  invalid metadata and non-positive geometry fail closed; future metadata
+  cannot rewrite the result. No ATR/bps stop or runtime authority was added.
+- **Next parallel outcome-free task:** own the nearest directionally valid
+  external swing confirmed by entry event time, preferring 1H then falling back
+  to 4H. Test ties, wrong-side/missing targets, availability, and future suffix.
+  Keep payoff, outcomes, EXP-0046, runtime, and orders closed.
 - **OI-policy deployment verified:** at `2026-09-27T07:59Z`, only the
   derivatives task was restarted so its persistent process loaded the corrected
   8,653-panel policy. The worker returned `FRESH`, `OBSERVATION_ONLY`, and real
@@ -627,6 +633,11 @@ process tree and log before acting. Do not start a duplicate collector.
   `FRESH/MONITOR`; derivatives worker/supervisor are `FRESH`, SQLite is `ok`,
   unresolved gaps are zero, and real orders are false. Complete panels are 170,
   prefix 121, missing outage panels 81, LIVE suffix 35, and minimum funding
+  8/91. Aggregate degraded status remains historical/warm-up evidence.
+- **Post-structural-stop runtime check (`2026-09-27T11:13Z`):** HTF remains
+  `FRESH/MONITOR`; derivatives worker/supervisor are `FRESH`, SQLite is `ok`,
+  unresolved gaps are zero, and real orders are false. Complete panels are 176,
+  prefix 124, missing outage panels 78, LIVE suffix 38, and minimum funding
   8/91. Aggregate degraded status remains historical/warm-up evidence.
 - **Silent-degradation guard complete:** the derivatives supervisor no longer
   treats every fresh heartbeat as healthy. `DEGRADED` runs, positive failure
@@ -760,9 +771,9 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **642 passed** after the outcome-free exact
-next-5m-open reference primitive was added. Funding-tail, contract-OI, volume,
-raid, MSS, FVG ownership, first-retrace, and next-open primitives plus their
+The last full suite completed with **649 passed** after the outcome-free Decimal
+structural-stop primitive was added. Funding-tail, contract-OI, volume, raid,
+MSS, FVG ownership, first-retrace, next-open, and stop primitives plus their
 frozen semantics all validate. The
 targeted sleep/outage recovery suite completed with **28 passed**.
 The suite has

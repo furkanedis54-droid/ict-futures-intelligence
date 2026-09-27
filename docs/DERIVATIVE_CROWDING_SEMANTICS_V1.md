@@ -183,6 +183,14 @@ crowding-side hypothesis; the later ICT event supplies reversal direction.
 
 - Structural stop is one venue-valid adverse tick beyond the owned raid
   extreme. The tick is rounding protection, not the entire stop distance.
+- Use the latest instrument snapshot available by reference-entry event time;
+  that latest fact must itself be eligible, `TRADING`, chronologically valid,
+  and contain a tick. Do not skip a bad latest fact in favour of an older good
+  one. Later metadata cannot rewrite the stop; missing/invalid metadata fails
+  closed.
+- Use Decimal arithmetic. Bullish stops floor raid low to the tick grid and
+  subtract one tick; bearish stops ceil raid high to the grid and add one tick.
+  This preserves a full adverse tick beyond an off-grid raw extreme.
 - Stop distance must be positive after tick rounding. No ATR-derived stop and
   no universal 2–3 bps stop is allowed.
 - Target hierarchy is frozen at plan creation: nearest already-confirmed 1H
