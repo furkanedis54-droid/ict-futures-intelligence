@@ -507,6 +507,14 @@ or materially revising strategies.
   grants authority. The report builder and supervisor identities are now
   frozen source pins. Natural OI, volume, funding, and 24-hour LIVE evidence
   remain the only launch blockers.
+- Deployment commit `049bb2d` was pushed and only the existing derivatives
+  scheduled task was restarted. Its first deployed supervisor loop refreshed
+  the dry-run report at `2026-09-27T22:13:11Z` after a successful readiness
+  checkpoint. The worker/supervisor were fresh, the last run was complete,
+  386/386 panels were present, unresolved gaps were zero, and order authority
+  remained false. Because the prior persisted status was already `BLOCKED`, no
+  duplicate launch-status transition event was written. Continue natural
+  collection and verified backups; do not synthesize warm-up or open rows.
 - Deployment check at `2026-09-27T07:59Z`: the derivatives task was restarted
   in isolation so its long-running readiness process loaded the corrected
   8,653-panel policy. It returned `FRESH`, `OBSERVATION_ONLY`, and real-order

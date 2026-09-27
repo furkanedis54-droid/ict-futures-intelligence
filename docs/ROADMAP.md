@@ -945,6 +945,11 @@ the write-once result, or orders. The automation code is hash-pinned and fails
 closed; OI, volume, funding, and genuine 24-hour LIVE warm-up remain natural
 evidence gates rather than parameters to relax.
 
+The deployed first loop refreshed the launch report after its readiness
+checkpoint while retaining `BLOCKED` solely on natural warm-up. It restored the
+prior persisted status across the controlled supervisor restart, so no duplicate
+transition event was emitted; worker health and order authority were unchanged.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio

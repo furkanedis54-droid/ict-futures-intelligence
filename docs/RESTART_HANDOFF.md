@@ -726,11 +726,22 @@ process tree and log before acting. Do not start a duplicate collector.
   untouched. The launch builder and supervisor are included in the frozen
   source-hash set. The current dry run is `BLOCKED` only by natural OI, volume,
   funding, and 24-hour LIVE warm-up.
-- **Exact next gate:** deploy the committed supervisor change to the existing
-  derivatives scheduled task, then verify one natural periodic cycle refreshes
-  the latest launch report without a duplicate status event, child restart, or
-  authority change. After that proof, continue natural collection; do not
-  synthesize elapsed time or open annotation/outcomes.
+- **Launch-automation deployment proof (`2026-09-27T22:13Z`):** commit
+  `049bb2d` was pushed before a controlled restart of only the existing
+  derivatives scheduled task. The first deployed supervisor loop wrote a fresh
+  readiness checkpoint and refreshed the launch report at `22:13:11Z`.
+  Worker/supervisor health was `FRESH`; the last collector run was `COMPLETE`
+  with zero failures, readiness had 386/386 complete panels, zero missing
+  panels and zero unresolved gaps, and both order-authority fields were false.
+  The persisted pre-restart launch status was already `BLOCKED`, so the new
+  session correctly emitted no duplicate `LAUNCH_DRY_RUN_STATUS_CHANGED`
+  event. No launch-evaluation failure or child restart occurred.
+- **Exact next gate:** continue natural sidecar collection and verified daily
+  backups while the 15-minute readiness/launch reports refresh automatically.
+  Review a real status transition only when evidence changes it. Do not
+  synthesize elapsed time, weaken the 8,653/2,017/91/24h gates, or open
+  annotation/outcomes before all sealed requirements pass and the user reviews
+  the result explicitly.
 - **OI-policy deployment verified:** at `2026-09-27T07:59Z`, only the
   derivatives task was restarted so its persistent process loaded the corrected
   8,653-panel policy. The worker returned `FRESH`, `OBSERVATION_ONLY`, and real
