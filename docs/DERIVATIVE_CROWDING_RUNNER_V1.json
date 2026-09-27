@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "policy_id": "DERIVATIVE_CROWDING_READINESS_LOCKED_RUNNER_V1",
+  "status": "FROZEN_BEFORE_REAL_ANNOTATION",
+  "authority": "OUTCOME_BLIND_OBSERVATION_ONLY",
+  "prefix_cutoffs": {
+    "basis": "TERMINAL_NEAREST_RANK_PER_SYMBOL",
+    "ordering": ["terminal_at", "episode_key"],
+    "rank_rule": "CEILING_OF_FRACTION_TIMES_TERMINAL_COUNT_ONE_BASED",
+    "cutoff_inclusive": true,
+    "fractions_source": "DERIVATIVE_CROWDING_BLIND_PREFLIGHT_V1.prefix_audit.cutoff_fractions",
+    "symbols_source": "DERIVATIVE_CROWDING_BLIND_PREFLIGHT_V1.prefix_audit.symbols",
+    "minimum_full_run_terminal_records_per_audit_symbol": 1,
+    "outcomes_used": false
+  },
+  "resource_limits": {
+    "maximum_database_bytes": 8000000000,
+    "maximum_symbols_per_full_snapshot": 100,
+    "maximum_symbols_per_prefix_snapshot": 1,
+    "maximum_klines": 1000000,
+    "maximum_open_interest": 1000000,
+    "maximum_premiums": 1000000,
+    "maximum_funding": 20000,
+    "maximum_instruments": 1000,
+    "maximum_total_facts": 3021000,
+    "maximum_prefix_recomputations": 6,
+    "execution_order": "SERIAL_DETERMINISTIC"
+  },
+  "atomicity": {
+    "readiness_checked_before_snapshot_loader": true,
+    "full_batch_required_before_prefix_loading": true,
+    "all_prefixes_required_before_report_write": true,
+    "write_mode": "EXCLUSIVE_CREATE",
+    "partial_report_on_failure": false
+  },
+  "identity": {
+    "full_cutoff_must_equal_readiness_attestation": true,
+    "full_database_hash_must_equal_readiness_attestation": true,
+    "every_prefix_database_hash_must_equal_full_database_hash": true,
+    "registration_order_must_equal_snapshot_cohort_membership": true
+  },
+  "prohibitions": [
+    "No real snapshot read before every frozen readiness gate passes.",
+    "No active lifecycle may be converted into a terminal preflight row.",
+    "No outcome, PnL, return, MFE, MAE, win rate, or realized funding may be read.",
+    "No partial report may survive a full or prefix projection failure.",
+    "No runtime, strategy, risk, portfolio, execution, Telegram, or order authority is granted."
+  ]
+}

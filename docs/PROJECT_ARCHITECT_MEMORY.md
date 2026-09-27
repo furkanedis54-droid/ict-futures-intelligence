@@ -462,11 +462,24 @@ or materially revising strategies.
   episode passed six independently recomputed prefix cutoffs and the write-once
   preflight; an injected third-symbol fault produced no partial report. No real
   sidecar rows were opened.
-- The next parallel outcome-free task is readiness-locked end-to-end runner
-  wiring: immutable snapshot projection -> canonical cohort orchestration ->
-  terminal batch -> six prefix recomputations -> atomic write-once report.
-  Prefix-cutoff semantics and resource ceilings must be explicit and tested on
-  injected/synthetic closed snapshots before any real warm-up read.
+- The twentieth outcome-free increment completes the readiness-locked
+  end-to-end runner. It validates the exact frozen cohort hash and registration
+  order, projects a closed immutable snapshot under pre-materialization row and
+  database ceilings, orchestrates the full cohort, and recomputes six serial
+  terminal-nearest-rank prefixes before one exclusive atomic report write.
+  Prefix rank is `ceil(fraction * terminal-symbol-count)` and the selected
+  terminal timestamp is inclusive. Full and prefix database identities must
+  reconcile; any readiness, cutoff, cohort, resource, prefix, or write failure
+  leaves no report. The same increment closes a latent multi-episode gap by
+  deriving past-only settled-central funding resets and proving that a symbol
+  can rearm for a second canonical episode. All runner tests use injected or
+  synthetic closed snapshots; the real warm-up database and outcomes remain
+  unopened.
+- The next parallel outcome-free task is a sealed launch-manifest dry run. It
+  must validate the readiness attestation, immutable backup identity, frozen
+  policy/cohort/code hashes, planned cutoff, output nonexistence, and resource
+  headroom without invoking the annotation loader. It grants no authority and
+  must remain blocked until every natural warm-up/readiness gate is satisfied.
 - Deployment check at `2026-09-27T07:59Z`: the derivatives task was restarted
   in isolation so its long-running readiness process loaded the corrected
   8,653-panel policy. It returned `FRESH`, `OBSERVATION_ONLY`, and real-order
@@ -737,6 +750,8 @@ Read these authoritative documents rather than reconstructing plans from chat:
 - `docs/DERIVATIVES_SIDECAR_CONTRACT_V1.md` — isolated collection authority,
   fact/provenance/storage contracts, operations policy, accepted smoke, and
   the persistent-supervision gate.
+- `docs/DERIVATIVE_CROWDING_RUNNER_V1.json` — frozen end-to-end runner,
+  prefix-cutoff, resource-ceiling, identity, and atomic-write policy.
 - `docs/STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md` — MI-01 through MI-20 material
   mechanisms, anti-cosmetic gate, falsification, robustness, execution, and
   sequential evidence.

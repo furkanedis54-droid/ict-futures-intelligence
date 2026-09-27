@@ -7,7 +7,10 @@ from tempfile import TemporaryDirectory
 import pytest
 
 from adapters.binance_derivatives_sidecar import PublicPayload
-from adapters.derivatives_sidecar_snapshot import load_cutoff_snapshot
+from adapters.derivatives_sidecar_snapshot import (
+    SnapshotResourceLimits,
+    load_cutoff_snapshot,
+)
 from adapters.derivatives_sidecar_store import DerivativesSidecarStore
 from data.derivative_observations import (
     FundingSettlement,
@@ -217,3 +220,23 @@ def test_locked_loader_boundary_projects_snapshot_before_annotation():
         assert len(seen) == 1
         assert len(seen[0].klines) == 1
         assert seen[0].observation_only is True
+
+
+def test_snapshot_resource_limits_fail_before_oversized_facts_are_materialized():
+    with _directory() as directory:
+        path = Path(directory) / "sidecar.sqlite3"
+        event = _populate(path)
+        with pytest.raises(ValueError, match="fact family exceeds resource ceiling"):
+            load_cutoff_snapshot(
+                path,
+                cutoff_at=event + timedelta(minutes=10),
+                cohort=("ETHUSDT", "BTCUSDT"),
+                resource_limits=SnapshotResourceLimits(maximum_klines=1),
+            )
+        with pytest.raises(ValueError, match="database exceeds"):
+            load_cutoff_snapshot(
+                path,
+                cutoff_at=event + timedelta(minutes=10),
+                cohort=("BTCUSDT",),
+                resource_limits=SnapshotResourceLimits(maximum_database_bytes=1),
+            )

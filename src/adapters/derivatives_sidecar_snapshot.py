@@ -72,6 +72,34 @@ class DerivativesSidecarSnapshot:
     observation_only: bool = True
 
 
+@dataclass(frozen=True, slots=True)
+class SnapshotResourceLimits:
+    """Pre-materialization ceilings for a bounded immutable projection."""
+
+    maximum_database_bytes: int = 8_000_000_000
+    maximum_symbols: int = 100
+    maximum_klines: int = 1_000_000
+    maximum_open_interest: int = 1_000_000
+    maximum_premiums: int = 1_000_000
+    maximum_funding: int = 20_000
+    maximum_instruments: int = 1_000
+    maximum_total_facts: int = 3_021_000
+
+    def __post_init__(self) -> None:
+        values = (
+            self.maximum_database_bytes,
+            self.maximum_symbols,
+            self.maximum_klines,
+            self.maximum_open_interest,
+            self.maximum_premiums,
+            self.maximum_funding,
+            self.maximum_instruments,
+            self.maximum_total_facts,
+        )
+        if any(not isinstance(value, int) or isinstance(value, bool) or value <= 0 for value in values):
+            raise ValueError("snapshot resource ceilings must be positive integers")
+
+
 def _verify_fact(row: sqlite3.Row) -> None:
     payload = {
         key: row[key]
@@ -180,17 +208,41 @@ def _load(
     return tuple(factory(row) for row in rows)
 
 
+def _count(
+    connection: sqlite3.Connection,
+    *,
+    table: str,
+    time_column: str,
+    cutoff_text: str,
+    cohort: tuple[str, ...],
+) -> int:
+    placeholders = ",".join("?" for _ in cohort)
+    return int(
+        connection.execute(
+            f'''SELECT COUNT(*) FROM "{table}"
+                WHERE symbol IN ({placeholders})
+                  AND "{time_column}" <= ?
+                  AND available_at <= ?
+                  AND received_at <= ?''',
+            (*cohort, cutoff_text, cutoff_text, cutoff_text),
+        ).fetchone()[0]
+    )
+
+
 def load_cutoff_snapshot(
     database_path: str | Path,
     *,
     cutoff_at: datetime,
     cohort: tuple[str, ...],
+    resource_limits: SnapshotResourceLimits | None = None,
 ) -> DerivativesSidecarSnapshot:
     """Load a deterministic snapshot without writing or observing future rows."""
     path = Path(database_path).resolve()
     cutoff_at = _utc(cutoff_at, "cutoff_at")
     if not path.is_file():
         raise FileNotFoundError(path)
+    if resource_limits is not None and path.stat().st_size > resource_limits.maximum_database_bytes:
+        raise ValueError("sidecar database exceeds the frozen resource ceiling")
     auxiliary = (Path(str(path) + "-wal"), Path(str(path) + "-shm"))
     if any(item.exists() and item.stat().st_size for item in auxiliary):
         raise ValueError("snapshot input must be a closed immutable SQLite backup")
@@ -198,6 +250,8 @@ def load_cutoff_snapshot(
         raise ValueError("cohort must be non-empty and unique")
     if any(not symbol or symbol != symbol.upper() for symbol in cohort):
         raise ValueError("cohort symbols must be non-empty uppercase values")
+    if resource_limits is not None and len(cohort) > resource_limits.maximum_symbols:
+        raise ValueError("snapshot cohort exceeds the frozen symbol ceiling")
     before_hash = _sha256(path)
     uri = f"file:{quote(path.as_posix(), safe='/:')}?mode=ro&immutable=1"
     connection = sqlite3.connect(uri, uri=True, timeout=30)
@@ -223,6 +277,33 @@ def load_cutoff_snapshot(
         if missing:
             raise ValueError(f"sidecar database missing required tables: {sorted(missing)}")
         cutoff_text = cutoff_at.isoformat()
+        if resource_limits is not None:
+            count_specs = {
+                "klines": ("perpetual_klines_5m", "event_at", resource_limits.maximum_klines),
+                "open_interest": ("open_interest_5m", "event_at", resource_limits.maximum_open_interest),
+                "premiums": ("premium_snapshots", "event_at", resource_limits.maximum_premiums),
+                "funding": ("funding_settlements", "event_at", resource_limits.maximum_funding),
+                "instruments": ("instrument_snapshots", "snapshot_at", resource_limits.maximum_instruments),
+            }
+            fact_counts = {
+                name: _count(
+                    connection,
+                    table=table,
+                    time_column=time_column,
+                    cutoff_text=cutoff_text,
+                    cohort=cohort,
+                )
+                for name, (table, time_column, _) in count_specs.items()
+            }
+            exceeded = {
+                name: (fact_counts[name], maximum)
+                for name, (_, _, maximum) in count_specs.items()
+                if fact_counts[name] > maximum
+            }
+            if exceeded:
+                raise ValueError(f"sidecar fact family exceeds resource ceiling: {exceeded}")
+            if sum(fact_counts.values()) > resource_limits.maximum_total_facts:
+                raise ValueError("sidecar total facts exceed the frozen resource ceiling")
         klines = _load(
             connection, table="perpetual_klines_5m", time_column="event_at",
             cutoff_text=cutoff_text, cohort=cohort, factory=_kline,

@@ -41,6 +41,7 @@ from features.derivative_crowding import (
     deduplicate_crowding_episode_lifecycles,
     empirical_nearest_rank,
     observe_funding_tail,
+    observe_settled_funding_resets,
     observe_funding_episode_transitions,
     observe_first_five_minute_swing_raid,
     observe_first_fvg_retrace_rejection,
@@ -86,6 +87,49 @@ def uniform_history() -> list[FundingSettlement]:
         )
         for index in range(91)
     ]
+
+
+def test_settled_central_reset_uses_excluding_past_only_distribution() -> None:
+    rates = (Decimal("-0.0001"), Decimal("0"), Decimal("0.0001"))
+    history = [
+        settlement(index, interval_hours=8, hourly_rate=rates[index % 3])
+        for index in range(92)
+    ]
+
+    resets = observe_settled_funding_resets(
+        history,
+        symbol="BTCUSDT",
+        decision_at=history[-1].available_at,
+    )
+
+    assert len(resets) == 1
+    assert resets[0].settlement_at == history[-1].event_at
+    assert resets[0].available_at == history[-1].available_at
+    assert resets[0].state is FundingTailState.CENTRAL
+
+    tail = replace(
+        history[-1],
+        funding_rate=Decimal("0.001") * Decimal(8),
+    )
+    assert observe_settled_funding_resets(
+        [*history[:-1], tail],
+        symbol="BTCUSDT",
+        decision_at=tail.available_at,
+    ) == ()
+
+
+def test_future_settlement_cannot_publish_a_reset_early() -> None:
+    rates = (Decimal("-0.0001"), Decimal("0"), Decimal("0.0001"))
+    history = [
+        settlement(index, interval_hours=8, hourly_rate=rates[index % 3])
+        for index in range(92)
+    ]
+
+    assert observe_settled_funding_resets(
+        history,
+        symbol="BTCUSDT",
+        decision_at=history[-1].event_at,
+    ) == ()
 
 
 def premium(

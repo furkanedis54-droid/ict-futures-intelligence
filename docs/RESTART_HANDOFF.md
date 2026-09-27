@@ -672,13 +672,27 @@ process tree and log before acting. Do not start a duplicate collector.
   recomputed frozen prefixes and the write-once evaluator, and proved that a
   third-symbol failure creates no partial report. The real sidecar remained
   unopened.
-- **Next parallel outcome-free task:** wire the immutable snapshot loader,
-  cohort orchestrator, terminal batch adapter, and six prefix recomputations
-  into one readiness-locked end-to-end runner. Freeze explicit prefix-cutoff
-  derivation, resource ceilings, and atomic output behavior before any real
-  annotation. Prove the wiring with injected/synthetic closed snapshots only;
-  do not read the real warm-up database until every existing readiness gate is
-  naturally satisfied.
+- **Readiness-locked end-to-end runner complete:** the frozen cohort manifest
+  hash and exact registration order are verified before work begins. A closed
+  immutable snapshot is loaded under database, family, and total-row ceilings;
+  the complete cohort is orchestrated; six terminal-nearest-rank prefix
+  cutoffs are recomputed serially; database identity is reconciled; and only
+  then may one exclusive atomic report be written. Prefix rank is
+  `ceil(fraction * terminal-symbol-count)` and the selected terminal timestamp
+  is inclusive. Readiness/cutoff/cohort/resource/prefix faults leave no partial
+  report. Synthetic end-to-end coverage used injected closed snapshots only;
+  the real warm-up database and outcomes remained unopened.
+- **Multi-episode reset gap closed:** the one-symbol orchestrator now derives
+  settled-central resets causally from strictly prior funding history, excludes
+  tail boundaries, and can rearm a symbol for a second canonical episode. A
+  reset is matched only to an episode that had already started, preventing an
+  old recovered settlement with the same availability time from terminating a
+  later episode.
+- **Next parallel outcome-free task:** build a sealed launch-manifest dry run
+  that checks the readiness attestation, immutable backup identity, frozen
+  policy/cohort/code hashes, planned cutoff, output nonexistence, and resource
+  headroom without invoking the annotation loader. It must grant no authority
+  and remain blocked until the natural readiness gates pass.
 - **OI-policy deployment verified:** at `2026-09-27T07:59Z`, only the
   derivatives task was restarted so its persistent process loaded the corrected
   8,653-panel policy. The worker returned `FRESH`, `OBSERVATION_ONLY`, and real
@@ -765,6 +779,15 @@ process tree and log before acting. Do not start a duplicate collector.
   genuine LIVE suffix is 133/288, warm-up is 349/8653, and funding is 9/91.
   Both real-order authorities remain false; `DEGRADED` remains historical
   attestation/incomplete-warm-up evidence rather than a current crash.
+- **Post-runner runtime check (`2026-09-27T19:24Z`):** HTF remains
+  `FRESH/MONITOR` at 100/100 with one genuine LIVE confirmation, complete
+  quote/L1/depth capture on that one-event denominator, and zero unresolved
+  gaps. Derivatives worker/supervisor, backup, and SQLite are fresh/verified/
+  `ok`; all 352 expected panels are complete, missing panels remain zero, the
+  genuine LIVE suffix is 136/288 (47.22%), warm-up is 352/8653 (4.0679%), and
+  minimum funding is 9/91. Both real-order authorities remain false;
+  `DEGRADED` still reflects historical attestation and immature warm-up, not a
+  current crash.
 - **Silent-degradation guard complete:** the derivatives supervisor no longer
   treats every fresh heartbeat as healthy. `DEGRADED` runs, positive failure
   or unresolved-gap counts, unverified backups, failed database quick-check,
@@ -897,8 +920,9 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **705 passed** after the atomic 100-symbol
-cohort orchestration and blind-batch reconciliation boundary were added.
+The last full suite completed with **715 passed** after the readiness-locked
+end-to-end runner, resource ceilings, and settled-central reset integration
+were added.
 Funding-tail, funding-episode, contract-OI,
 volume, raid, MSS, FVG ownership, first-retrace, next-open, stop, target, payoff,
 cost-stress, episode-lifecycle, and snapshot-orchestration primitives plus

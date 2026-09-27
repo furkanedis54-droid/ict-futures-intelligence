@@ -291,6 +291,8 @@ def run_write_once_preflight(
     prefix_loader: Callable[[Sequence[dict[str, Any]]], Sequence[dict[str, Any]]],
     synthetic: bool = False,
     readiness_attestation: dict[str, Any] | None = None,
+    additional_input_hashes: dict[str, str] | None = None,
+    report_metadata_loader: Callable[[], dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Run one preflight, with readiness checked before invoking either loader."""
     if output_path.exists():
@@ -378,6 +380,20 @@ def run_write_once_preflight(
             "lifecycle_implementation"
         ]["sha256"],
     }
+    if additional_input_hashes:
+        overlap = set(report["input_hashes"]) & set(additional_input_hashes)
+        if overlap:
+            raise ValueError(f"additional input hashes overwrite reserved keys: {sorted(overlap)}")
+        if any(
+            not isinstance(value, str)
+            or len(value) != 64
+            or any(character not in "0123456789abcdef" for character in value.lower())
+            for value in additional_input_hashes.values()
+        ):
+            raise ValueError("additional input hashes must be SHA-256 hex digests")
+        report["input_hashes"].update(additional_input_hashes)
+    if report_metadata_loader is not None:
+        report["runner_evidence"] = report_metadata_loader()
     with output_path.open("x", encoding="utf-8") as handle:
         json.dump(report, handle, indent=2, sort_keys=True)
         handle.write("\n")

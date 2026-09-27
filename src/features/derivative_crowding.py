@@ -2534,3 +2534,64 @@ def observe_funding_tail(
         latest_settlement_at=latest.event_at,
         current_interval_hours=current_interval_hours,
     )
+
+
+def observe_settled_funding_resets(
+    settlements: Sequence[FundingSettlement],
+    *,
+    symbol: str,
+    decision_at: datetime,
+    normalized_baseline_count: int = 90,
+    lower_percentile: Decimal = Decimal("0.05"),
+    upper_percentile: Decimal = Decimal("0.95"),
+) -> tuple[FundingEpisodeResetObservation, ...]:
+    """Classify complete settled central-band facts using a past-only baseline."""
+    decision_at = _utc(decision_at, "decision_at")
+    if normalized_baseline_count <= 0:
+        raise ValueError("normalized_baseline_count must be positive")
+    if any(item.symbol != symbol for item in settlements):
+        raise ValueError("all funding facts must match the requested symbol")
+    eligible = sorted(
+        (
+            item
+            for item in settlements
+            if item.event_at <= decision_at and item.available_at <= decision_at
+        ),
+        key=lambda item: item.event_at,
+    )
+    if len({item.event_at for item in eligible}) != len(eligible):
+        raise ValueError("funding settlement event times must be unique")
+
+    required_prior = normalized_baseline_count + 1
+    resets: list[FundingEpisodeResetObservation] = []
+    for index in range(required_prior, len(eligible)):
+        current = eligible[index]
+        prior = eligible[index - required_prior : index]
+        if any(item.available_at > current.available_at for item in prior):
+            continue
+        normalized: list[Decimal] = []
+        valid = True
+        for previous, settled in zip(prior, prior[1:]):
+            hours = Decimal(str((settled.event_at - previous.event_at).total_seconds())) / Decimal(3600)
+            if hours <= 0:
+                valid = False
+                break
+            normalized.append(settled.funding_rate / hours)
+        current_hours = Decimal(
+            str((current.event_at - prior[-1].event_at).total_seconds())
+        ) / Decimal(3600)
+        if not valid or current_hours <= 0:
+            continue
+        lower = empirical_nearest_rank(normalized, lower_percentile)
+        upper = empirical_nearest_rank(normalized, upper_percentile)
+        current_rate = current.funding_rate / current_hours
+        if lower < current_rate < upper:
+            resets.append(
+                FundingEpisodeResetObservation(
+                    symbol=symbol,
+                    settlement_at=current.event_at,
+                    available_at=current.available_at,
+                    state=FundingTailState.CENTRAL,
+                )
+            )
+    return tuple(resets)

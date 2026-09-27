@@ -16,6 +16,12 @@ from scripts.derivative_crowding_blind_adapter import (
     run_write_once_preflight,
 )
 from scripts.validate_derivative_crowding_blind_preflight import CONTRACT_PATH
+from scripts.run_derivative_crowding_locked_runner import (
+    derive_terminal_rank_prefix_cutoffs,
+    load_frozen_registration_order,
+    load_runner_policy,
+    run_locked_end_to_end,
+)
 
 
 UTC = timezone.utc
@@ -26,6 +32,12 @@ START = datetime(2026, 1, 1, tzinfo=UTC)
 class FakeSnapshot:
     cutoff_at: datetime
     cohort: tuple[str, ...]
+    database_sha256: str = "a" * 64
+    klines: tuple = ()
+    open_interest: tuple = ()
+    premiums: tuple = ()
+    funding: tuple = ()
+    instruments: tuple = ()
 
 
 def contract():
@@ -92,8 +104,7 @@ def lifecycle(index, symbol, status, *, terminal_at=None):
 
 
 def registration_order():
-    first = ["BTCUSDT", "ETHUSDT", "XRPUSDT", "BNBUSDT"]
-    return tuple((*first, *(f"S{index:03d}" for index in range(5, 101))))
+    return load_frozen_registration_order(contract())
 
 
 def population(order):
@@ -311,3 +322,201 @@ def test_synthetic_100_symbol_cohort_passes_independent_prefix_recomputation():
             "lifecycle_episode_count": 104,
             "terminal_records_reconciled": True,
         }
+
+
+def test_terminal_nearest_rank_prefix_cutoffs_are_deterministic_and_inclusive():
+    rows = []
+    for symbol in contract()["prefix_audit"]["symbols"]:
+        for index in range(1, 5):
+            rows.append(
+                {
+                    "symbol": symbol,
+                    "episode_key": f"{symbol}-{index}",
+                    "terminal_at": (START + timedelta(hours=index)).isoformat(),
+                }
+            )
+    cutoffs = derive_terminal_rank_prefix_cutoffs(
+        rows,
+        contract(),
+        load_runner_policy(),
+    )
+
+    assert len(cutoffs) == 6
+    assert {fraction for _, fraction, _ in cutoffs} == {0.5, 0.75}
+    assert {
+        cutoff.hour for _, _, cutoff in cutoffs
+    } == {2, 3}
+
+
+def test_locked_end_to_end_runner_wires_full_and_six_prefix_snapshots_atomically():
+    order = registration_order()
+    items = population(order)
+    project = projector_for(items)
+    calls = []
+
+    def snapshot_loader(database_path, *, cutoff_at, cohort, resource_limits):
+        calls.append((str(database_path), cutoff_at, cohort, resource_limits.maximum_symbols))
+        return FakeSnapshot(cutoff_at=cutoff_at, cohort=cohort)
+
+    def cohort_runner(snapshot, *, registration_order):
+        return orchestrate_crowding_cohort(
+            snapshot,
+            registration_order=registration_order,
+            projector=project,
+        )
+
+    Path("artifacts").mkdir(exist_ok=True)
+    with TemporaryDirectory(dir="artifacts") as directory:
+        output = Path(directory) / "locked-runner-report.json"
+        report = run_locked_end_to_end(
+            output_path=output,
+            database_path="synthetic-closed.sqlite3",
+            full_cutoff_at=START + timedelta(hours=200),
+            registration_order=order,
+            contract=contract(),
+            policy=load_runner_policy(),
+            synthetic=True,
+            snapshot_loader=snapshot_loader,
+            cohort_runner=cohort_runner,
+        )
+
+        assert report["status"] == "BLIND_PREFLIGHT_PASSED"
+        assert len(calls) == 7
+        assert calls[0][2] == order
+        assert calls[0][3] == 100
+        assert all(len(item[2]) == item[3] == 1 for item in calls[1:])
+        assert len(report["runner_evidence"]["prefix_runs"]) == 6
+        assert report["runner_evidence"]["outcomes_accessed"] is False
+        assert len(report["input_hashes"]["locked_runner"]) == 64
+        assert len(report["input_hashes"]["runner_policy"]) == 64
+        assert output.is_file()
+
+
+def test_locked_runner_checks_readiness_before_calling_snapshot_loader():
+    order = registration_order()
+    calls = []
+
+    def forbidden_loader(*args, **kwargs):
+        calls.append((args, kwargs))
+        raise AssertionError("snapshot loader must remain closed")
+
+    Path("artifacts").mkdir(exist_ok=True)
+    with TemporaryDirectory(dir="artifacts") as directory:
+        output = Path(directory) / "must-not-exist.json"
+        with pytest.raises(PermissionError, match="readiness-locked"):
+            run_locked_end_to_end(
+                output_path=output,
+                database_path="real-closed.sqlite3",
+                full_cutoff_at=START + timedelta(hours=200),
+                registration_order=order,
+                contract=contract(),
+                policy=load_runner_policy(),
+                readiness_attestation={"minimum_contiguous_oi_panels": 1},
+                snapshot_loader=forbidden_loader,
+            )
+        assert calls == []
+        assert not output.exists()
+
+
+def test_locked_runner_rejects_noncanonical_cohort_before_snapshot_read():
+    order = registration_order()
+    calls = []
+
+    def forbidden_loader(*args, **kwargs):
+        calls.append((args, kwargs))
+        raise AssertionError("snapshot loader must remain closed")
+
+    Path("artifacts").mkdir(exist_ok=True)
+    with TemporaryDirectory(dir="artifacts") as directory:
+        output = Path(directory) / "must-not-exist.json"
+        with pytest.raises(ValueError, match="frozen cohort manifest"):
+            run_locked_end_to_end(
+                output_path=output,
+                database_path="synthetic-closed.sqlite3",
+                full_cutoff_at=START + timedelta(hours=200),
+                registration_order=tuple(reversed(order)),
+                contract=contract(),
+                policy=load_runner_policy(),
+                synthetic=True,
+                snapshot_loader=forbidden_loader,
+            )
+        assert calls == []
+        assert not output.exists()
+
+
+def test_locked_runner_rejects_attested_cutoff_mismatch_before_snapshot_read():
+    order = registration_order()
+    calls = []
+    attested_cutoff = START + timedelta(hours=199)
+    attestation = {
+        "minimum_contiguous_oi_panels": 8653,
+        "minimum_raw_funding_settlements": 91,
+        "minimum_candidate_volume_bars": 2017,
+        "contiguous_live_hours": 24,
+        "unresolved_gaps": 0,
+        "sqlite_quick_check": "ok",
+        "worker_status": "FRESH",
+        "supervisor_status": "FRESH",
+        "authority": "OBSERVATION_ONLY",
+        "input_cutoff": attested_cutoff.isoformat(),
+        "database_sha256": "a" * 64,
+    }
+
+    def forbidden_loader(*args, **kwargs):
+        calls.append((args, kwargs))
+        raise AssertionError("snapshot loader must remain closed")
+
+    Path("artifacts").mkdir(exist_ok=True)
+    with TemporaryDirectory(dir="artifacts") as directory:
+        output = Path(directory) / "must-not-exist.json"
+        with pytest.raises(ValueError, match="cutoff conflicts"):
+            run_locked_end_to_end(
+                output_path=output,
+                database_path="real-closed.sqlite3",
+                full_cutoff_at=START + timedelta(hours=200),
+                registration_order=order,
+                contract=contract(),
+                policy=load_runner_policy(),
+                readiness_attestation=attestation,
+                snapshot_loader=forbidden_loader,
+            )
+        assert calls == []
+        assert not output.exists()
+
+
+def test_locked_runner_prefix_failure_leaves_no_partial_report():
+    order = registration_order()
+    items = population(order)
+    project = projector_for(items)
+    calls = []
+
+    def snapshot_loader(database_path, *, cutoff_at, cohort, resource_limits):
+        calls.append(cohort)
+        if len(calls) == 4:
+            raise RuntimeError("synthetic prefix failure")
+        return FakeSnapshot(cutoff_at=cutoff_at, cohort=cohort)
+
+    def cohort_runner(snapshot, *, registration_order):
+        return orchestrate_crowding_cohort(
+            snapshot,
+            registration_order=registration_order,
+            projector=project,
+        )
+
+    Path("artifacts").mkdir(exist_ok=True)
+    with TemporaryDirectory(dir="artifacts") as directory:
+        output = Path(directory) / "must-not-exist.json"
+        with pytest.raises(RuntimeError, match="synthetic prefix failure"):
+            run_locked_end_to_end(
+                output_path=output,
+                database_path="synthetic-closed.sqlite3",
+                full_cutoff_at=START + timedelta(hours=200),
+                registration_order=order,
+                contract=contract(),
+                policy=load_runner_policy(),
+                synthetic=True,
+                snapshot_loader=snapshot_loader,
+                cohort_runner=cohort_runner,
+            )
+        assert len(calls) == 4
+        assert not output.exists()

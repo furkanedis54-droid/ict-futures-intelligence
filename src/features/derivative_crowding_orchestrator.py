@@ -27,6 +27,8 @@ from features.derivative_crowding import (
     FirstSwingRaidStatus,
     FiveMinuteEntryReferenceStatus,
     FundingEpisodeMachineObservation,
+    FundingEpisodeResetObservation,
+    FundingEpisodeTerminationReason,
     FundingTailObservation,
     OIBuildupStatus,
     PayoffGeometryStatus,
@@ -42,6 +44,7 @@ from features.derivative_crowding import (
     observe_first_fvg_retrace_rejection,
     observe_funding_episode_transitions,
     observe_funding_tail,
+    observe_settled_funding_resets,
     observe_next_contiguous_five_minute_open,
     observe_oi_buildup,
     observe_payoff_cost_stress,
@@ -116,6 +119,7 @@ class OneSymbolCrowdingOrchestration:
     symbol: str
     cutoff_at: datetime
     funding_states: tuple[FundingTailObservation, ...]
+    funding_resets: tuple[FundingEpisodeResetObservation, ...]
     episode_machine: FundingEpisodeMachineObservation
     lifecycles: tuple[CrowdingEpisodeLifecycleObservation, ...]
     five_minute_bar_count: int
@@ -274,10 +278,16 @@ def orchestrate_one_symbol_crowding_snapshot(
         )
         for premium in sorted(premiums, key=lambda item: (item.event_at, item.available_at))
     )
+    funding_resets = observe_settled_funding_resets(
+        funding,
+        symbol=symbol,
+        decision_at=cutoff_at,
+    )
     initial_machine = observe_funding_episode_transitions(
         funding_states,
         symbol=symbol,
         decision_at=cutoff_at,
+        resets=funding_resets,
     )
     premium_by_event: dict[datetime, PremiumSnapshot] = {
         item.event_at: item for item in premiums
@@ -285,7 +295,32 @@ def orchestrate_one_symbol_crowding_snapshot(
     lifecycles: list[CrowdingEpisodeLifecycleObservation] = []
 
     for episode in initial_machine.episode_starts:
-        component_cutoff = min(cutoff_at, episode.episode_expires_at)
+        reset_termination = next(
+            (
+                item
+                for item in initial_machine.terminations
+                if item.episode_key == episode.episode_key
+                and item.reason
+                is FundingEpisodeTerminationReason.CENTRAL_SETTLEMENT_RESET
+            ),
+            None,
+        )
+        funding_reset = (
+            next(
+                item
+                for item in funding_resets
+                if reset_termination is not None
+                and item.available_at == reset_termination.terminal_at
+                and item.settlement_at >= episode.episode_started_at
+            )
+            if reset_termination is not None
+            else None
+        )
+        component_cutoff = min(
+            cutoff_at,
+            episode.episode_expires_at,
+            funding_reset.available_at if funding_reset is not None else cutoff_at,
+        )
         oi = observe_oi_buildup(
             open_interest,
             symbol=symbol,
@@ -412,6 +447,7 @@ def orchestrate_one_symbol_crowding_snapshot(
                 episode_start=episode,
                 oi_buildup=oi,
                 decision_at=cutoff_at,
+                funding_reset=funding_reset,
                 **components,
             )
         )
@@ -421,12 +457,14 @@ def orchestrate_one_symbol_crowding_snapshot(
         funding_states,
         symbol=symbol,
         decision_at=cutoff_at,
+        resets=funding_resets,
         terminal_lifecycles=terminal,
     )
     return OneSymbolCrowdingOrchestration(
         symbol=symbol,
         cutoff_at=cutoff_at,
         funding_states=funding_states,
+        funding_resets=funding_resets,
         episode_machine=final_machine,
         lifecycles=tuple(lifecycles),
         five_minute_bar_count=len(bars),

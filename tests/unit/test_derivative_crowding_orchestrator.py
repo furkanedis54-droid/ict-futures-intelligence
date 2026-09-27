@@ -235,3 +235,41 @@ def test_orchestrator_keeps_right_censored_episode_active() -> None:
     assert len(result.active_lifecycles) == 1
     assert result.terminal_lifecycles == ()
     assert result.lifecycles[0].status is CrowdingEpisodeLifecycleStatus.ACTIVE
+
+
+def test_settled_central_reset_rearms_a_second_canonical_episode() -> None:
+    snapshot = synthetic_snapshot()
+    episode_at = snapshot.premiums[-1].event_at
+    reset_at = episode_at + timedelta(hours=8)
+    reset = FundingSettlement(
+        **envelope(reset_at),
+        funding_rate=Decimal("0"),
+        mark_price=Decimal("100"),
+    )
+    later_premiums = tuple(
+        PremiumSnapshot(
+            **envelope(episode_at + timedelta(minutes=5 * index)),
+            mark_price=Decimal("100"),
+            index_price=Decimal("100"),
+            basis=Decimal("0"),
+            indicative_funding_rate=Decimal("0.016"),
+            interest_rate=Decimal("0"),
+            next_funding_at=episode_at + timedelta(hours=16),
+        )
+        for index in range(1, 98)
+    )
+    extended = replace(
+        snapshot,
+        cutoff_at=episode_at + timedelta(hours=8, minutes=5),
+        funding=(*snapshot.funding, reset),
+        premiums=(*snapshot.premiums, *later_premiums),
+    )
+
+    result = orchestrate_one_symbol_crowding_snapshot(extended, symbol=SYMBOL)
+
+    assert len(result.funding_resets) == 1
+    assert result.funding_resets[0].settlement_at == reset_at
+    assert len(result.episode_machine.episode_starts) == 2
+    assert len(result.lifecycles) == 2
+    assert result.lifecycles[0].status is CrowdingEpisodeLifecycleStatus.ELIGIBLE_REFERENCE_PLAN
+    assert result.lifecycles[1].status is CrowdingEpisodeLifecycleStatus.REQUIRED_DATA_UNAVAILABLE_OR_CORRUPT
