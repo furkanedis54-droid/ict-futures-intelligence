@@ -518,8 +518,9 @@ process tree and log before acting. Do not start a duplicate collector.
   verify supervisor/heartbeat continuity, every natural panel, gap/recovery
   history, measured disk growth, and the next daily restore-ready backup. Do
   not simulate elapsed time or attach it to the HTF supervisor. Blind
-  annotation remains blocked until 30 complete OI days and 90 funding
-  settlements per eligible symbol pass integrity and prefix gates.
+  annotation remains blocked until 30 complete OI days and 91 raw funding
+  settlements per eligible symbol (yielding 90 normalized baselines) pass
+  integrity and prefix gates.
 - **Checkpoint instrumentation complete:**
   `scripts/run_derivatives_sidecar_checkpoint.py` and its versioned policy
   audit that gate read-only and are now included under
@@ -528,9 +529,16 @@ process tree and log before acting. Do not start a duplicate collector.
   complete, 99 eligible symbols were coherent, gaps/non-complete runs were
   zero, both heartbeats and the verified backup were fresh, SQLite V2 passed
   `quick_check`, and 579.9 GB disk remained free. Progress was only 11/288 for
-  24h, 11/8640 for 30d, and 3/90 minimum funding. The approximately 2.50 GB/30d
+  24h, 11/8640 for 30d, and a corrected 3/91 raw-funding minimum. The
+  approximately 2.50 GB/30d
   early logical-growth projection is provisional and must be recalculated at
   24h; no annotation or EXP-0046 authority was opened.
+- **Parallel causal-test work started without outcomes:** the funding-tail
+  feature now requires 91 raw settlements for 90 interval-normalized values,
+  uses adjacent event-time intervals and the latest-settlement-to-next-schedule
+  current interval, freezes nearest-rank 5%/95% thresholds, and fails closed on
+  unavailable data. Synthetic ties, variable intervals, warm-up, and future-
+  suffix tests pass. The module is not wired to the running strategy or orders.
 - **Silent-degradation guard complete:** the derivatives supervisor no longer
   treats every fresh heartbeat as healthy. `DEGRADED` runs, positive failure
   or unresolved-gap counts, unverified backups, failed database quick-check,
@@ -663,9 +671,9 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **588 passed** after long-outage derivatives
-recovery was floored and extended without changing its one-target-per-cycle
-budget. The targeted sleep/outage recovery suite completed with **28 passed**.
+The last full suite completed with **594 passed** after the outcome-free funding
+tail causal feature and corrected 91-to-90 warm-up contract were added. The
+targeted sleep/outage recovery suite completed with **28 passed**.
 The suite has
 four existing FastAPI deprecation warnings and no failures.
 The blind validator additionally compared **83** real BTC prefix-terminal facts

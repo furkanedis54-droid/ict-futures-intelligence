@@ -287,8 +287,12 @@ or materially revising strategies.
   capture occurs at HTF confirmation only and is insufficient for this lead/lag
   question. The active baseline/shadow remain unchanged.
 - The single exhaustion-reversal semantics are now frozen for collection and
-  causal tests. Funding uses past 90 settled interval-normalized observations
-  and 5%/95% tails; contract OI requires a positive one-hour change above its
+  causal tests. Funding uses 90 settled interval-normalized baseline values,
+  which require 91 raw settlements because each value owns the interval from
+  its immediately preceding event. Empirical nearest-rank 5%/95% thresholds
+  are ranks 5/86. The current indicative interval runs from the latest
+  settlement to the next scheduled settlement. Contract OI requires
+  a positive one-hour change above its
   past-only 30-day 75th percentile; the first preconfirmed 4H swing raid/reclaim
   needs raid-to-MSS 5m quote volume above its prior seven-day 90th percentile.
   A closed 5m MSS within six bars, first causal FVG retrace/rejection, next
@@ -308,7 +312,12 @@ or materially revising strategies.
   funding facts, and zero unresolved gaps. An earlier cross-boundary OI skew
   was caught, corrected through exact timestamp requests, and quarantined.
   Next is isolated persistent supervision and natural-boundary/restart proof;
-  the 30-day/90-settlement evidence clock is not yet operationally certified.
+  the 30-day/91-raw-settlement evidence clock is not yet operationally certified.
+- The first outcome-free causal feature increment now implements funding-tail
+  context as a pure feature module. It enforces point-in-time availability,
+  adjacent variable settlement intervals, the 91-to-90 warm-up, empirical
+  nearest-rank ties, explicit data-status reasons, and future-suffix invariance.
+  It is not connected to strategy/runtime code and opens no EXP-0046 authority.
 - The independent `ICT Derivatives Sidecar Supervisor` scheduled task is now
   installed and running. Two natural targets (`13:45Z`, `13:50Z`) completed at
   99/99 kline/OI coverage with zero failures/gaps; a second collector was
@@ -327,7 +336,8 @@ or materially revising strategies.
   authority, backup hash/restore status, schema health, gaps, failed runs, and
   disk headroom. It is embedded in the unified forward bundle but is not an
   edge gate. The first integrated reading at `15:01:28Z` was healthy with
-  11/288 24h panels, 11/8640 30d panels, and 3/90 minimum funding; all research
+  11/288 24h panels, 11/8640 30d panels, and a corrected 3/91 raw-funding
+  minimum; all research
   and order authorities remain false. The early disk-growth estimate is
   provisional until the real 24-hour sample removes startup/page overhead.
 - Sidecar supervision now separates process liveness from operational data

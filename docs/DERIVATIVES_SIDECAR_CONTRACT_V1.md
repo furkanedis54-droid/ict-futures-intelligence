@@ -54,7 +54,7 @@ reconstruction without storing repeated payloads.
 
 ## Retention and expected growth
 
-The database retains all V1 facts while the 30-day OI and 90-settlement funding
+The database retains all V1 facts while the 30-day OI and 91-raw-settlement funding
 warm-up is established. Kline and OI each add at most 28,800 symbol-interval
 facts per day for a 100-symbol cohort. Raw payloads are compressed and
 content-addressed. Disk growth is exposed in every heartbeat; no automatic
@@ -66,7 +66,8 @@ are reviewed.
 Collection does not assign EXP-0046 and does not calculate funding tails, OI
 percentiles, entries, exits, returns, or labels. Blind annotation remains
 blocked until all hard-gate families have at least 30 complete days, funding
-has 90 settled observations per eligible symbol, and gap, duplicate,
+has 91 raw settlements per eligible symbol (producing 90 interval-normalized
+baseline values), and gap, duplicate,
 timestamp, coverage, backup, and future-prefix tests pass.
 
 The first live run must be an explicit one-shot operational smoke check. A
@@ -122,7 +123,8 @@ The first integrated observation at `2026-09-26T15:01:28Z` found 11/11
 post-epoch panels complete for all 99 eligible symbols, zero unresolved gaps,
 zero non-complete post-epoch runs, fresh supervisor and worker heartbeats, a
 verified backup, and SQLite `quick_check=ok` at schema V2. This is only 11/288
-panels for the 24-hour attestation and 3/90 minimum funding settlements; the
+panels for the 24-hour attestation and a corrected minimum raw-funding count of
+3/91; the
 gate remains `COLLECTING_24H_ATTESTATION`. The early disk projection is
 provisional because fixed startup/page-allocation overhead dominates a sample
 of roughly one hour; it must be recomputed after the genuine 24-hour window.

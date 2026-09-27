@@ -37,7 +37,11 @@
   },
   "funding_episode": {
     "baseline_settled_observations": 90,
+    "required_raw_settlements": 91,
     "normalization": "RATE_PER_ACTUAL_INTERVAL_HOUR",
+    "interval_source": "ADJACENT_SETTLEMENT_EVENT_DELTA",
+    "current_interval_source": "LATEST_SETTLEMENT_TO_NEXT_SCHEDULED_SETTLEMENT",
+    "percentile_method": "EMPIRICAL_NEAREST_RANK",
     "lower_tail_percentile": 0.05,
     "upper_tail_percentile": 0.95,
     "comparison_is_past_only": true,

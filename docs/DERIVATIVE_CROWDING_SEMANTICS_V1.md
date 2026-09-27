@@ -50,13 +50,18 @@ crowding and participation around an ICT price event.
 
 At each closed 5m decision boundary:
 
-1. Convert each of the prior 90 settled funding observations to rate per hour
-   using that observation's actual funding interval.
+1. Require 91 causally available raw settlements. Convert the latest 90 funding
+   observations to rate per hour using the elapsed event-time interval from the
+   immediately preceding settlement. The extra leading settlement defines the
+   first interval; it is not itself a baseline value.
 2. Require all 90 observations to precede the decision boundary and be valid.
-3. Compare the currently observable indicative funding rate per hour with the
-   past-only empirical distribution.
+3. Normalize the currently observable indicative rate by the interval from the
+   latest settlement to the snapshot's next scheduled settlement, then compare
+   it with the past-only empirical distribution.
 4. Lower-tail crowding is at or below the 5th percentile; upper-tail crowding
-   is at or above the 95th percentile. Ties include the boundary.
+   is at or above the 95th percentile. Percentiles use the empirical nearest-
+   rank definition; ties include the boundary. With 90 baseline values these
+   are ranks 5 and 86 respectively.
 
 No fixed `0.10%`, `-2`, annualized, or cross-venue number is substituted for
 this symbol-relative rule.

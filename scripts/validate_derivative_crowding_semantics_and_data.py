@@ -52,6 +52,12 @@ def validate_semantics(
         ),
         "past_only_funding_tail": (
             funding["baseline_settled_observations"] == 90
+            and funding["required_raw_settlements"] == 91
+            and funding["interval_source"]
+            == "ADJACENT_SETTLEMENT_EVENT_DELTA"
+            and funding["current_interval_source"]
+            == "LATEST_SETTLEMENT_TO_NEXT_SCHEDULED_SETTLEMENT"
+            and funding["percentile_method"] == "EMPIRICAL_NEAREST_RANK"
             and funding["lower_tail_percentile"] == 0.05
             and funding["upper_tail_percentile"] == 0.95
             and funding["comparison_is_past_only"] is True
@@ -126,7 +132,8 @@ def validate_audit(audit: dict[str, Any], root: Path = ROOT) -> dict[str, bool]:
             and sidecar["orders_authorized"] is False
         ),
         "warmup_blocks_annotation": (
-            audit["warmup"]["funding_settlements_required"] == 90
+            audit["warmup"]["raw_funding_settlements_required"] == 91
+            and audit["warmup"]["normalized_funding_baseline_required"] == 90
             and audit["warmup"]["oi_days_required"] == 30
             and audit["warmup"]["blind_annotation_before_warmup_complete"]
             is False

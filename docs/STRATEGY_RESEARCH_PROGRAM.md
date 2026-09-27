@@ -297,7 +297,8 @@ unresolved gaps, and verified an online backup. The first smoke exposed and
 caused correction of a staggered OI-boundary defect; its facts were quarantined
 and are not research-admissible. Next is isolated persistent supervision,
 natural-boundary/restart proof, and gap recovery. Thirty complete OI days and
-90 funding settlements per eligible symbol remain mandatory before blind
+91 raw funding settlements per eligible symbol, yielding 90 interval-normalized
+baseline observations, remain mandatory before blind
 supply/payoff annotation.
 
 Persistent collection is now active under an independent Windows scheduled
@@ -312,7 +313,7 @@ provisional warm-up evidence rather than authorization to annotate outcomes.
 The provisional clock is now mechanically audited by a read-only readiness
 checkpoint and surfaced inside the unified forward checkpoint bundle. The
 first integrated snapshot was healthy but only 11/288 panels into the genuine
-24-hour attestation and 3/90 funding settlements at the weakest eligible
+24-hour attestation and a corrected 3/91 raw-funding count at the weakest eligible
 symbol. This instrumentation changes no experiment identity or strategy
 decision; EXP-0046 and blind annotation remain closed.
 

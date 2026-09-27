@@ -714,8 +714,10 @@ comparison source but cannot be a canonical dependency without public,
 testable field and timestamp semantics. The active HTF shadow is unchanged.
 
 That single branch is now frozen for data collection and causal tests. Funding
-uses the current per-hour rate against the past 90 settled, interval-normalized
-observations and enters only the 5%/95% tails. Contract OI must have a positive
+uses the current per-hour rate against 90 settled, interval-normalized baseline
+observations and enters only the 5%/95% tails. Producing those 90 values requires
+91 raw settlements; empirical nearest-rank thresholds are frozen at ranks 5
+and 86. Contract OI must have a positive
 one-hour log change at or above its past-only 30-day 75th percentile. The first
 5m wick raid/reclaim of a preconfirmed 4H swing owns the event; at least one
 raid-to-MSS bar must exceed the prior seven-day 90th percentile of perpetual
@@ -746,8 +748,17 @@ atomic health, and verified backups. The accepted smoke produced coherent
 required families, 297 funding facts, zero unresolved gaps, and explicit
 `STGUSDT` ineligibility. It made no strategy or order decision. Next is an
 independent persistent supervisor/scheduled-task gate plus natural-boundary and
-restart recovery proof; only then may the 30-day/90-settlement warm-up clock be
+restart recovery proof; only then may the 30-day/91-raw-settlement warm-up clock be
 treated as operational evidence.
+
+The first causal-test increment is now implemented outside every runtime path.
+It normalizes each funding fact by its adjacent observed settlement interval,
+normalizes the current indicative rate from the latest settlement to the next
+scheduled settlement, freezes empirical nearest-rank percentiles, returns
+explicit unavailability reason codes, and ignores unavailable/future suffixes.
+Synthetic variable-interval, tie, 91-to-90 warm-up, and prefix-invariance tests
+pass. This is feature evidence only: no price outcome, episode annotation,
+EXP-0046 registration, strategy decision, or order authority was opened.
 
 The independent scheduled supervisor is now installed and running. Singleton
 enforcement, two natural 5m cycles, exact-process controlled restart, schema-v2
@@ -762,7 +773,8 @@ early by a synthetic clock.
 That gate now has a frozen, read-only evaluator. The derivatives checkpoint is
 included in the unified forward bundle and measures the contiguous post-V2
 epoch from `2026-09-26T14:00:00Z`. Its first integrated reading was healthy at
-11/288 required 5m panels, with 3/90 minimum funding observations. Continue
+11/288 required 5m panels, with a corrected 3/91 minimum raw funding
+observations. Continue
 natural collection; do not backfill this 24-hour operational attestation or
 promote the candidate from warm-up counts.
 

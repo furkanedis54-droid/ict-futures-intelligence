@@ -127,7 +127,8 @@ launch, and monitor disk growth. L2 ticks are excluded from this first sidecar.
 
 ## Warm-up and later gate
 
-- Funding percentiles need 90 settled observations. Long venue funding history
+- Funding percentiles need 91 raw settlements to define 90 adjacent-interval-
+  normalized observations. Long venue funding history
   can seed this baseline with versioned raw facts.
 - OI comparison needs 30 past days. Binance's recent window may seed at most a
   carefully validated rolling warm-up; collection must continue append-only so

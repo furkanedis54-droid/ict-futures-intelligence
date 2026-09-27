@@ -24,7 +24,7 @@
   "minimum_free_bytes": 10000000000,
   "attestation_24h_required_panels": 288,
   "warmup_30d_required_panels": 8640,
-  "funding_required_per_symbol": 90,
+  "funding_required_per_symbol": 91,
   "strategy_decisions": false,
   "telegram_mutation": false,
   "paper_orders": false,
