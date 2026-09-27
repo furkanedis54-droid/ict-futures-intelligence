@@ -422,11 +422,19 @@ or materially revising strategies.
   order is deterministic, and the canonical start is the assembler's only
   accepted start contract. Tests are synthetic; no real cohort or outcomes were
   opened and runtime/orders remain unchanged.
-- The next parallel outcome-free task is to freeze the 100-symbol blind
-  annotation/preflight contract and seal a synthetic runner without executing
-  it against the incomplete real warm-up cohort. It must pin semantics/cohort,
-  reconcile the full reason-coded funnel, enforce unique episode keys and one
-  plan per episode, declare supply/payoff/prefix gates, and remain write-once.
+- The fifteenth outcome-free increment freezes the readiness-locked 100-symbol
+  blind preflight without assigning EXP-0046. It pins semantics, data audit,
+  cohort, and lifecycle code; preserves the rank-based 80/20 partition; freezes
+  all 13 terminal states and a ten-stage exact-prefix funnel; requires unique
+  episodes, one plan, 30/20 supply, breadth/concentration, 1x/2x/3x payoff, and
+  six prefix checks. Its pure evaluator collapses exact redelivery and rejects
+  conflicts, future-leak flags, broken stage prefixes, incomplete/inverted cost
+  geometry, or immature readiness attestations. Only synthetic records ran.
+- The next parallel outcome-free task is a sidecar-to-terminal-record adapter
+  plus the exact six-prefix harness behind that readiness lock. Cover all 13
+  terminal states and a 100-symbol write-once dry run synthetically; do not read
+  the incomplete real cohort, create a real report, assign EXP-0046, or change
+  runtime/order authority.
 - Deployment check at `2026-09-27T07:59Z`: the derivatives task was restarted
   in isolation so its long-running readiness process loaded the corrected
   8,653-panel policy. It returned `FRESH`, `OBSERVATION_ONLY`, and real-order
@@ -506,6 +514,13 @@ or materially revising strategies.
   false. Complete panels reached 234, contiguous prefix 153, missing outage
   panels fell to 49, LIVE suffix reached 67, and minimum funding remained 8/91.
   Aggregate `DEGRADED` remains historical/warm-up evidence, not a current crash.
+- Post-blind-preflight checkpoint at `2026-09-27T13:59Z`: HTF remained
+  `FRESH/MONITOR` with 100/100 symbols, one genuine LIVE confirmation, and zero
+  unresolved gaps; both real-order authorities remained false. Derivatives
+  worker/supervisor and SQLite were fresh/`ok`. The recovery backlog fell to 45
+  missing panels, complete/contiguous panels reached 242/157, the LIVE suffix
+  reached 71/288, and funding remained 8/91. `DEGRADED` still reflects
+  historical attestation gaps and unfinished warm-up, not a current crash.
 - The independent `ICT Derivatives Sidecar Supervisor` scheduled task is now
   installed and running. Two natural targets (`13:45Z`, `13:50Z`) completed at
   99/99 kline/OI coverage with zero failures/gaps; a second collector was

@@ -623,11 +623,21 @@ process tree and log before acting. Do not start a duplicate collector.
   available strictly afterward rearms, and expiry precedes a same-time reset.
   Exact redelivery collapses, conflicts fail closed, and the assembler accepts
   only the machine's canonical start. No real cohort/outcome/runtime was opened.
-- **Next parallel outcome-free task:** freeze the 100-symbol blind annotation/
-  preflight contract and seal its synthetic runner without executing against
-  the incomplete real warm-up cohort. Pin semantics/cohort, reconcile every
-  reason-coded terminal, enforce unique episode keys/one plan, and declare
-  supply, payoff, continuity, concentration, and prefix gates before data use.
+- **100-symbol blind preflight frozen:**
+  `docs/DERIVATIVE_CROWDING_BLIND_PREFLIGHT_V1.json` pins the semantics, data
+  audit, immutable EXP-0022C cohort, and lifecycle implementation without
+  assigning EXP-0046. It freezes the rank-based 80/20 partition, all 13
+  reason-coded terminal states, an exact-prefix ten-stage funnel, one plan per
+  episode, 30/20 supply gates, breadth/concentration gates, 1x/2x/3x payoff
+  geometry, and six prefix comparisons. The pure synthetic evaluator collapses
+  exact redelivery, rejects conflicts/future-leak fields/broken funnels, and
+  refuses an immature real-run attestation before annotation input is read.
+  Real annotation was not run; outcomes/runtime/orders remain closed.
+- **Next parallel outcome-free task:** implement the sidecar-to-terminal-record
+  annotation adapter and exact six-prefix execution harness behind the frozen
+  readiness lock. Synthetic fixtures must cover all 13 terminal states and a
+  full 100-symbol write-once dry run. Do not read the incomplete real cohort,
+  create a real report, assign EXP-0046, or weaken the readiness thresholds.
 - **OI-policy deployment verified:** at `2026-09-27T07:59Z`, only the
   derivatives task was restarted so its persistent process loaded the corrected
   8,653-panel policy. The worker returned `FRESH`, `OBSERVATION_ONLY`, and real
@@ -830,8 +840,9 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **679 passed** after the funding episode
-transition/reset machine was added. Funding-tail, funding-episode, contract-OI,
+The last full suite completed with **685 passed** after the readiness-locked
+100-symbol blind preflight contract and synthetic evaluator were added.
+Funding-tail, funding-episode, contract-OI,
 volume, raid, MSS, FVG ownership, first-retrace, next-open, stop, target, payoff,
 cost-stress, and episode-lifecycle primitives plus their frozen semantics all
 validate. The

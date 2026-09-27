@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "candidate_id": "ICT_DERIVATIVE_CROWDING_EXHAUSTION_REVERSAL",
+  "experiment_id_assigned": false,
+  "status": "FROZEN_READINESS_LOCKED_BEFORE_REAL_ANNOTATION",
+  "authority": "OUTCOME_BLIND_FORWARD_FUNNEL_AND_PAYOFF_GEOMETRY_ONLY",
+  "source_pins": {
+    "semantics": {
+      "path": "docs/DERIVATIVE_CROWDING_SEMANTICS_V1.json",
+      "sha256": "88acc6c35e4dd5e354d58d36104cbf9a59e88f4e9ef89c0c1ec0f95ea580934f"
+    },
+    "data_audit": {
+      "path": "docs/DERIVATIVE_DATA_AVAILABILITY_AUDIT_V1.json",
+      "sha256": "ecdb94fb93edb1dcc872a7461743307ceb865150ff45798b875062f1f125f48f"
+    },
+    "cohort": {
+      "path": "experiments/EXP-0022C-capacity-gated-forward-100/manifest.json",
+      "sha256": "e783fd49c6905cd057905326e601081c37ae1b4387ac98bfe77ae7658454b061"
+    },
+    "lifecycle_implementation": {
+      "path": "src/features/derivative_crowding.py",
+      "sha256": "550eee55a4a1b7137c18e34ae631d68aebb64988a1b415bca4b9a61fe01dfd03"
+    }
+  },
+  "population": {
+    "cohort_id": "EXP-0022C-FORWARD-100-V1",
+    "registered_symbols": 100,
+    "membership_fixed": true,
+    "nontrading_or_ineligible": "RETAIN_WITH_DATA_INELIGIBLE_ATTRIBUTION_NO_REPLACEMENT",
+    "partition_order": "IMMUTABLE_REGISTRATION_LIQUIDITY_RANK",
+    "held_out_assignment": "EVERY_FIFTH_RANK_ONE_BASED",
+    "development_count": 80,
+    "held_out_count": 20,
+    "uses_candidate_counts_or_outcomes": false
+  },
+  "readiness_lock": {
+    "real_annotation_authorized_now": false,
+    "all_eligible_symbols_require_contiguous_oi_panels": 8653,
+    "all_eligible_symbols_require_raw_funding_settlements": 91,
+    "all_eligible_symbols_require_volume_bars_per_candidate": 2017,
+    "minimum_contiguous_live_hours": 24,
+    "unresolved_gaps_must_equal": 0,
+    "sqlite_quick_check_must_equal": "ok",
+    "worker_and_supervisor_must_be_fresh": true,
+    "authority_must_be_observation_only": true,
+    "readiness_attestation_must_pin_input_cutoff_and_database_hash": true,
+    "failure_policy": "REFUSE_BEFORE_READING_ANNOTATION_ROWS_OR_CREATING_REPORT"
+  },
+  "record_contract": {
+    "unit": "ONE_CANONICAL_FUNDING_CENTRAL_TO_TAIL_EPISODE",
+    "primary_key": "SYMBOL_PLUS_EPISODE_START_PLUS_FUNDING_TAIL",
+    "terminal_records_only": true,
+    "exact_redelivery": "COLLAPSE",
+    "conflicting_same_key": "FAIL_CLOSED",
+    "maximum_reference_plans_per_episode": 1,
+    "observation_only": true,
+    "outcomes_accessed": false,
+    "required_fields": [
+      "episode_key", "symbol", "episode_started_at", "terminal_at", "status",
+      "reason_code", "reached_stages", "reference_plan_count",
+      "net_rr_1x", "net_rr_2x", "net_rr_3x", "observation_only",
+      "outcomes_accessed"
+    ]
+  },
+  "funnel": {
+    "stages": [
+      "FUNDING_EPISODE", "OI_BUILDUP", "RAID", "MSS", "PARTICIPATION",
+      "FVG", "FVG_RETRACE", "ENTRY", "PAYOFF", "ELIGIBLE_REFERENCE_PLAN"
+    ],
+    "reached_stages_must_be_exact_ordered_prefix": true,
+    "each_stage_count_lte_previous": true,
+    "terminal_statuses": [
+      "REQUIRED_DATA_UNAVAILABLE_OR_CORRUPT",
+      "FUNDING_EPISODE_EXPIRED_OR_RESET",
+      "FIRST_TRADE_THROUGH_NOT_RECLAIMED",
+      "CLOSE_BEYOND_RAID_EXTREME",
+      "MSS_EXPIRED",
+      "PARTICIPATION_NOT_CONFIRMED",
+      "NO_ELIGIBLE_FVG",
+      "FVG_FULLY_MITIGATED",
+      "FIRST_TOUCH_NO_REJECTION",
+      "ENTRY_EXPIRED_OR_MISSING_CONTIGUOUS_BAR",
+      "NO_CAUSAL_DESTINATION",
+      "INSUFFICIENT_NET_ROOM",
+      "ELIGIBLE_REFERENCE_PLAN"
+    ],
+    "reconciliation": "DEDUPLICATED_EPISODES_EQUAL_SUM_OF_ALL_REASON_CODE_TERMINALS"
+  },
+  "sample_gates_for_later_outcome_protocol": {
+    "development_eligible_plans_gte": 30,
+    "development_symbol_count_gte": 4,
+    "development_max_single_symbol_share_lte": 0.40,
+    "held_out_eligible_plans_gte": 20,
+    "held_out_symbol_count_gte": 2,
+    "held_out_max_single_symbol_share_lte": 0.70
+  },
+  "payoff_gates": {
+    "eligible_status_requires_plan_count": 1,
+    "all_other_statuses_require_plan_count": 0,
+    "eligible_status_requires_1x_2x_3x_geometry": true,
+    "net_rr_must_be_monotonic_non_increasing": true,
+    "one_x_minimum_net_rr": 1.5,
+    "cost_stress_is_geometry_only_not_outcome": true
+  },
+  "prefix_audit": {
+    "symbols": ["BTCUSDT", "ETHUSDT", "XRPUSDT"],
+    "cutoff_fractions": [0.50, 0.75],
+    "comparison": "TERMINAL_RECORDS_AVAILABLE_BY_CUTOFF_EXACTLY_MATCH_FULL_RUN_PREFIX",
+    "minimum_comparable_terminal_records": 1,
+    "outcomes_used": false
+  },
+  "required_outputs": [
+    "REASON_CODED_TERMINAL_FUNNEL_AND_RECONCILIATION",
+    "DEVELOPMENT_AND_HELD_OUT_SUPPLY_BREADTH_AND_CONCENTRATION",
+    "ONE_X_TWO_X_THREE_X_PAYOFF_GEOMETRY_DISTRIBUTIONS",
+    "INTERARRIVAL_AND_MAXIMUM_DROUGHT",
+    "PREFIX_INVARIANCE",
+    "MISSING_DATA_AND_INELIGIBLE_SYMBOL_ATTRIBUTION",
+    "CONTRACT_INPUT_AND_CODE_HASHES"
+  ],
+  "decision_rule": {
+    "all_readiness_integrity_supply_payoff_and_prefix_gates_pass": "MAY_PREREGISTER_EXP_0046_OUTCOME_PROTOCOL_WITHOUT_AUTOMATIC_PROMOTION",
+    "any_gate_fails": "CANDIDATE_BLOCKED_NO_OUTCOME_ACCESS_NO_SAME_POPULATION_REPAIR",
+    "real_report": "WRITE_ONCE"
+  },
+  "prohibitions": [
+    "No exit path, PnL, return, win rate, expectancy, profit factor, MFE, MAE, realized funding, or label outcome may be read or computed.",
+    "No early run while any readiness-lock condition is false.",
+    "No threshold, partition, symbol, reason, lifecycle, geometry, or cost rule may change after real annotation.",
+    "No failed gate may be repaired on the same population.",
+    "No EXP-0046 registration follows automatically.",
+    "No baseline, runtime, risk, portfolio, execution, Telegram, production, or live-order behavior changes."
+  ],
+  "synthetic_runner_validation_only": true,
+  "real_annotation_executed": false,
+  "outcomes_accessed": false,
+  "runtime_change_authorized": false,
+  "live_order_authorized": false
+}
