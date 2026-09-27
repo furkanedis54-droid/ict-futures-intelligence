@@ -57,7 +57,9 @@ def _inputs():
         },
     }
     backup = {
+        "schema_version": 2,
         "status": "VERIFIED",
+        "cutoff_attestation_source": "CLOSED_BACKUP_CONTENT_V1",
         "quick_check": "ok",
         "restore_probe": "PASS",
         "authority": "OBSERVATION_ONLY",
@@ -65,6 +67,12 @@ def _inputs():
         "sha256": HASH,
         "size_bytes": 1_000_000,
         "input_cutoff": cutoff,
+        "panel_target_at": "2026-10-27T11:50:00+00:00",
+        "minimum_contiguous_oi_panels": 8653,
+        "minimum_raw_funding_settlements": 91,
+        "minimum_candidate_volume_bars": 8653,
+        "contiguous_live_hours": 24.0,
+        "unresolved_gaps": 0,
         "generated_at": "2026-10-27T11:58:00+00:00",
     }
     return launch, contract, runner, hashes, checkpoint, backup
@@ -104,9 +112,10 @@ def test_ready_manifest_is_still_non_authorizing_and_row_blind() -> None:
 
 def test_natural_warmup_and_exact_backup_cutoff_fail_closed() -> None:
     launch, contract, runner, hashes, checkpoint, backup = _inputs()
-    checkpoint["continuity"]["contiguous_prefix_panel_count"] = 355
-    checkpoint["continuity"]["live_contiguous_suffix_panel_count"] = 139
-    checkpoint["funding_warmup"]["minimum_observed_per_eligible_symbol"] = 9
+    backup["minimum_contiguous_oi_panels"] = 355
+    backup["minimum_candidate_volume_bars"] = 355
+    backup["contiguous_live_hours"] = 139 * 5 / 60
+    backup["minimum_raw_funding_settlements"] = 9
     backup.pop("input_cutoff")
     report = _evaluate(
         checkpoint=checkpoint,

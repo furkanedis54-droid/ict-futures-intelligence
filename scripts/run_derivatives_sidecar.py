@@ -406,9 +406,172 @@ def collect_once(
     }
 
 
+def _utc_text(value: str) -> datetime:
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise ValueError("backup provenance timestamp must be timezone-aware")
+    return parsed.astimezone(timezone.utc)
+
+
+def derive_closed_backup_cutoff_attestation(
+    connection: sqlite3.Connection,
+    *,
+    operational_epoch_target_at: datetime,
+    interval_seconds: int,
+) -> dict[str, Any]:
+    """Derive a causal launch cutoff solely from one closed backup."""
+    epoch = operational_epoch_target_at.astimezone(timezone.utc)
+    interval = timedelta(seconds=interval_seconds)
+    latest_snapshot = connection.execute(
+        "SELECT MAX(snapshot_at) FROM instrument_snapshots"
+    ).fetchone()[0]
+    if latest_snapshot is None:
+        return {
+            "panel_target_at": None,
+            "input_cutoff": None,
+            "eligible_symbol_count": 0,
+            "minimum_contiguous_oi_panels": 0,
+            "minimum_candidate_volume_bars": 0,
+            "minimum_raw_funding_settlements": 0,
+            "contiguous_live_hours": 0.0,
+            "unresolved_gaps": 0,
+        }
+    instrument_rows = connection.execute(
+        """SELECT symbol,snapshot_at,available_at,received_at
+           FROM instrument_snapshots
+           WHERE snapshot_at=? AND eligible=1 ORDER BY symbol""",
+        (latest_snapshot,),
+    ).fetchall()
+    eligible = tuple(str(row["symbol"]) for row in instrument_rows)
+    if not eligible:
+        return {
+            "panel_target_at": None,
+            "input_cutoff": None,
+            "eligible_symbol_count": 0,
+            "minimum_contiguous_oi_panels": 0,
+            "minimum_candidate_volume_bars": 0,
+            "minimum_raw_funding_settlements": 0,
+            "contiguous_live_hours": 0.0,
+            "unresolved_gaps": 0,
+        }
+    placeholders = ",".join("?" for _ in eligible)
+    kline_groups = {
+        _utc_text(str(row["event_at"])): (
+            int(row["fact_count"]),
+            int(row["live_count"]),
+        )
+        for row in connection.execute(
+            f"""SELECT event_at,COUNT(*) AS fact_count,
+                       SUM(CASE WHEN quality='LIVE' THEN 1 ELSE 0 END) AS live_count
+                FROM perpetual_klines_5m
+                WHERE symbol IN ({placeholders}) AND event_at>=?
+                GROUP BY event_at""",
+            (*eligible, epoch.isoformat()),
+        )
+    }
+    oi_groups = {
+        _utc_text(str(row["event_at"])) - interval: (
+            int(row["fact_count"]),
+            int(row["live_count"]),
+        )
+        for row in connection.execute(
+            f"""SELECT event_at,COUNT(*) AS fact_count,
+                       SUM(CASE WHEN quality='LIVE' THEN 1 ELSE 0 END) AS live_count
+                FROM open_interest_5m
+                WHERE symbol IN ({placeholders}) AND event_at>=?
+                GROUP BY event_at""",
+            (*eligible, (epoch + interval).isoformat()),
+        )
+    }
+    expected_count = len(eligible)
+    latest_common = (
+        min(max(kline_groups), max(oi_groups))
+        if kline_groups and oi_groups
+        else None
+    )
+    complete_targets: list[datetime] = []
+    live_targets: set[datetime] = set()
+    if latest_common is not None:
+        target = epoch
+        while target <= latest_common:
+            kline_count, kline_live = kline_groups.get(target, (0, 0))
+            oi_count, oi_live = oi_groups.get(target, (0, 0))
+            if kline_count != expected_count or oi_count != expected_count:
+                break
+            complete_targets.append(target)
+            if kline_live == expected_count and oi_live == expected_count:
+                live_targets.add(target)
+            target += interval
+    live_suffix = 0
+    for target in reversed(complete_targets):
+        if target not in live_targets:
+            break
+        live_suffix += 1
+
+    panel_target = complete_targets[-1] if complete_targets else None
+    input_cutoff = None
+    if panel_target is not None:
+        panel_times: list[datetime] = []
+        for table, event_at in (
+            ("perpetual_klines_5m", panel_target),
+            ("open_interest_5m", panel_target + interval),
+        ):
+            rows = connection.execute(
+                f"""SELECT event_at,available_at,received_at FROM {table}
+                    WHERE symbol IN ({placeholders}) AND event_at=?""",
+                (*eligible, event_at.isoformat()),
+            ).fetchall()
+            if len(rows) != expected_count:
+                raise sqlite3.DatabaseError("complete backup panel lost fact identity")
+            for row in rows:
+                panel_times.extend(
+                    _utc_text(str(row[name]))
+                    for name in ("event_at", "available_at", "received_at")
+                )
+        for row in instrument_rows:
+            panel_times.extend(
+                _utc_text(str(row[name]))
+                for name in ("snapshot_at", "available_at", "received_at")
+            )
+        input_cutoff = max(panel_times)
+
+    funding_counts = {
+        str(row["symbol"]): int(row["fact_count"])
+        for row in connection.execute(
+            f"""SELECT symbol,COUNT(*) AS fact_count FROM funding_settlements
+                WHERE symbol IN ({placeholders}) GROUP BY symbol""",
+            eligible,
+        )
+    }
+    minimum_funding = min(funding_counts.get(symbol, 0) for symbol in eligible)
+    unresolved_gaps = int(
+        connection.execute(
+            """SELECT COUNT(*) FROM collection_gap_events detected
+               WHERE detected.event_type='DETECTED' AND NOT EXISTS (
+                   SELECT 1 FROM collection_gap_events recovered
+                   WHERE recovered.family=detected.family
+                     AND recovered.symbol=detected.symbol
+                     AND recovered.expected_event_at=detected.expected_event_at
+                     AND recovered.event_type='RECOVERED')"""
+        ).fetchone()[0]
+    )
+    return {
+        "panel_target_at": panel_target.isoformat() if panel_target else None,
+        "input_cutoff": input_cutoff.isoformat() if input_cutoff else None,
+        "eligible_symbol_count": expected_count,
+        "minimum_contiguous_oi_panels": len(complete_targets),
+        "minimum_candidate_volume_bars": len(complete_targets),
+        "minimum_raw_funding_settlements": minimum_funding,
+        "contiguous_live_hours": live_suffix * interval_seconds / 3600,
+        "unresolved_gaps": unresolved_gaps,
+    }
+
+
 def create_verified_backup(
     store_path: Path, destination_directory: Path, status_path: Path,
     *, now: datetime, retention_count: int,
+    operational_epoch_target_at: datetime,
+    interval_seconds: int,
 ) -> dict[str, Any]:
     destination_directory.mkdir(parents=True, exist_ok=True)
     destination = destination_directory / now.strftime("derivatives-sidecar-%Y%m%dT%H%M%SZ.sqlite3")
@@ -422,9 +585,21 @@ def create_verified_backup(
         target.close()
         source.close()
     verifier = sqlite3.connect(f"file:{temporary.as_posix()}?mode=ro", uri=True)
+    verifier.row_factory = sqlite3.Row
     try:
         quick_check = str(verifier.execute("PRAGMA quick_check").fetchone()[0])
         tables = {row[0] for row in verifier.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        cutoff_attestation = derive_closed_backup_cutoff_attestation(
+            verifier,
+            operational_epoch_target_at=operational_epoch_target_at,
+            interval_seconds=interval_seconds,
+        )
+        if (
+            cutoff_attestation["input_cutoff"] is not None
+            and _utc_text(cutoff_attestation["input_cutoff"])
+            > now.astimezone(timezone.utc)
+        ):
+            raise sqlite3.DatabaseError("backup cutoff provenance exceeds backup time")
     finally:
         verifier.close()
     if quick_check != "ok" or not set(REQUIRED_TABLES).issubset(tables):
@@ -439,10 +614,12 @@ def create_verified_backup(
             raise ValueError("backup retention target escaped directory")
         obsolete.unlink()
     payload = {
-        "schema_version": 1, "status": "VERIFIED", "generated_at": now.isoformat(),
+        "schema_version": 2, "status": "VERIFIED", "generated_at": now.isoformat(),
         "backup_path": str(destination), "size_bytes": destination.stat().st_size,
         "sha256": _sha256(destination), "quick_check": quick_check,
         "restore_probe": "PASS", "authority": "OBSERVATION_ONLY",
+        "cutoff_attestation_source": "CLOSED_BACKUP_CONTENT_V1",
+        **cutoff_attestation,
     }
     _atomic_json(status_path, payload)
     return payload
@@ -565,6 +742,10 @@ def run(root: Path, policy: SidecarPolicy, *, once: bool) -> int:
                             policy.database_path, policy.backup_directory,
                             policy.backup_status_path, now=backup_at,
                             retention_count=policy.backup_retention_count,
+                            operational_epoch_target_at=(
+                                policy.recovery_floor_target_at
+                            ),
+                            interval_seconds=policy.poll_interval_seconds,
                         )
                         last_backup_at = backup_at
                     write_heartbeat(

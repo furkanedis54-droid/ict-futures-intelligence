@@ -57,29 +57,24 @@ def derive_readiness_attestation(
     *,
     interval_seconds: int,
 ) -> dict[str, Any]:
-    continuity = checkpoint.get("continuity", {})
     operations = checkpoint.get("operations", {})
     return {
-        "minimum_contiguous_oi_panels": continuity.get(
-            "contiguous_prefix_panel_count", -1
+        "minimum_contiguous_oi_panels": backup_status.get(
+            "minimum_contiguous_oi_panels", -1
         ),
-        "minimum_raw_funding_settlements": checkpoint.get(
-            "funding_warmup", {}
-        ).get("minimum_observed_per_eligible_symbol", -1),
-        "minimum_candidate_volume_bars": continuity.get(
-            "contiguous_prefix_panel_count", -1
+        "minimum_raw_funding_settlements": backup_status.get(
+            "minimum_raw_funding_settlements", -1
         ),
-        "contiguous_live_hours": (
-            continuity.get("live_contiguous_suffix_panel_count", -1)
-            * interval_seconds
-            / 3600
+        "minimum_candidate_volume_bars": backup_status.get(
+            "minimum_candidate_volume_bars", -1
         ),
-        "unresolved_gaps": operations.get("unresolved_gap_count"),
-        "sqlite_quick_check": operations.get("database_quick_check"),
+        "contiguous_live_hours": backup_status.get("contiguous_live_hours", -1),
+        "unresolved_gaps": backup_status.get("unresolved_gaps"),
+        "sqlite_quick_check": backup_status.get("quick_check"),
         "worker_status": operations.get("sidecar", {}).get("status"),
         "supervisor_status": operations.get("supervisor", {}).get("status"),
         "authority": backup_status.get("authority"),
-        "input_cutoff": continuity.get("latest_common_target_at"),
+        "input_cutoff": backup_status.get("input_cutoff"),
         "database_sha256": backup_status.get("sha256"),
     }
 
@@ -221,7 +216,10 @@ def evaluate_launch_manifest(
     except (KeyError, TypeError, ValueError):
         backup_age = None
     backup_valid = (
-        backup_status.get("status") == "VERIFIED"
+        backup_status.get("schema_version") == 2
+        and backup_status.get("status") == "VERIFIED"
+        and backup_status.get("cutoff_attestation_source")
+        == "CLOSED_BACKUP_CONTENT_V1"
         and backup_status.get("quick_check") == "ok"
         and backup_status.get("restore_probe") == "PASS"
         and backup_status.get("authority") == "OBSERVATION_ONLY"
@@ -244,23 +242,28 @@ def evaluate_launch_manifest(
         }, "VERIFIED_EXACT_CLOSED_BACKUP")
 
     planned_cutoff = attestation.get("input_cutoff")
+    panel_target_at = backup_status.get("panel_target_at")
     try:
         cutoff_not_after_backup = bool(
             planned_cutoff
+            and panel_target_at
+            and _utc(panel_target_at) <= _utc(planned_cutoff)
             and _utc(planned_cutoff) <= _utc(backup_status["generated_at"])
         )
     except (KeyError, TypeError, ValueError):
         cutoff_not_after_backup = False
     if (
-        not planned_cutoff
-        or backup_status.get("input_cutoff") != planned_cutoff
-        or not cutoff_not_after_backup
+        not planned_cutoff or not cutoff_not_after_backup
     ):
         _block(
             blockers,
             "BACKUP_CUTOFF_ATTESTATION_MISMATCH",
-            backup_status.get("input_cutoff"),
-            planned_cutoff,
+            {
+                "panel_target_at": panel_target_at,
+                "input_cutoff": planned_cutoff,
+                "backup_generated_at": backup_status.get("generated_at"),
+            },
+            "PANEL_TARGET_AT <= INPUT_CUTOFF <= BACKUP_GENERATED_AT",
         )
     if planned_report_exists:
         _block(blockers, "WRITE_ONCE_REPORT_ALREADY_EXISTS", True, False)

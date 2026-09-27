@@ -50,6 +50,14 @@
     "readiness_policy": {
       "path": "configs/operations/derivatives_sidecar_readiness_v1.json",
       "sha256": "07d52d7ddc6e3dfa1d84db05f1f95db7abb4c46f961655daadc2810c5718b411"
+    },
+    "backup_producer": {
+      "path": "scripts/run_derivatives_sidecar.py",
+      "sha256": "af972680b8badbe8a082ec06312b6aec935e8716833522c04eeb4848077f0e69"
+    },
+    "readiness_checkpoint_builder": {
+      "path": "scripts/run_derivatives_sidecar_checkpoint.py",
+      "sha256": "2eb48801debe65f1945b96a182a8de5afebd7235f48ea9e3e413533e4f04c28c"
     }
   },
   "resource_headroom": {

@@ -5,6 +5,7 @@ from decimal import Decimal
 import hashlib
 import json
 from pathlib import Path
+import sqlite3
 
 import pytest
 
@@ -24,6 +25,7 @@ from data.derivative_observations import (
 )
 from scripts.run_derivatives_sidecar import (
     create_verified_backup,
+    derive_closed_backup_cutoff_attestation,
     load_policy,
     recover_missing_panels,
     recovery_targets,
@@ -339,10 +341,99 @@ def test_backup_is_restore_ready_and_leaves_no_temp_sidecars(tmp_path: Path) -> 
         tmp_path / "backup-status.json",
         now=datetime(2026, 9, 26, 12, 0, tzinfo=UTC),
         retention_count=2,
+        operational_epoch_target_at=datetime(2026, 9, 26, 12, 0, tzinfo=UTC),
+        interval_seconds=300,
     )
     assert status["status"] == "VERIFIED"
+    assert status["schema_version"] == 2
     assert status["restore_probe"] == "PASS"
+    assert status["cutoff_attestation_source"] == "CLOSED_BACKUP_CONTENT_V1"
+    assert status["input_cutoff"] is None
     assert not list((tmp_path / "backups").glob("*.tmp-*"))
+
+
+def test_closed_backup_cutoff_uses_its_own_complete_causal_panel() -> None:
+    connection = sqlite3.connect(":memory:")
+    connection.row_factory = sqlite3.Row
+    connection.executescript(
+        """
+        CREATE TABLE instrument_snapshots (
+            symbol TEXT, snapshot_at TEXT, available_at TEXT,
+            received_at TEXT, eligible INTEGER
+        );
+        CREATE TABLE perpetual_klines_5m (
+            symbol TEXT, event_at TEXT, available_at TEXT,
+            received_at TEXT, quality TEXT
+        );
+        CREATE TABLE open_interest_5m (
+            symbol TEXT, event_at TEXT, available_at TEXT,
+            received_at TEXT, quality TEXT
+        );
+        CREATE TABLE funding_settlements (symbol TEXT, event_at TEXT);
+        CREATE TABLE collection_gap_events (
+            family TEXT, symbol TEXT, expected_event_at TEXT, event_type TEXT
+        );
+        """
+    )
+    epoch = datetime(2026, 9, 26, 12, 0, tzinfo=UTC)
+    snapshot_at = datetime(2026, 9, 26, 0, 0, tzinfo=UTC).isoformat()
+    for symbol in ("AAAUSDT", "BBBUSDT"):
+        connection.execute(
+            "INSERT INTO instrument_snapshots VALUES (?,?,?,?,1)",
+            (symbol, snapshot_at, snapshot_at, snapshot_at),
+        )
+    for index, target in enumerate((epoch, epoch + timedelta(minutes=5))):
+        quality = "RECOVERED" if index == 0 else "LIVE"
+        for offset, symbol in enumerate(("AAAUSDT", "BBBUSDT"), start=1):
+            available = target + timedelta(minutes=5)
+            received = available + timedelta(seconds=offset)
+            connection.execute(
+                "INSERT INTO perpetual_klines_5m VALUES (?,?,?,?,?)",
+                (
+                    symbol,
+                    target.isoformat(),
+                    available.isoformat(),
+                    received.isoformat(),
+                    quality,
+                ),
+            )
+            oi_event = target + timedelta(minutes=5)
+            oi_received = oi_event + timedelta(seconds=offset + 1)
+            connection.execute(
+                "INSERT INTO open_interest_5m VALUES (?,?,?,?,?)",
+                (
+                    symbol,
+                    oi_event.isoformat(),
+                    oi_received.isoformat(),
+                    oi_received.isoformat(),
+                    quality,
+                ),
+            )
+    connection.executemany(
+        "INSERT INTO funding_settlements VALUES (?,?)",
+        [
+            ("AAAUSDT", epoch.isoformat()),
+            ("AAAUSDT", (epoch + timedelta(hours=8)).isoformat()),
+            ("BBBUSDT", epoch.isoformat()),
+        ],
+    )
+    result = derive_closed_backup_cutoff_attestation(
+        connection,
+        operational_epoch_target_at=epoch,
+        interval_seconds=300,
+    )
+    connection.close()
+
+    assert result["panel_target_at"] == (epoch + timedelta(minutes=5)).isoformat()
+    assert result["input_cutoff"] == (
+        epoch + timedelta(minutes=10, seconds=3)
+    ).isoformat()
+    assert result["eligible_symbol_count"] == 2
+    assert result["minimum_contiguous_oi_panels"] == 2
+    assert result["minimum_candidate_volume_bars"] == 2
+    assert result["minimum_raw_funding_settlements"] == 1
+    assert result["contiguous_live_hours"] == pytest.approx(5 / 60)
+    assert result["unresolved_gaps"] == 0
 
 
 def test_gap_recovery_is_append_only_and_idempotent(tmp_path: Path) -> None:

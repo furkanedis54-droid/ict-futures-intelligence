@@ -280,9 +280,12 @@ def _backup_health(path: Path, *, now: datetime, maximum_age: int) -> dict[str, 
         size_matches = exists and backup_path.stat().st_size == int(payload["size_bytes"])
         hash_matches = exists and _sha256(backup_path) == payload["sha256"]
         verified = bool(
-            payload.get("status") == "VERIFIED"
+            payload.get("schema_version") == 2
+            and payload.get("status") == "VERIFIED"
             and payload.get("quick_check") == "ok"
             and payload.get("restore_probe") == "PASS"
+            and payload.get("cutoff_attestation_source")
+            == "CLOSED_BACKUP_CONTENT_V1"
             and size_matches and hash_matches
         )
         return {
@@ -295,6 +298,26 @@ def _backup_health(path: Path, *, now: datetime, maximum_age: int) -> dict[str, 
             "file_exists": exists,
             "size_matches": size_matches,
             "hash_matches": hash_matches,
+            "schema_version": payload.get("schema_version"),
+            "sha256": payload.get("sha256"),
+            "size_bytes": payload.get("size_bytes"),
+            "cutoff_attestation_source": payload.get(
+                "cutoff_attestation_source"
+            ),
+            "panel_target_at": payload.get("panel_target_at"),
+            "input_cutoff": payload.get("input_cutoff"),
+            "eligible_symbol_count": payload.get("eligible_symbol_count"),
+            "minimum_contiguous_oi_panels": payload.get(
+                "minimum_contiguous_oi_panels"
+            ),
+            "minimum_candidate_volume_bars": payload.get(
+                "minimum_candidate_volume_bars"
+            ),
+            "minimum_raw_funding_settlements": payload.get(
+                "minimum_raw_funding_settlements"
+            ),
+            "contiguous_live_hours": payload.get("contiguous_live_hours"),
+            "unresolved_gaps": payload.get("unresolved_gaps"),
         }
     except (KeyError, TypeError, ValueError, OSError, json.JSONDecodeError) as exc:
         return {"status": "INVALID", "fresh": False, "verified": False, "error": f"{type(exc).__name__}: {exc}"}
