@@ -217,6 +217,40 @@ def validate_semantics(
             and risk_reward["cost_stress_funding_included"] is False
             and risk_reward["cost_stress_holding_path_authorized"] is False
         ),
+        "episode_lifecycle_assembly": (
+            semantics["terminal_precedence"]
+            == [
+                "REQUIRED_DATA_UNAVAILABLE_OR_CORRUPT",
+                "FUNDING_EPISODE_EXPIRED_OR_RESET",
+                "FIRST_TRADE_THROUGH_NOT_RECLAIMED",
+                "CLOSE_BEYOND_RAID_EXTREME",
+                "MSS_EXPIRED",
+                "PARTICIPATION_NOT_CONFIRMED",
+                "NO_ELIGIBLE_FVG",
+                "FVG_FULLY_MITIGATED",
+                "FIRST_TOUCH_NO_REJECTION",
+                "ENTRY_EXPIRED_OR_MISSING_CONTIGUOUS_BAR",
+                "NO_CAUSAL_DESTINATION",
+                "INSUFFICIENT_NET_ROOM",
+                "ELIGIBLE_REFERENCE_PLAN",
+            ]
+            and semantics["lifecycle_assembly"]
+            == {
+                "episode_key": "SYMBOL_PLUS_EPISODE_START_PLUS_FUNDING_TAIL",
+                "episode_start_requires_prior_state": "CENTRAL",
+                "reset_at_requires_complete_central_settlement": True,
+                "reset_terminal_time": "CENTRAL_SETTLEMENT_AVAILABLE_AT",
+                "terminal_selection": "EARLIEST_CAUSAL_TERMINAL_EVENT_THEN_FROZEN_PRECEDENCE",
+                "dedup_scope": "TERMINAL_EPISODE_RECORDS_ONLY",
+                "exact_redelivery": "COLLAPSE",
+                "conflicting_same_episode_key": "FAIL_CLOSED",
+                "maximum_reference_plans_per_episode": 1,
+                "future_component_evidence_authorized": False,
+                "complete_payoff_requires_cost_stress": True,
+                "funding_or_holding_path_outcome_read": False,
+                "observation_only": True,
+            }
+        ),
         "two_controls_only": len(semantics["falsification_controls"]) == 2,
         "semantic_authority_closed": not any(claims.values()),
     }

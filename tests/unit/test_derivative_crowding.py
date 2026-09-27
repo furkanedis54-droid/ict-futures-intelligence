@@ -17,18 +17,26 @@ from data.derivative_observations import (
 from features.derivative_crowding import (
     CausalTargetStatus,
     CostStressStatus,
+    CrowdingEpisodeLifecycleStatus,
     FirstSwingRaidStatus,
+    FirstSwingRaidObservation,
     FiveMinuteEntryReferenceStatus,
     FVGRejectionStatus,
     FundingTailState,
     FundingTailStatus,
+    FundingTailObservation,
+    FundingEpisodeResetObservation,
+    OIBuildupObservation,
     OIBuildupStatus,
     PayoffGeometryStatus,
     PostRaidMSSStatus,
     QuoteVolumeParticipationStatus,
+    QuoteVolumeParticipationObservation,
     RaidToMSSFVGObservation,
     RaidToMSSFVGStatus,
     StructuralStopStatus,
+    assemble_crowding_episode_lifecycle,
+    deduplicate_crowding_episode_lifecycles,
     empirical_nearest_rank,
     observe_funding_tail,
     observe_first_five_minute_swing_raid,
@@ -2548,3 +2556,319 @@ def test_cost_stress_rejects_invalid_or_corrupt_1x_geometry() -> None:
             changed_cost,
             decision_at=changed_cost.decision_at,
         )
+
+
+def ready_episode_context(event_at: datetime):
+    funding = FundingTailObservation(
+        symbol="BTCUSDT",
+        decision_at=event_at,
+        status=FundingTailStatus.READY,
+        required_settlement_count=91,
+        normalized_baseline_count=90,
+        state=FundingTailState.UPPER_TAIL,
+        indicative_rate_per_hour=Decimal("0.001"),
+        lower_tail_threshold=Decimal("-0.0001"),
+        upper_tail_threshold=Decimal("0.0001"),
+        latest_settlement_at=event_at - timedelta(hours=1),
+        current_interval_hours=Decimal("8"),
+    )
+    oi = OIBuildupObservation(
+        symbol="BTCUSDT",
+        event_at=event_at,
+        decision_at=event_at,
+        status=OIBuildupStatus.READY,
+        required_observation_count=8653,
+        comparison_change_count=8640,
+        log_change_1h=Decimal("0.02"),
+        threshold_75th=Decimal("0.01"),
+        positive=True,
+        qualifies=True,
+    )
+    return funding, oi
+
+
+def complete_bearish_episode_inputs():
+    mss, bars = confirmed_bearish_mss_window()
+    fvg = observe_earliest_raid_to_mss_fvg(
+        bars,
+        mss=mss,
+        decision_at=mss.confirmation_bar.available_at,
+    )
+    touch = retrace_bar(4, open_=99, high=105, low=97, close=99)
+    rejection = observe_first_fvg_retrace_rejection(
+        [bars[-1], touch],
+        ownership=fvg,
+        observed_through_event_at=touch.event_time,
+        decision_at=touch.available_at,
+    )
+    entry_bar = retrace_bar(5, open_=98, high=101, low=96, close=100)
+    entry = observe_next_contiguous_five_minute_open(
+        [entry_bar],
+        rejection=rejection,
+        decision_at=entry_bar.available_at,
+    )
+    snapshot = instrument_snapshot(entry.reference_entry_at, tick_size=Decimal("0.1"))
+    stop = observe_structural_stop(
+        entry,
+        rejection,
+        [snapshot],
+        venue="BINANCE_USDM",
+        decision_at=entry.evidence_available_at,
+    )
+    target = owned_target_at(entry, stop, 70)
+    payoff = observe_payoff_geometry_1x(
+        entry,
+        stop,
+        target,
+        decision_at=target.decision_at,
+    )
+    stress = observe_payoff_cost_stress(payoff, decision_at=payoff.decision_at)
+    raid = FirstSwingRaidObservation(
+        symbol="BTCUSDT",
+        target=confirmed_high_target(),
+        episode_started_at=bars[0].event_time,
+        observed_through_event_at=bars[0].event_time,
+        decision_at=bars[0].available_at,
+        status=FirstSwingRaidStatus.RAID_RECLAIMED,
+        expected_bar_count=1,
+        first_trade_through_bar=bars[0],
+    )
+    participation = tuple(
+        QuoteVolumeParticipationObservation(
+            symbol="BTCUSDT",
+            event_at=bar.event_time,
+            decision_at=bar.available_at,
+            status=QuoteVolumeParticipationStatus.READY,
+            baseline_bar_count=2016,
+            required_bar_count=2017,
+            quote_volume=Decimal("200") if index == 2 else Decimal("100"),
+            threshold_90th=Decimal("150"),
+            qualifies=index == 2,
+        )
+        for index, bar in enumerate(bars)
+    )
+    funding, oi = ready_episode_context(bars[0].event_time)
+    return {
+        "funding_tail": funding,
+        "oi_buildup": oi,
+        "prior_funding_state": FundingTailState.CENTRAL,
+        "squeeze_direction": MarketTrend.BULLISH,
+        "decision_at": stress.decision_at,
+        "raid": raid,
+        "participation": participation,
+        "mss": mss,
+        "fvg": fvg,
+        "rejection": rejection,
+        "entry": entry,
+        "stop": stop,
+        "target": target,
+        "payoff": payoff,
+        "cost_stress": stress,
+    }
+
+
+def test_episode_lifecycle_binds_complete_chain_and_emits_one_plan() -> None:
+    inputs = complete_bearish_episode_inputs()
+
+    result = assemble_crowding_episode_lifecycle(**inputs)
+
+    assert result.status is CrowdingEpisodeLifecycleStatus.ELIGIBLE_REFERENCE_PLAN
+    assert result.stage == "PAYOFF"
+    assert result.terminal is True
+    assert result.reference_plan_count == 1
+    assert result.maximum_plans_per_episode == 1
+    assert result.payoff == inputs["payoff"]
+    assert result.cost_stress == inputs["cost_stress"]
+    assert result.episode_key.endswith("|UPPER_TAIL")
+    assert result.funding_or_path_outcome_read is False
+    assert result.observation_only is True
+
+
+def test_episode_lifecycle_preserves_earlier_plan_after_later_expiry() -> None:
+    inputs = complete_bearish_episode_inputs()
+    inputs["decision_at"] = inputs["funding_tail"].decision_at + timedelta(hours=25)
+
+    result = assemble_crowding_episode_lifecycle(**inputs)
+
+    assert result.status is CrowdingEpisodeLifecycleStatus.ELIGIBLE_REFERENCE_PLAN
+    assert result.terminal_at == inputs["payoff"].decision_at
+
+
+def test_episode_lifecycle_attributes_non_reclaim_and_participation_failure() -> None:
+    mss, bars = confirmed_bearish_mss_window()
+    funding, oi = ready_episode_context(bars[0].event_time)
+    failed_raid = FirstSwingRaidObservation(
+        symbol="BTCUSDT",
+        target=confirmed_high_target(),
+        episode_started_at=bars[0].event_time,
+        observed_through_event_at=bars[0].event_time,
+        decision_at=bars[0].available_at,
+        status=FirstSwingRaidStatus.FIRST_TRADE_THROUGH_NOT_RECLAIMED,
+        expected_bar_count=1,
+        first_trade_through_bar=bars[0],
+    )
+    non_reclaim = assemble_crowding_episode_lifecycle(
+        funding_tail=funding,
+        oi_buildup=oi,
+        prior_funding_state=FundingTailState.CENTRAL,
+        squeeze_direction=MarketTrend.BULLISH,
+        decision_at=failed_raid.decision_at,
+        raid=failed_raid,
+    )
+    raid = replace(failed_raid, status=FirstSwingRaidStatus.RAID_RECLAIMED)
+    participation = tuple(
+        QuoteVolumeParticipationObservation(
+            symbol="BTCUSDT",
+            event_at=bar.event_time,
+            decision_at=bar.available_at,
+            status=QuoteVolumeParticipationStatus.READY,
+            baseline_bar_count=2016,
+            required_bar_count=2017,
+            quote_volume=Decimal("100"),
+            threshold_90th=Decimal("150"),
+            qualifies=False,
+        )
+        for bar in bars
+    )
+    no_participation = assemble_crowding_episode_lifecycle(
+        funding_tail=funding,
+        oi_buildup=oi,
+        prior_funding_state=FundingTailState.CENTRAL,
+        squeeze_direction=MarketTrend.BULLISH,
+        decision_at=mss.decision_at,
+        raid=raid,
+        participation=participation,
+        mss=mss,
+    )
+
+    assert non_reclaim.status is CrowdingEpisodeLifecycleStatus.FIRST_TRADE_THROUGH_NOT_RECLAIMED
+    assert non_reclaim.reference_plan_count == 0
+    assert no_participation.status is CrowdingEpisodeLifecycleStatus.PARTICIPATION_NOT_CONFIRMED
+    assert no_participation.stage == "PARTICIPATION"
+
+
+def test_episode_lifecycle_data_precedence_and_expiry_are_deterministic() -> None:
+    event_at = confirmed_high_target().confirmed_at
+    funding, oi = ready_episode_context(event_at)
+    unavailable = replace(
+        oi,
+        status=OIBuildupStatus.HISTORY_CONTINUITY_UNAVAILABLE,
+        qualifies=None,
+    )
+    result = assemble_crowding_episode_lifecycle(
+        funding_tail=funding,
+        oi_buildup=unavailable,
+        prior_funding_state=FundingTailState.CENTRAL,
+        squeeze_direction=MarketTrend.BULLISH,
+        decision_at=event_at,
+        funding_reset=FundingEpisodeResetObservation(
+            symbol="BTCUSDT",
+            settlement_at=event_at,
+            available_at=event_at,
+            state=FundingTailState.CENTRAL,
+        ),
+    )
+    expired = assemble_crowding_episode_lifecycle(
+        funding_tail=funding,
+        oi_buildup=oi,
+        prior_funding_state=FundingTailState.CENTRAL,
+        squeeze_direction=MarketTrend.BULLISH,
+        decision_at=event_at + timedelta(hours=24),
+    )
+
+    assert result.status is CrowdingEpisodeLifecycleStatus.REQUIRED_DATA_UNAVAILABLE_OR_CORRUPT
+    assert result.reason_code == OIBuildupStatus.HISTORY_CONTINUITY_UNAVAILABLE.value
+    assert expired.status is CrowdingEpisodeLifecycleStatus.FUNDING_EPISODE_EXPIRED_OR_RESET
+    assert expired.terminal_at == event_at + timedelta(hours=24)
+
+
+def test_episode_lifecycle_rejects_broken_chain_and_future_evidence() -> None:
+    inputs = complete_bearish_episode_inputs()
+    with pytest.raises(ValueError, match="central-to-tail"):
+        assemble_crowding_episode_lifecycle(
+            **{**inputs, "prior_funding_state": FundingTailState.UPPER_TAIL},
+        )
+    invalid_reset = FundingEpisodeResetObservation(
+        symbol="BTCUSDT",
+        settlement_at=inputs["funding_tail"].decision_at,
+        available_at=inputs["funding_tail"].decision_at,
+        state=FundingTailState.UPPER_TAIL,
+    )
+    with pytest.raises(ValueError, match="complete central settlement"):
+        assemble_crowding_episode_lifecycle(
+            **{**inputs, "funding_reset": invalid_reset},
+        )
+    early_reset = FundingEpisodeResetObservation(
+        symbol="BTCUSDT",
+        settlement_at=inputs["mss"].decision_at,
+        available_at=inputs["mss"].decision_at,
+        state=FundingTailState.CENTRAL,
+    )
+    with pytest.raises(ValueError, match="postdate funding terminality"):
+        assemble_crowding_episode_lifecycle(
+            **{**inputs, "funding_reset": early_reset},
+        )
+    with pytest.raises(ValueError, match="participation"):
+        assemble_crowding_episode_lifecycle(
+            **{**inputs, "participation": ()},
+        )
+    unqualified_oi = replace(inputs["oi_buildup"], qualifies=False)
+    with pytest.raises(ValueError, match="qualifying contract-OI"):
+        assemble_crowding_episode_lifecycle(
+            **{**inputs, "oi_buildup": unqualified_oi},
+        )
+    future_oi = replace(
+        inputs["oi_buildup"],
+        decision_at=inputs["decision_at"] + timedelta(seconds=1),
+    )
+    with pytest.raises(ValueError, match="future component"):
+        assemble_crowding_episode_lifecycle(
+            **{**inputs, "oi_buildup": future_oi},
+        )
+
+
+def test_episode_lifecycle_dedup_collapses_redelivery_and_rejects_conflict() -> None:
+    result = assemble_crowding_episode_lifecycle(**complete_bearish_episode_inputs())
+
+    assert deduplicate_crowding_episode_lifecycles([result, result]) == (result,)
+    with pytest.raises(ValueError, match="conflicting lifecycle"):
+        deduplicate_crowding_episode_lifecycles(
+            [result, replace(result, reason_code="REWRITTEN")]
+        )
+    with pytest.raises(ValueError, match="only terminal"):
+        deduplicate_crowding_episode_lifecycles(
+            [replace(result, terminal=False, terminal_at=None)]
+        )
+
+
+def test_episode_lifecycle_is_invariant_to_upstream_future_suffix() -> None:
+    target = confirmed_high_target()
+    bars = [raid_bar(0, high=109, low=107, close=108)]
+    future = raid_bar(1, high=999, low=1, close=500)
+    first_raid = observe_first_five_minute_swing_raid(
+        bars,
+        target=target,
+        episode_started_at=bars[0].event_time,
+        observed_through_event_at=bars[0].event_time,
+        decision_at=bars[0].available_at,
+    )
+    suffix_raid = observe_first_five_minute_swing_raid(
+        [*bars, future],
+        target=target,
+        episode_started_at=bars[0].event_time,
+        observed_through_event_at=bars[0].event_time,
+        decision_at=bars[0].available_at,
+    )
+    funding, oi = ready_episode_context(bars[0].event_time)
+    common = {
+        "funding_tail": funding,
+        "oi_buildup": oi,
+        "prior_funding_state": FundingTailState.CENTRAL,
+        "squeeze_direction": MarketTrend.BULLISH,
+        "decision_at": bars[0].available_at,
+    }
+
+    assert first_raid == suffix_raid
+    assert assemble_crowding_episode_lifecycle(
+        **common, raid=first_raid
+    ) == assemble_crowding_episode_lifecycle(**common, raid=suffix_raid)

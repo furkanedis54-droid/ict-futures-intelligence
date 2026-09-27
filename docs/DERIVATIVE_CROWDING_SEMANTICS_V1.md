@@ -228,15 +228,36 @@ Before entry, terminal precedence is:
 
 1. missing/corrupt required data;
 2. funding episode expiry or reset;
-3. close beyond the raid extreme;
-4. MSS expiry;
-5. no eligible FVG;
-6. full mitigation;
-7. first-touch non-rejection;
-8. entry expiry or missing contiguous entry bar;
-9. missing causal destination;
-10. insufficient net room;
-11. eligible reference plan.
+3. first trade-through not reclaimed;
+4. close beyond the raid extreme;
+5. MSS expiry;
+6. raid-to-MSS participation not confirmed;
+7. no eligible FVG;
+8. full mitigation;
+9. first-touch non-rejection;
+10. entry expiry or missing contiguous entry bar;
+11. missing causal destination;
+12. insufficient net room;
+13. eligible reference plan.
+
+The two explicit additions prevent the complete-chain assembler from
+misclassifying an unreclaimed first raid or a completed raid-to-MSS window with
+no qualifying volume as some later failure. They close attribution gaps before
+real cohort annotation and do not weaken any eligibility rule.
+
+The immutable episode key is symbol, episode-start timestamp, and funding-tail
+side. Assembly requires an explicit prior `CENTRAL` state, so a persistent tail
+cannot generate repeated five-minute episodes; any reset timestamp must come
+from a complete settled observation inside the central band and becomes
+terminal only at that settlement fact's availability time. Terminal selection
+uses the earliest causal terminal event; frozen
+precedence resolves only equal-time conflicts, so a later 24-hour expiry cannot
+rewrite an earlier completed plan or non-trade. Deduplication applies to
+terminal episode records: exact redelivery collapses, while conflicting facts
+under the same key fail closed. Complete payoff
+geometry must carry its reporting-only 1x/2x/3x stress record, and one episode
+can emit at most one reference plan. Future component evidence, holding paths,
+funding PnL, outcomes, and order authority remain excluded.
 
 One symbol and one crowding episode can produce at most one plan. Simultaneous
 symbols remain separate strategy candidates but later portfolio clustering may

@@ -390,6 +390,17 @@ monotonicity is enforced. Stress survival is reporting-only: it cannot promote,
 reject, or rewrite the preregistered 1x eligibility result. Funding and holding
 paths remain excluded, so this still makes no realized-edge claim.
 
+The complete causal chain now also has an outcome-free episode assembler. A
+canonical key binds symbol, central-to-tail start, and tail side; earliest
+terminal time precedes equal-time reason precedence. Explicit first-raid and
+participation failures prevent attribution leakage. Exact terminal-record
+delivery collapses, conflicting same-key records fail closed, and at most one eligible
+reference plan survives per episode. A completed payoff must retain its
+reporting-only cost-stress record. Synthetic chain and prefix tests do not open
+the real forward cohort, EXP-0046, runtime, or orders. The next causal primitive
+is the deterministic central-to-tail/rearm state machine that supplies episode
+starts without repeated-tail spam.
+
 ## Promotion gate
 
 A candidate can be proposed—not automatically promoted—only when all of the

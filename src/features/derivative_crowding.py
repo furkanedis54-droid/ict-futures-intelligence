@@ -112,6 +112,42 @@ class CostStressStatus(StrEnum):
     READY = "READY"
 
 
+class CrowdingEpisodeLifecycleStatus(StrEnum):
+    ACTIVE = "ACTIVE"
+    REQUIRED_DATA_UNAVAILABLE_OR_CORRUPT = "REQUIRED_DATA_UNAVAILABLE_OR_CORRUPT"
+    FUNDING_EPISODE_EXPIRED_OR_RESET = "FUNDING_EPISODE_EXPIRED_OR_RESET"
+    FIRST_TRADE_THROUGH_NOT_RECLAIMED = "FIRST_TRADE_THROUGH_NOT_RECLAIMED"
+    CLOSE_BEYOND_RAID_EXTREME = "CLOSE_BEYOND_RAID_EXTREME"
+    MSS_EXPIRED = "MSS_EXPIRED"
+    PARTICIPATION_NOT_CONFIRMED = "PARTICIPATION_NOT_CONFIRMED"
+    NO_ELIGIBLE_FVG = "NO_ELIGIBLE_FVG"
+    FVG_FULLY_MITIGATED = "FVG_FULLY_MITIGATED"
+    FIRST_TOUCH_NO_REJECTION = "FIRST_TOUCH_NO_REJECTION"
+    ENTRY_EXPIRED_OR_MISSING_CONTIGUOUS_BAR = (
+        "ENTRY_EXPIRED_OR_MISSING_CONTIGUOUS_BAR"
+    )
+    NO_CAUSAL_DESTINATION = "NO_CAUSAL_DESTINATION"
+    INSUFFICIENT_NET_ROOM = "INSUFFICIENT_NET_ROOM"
+    ELIGIBLE_REFERENCE_PLAN = "ELIGIBLE_REFERENCE_PLAN"
+
+
+_EPISODE_TERMINAL_PRECEDENCE = (
+    CrowdingEpisodeLifecycleStatus.REQUIRED_DATA_UNAVAILABLE_OR_CORRUPT,
+    CrowdingEpisodeLifecycleStatus.FUNDING_EPISODE_EXPIRED_OR_RESET,
+    CrowdingEpisodeLifecycleStatus.FIRST_TRADE_THROUGH_NOT_RECLAIMED,
+    CrowdingEpisodeLifecycleStatus.CLOSE_BEYOND_RAID_EXTREME,
+    CrowdingEpisodeLifecycleStatus.MSS_EXPIRED,
+    CrowdingEpisodeLifecycleStatus.PARTICIPATION_NOT_CONFIRMED,
+    CrowdingEpisodeLifecycleStatus.NO_ELIGIBLE_FVG,
+    CrowdingEpisodeLifecycleStatus.FVG_FULLY_MITIGATED,
+    CrowdingEpisodeLifecycleStatus.FIRST_TOUCH_NO_REJECTION,
+    CrowdingEpisodeLifecycleStatus.ENTRY_EXPIRED_OR_MISSING_CONTIGUOUS_BAR,
+    CrowdingEpisodeLifecycleStatus.NO_CAUSAL_DESTINATION,
+    CrowdingEpisodeLifecycleStatus.INSUFFICIENT_NET_ROOM,
+    CrowdingEpisodeLifecycleStatus.ELIGIBLE_REFERENCE_PLAN,
+)
+
+
 @dataclass(frozen=True, slots=True)
 class FundingTailObservation:
     symbol: str
@@ -127,6 +163,15 @@ class FundingTailObservation:
     current_interval_hours: Decimal | None = None
     interval_source: str = "ADJACENT_SETTLEMENT_EVENT_DELTA"
     percentile_method: str = "EMPIRICAL_NEAREST_RANK"
+
+
+@dataclass(frozen=True, slots=True)
+class FundingEpisodeResetObservation:
+    symbol: str
+    settlement_at: datetime
+    available_at: datetime
+    state: FundingTailState
+    complete_settlement: bool = True
 
 
 @dataclass(frozen=True, slots=True)
@@ -342,6 +387,43 @@ class CostStressObservation:
     stress_changes_eligibility: bool = False
     funding_included: bool = False
     holding_path_read: bool = False
+    observation_only: bool = True
+
+
+@dataclass(frozen=True, slots=True)
+class CrowdingEpisodeLifecycleObservation:
+    episode_key: str
+    symbol: str
+    episode_started_at: datetime
+    episode_expires_at: datetime
+    prior_funding_state: FundingTailState
+    squeeze_direction: MarketTrend
+    reversal_direction: MarketTrend
+    decision_at: datetime
+    status: CrowdingEpisodeLifecycleStatus
+    stage: str
+    terminal: bool
+    terminal_at: datetime | None
+    reason_code: str
+    funding_tail: FundingTailObservation
+    oi_buildup: OIBuildupObservation
+    funding_reset: FundingEpisodeResetObservation | None = None
+    raid: FirstSwingRaidObservation | None = None
+    participation: tuple[QuoteVolumeParticipationObservation, ...] = ()
+    mss: PostRaidMSSObservation | None = None
+    fvg: RaidToMSSFVGObservation | None = None
+    rejection: FVGRejectionObservation | None = None
+    entry: FiveMinuteEntryReferenceObservation | None = None
+    stop: StructuralStopObservation | None = None
+    target: CausalTargetObservation | None = None
+    payoff: PayoffGeometryObservation | None = None
+    cost_stress: CostStressObservation | None = None
+    reference_plan_count: int = 0
+    maximum_plans_per_episode: int = 1
+    terminal_precedence: tuple[CrowdingEpisodeLifecycleStatus, ...] = (
+        _EPISODE_TERMINAL_PRECEDENCE
+    )
+    funding_or_path_outcome_read: bool = False
     observation_only: bool = True
 
 
@@ -1343,6 +1425,460 @@ def observe_payoff_cost_stress(
         status=CostStressStatus.READY,
         points=(points[0], points[1], points[2]),
     )
+
+
+def assemble_crowding_episode_lifecycle(
+    *,
+    funding_tail: FundingTailObservation,
+    oi_buildup: OIBuildupObservation,
+    prior_funding_state: FundingTailState,
+    squeeze_direction: MarketTrend,
+    decision_at: datetime,
+    funding_reset: FundingEpisodeResetObservation | None = None,
+    raid: FirstSwingRaidObservation | None = None,
+    participation: Sequence[QuoteVolumeParticipationObservation] = (),
+    mss: PostRaidMSSObservation | None = None,
+    fvg: RaidToMSSFVGObservation | None = None,
+    rejection: FVGRejectionObservation | None = None,
+    entry: FiveMinuteEntryReferenceObservation | None = None,
+    stop: StructuralStopObservation | None = None,
+    target: CausalTargetObservation | None = None,
+    payoff: PayoffGeometryObservation | None = None,
+    cost_stress: CostStressObservation | None = None,
+) -> CrowdingEpisodeLifecycleObservation:
+    """Bind one causal crowding episode without reading outcomes or creating orders."""
+    decision_at = _utc(decision_at, "decision_at")
+    episode_started_at = _utc(funding_tail.decision_at, "funding_tail.decision_at")
+    episode_expires_at = episode_started_at + timedelta(hours=24)
+    if funding_reset is not None:
+        reset_settlement_at = _utc(
+            funding_reset.settlement_at, "funding_reset.settlement_at"
+        )
+        reset_available_at = _utc(
+            funding_reset.available_at, "funding_reset.available_at"
+        )
+        if funding_reset.symbol != funding_tail.symbol:
+            raise ValueError("funding reset must match the episode symbol")
+        if (
+            not funding_reset.complete_settlement
+            or funding_reset.state is not FundingTailState.CENTRAL
+        ):
+            raise ValueError("funding reset requires a complete central settlement")
+        if reset_available_at < reset_settlement_at:
+            raise ValueError("funding reset cannot be available before settlement")
+        if reset_available_at < episode_started_at:
+            raise ValueError("funding reset cannot precede episode start")
+    if decision_at < episode_started_at:
+        raise ValueError("decision_at cannot precede episode start")
+    if prior_funding_state is not FundingTailState.CENTRAL:
+        raise ValueError("episode start requires an explicit central-to-tail transition")
+    if not isinstance(squeeze_direction, MarketTrend):
+        raise TypeError("squeeze_direction must be a MarketTrend")
+    if squeeze_direction is MarketTrend.NEUTRAL:
+        raise ValueError("squeeze_direction must be BULLISH or BEARISH")
+    if funding_tail.status is not FundingTailStatus.READY or funding_tail.state not in (
+        FundingTailState.LOWER_TAIL,
+        FundingTailState.UPPER_TAIL,
+    ):
+        raise ValueError("episode start requires a ready funding-tail transition")
+    expected_squeeze = (
+        MarketTrend.BEARISH
+        if funding_tail.state is FundingTailState.LOWER_TAIL
+        else MarketTrend.BULLISH
+    )
+    if squeeze_direction is not expected_squeeze:
+        raise ValueError("squeeze direction conflicts with the funding tail")
+    reversal_direction = (
+        MarketTrend.BULLISH
+        if squeeze_direction is MarketTrend.BEARISH
+        else MarketTrend.BEARISH
+    )
+    symbol = funding_tail.symbol
+    episode_key = (
+        f"{symbol}|{episode_started_at.isoformat()}|{funding_tail.state.value}"
+    )
+
+    observations = [
+        oi_buildup,
+        raid,
+        *participation,
+        mss,
+        fvg,
+        rejection,
+        entry,
+        stop,
+        target,
+        payoff,
+        cost_stress,
+    ]
+    for item in (value for value in observations if value is not None):
+        if item.symbol != symbol:
+            raise ValueError("all episode observations must share one symbol")
+        item_decision_at = _utc(item.decision_at, "component.decision_at")
+        if item_decision_at > decision_at:
+            raise ValueError("future component evidence cannot enter the episode")
+    funding_terminal_boundaries = [
+        boundary
+        for boundary in (
+            episode_expires_at if episode_expires_at <= decision_at else None,
+            (
+                reset_available_at
+                if funding_reset is not None and reset_available_at <= decision_at
+                else None
+            ),
+        )
+        if boundary is not None
+    ]
+    if funding_terminal_boundaries:
+        first_funding_terminal = min(funding_terminal_boundaries)
+        if any(
+            _utc(item.decision_at, "component.decision_at")
+            > first_funding_terminal
+            for item in (value for value in observations if value is not None)
+        ):
+            raise ValueError("component evidence cannot postdate funding terminality")
+    if oi_buildup.event_at < episode_started_at:
+        raise ValueError("OI observation cannot precede episode start")
+    if oi_buildup.status is OIBuildupStatus.READY and oi_buildup.qualifies is None:
+        raise ValueError("ready OI observation must declare qualification")
+
+    if raid is not None and raid.episode_started_at != episode_started_at:
+        raise ValueError("raid must preserve the funding episode start")
+    if raid is not None and (
+        oi_buildup.status is not OIBuildupStatus.READY
+        or oi_buildup.qualifies is not True
+    ):
+        raise ValueError("raid evidence requires qualifying contract-OI buildup")
+    if raid is not None:
+        expected_target_type = (
+            SwingType.SWING_HIGH
+            if squeeze_direction is MarketTrend.BULLISH
+            else SwingType.SWING_LOW
+        )
+        if (
+            raid.target.swing_type is not expected_target_type
+            or raid.target.confirmed_at > episode_started_at
+        ):
+            raise ValueError("raid target conflicts with the causal episode")
+        if raid.status in (
+            FirstSwingRaidStatus.RAID_RECLAIMED,
+            FirstSwingRaidStatus.FIRST_TRADE_THROUGH_NOT_RECLAIMED,
+        ) and raid.first_trade_through_bar is None:
+            raise ValueError("terminal raid evidence must preserve its first attempt")
+    if mss is not None:
+        if raid is None or raid.status is not FirstSwingRaidStatus.RAID_RECLAIMED:
+            raise ValueError("MSS evidence requires the owned reclaimed raid")
+        if mss.raid_bar != raid.first_trade_through_bar:
+            raise ValueError("MSS must preserve the owned raid bar")
+        if mss.squeeze_direction is not squeeze_direction:
+            raise ValueError("MSS squeeze direction conflicts with the episode")
+    participation_tuple = tuple(participation)
+    if len({item.event_at for item in participation_tuple}) != len(
+        participation_tuple
+    ):
+        raise ValueError("participation event times must be unique")
+    if participation_tuple and (mss is None or raid is None):
+        raise ValueError("participation evidence requires raid and MSS context")
+    if participation_tuple and mss is not None and raid is not None:
+        if any(
+            item.event_at < raid.first_trade_through_bar.event_time
+            or item.event_at > mss.observed_through_event_at
+            for item in participation_tuple
+        ):
+            raise ValueError("participation must stay inside the raid-to-MSS window")
+    participation_ready = bool(participation_tuple) and all(
+        item.status is QuoteVolumeParticipationStatus.READY
+        for item in participation_tuple
+    )
+    if any(
+        item.status is QuoteVolumeParticipationStatus.READY
+        and item.qualifies is None
+        for item in participation_tuple
+    ):
+        raise ValueError("ready participation observations must declare qualification")
+    participation_qualifies = participation_ready and any(
+        item.qualifies is True for item in participation_tuple
+    )
+    if fvg is not None:
+        if mss is None or mss.status is not PostRaidMSSStatus.CONFIRMED:
+            raise ValueError("FVG evidence requires confirmed MSS")
+        if not participation_qualifies:
+            raise ValueError("FVG evidence requires confirmed raid-to-MSS participation")
+        if fvg.raid_bar != mss.raid_bar or fvg.mss_bar != mss.confirmation_bar:
+            raise ValueError("FVG must preserve the owned raid-to-MSS window")
+        if fvg.reversal_direction is not reversal_direction:
+            raise ValueError("FVG direction conflicts with the episode")
+    if rejection is not None:
+        if fvg is None or fvg.status is not RaidToMSSFVGStatus.OWNED:
+            raise ValueError("rejection evidence requires an owned FVG")
+        if rejection.owned_fvg != fvg.owned_fvg or rejection.raid_bar != fvg.raid_bar:
+            raise ValueError("rejection must preserve the owned FVG and raid")
+    if entry is not None:
+        if rejection is None or rejection.status is not FVGRejectionStatus.REJECTION_CONFIRMED:
+            raise ValueError("entry evidence requires confirmed rejection")
+        if entry.rejection_bar != rejection.terminal_bar:
+            raise ValueError("entry must preserve the confirmed rejection bar")
+    if stop is not None or target is not None:
+        if entry is None or entry.status is not FiveMinuteEntryReferenceStatus.OWNED:
+            raise ValueError("stop and target evidence require an owned entry")
+    if stop is not None and (
+        stop.reference_entry_at != entry.reference_entry_at
+        or stop.direction is not reversal_direction
+    ):
+        raise ValueError("stop conflicts with the episode entry")
+    if target is not None and (
+        target.reference_entry_at != entry.reference_entry_at
+        or target.direction is not reversal_direction
+    ):
+        raise ValueError("target conflicts with the episode entry")
+    if target is not None and (
+        stop is None or stop.status is not StructuralStopStatus.READY
+    ):
+        raise ValueError("target evidence requires a ready structural stop")
+    if payoff is not None:
+        if stop is None or stop.status is not StructuralStopStatus.READY:
+            raise ValueError("payoff requires a ready structural stop")
+        if target is None or target.status is not CausalTargetStatus.OWNED:
+            raise ValueError("payoff requires an owned causal target")
+        if (
+            payoff.reference_entry_at != entry.reference_entry_at
+            or payoff.stop_price != stop.stop_price
+            or payoff.target_price != target.target_price
+            or payoff.direction is not reversal_direction
+        ):
+            raise ValueError("payoff must preserve entry, stop, target, and direction")
+    if cost_stress is not None:
+        if payoff is None or payoff.status is PayoffGeometryStatus.INVALID_PAYOFF_GEOMETRY:
+            raise ValueError("cost stress requires complete payoff geometry")
+        if (
+            cost_stress.reference_entry_at != payoff.reference_entry_at
+            or cost_stress.entry_price != payoff.entry_price
+            or cost_stress.stop_price != payoff.stop_price
+            or cost_stress.target_price != payoff.target_price
+            or cost_stress.one_x_eligibility_status is not payoff.status
+        ):
+            raise ValueError("cost stress must preserve the payoff geometry")
+    if payoff is not None and payoff.status is not PayoffGeometryStatus.INVALID_PAYOFF_GEOMETRY:
+        if cost_stress is None:
+            raise ValueError("complete payoff geometry requires 1x/2x/3x cost stress")
+
+    candidates: list[tuple[datetime, CrowdingEpisodeLifecycleStatus, str, str]] = []
+
+    def terminal_candidate(
+        occurred_at: datetime,
+        status: CrowdingEpisodeLifecycleStatus,
+        stage: str,
+        reason: str,
+    ) -> None:
+        candidates.append((_utc(occurred_at, "terminal_at"), status, stage, reason))
+
+    data_failures: list[tuple[datetime, str]] = []
+    if oi_buildup.status is not OIBuildupStatus.READY:
+        data_failures.append((oi_buildup.decision_at, oi_buildup.status.value))
+    if raid is not None and raid.status is FirstSwingRaidStatus.DATA_CONTINUITY_UNAVAILABLE:
+        data_failures.append((raid.decision_at, raid.status.value))
+    if mss is not None and mss.status is PostRaidMSSStatus.DATA_CONTINUITY_UNAVAILABLE:
+        data_failures.append((mss.decision_at, mss.status.value))
+    for item in participation_tuple:
+        if item.status is not QuoteVolumeParticipationStatus.READY:
+            data_failures.append((item.decision_at, item.status.value))
+    if fvg is not None and fvg.status is RaidToMSSFVGStatus.DATA_CONTINUITY_UNAVAILABLE:
+        data_failures.append((fvg.decision_at, fvg.status.value))
+    if rejection is not None and rejection.status is FVGRejectionStatus.DATA_CONTINUITY_UNAVAILABLE:
+        data_failures.append((rejection.decision_at, rejection.status.value))
+    if stop is not None and stop.status is not StructuralStopStatus.READY:
+        data_failures.append((stop.decision_at, stop.status.value))
+    if payoff is not None and payoff.status is PayoffGeometryStatus.INVALID_PAYOFF_GEOMETRY:
+        data_failures.append((payoff.decision_at, payoff.status.value))
+    for occurred_at, reason in data_failures:
+        terminal_candidate(
+            occurred_at,
+            CrowdingEpisodeLifecycleStatus.REQUIRED_DATA_UNAVAILABLE_OR_CORRUPT,
+            "DATA",
+            reason,
+        )
+    if funding_reset is not None and reset_available_at <= decision_at:
+        terminal_candidate(
+            reset_available_at,
+            CrowdingEpisodeLifecycleStatus.FUNDING_EPISODE_EXPIRED_OR_RESET,
+            "FUNDING_EPISODE",
+            "CENTRAL_BAND_RESET",
+        )
+    if episode_expires_at <= decision_at:
+        terminal_candidate(
+            episode_expires_at,
+            CrowdingEpisodeLifecycleStatus.FUNDING_EPISODE_EXPIRED_OR_RESET,
+            "FUNDING_EPISODE",
+            "MAXIMUM_24H_EPISODE_EXPIRED",
+        )
+    if raid is not None and raid.status is FirstSwingRaidStatus.FIRST_TRADE_THROUGH_NOT_RECLAIMED:
+        terminal_candidate(
+            raid.decision_at,
+            CrowdingEpisodeLifecycleStatus.FIRST_TRADE_THROUGH_NOT_RECLAIMED,
+            "RAID",
+            raid.status.value,
+        )
+    if mss is not None and mss.status in (
+        PostRaidMSSStatus.EXPIRED,
+        PostRaidMSSStatus.INTERNAL_SWING_UNAVAILABLE,
+    ):
+        terminal_candidate(
+            mss.decision_at,
+            CrowdingEpisodeLifecycleStatus.MSS_EXPIRED,
+            "MSS",
+            mss.status.value,
+        )
+    if mss is not None and mss.status is PostRaidMSSStatus.CONFIRMED:
+        if participation_tuple and participation_ready and not participation_qualifies:
+            terminal_candidate(
+                max(item.decision_at for item in participation_tuple),
+                CrowdingEpisodeLifecycleStatus.PARTICIPATION_NOT_CONFIRMED,
+                "PARTICIPATION",
+                "NO_RAID_TO_MSS_BAR_AT_OR_ABOVE_PAST_ONLY_90TH_PERCENTILE",
+            )
+        elif not participation_tuple:
+            terminal_candidate(
+                mss.decision_at,
+                CrowdingEpisodeLifecycleStatus.REQUIRED_DATA_UNAVAILABLE_OR_CORRUPT,
+                "PARTICIPATION",
+                "RAID_TO_MSS_PARTICIPATION_MISSING",
+            )
+    if fvg is not None and fvg.status is RaidToMSSFVGStatus.NO_ELIGIBLE_FVG:
+        terminal_candidate(
+            fvg.decision_at,
+            CrowdingEpisodeLifecycleStatus.NO_ELIGIBLE_FVG,
+            "FVG",
+            fvg.status.value,
+        )
+    if rejection is not None:
+        rejection_statuses = {
+            FVGRejectionStatus.CLOSE_BEYOND_RAID_EXTREME: CrowdingEpisodeLifecycleStatus.CLOSE_BEYOND_RAID_EXTREME,
+            FVGRejectionStatus.FVG_FULLY_MITIGATED: CrowdingEpisodeLifecycleStatus.FVG_FULLY_MITIGATED,
+            FVGRejectionStatus.FIRST_TOUCH_NO_REJECTION: CrowdingEpisodeLifecycleStatus.FIRST_TOUCH_NO_REJECTION,
+            FVGRejectionStatus.ENTRY_EXPIRED: CrowdingEpisodeLifecycleStatus.ENTRY_EXPIRED_OR_MISSING_CONTIGUOUS_BAR,
+        }
+        lifecycle_status = rejection_statuses.get(rejection.status)
+        if lifecycle_status is not None:
+            terminal_candidate(
+                rejection.decision_at,
+                lifecycle_status,
+                "FVG_RETRACE",
+                rejection.status.value,
+            )
+    if entry is not None and entry.status is FiveMinuteEntryReferenceStatus.ENTRY_DATA_UNAVAILABLE:
+        terminal_candidate(
+            entry.decision_at,
+            CrowdingEpisodeLifecycleStatus.ENTRY_EXPIRED_OR_MISSING_CONTIGUOUS_BAR,
+            "ENTRY",
+            entry.status.value,
+        )
+    if target is not None and target.status is CausalTargetStatus.NO_CAUSAL_DESTINATION:
+        terminal_candidate(
+            target.decision_at,
+            CrowdingEpisodeLifecycleStatus.NO_CAUSAL_DESTINATION,
+            "TARGET",
+            target.status.value,
+        )
+    if payoff is not None and payoff.status is PayoffGeometryStatus.INSUFFICIENT_NET_ROOM:
+        terminal_candidate(
+            payoff.decision_at,
+            CrowdingEpisodeLifecycleStatus.INSUFFICIENT_NET_ROOM,
+            "PAYOFF",
+            payoff.status.value,
+        )
+    if payoff is not None and payoff.status is PayoffGeometryStatus.ELIGIBLE_REFERENCE_PLAN:
+        terminal_candidate(
+            payoff.decision_at,
+            CrowdingEpisodeLifecycleStatus.ELIGIBLE_REFERENCE_PLAN,
+            "PAYOFF",
+            payoff.status.value,
+        )
+
+    precedence = {
+        status: rank for rank, status in enumerate(_EPISODE_TERMINAL_PRECEDENCE)
+    }
+    if candidates:
+        terminal_at, status, stage, reason = min(
+            candidates,
+            key=lambda item: (item[0], precedence[item[1]], item[3]),
+        )
+        terminal = True
+    else:
+        status = CrowdingEpisodeLifecycleStatus.ACTIVE
+        terminal = False
+        terminal_at = None
+        reason = "AWAITING_CAUSAL_TERMINAL_STATE"
+        if entry is not None:
+            stage = "ENTRY"
+        elif rejection is not None:
+            stage = "FVG_RETRACE"
+        elif fvg is not None:
+            stage = "FVG"
+        elif mss is not None:
+            stage = "MSS"
+        elif raid is not None:
+            stage = "RAID"
+        elif oi_buildup.qualifies:
+            stage = "OI_BUILDUP"
+        else:
+            stage = "FUNDING_EPISODE"
+
+    reference_plan_count = int(
+        status is CrowdingEpisodeLifecycleStatus.ELIGIBLE_REFERENCE_PLAN
+    )
+    return CrowdingEpisodeLifecycleObservation(
+        episode_key=episode_key,
+        symbol=symbol,
+        episode_started_at=episode_started_at,
+        episode_expires_at=episode_expires_at,
+        prior_funding_state=prior_funding_state,
+        squeeze_direction=squeeze_direction,
+        reversal_direction=reversal_direction,
+        decision_at=decision_at,
+        status=status,
+        stage=stage,
+        terminal=terminal,
+        terminal_at=terminal_at,
+        reason_code=reason,
+        funding_tail=funding_tail,
+        oi_buildup=oi_buildup,
+        funding_reset=funding_reset,
+        raid=raid,
+        participation=participation_tuple,
+        mss=mss,
+        fvg=fvg,
+        rejection=rejection,
+        entry=entry,
+        stop=stop,
+        target=target,
+        payoff=payoff,
+        cost_stress=cost_stress,
+        reference_plan_count=reference_plan_count,
+    )
+
+
+def deduplicate_crowding_episode_lifecycles(
+    observations: Sequence[CrowdingEpisodeLifecycleObservation],
+) -> tuple[CrowdingEpisodeLifecycleObservation, ...]:
+    """Collapse exact redelivery and fail closed on conflicting episode facts."""
+    by_key: dict[str, CrowdingEpisodeLifecycleObservation] = {}
+    for item in observations:
+        if not item.terminal:
+            raise ValueError("only terminal episode records can be deduplicated")
+        if item.reference_plan_count not in (0, 1):
+            raise ValueError("one episode can contain at most one reference plan")
+        existing = by_key.get(item.episode_key)
+        if existing is None:
+            by_key[item.episode_key] = item
+        elif existing != item:
+            raise ValueError("conflicting lifecycle observations share an episode key")
+    ordered = sorted(
+        by_key.values(),
+        key=lambda item: (item.episode_started_at, item.symbol, item.episode_key),
+    )
+    if sum(item.reference_plan_count for item in ordered) > len(ordered):
+        raise ValueError("deduplicated episodes cannot emit multiple plans per episode")
+    return tuple(ordered)
 
 
 def observe_quote_volume_participation(

@@ -402,11 +402,22 @@ or materially revising strategies.
   Each point reports 1.5R survival, but 2x/3x do not alter the frozen 1x
   eligibility status. Funding/path/outcomes, EXP-0046, runtime, and orders remain
   closed.
-- The next parallel outcome-free task is the episode lifecycle assembler. It
-  must bind the causal primitives into one symbol/crowding-episode record,
-  enforce the frozen terminal precedence, emit at most one reference plan, and
-  prove deterministic deduplication/prefix behavior. Do not annotate the real
-  cohort, inspect outcomes, register EXP-0046, or change runtime.
+- The thirteenth outcome-free causal increment assembles all primitives into one
+  immutable symbol/crowding-episode record. It requires an explicit prior
+  central funding state, treats a complete central settlement as reset only at
+  availability, selects the earliest terminal event and frozen equal-time
+  precedence, and adds explicit unreclaimed-raid and unconfirmed-participation
+  reasons. Exact terminal-record redelivery collapses; conflicting same-key
+  facts fail closed;
+  one episode emits at most one reference plan. Complete-chain, expiry,
+  terminal, broken-chain, deduplication, and future-suffix tests are synthetic.
+  No real cohort, outcomes, EXP-0046, runtime, or order authority was opened.
+- The next parallel outcome-free task is the pure funding episode transition/
+  reset state machine. It must derive one canonical central-to-tail start,
+  suppress repeated observations inside a persistent tail, and rearm only from
+  a complete central settled fact at its availability time. It must feed the
+  assembler deterministically without annotating the real cohort or changing
+  runtime/orders.
 - Deployment check at `2026-09-27T07:59Z`: the derivatives task was restarted
   in isolation so its long-running readiness process loaded the corrected
   8,653-panel policy. It returned `FRESH`, `OBSERVATION_ONLY`, and real-order
@@ -474,6 +485,12 @@ or materially revising strategies.
   214, contiguous prefix 143, missing outage panels fell to 59, LIVE suffix
   reached 57, and minimum funding remained 8/91. Aggregate `DEGRADED` remains
   historical attestation/unfinished warm-up evidence, not a current crash.
+- Post-lifecycle-assembler checkpoint at `2026-09-27T13:19Z`: HTF remained
+  `FRESH/MONITOR` with 100/100 symbols; derivatives worker/supervisor were
+  `FRESH`, SQLite was `ok`, unresolved gaps were zero, and real orders were
+  false. Complete panels reached 226, contiguous prefix 149, missing outage
+  panels fell to 53, LIVE suffix reached 63, and minimum funding remained 8/91.
+  Aggregate `DEGRADED` remains historical/warm-up evidence, not a current crash.
 - The independent `ICT Derivatives Sidecar Supervisor` scheduled task is now
   installed and running. Two natural targets (`13:45Z`, `13:50Z`) completed at
   99/99 kline/OI coverage with zero failures/gaps; a second collector was

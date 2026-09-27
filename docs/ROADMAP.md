@@ -867,6 +867,20 @@ rewrite the frozen 1x eligibility status. Funding and holding paths remain
 unread. Next is one-episode/one-plan lifecycle assembly, terminal precedence,
 and deduplication before any annotation or outcome access.
 
+The thirteenth outcome-free causal increment assembles the complete primitive
+chain into one immutable symbol/funding-episode record. Episode creation now
+requires an explicit prior `CENTRAL` state; complete central settlements reset
+only at fact availability. The earliest causal terminal event wins and frozen
+precedence resolves equal-time conflicts, so later expiry cannot rewrite an
+earlier decision. Unreclaimed first raids and failed raid-to-MSS participation
+have explicit terminal reasons. Exact terminal-record redelivery collapses,
+conflicting facts
+under one episode key fail closed, and one episode emits at most one reference
+plan. Synthetic complete-chain, terminal, expiry, broken-chain, deduplication,
+and future-suffix tests pass without cohort annotation or outcomes. Next is the
+pure funding episode transition/reset state machine that produces canonical
+episode starts for this assembler; runtime and EXP-0046 remain closed.
+
 The independent scheduled supervisor is now installed and running. Singleton
 enforcement, two natural 5m cycles, exact-process controlled restart, schema-v2
 fact migration, post-restart 99/99 panels, zero gaps, and restore-ready backup
