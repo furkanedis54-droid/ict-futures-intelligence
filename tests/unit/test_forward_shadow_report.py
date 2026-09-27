@@ -272,12 +272,16 @@ def test_forward_dashboard_contains_all_observational_sections() -> None:
         "checkpoints",
         "cost-stress",
         "quality",
+        "sealed-launch",
     ):
         assert f'id="{element_id}"' in html
     assert "/api/forward-shadow" in script
     assert "OBSERVATION ONLY" in html
     assert "confirmation_quality" in script
     assert "CONFIRMED RECOVERED" in script
+    assert "sealed_launch" in script
+    assert "blocker_codes" in script
+    assert "Annotation / emir" in script
     assert "Gap geçmişi" in script
     assert "çözülmemiş" in script
 
@@ -295,5 +299,8 @@ def test_forward_routes_serve_page_and_read_only_report_without_http_client() ->
         assert b"Forward Shadow Raporu" in page.body
         assert report["mode"] == "OBSERVATION_ONLY"
         assert report["schema_version"] == 2
+        assert report["sealed_launch"]["annotation_authorized"] is False
+        assert report["sealed_launch"]["order_authority"] is False
+        assert report["sealed_launch"]["changes_trading_decisions"] is False
     finally:
         journal.close()

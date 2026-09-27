@@ -957,6 +957,12 @@ explicitly closed authority fields. It does not re-run the evaluator. A fresh
 edge gate; only missing, stale, malformed, or authority-unsafe observability
 requests operational attention.
 
+The Forward Shadow API and dashboard now reuse the same compact read-only
+sealed-launch projection. The page shows report freshness, current status,
+planned cutoff, blocker codes, and closed annotation/order authority without
+invoking launch evaluation or coupling display state to strategy, restart, or
+execution behavior.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio

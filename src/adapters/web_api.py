@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from adapters.binance_client import fetch_historical_candles
+from adapters.derivatives_launch_status import read_sealed_launch_status
 from adapters.symbol_display import display_symbol
 
 logger = logging.getLogger(__name__)
@@ -29,6 +30,7 @@ def create_app(runner: Any = None):
     app = FastAPI(title="ICT Kings Trading Intelligence")
     state = {"runner": runner, "task": None}
     static_dir = Path(__file__).resolve().parents[1] / "web" / "static"
+    project_root = Path(__file__).resolve().parents[2]
     static = static_dir / "index.html"
     app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
 
@@ -69,8 +71,15 @@ def create_app(runner: Any = None):
         item = current_runner()
         journal = getattr(item, "journal", None)
         if journal is None or not hasattr(journal, "forward_shadow_report"):
-            return _empty_forward_shadow_report()
-        return journal.forward_shadow_report()
+            report = _empty_forward_shadow_report()
+        else:
+            report = journal.forward_shadow_report()
+        return {
+            **report,
+            "sealed_launch": read_sealed_launch_status(
+                project_root, now=datetime.now(timezone.utc)
+            ),
+        }
 
     @app.get("/api/status")
     async def status():

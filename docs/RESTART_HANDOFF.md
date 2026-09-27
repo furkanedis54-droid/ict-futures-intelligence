@@ -750,11 +750,19 @@ process tree and log before acting. Do not start a duplicate collector.
   does request operational attention without authorizing restart or trading.
   The real bundle showed `FRESH/BLOCKED` with the four natural warm-up blockers,
   387/387 complete derivatives panels, zero gaps, and all authority false.
-- **Next parallel outcome-free task:** expose this already-computed compact
-  sealed-launch status in the existing read-only Forward Shadow dashboard/API,
-  without re-running the evaluator or coupling UI state to strategy, restart,
-  annotation, or order decisions. Natural collection remains the controlling
-  evidence gate.
+- **Forward dashboard launch visibility complete:** checkpoint and web API now
+  share one read-only sealed-launch adapter. The Forward Shadow page displays
+  status, report freshness, planned cutoff, blocker codes, and closed
+  annotation/order authority. Neither API nor UI re-runs the evaluator, reads
+  annotation/outcomes, writes the one-time result, restarts a worker, or changes
+  a decision. Static asset versions were advanced without restarting either
+  collector; 726 tests pass.
+- **Next parallel outcome-free task:** attach the latest persisted derivatives
+  readiness progress (24h LIVE continuity, 30-day OI/volume warm-up, funding,
+  gaps, backup and supervisor health) to the same API/dashboard through a
+  compact read-only projection. It must not rebuild readiness on HTTP requests
+  or reinterpret historical `RECOVERED` panels as `LIVE`. Natural collection
+  remains the controlling evidence gate.
 - **OI-policy deployment verified:** at `2026-09-27T07:59Z`, only the
   derivatives task was restarted so its persistent process loaded the corrected
   8,653-panel policy. The worker returned `FRESH`, `OBSERVATION_ONLY`, and real

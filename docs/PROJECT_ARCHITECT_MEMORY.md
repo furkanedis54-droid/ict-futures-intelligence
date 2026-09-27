@@ -521,6 +521,11 @@ or materially revising strategies.
   not an edge failure; only a missing, stale, malformed, or authority-unsafe
   launch report can add operational attention. The bundle never re-evaluates
   the launch, opens annotation, or changes a decision.
+- The same compact sealed-launch projection is now shared by the Forward Shadow
+  API and dashboard through one read-only adapter. The page displays status,
+  freshness, planned cutoff, blocker codes, and explicitly closed annotation/
+  order authority. It reads the persisted dry-run only; it does not invoke the
+  evaluator, touch the write-once output, or interrupt either shadow motor.
 - Deployment check at `2026-09-27T07:59Z`: the derivatives task was restarted
   in isolation so its long-running readiness process loaded the corrected
   8,653-panel policy. It returned `FRESH`, `OBSERVATION_ONLY`, and real-order

@@ -24,6 +24,9 @@ from scripts.run_research_trial_ledger import evaluate as evaluate_trial_ledger
 from scripts.run_strategy_metadata_checkpoint import evaluate as evaluate_metadata
 from scripts.run_strategy_pipeline_liveness import evaluate as evaluate_strategy_liveness
 from scripts.run_twap_necessity_gate import evaluate as evaluate_twap
+from adapters.derivatives_launch_status import (
+    read_sealed_launch_status as sealed_launch_status,
+)
 from adapters.forward_shadow_report import build_forward_shadow_report
 
 
@@ -42,7 +45,6 @@ SUPERVISOR_CONFIG = "configs/operations/forward_shadow_supervisor_v1.json"
 DERIVATIVES_READINESS_CONFIG = (
     "configs/operations/derivatives_sidecar_readiness_v1.json"
 )
-DERIVATIVES_LAUNCH_POLICY = "docs/DERIVATIVE_CROWDING_LAUNCH_MANIFEST_V1.json"
 
 
 def _json(path: Path) -> dict:
@@ -433,78 +435,6 @@ def supervisor_heartbeat(root: Path, *, now: datetime) -> dict:
             "error": f"{type(exc).__name__}: {exc}",
             "maximum_age_seconds": maximum_age_seconds,
             "event_history": event_history,
-        }
-
-
-def sealed_launch_status(root: Path, *, now: datetime) -> dict:
-    """Read the latest sealed dry-run result without re-evaluating or authorizing it."""
-    try:
-        policy = _json(root / DERIVATIVES_LAUNCH_POLICY)
-        if policy.get("authority") != "READ_ONLY_DRY_RUN_NO_LAUNCH_AUTHORITY":
-            raise ValueError("unsafe launch policy authority")
-        report_path = root / policy["paths"]["latest_dry_run_report"]
-        report = _json(report_path)
-        generated_at = datetime.fromisoformat(
-            str(report["generated_at"]).replace("Z", "+00:00")
-        )
-        if generated_at.tzinfo is None:
-            raise ValueError("launch report timestamp must be timezone-aware")
-        age_seconds = max(
-            0.0,
-            (now.astimezone(timezone.utc) - generated_at.astimezone(timezone.utc))
-            .total_seconds(),
-        )
-        maximum_age_seconds = int(
-            policy["freshness"]["maximum_checkpoint_age_seconds"]
-        )
-        status = report.get("status")
-        if status not in {policy["blocked_status"], policy["ready_status"]}:
-            raise ValueError("unexpected launch report status")
-        boundary_fields = (
-            "annotation_loader_invoked",
-            "annotation_rows_read",
-            "outcomes_read",
-            "annotation_authorized",
-            "runtime_changed",
-            "order_authority",
-        )
-        if any(report.get(field) is not False for field in boundary_fields):
-            raise ValueError("launch report crosses the read-only boundary")
-        blockers = report.get("blockers")
-        if not isinstance(blockers, list):
-            raise ValueError("launch report blockers must be a list")
-        return {
-            "status": status,
-            "fresh": age_seconds <= maximum_age_seconds,
-            "generated_at": report["generated_at"],
-            "age_seconds": age_seconds,
-            "maximum_age_seconds": maximum_age_seconds,
-            "blocker_codes": [
-                str(item["code"])
-                for item in blockers
-                if isinstance(item, dict) and item.get("code")
-            ],
-            "planned_input": report.get("planned_input", {}),
-            "annotation_authorized": False,
-            "order_authority": False,
-            "changes_trading_decisions": False,
-        }
-    except (
-        FileNotFoundError,
-        OSError,
-        KeyError,
-        TypeError,
-        ValueError,
-        json.JSONDecodeError,
-    ) as exc:
-        return {
-            "status": "REPORT_MISSING_OR_INVALID",
-            "fresh": False,
-            "error": f"{type(exc).__name__}: {str(exc)[:240]}",
-            "blocker_codes": [],
-            "annotation_authorized": False,
-            "order_authority": False,
-            "changes_trading_decisions": False,
         }
 
 

@@ -15,6 +15,9 @@ function render(report){
   byId("mode").textContent=report.mode||"OBSERVATION_ONLY";
   byId("as-of").textContent=report.data_as_of?`Veri: ${date(report.data_as_of)}`:"Henüz forward veri yok";
   byId("sample-warning").textContent=report.sample_warning||"";
+  const launch=report.sealed_launch||{},launchBlockers=launch.blocker_codes||[],plannedInput=launch.planned_input||{};
+  const launchState=launch.status||"REPORT_MISSING_OR_INVALID";
+  byId("sealed-launch").innerHTML=metric("Durum",launchState)+metric("Rapor sağlığı",launch.fresh?"FRESH":"ATTENTION REQUIRED")+metric("Planlanan cutoff",date(plannedInput.cutoff))+metric("Annotation / emir",launch.annotation_authorized===false&&launch.order_authority===false?"KAPALI":"UNSAFE")+`<div class="launch-blockers"><span>Aktif blocker kodları</span><div>${launchBlockers.length?launchBlockers.map((code)=>`<b>${esc(code)}</b>`).join(""):"<strong>Yok</strong>"}</div></div>`;
   const funnel=report.funnel||{};
   const confirmationQuality=report.confirmation_quality||{};
   byId("funnel").innerHTML=["ARMED","CONFIRMED","ACTIONABLE","MISSED","INVALIDATED","EXPIRED"].map((stage)=>`<div class="funnel-card"><span>${stage}</span><strong>${integer(funnel[stage])}</strong></div>`).join("")+`<div class="funnel-card"><span>CONFIRMED LIVE</span><strong>${integer(confirmationQuality.LIVE)}</strong></div><div class="funnel-card"><span>CONFIRMED RECOVERED</span><strong>${integer(confirmationQuality.RECOVERED)}</strong></div>`;
