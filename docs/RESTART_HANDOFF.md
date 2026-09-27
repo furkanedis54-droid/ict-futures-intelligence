@@ -653,12 +653,24 @@ process tree and log before acting. Do not start a duplicate collector.
   late recovered facts are explicitly tested. The locked loader returns a
   hash/cutoff-bound batch and the runner reconciles it to the readiness
   attestation before prefix work or report creation. No real annotation ran.
-- **Next parallel outcome-free task:** implement the pure snapshot-to-lifecycle
-  orchestration for one symbol, composing the already frozen funding, OI, raid,
-  MSS, participation, FVG, retrace, entry, stop, target, payoff, cost-stress,
-  and terminal primitives. Prove complete and failed paths plus future-prefix
-  invariance on synthetic typed snapshots; do not execute it against the real
-  warm-up database.
+- **Pure one-symbol snapshot-to-lifecycle orchestration complete:** the new
+  structural snapshot port consumes only cutoff-visible typed facts and performs
+  no I/O. It derives causal 5m/1H/4H structure on contiguous data segments,
+  composes the frozen funding, OI, raid, MSS, participation, FVG, retrace,
+  entry, stop, target, payoff, 1x/2x/3x stress, and lifecycle primitives, and
+  preserves right-censored episodes as explicit `ACTIVE` facts. Synthetic
+  typed snapshots prove a complete eligible plan, first-raid rejection,
+  incomplete-OI fail-closed attribution, future-suffix invariance, and active
+  reconciliation. No real sidecar snapshot, outcome, runtime mutation, or
+  order authority was used.
+- **Next parallel outcome-free task:** freeze and implement the pure cohort
+  orchestration boundary. It must run the one-symbol projection in canonical
+  cohort order, retain terminal and right-censored episode reconciliation,
+  convert only terminal facts through the existing blind adapter, and fail
+  closed on symbol omissions/conflicts without creating a partial report.
+  Prove this with synthetic 100-symbol inputs and the frozen prefix harness;
+  keep the real loader behind the existing readiness lock and do not read the
+  real warm-up database yet.
 - **OI-policy deployment verified:** at `2026-09-27T07:59Z`, only the
   derivatives task was restarted so its persistent process loaded the corrected
   8,653-panel policy. The worker returned `FRESH`, `OBSERVATION_ONLY`, and real
@@ -729,6 +741,14 @@ process tree and log before acting. Do not start a duplicate collector.
   false. Complete panels are 234, prefix 153, missing outage panels 49, LIVE
   suffix 67, and minimum funding 8/91. Aggregate degraded status remains
   historical/warm-up evidence rather than a current worker failure.
+- **Post-orchestrator runtime check (`2026-09-27T18:36Z`):** HTF remains
+  `FRESH/MONITOR` at 100/100 with one genuine LIVE confirmation, 100% quote/L1/
+  depth capture on that one-event denominator, and zero unresolved gaps. Both
+  order authorities remain false. Derivatives worker/supervisor, backup, and
+  SQLite are fresh/verified/`ok`; all 343 expected panels are complete with no
+  missing panel, the genuine LIVE suffix is 127/288, 30-day warm-up is
+  343/8653, and minimum funding is 9/91. Aggregate `DEGRADED` is attributable
+  to historical attestation gaps and incomplete warm-up, not a current crash.
 - **Silent-degradation guard complete:** the derivatives supervisor no longer
   treats every fresh heartbeat as healthy. `DEGRADED` runs, positive failure
   or unresolved-gap counts, unverified backups, failed database quick-check,
@@ -861,12 +881,12 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **696 passed** after the immutable,
-cutoff-bound sidecar snapshot projection and hash-bound loader were added.
+The last full suite completed with **701 passed** after the pure one-symbol,
+cutoff-bound snapshot-to-lifecycle orchestrator was added.
 Funding-tail, funding-episode, contract-OI,
 volume, raid, MSS, FVG ownership, first-retrace, next-open, stop, target, payoff,
-cost-stress, and episode-lifecycle primitives plus their frozen semantics all
-validate. The
+cost-stress, episode-lifecycle, and snapshot-orchestration primitives plus
+their frozen semantics all validate. The
 targeted sleep/outage recovery suite completed with **28 passed**.
 The suite has
 four existing FastAPI deprecation warnings and no failures.
