@@ -7,6 +7,7 @@ import json
 from scripts.prepare_derivative_crowding_launch_manifest import (
     POLICY_PATH,
     evaluate_launch_manifest,
+    write_launch_manifest,
 )
 from scripts.run_derivative_crowding_locked_runner import (
     POLICY_PATH as RUNNER_POLICY_PATH,
@@ -168,3 +169,16 @@ def test_any_frozen_source_hash_drift_blocks_review() -> None:
         item["code"] == "FROZEN_SOURCE_HASH_MISMATCH"
         for item in report["blockers"]
     )
+
+
+def test_latest_launch_report_is_replaced_atomically(tmp_path) -> None:
+    output = tmp_path / "latest.json"
+    output.write_text("stale", encoding="utf-8")
+
+    write_launch_manifest(output, {"status": "BLOCKED", "order_authority": False})
+
+    assert json.loads(output.read_text(encoding="utf-8")) == {
+        "status": "BLOCKED",
+        "order_authority": False,
+    }
+    assert not output.with_suffix(".json.tmp").exists()

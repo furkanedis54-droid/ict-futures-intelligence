@@ -10,8 +10,12 @@ import scripts.run_derivatives_sidecar_supervisor as supervisor_module
 from scripts.run_derivatives_sidecar_supervisor import (
     append_event,
     child_command,
+    launch_dry_run_attestation,
+    launch_status_transition,
     load_policy,
+    previous_launch_status,
     readiness_attestation,
+    refresh_and_record_launch_status,
     sidecar_health,
     supervision_action,
 )
@@ -250,3 +254,120 @@ def test_readiness_attestation_persists_and_summarizes_without_authority(
     assert summary["health_ok"] is True
     assert summary["live_contiguous_suffix_panel_count"] == 3
     assert summary["changes_trading_decisions"] is False
+
+
+def _safe_launch_report(status: str = "BLOCKED") -> dict:
+    return {
+        "status": status,
+        "blockers": [{"code": "OI_WARMUP_INCOMPLETE"}],
+        "planned_input": {
+            "cutoff": "2026-09-26T16:00:00+00:00",
+            "database_sha256": "a" * 64,
+        },
+        "annotation_loader_invoked": False,
+        "annotation_rows_read": False,
+        "outcomes_read": False,
+        "annotation_authorized": False,
+        "runtime_changed": False,
+        "order_authority": False,
+    }
+
+
+def test_launch_dry_run_attestation_is_compact_and_fails_closed(
+    tmp_path: Path, monkeypatch,
+) -> None:
+    report = _safe_launch_report()
+    monkeypatch.setattr(
+        supervisor_module, "refresh_launch_manifest", lambda _root: report
+    )
+
+    summary = launch_dry_run_attestation(tmp_path)
+
+    assert summary["launch_status"] == "BLOCKED"
+    assert summary["blocker_codes"] == ["OI_WARMUP_INCOMPLETE"]
+    assert summary["annotation_loader_invoked"] is False
+    assert summary["order_authority"] is False
+    assert summary["changes_trading_decisions"] is False
+
+    report["annotation_loader_invoked"] = True
+    with pytest.raises(ValueError, match="read-only boundary"):
+        launch_dry_run_attestation(tmp_path)
+
+
+def test_previous_launch_status_and_transition_survive_supervisor_restart(
+    tmp_path: Path, monkeypatch,
+) -> None:
+    latest = tmp_path / "latest.json"
+    latest.write_text(json.dumps({"status": "BLOCKED"}), encoding="utf-8")
+    monkeypatch.setattr(
+        supervisor_module, "launch_latest_report_path", lambda _root: latest
+    )
+
+    assert previous_launch_status(tmp_path) == "BLOCKED"
+    details = {"launch_status": "BLOCKED", "blocker_codes": []}
+    assert launch_status_transition("BLOCKED", details) is None
+    transition = launch_status_transition(None, details)
+    assert transition is not None
+    assert transition["from_status"] is None
+    assert transition["to_status"] == "BLOCKED"
+
+
+def test_launch_refresh_journals_only_transitions_or_failures(
+    tmp_path: Path, monkeypatch,
+) -> None:
+    journal = tmp_path / "events.jsonl"
+    now = datetime(2026, 9, 26, 16, 1, tzinfo=UTC)
+    details = {
+        "launch_status": "BLOCKED",
+        "blocker_codes": ["OI_WARMUP_INCOMPLETE"],
+        "changes_trading_decisions": False,
+    }
+    monkeypatch.setattr(
+        supervisor_module, "launch_dry_run_attestation", lambda _root: details
+    )
+
+    status = refresh_and_record_launch_status(
+        tmp_path,
+        previous_status="BLOCKED",
+        event_journal_path=journal,
+        session_id="session",
+        occurred_at=now,
+    )
+    assert status == "BLOCKED"
+    assert not journal.exists()
+
+    status = refresh_and_record_launch_status(
+        tmp_path,
+        previous_status=None,
+        event_journal_path=journal,
+        session_id="session",
+        occurred_at=now,
+    )
+    assert status == "BLOCKED"
+    events = [
+        json.loads(line)
+        for line in journal.read_text(encoding="utf-8").splitlines()
+    ]
+    assert [event["event_type"] for event in events] == [
+        "LAUNCH_DRY_RUN_STATUS_CHANGED"
+    ]
+    assert events[0]["real_order_submission"] is False
+
+    def fail(_root):
+        raise RuntimeError("synthetic evaluation failure")
+
+    monkeypatch.setattr(supervisor_module, "launch_dry_run_attestation", fail)
+    status = refresh_and_record_launch_status(
+        tmp_path,
+        previous_status="BLOCKED",
+        event_journal_path=journal,
+        session_id="session",
+        occurred_at=now,
+    )
+    assert status == "BLOCKED"
+    events = [
+        json.loads(line)
+        for line in journal.read_text(encoding="utf-8").splitlines()
+    ]
+    assert events[-1]["event_type"] == "LAUNCH_DRY_RUN_FAILED"
+    assert events[-1]["details"]["changes_trading_decisions"] is False

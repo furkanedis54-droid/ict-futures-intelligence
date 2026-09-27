@@ -4,7 +4,7 @@ This file is the durable continuity source for a new Codex/agent session. Read
 it together with `AGENTS.md` and `RESTART_HANDOFF.md` before acting. Conversation
 memory may disappear; repository evidence must not.
 
-Last updated: **2026-09-27**
+Last updated: **2026-09-28**
 
 ## Role and mandate
 
@@ -498,11 +498,15 @@ or materially revising strategies.
   funding minimum 9. A later one-symbol DNS failure was durably marked
   degraded and automatically recovered on the next cycle; final continuity was
   368/368 with zero gaps. Existing schema-v1 backups remain untouched.
-- The next parallel outcome-free task is observation-only launch-status
-  automation: run the metadata-only sealed dry run after the existing periodic
-  readiness checkpoint, atomically refresh its ignored latest report, and
-  journal only status transitions or evaluation failures. It must never invoke
-  annotation, restart a healthy worker, or create the write-once result.
+- The twenty-second outcome-free increment completes observation-only launch-
+  status automation. After each successful periodic readiness checkpoint, the
+  existing supervisor atomically refreshes only the ignored latest dry-run
+  report. It journals only real status transitions or evaluation failures,
+  restores the previous status across supervisor restarts, and never invokes
+  annotation, restarts a healthy worker, creates the write-once result, or
+  grants authority. The report builder and supervisor identities are now
+  frozen source pins. Natural OI, volume, funding, and 24-hour LIVE evidence
+  remain the only launch blockers.
 - Deployment check at `2026-09-27T07:59Z`: the derivatives task was restarted
   in isolation so its long-running readiness process loaded the corrected
   8,653-panel policy. It returned `FRESH`, `OBSERVATION_ONLY`, and real-order

@@ -18,6 +18,10 @@ from uuid import uuid4
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from adapters.process_lock import SingleInstanceLock
+from scripts.prepare_derivative_crowding_launch_manifest import (
+    latest_report_path as launch_latest_report_path,
+    refresh_launch_manifest,
+)
 from scripts.run_derivatives_sidecar_checkpoint import (
     build_checkpoint as build_readiness_checkpoint,
     load_policy as load_readiness_policy,
@@ -296,6 +300,111 @@ def readiness_attestation(
     }
 
 
+def launch_dry_run_attestation(root: Path) -> dict[str, Any]:
+    """Refresh and summarize metadata-only launch readiness without authority."""
+    report = refresh_launch_manifest(root)
+    forbidden_true_fields = (
+        "annotation_loader_invoked",
+        "annotation_rows_read",
+        "outcomes_read",
+        "annotation_authorized",
+        "runtime_changed",
+        "order_authority",
+    )
+    unsafe = [
+        name for name in forbidden_true_fields if report.get(name) is not False
+    ]
+    if unsafe:
+        raise ValueError(
+            "launch dry run crossed the read-only boundary: " + ",".join(unsafe)
+        )
+    blockers = report.get("blockers")
+    if not isinstance(blockers, list):
+        raise ValueError("launch dry run blockers must be a list")
+    status = report.get("status")
+    if not isinstance(status, str) or not status:
+        raise ValueError("launch dry run status must be a non-empty string")
+    planned_input = report.get("planned_input") or {}
+    return {
+        "launch_status": status,
+        "blocker_codes": [
+            str(item.get("code"))
+            for item in blockers
+            if isinstance(item, dict) and item.get("code")
+        ],
+        "planned_cutoff": planned_input.get("cutoff"),
+        "database_sha256": planned_input.get("database_sha256"),
+        "annotation_loader_invoked": False,
+        "annotation_rows_read": False,
+        "outcomes_read": False,
+        "annotation_authorized": False,
+        "runtime_changed": False,
+        "order_authority": False,
+        "changes_trading_decisions": False,
+    }
+
+
+def previous_launch_status(root: Path) -> str | None:
+    """Recover the prior observed state so supervisor restarts do not fake transitions."""
+    try:
+        payload = json.loads(
+            launch_latest_report_path(root).read_text(encoding="utf-8")
+        )
+        status = payload.get("status")
+        return status if isinstance(status, str) and status else None
+    except (FileNotFoundError, OSError, TypeError, ValueError, json.JSONDecodeError):
+        return None
+
+
+def launch_status_transition(
+    previous_status: str | None, details: dict[str, Any]
+) -> dict[str, Any] | None:
+    """Return journal details only for a real launch-status transition."""
+    current_status = details["launch_status"]
+    if current_status == previous_status:
+        return None
+    return {
+        **details,
+        "from_status": previous_status,
+        "to_status": current_status,
+    }
+
+
+def refresh_and_record_launch_status(
+    root: Path,
+    *,
+    previous_status: str | None,
+    event_journal_path: Path,
+    session_id: str,
+    occurred_at: datetime,
+) -> str | None:
+    """Refresh the report; journal only state changes or evaluation failures."""
+    try:
+        details = launch_dry_run_attestation(root)
+        transition = launch_status_transition(previous_status, details)
+        if transition is not None:
+            append_event(
+                event_journal_path,
+                event_type="LAUNCH_DRY_RUN_STATUS_CHANGED",
+                session_id=session_id,
+                occurred_at=occurred_at,
+                details=transition,
+            )
+        return details["launch_status"]
+    except Exception as exc:
+        append_event(
+            event_journal_path,
+            event_type="LAUNCH_DRY_RUN_FAILED",
+            session_id=session_id,
+            occurred_at=occurred_at,
+            details={
+                "error": f"{type(exc).__name__}: {str(exc)[:240]}",
+                "changes_trading_decisions": False,
+            },
+        )
+        return previous_status
+
+
 def run(root: Path, policy: SupervisorPolicy) -> int:
     _configure_logging(policy.supervisor_log_path)
     lock = SingleInstanceLock(policy.supervisor_lock_path)
@@ -307,6 +416,7 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
     restart_count = 0
     consecutive_stale = 0
     previous_health_status: str | None = None
+    previous_launch_dry_run_status = previous_launch_status(root)
     last_attestation_at: datetime | None = None
     last_readiness_attestation_at: datetime | None = None
     child_started_monotonic = 0.0
@@ -437,6 +547,14 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
                     occurred_at=now,
                     details=details,
                 )
+                if event_type == "READINESS_ATTESTATION":
+                    previous_launch_dry_run_status = refresh_and_record_launch_status(
+                        root,
+                        previous_status=previous_launch_dry_run_status,
+                        event_journal_path=policy.event_journal_path,
+                        session_id=session_id,
+                        occurred_at=now,
+                    )
                 last_readiness_attestation_at = now
             if action.startswith("RESTART_"):
                 append_event(

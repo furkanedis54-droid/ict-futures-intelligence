@@ -716,11 +716,21 @@ process tree and log before acting. Do not start a duplicate collector.
   minimum funding 9. The readiness checkpoint independently reconciles the
   same backup. The launch dry run remains `BLOCKED` only on natural OI, volume,
   funding, and 24-hour LIVE gates; the cutoff-provenance blocker is closed.
-- **Next parallel outcome-free task:** integrate the metadata-only sealed launch
-  dry run into the existing periodic readiness cycle. Refresh only its ignored
-  latest report and append durable events for status transitions or evaluation
-  failures. It must not invoke annotation, restart a healthy worker, create the
-  write-once result, or grant any authority.
+- **Automatic sealed launch dry run complete:** each successful 15-minute
+  readiness checkpoint now triggers the same metadata-only dry run and
+  atomically refreshes only its ignored latest report. The supervisor restores
+  the previous observed launch status after restart and appends durable events
+  only for real status transitions or evaluation failures. Evaluation failure
+  retains the previous status and cannot enter restart logic. Annotation rows,
+  outcomes, the write-once result, runtime decisions, and order authority stay
+  untouched. The launch builder and supervisor are included in the frozen
+  source-hash set. The current dry run is `BLOCKED` only by natural OI, volume,
+  funding, and 24-hour LIVE warm-up.
+- **Exact next gate:** deploy the committed supervisor change to the existing
+  derivatives scheduled task, then verify one natural periodic cycle refreshes
+  the latest launch report without a duplicate status event, child restart, or
+  authority change. After that proof, continue natural collection; do not
+  synthesize elapsed time or open annotation/outcomes.
 - **OI-policy deployment verified:** at `2026-09-27T07:59Z`, only the
   derivatives task was restarted so its persistent process loaded the corrected
   8,653-panel policy. The worker returned `FRESH`, `OBSERVATION_ONLY`, and real
@@ -970,9 +980,9 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **720 passed** after closed-backup causal
-cutoff provenance, backup/readiness reconciliation, and launch-gate coverage
-were added.
+The last full suite completed with **724 passed** after closed-backup causal
+cutoff provenance, backup/readiness reconciliation, launch-gate coverage, and
+periodic metadata-only launch-status automation were added.
 Funding-tail, funding-episode, contract-OI,
 volume, raid, MSS, FVG ownership, first-retrace, next-open, stop, target, payoff,
 cost-stress, episode-lifecycle, and snapshot-orchestration primitives plus

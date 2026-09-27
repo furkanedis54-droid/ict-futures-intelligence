@@ -394,14 +394,33 @@ def build_launch_manifest(root: Path = ROOT) -> dict[str, Any]:
     )
 
 
+def latest_report_path(root: Path = ROOT) -> Path:
+    """Resolve the replaceable dry-run report without granting launch authority."""
+    policy = json.loads(
+        (root / POLICY_PATH.relative_to(ROOT)).read_text(encoding="utf-8")
+    )
+    return root / policy["paths"]["latest_dry_run_report"]
+
+
+def write_launch_manifest(path: Path, report: dict[str, Any]) -> None:
+    """Atomically replace only the non-authoritative latest dry-run report."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(
+        json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    os.replace(temporary, path)
+
+
+def refresh_launch_manifest(root: Path = ROOT) -> dict[str, Any]:
+    """Evaluate metadata-only launch readiness and refresh its latest report."""
+    report = build_launch_manifest(root)
+    write_launch_manifest(latest_report_path(root), report)
+    return report
+
+
 def main() -> int:
-    report = build_launch_manifest(ROOT)
-    policy = json.loads(POLICY_PATH.read_text(encoding="utf-8"))
-    output = ROOT / policy["paths"]["latest_dry_run_report"]
-    output.parent.mkdir(parents=True, exist_ok=True)
-    temporary = output.with_suffix(output.suffix + ".tmp")
-    temporary.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    os.replace(temporary, output)
+    report = refresh_launch_manifest(ROOT)
     print(json.dumps(report, indent=2, sort_keys=True))
     return 0
 

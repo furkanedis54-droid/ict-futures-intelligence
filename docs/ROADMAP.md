@@ -936,6 +936,15 @@ same append-only event journal, while failures are recorded rather than used as
 automatic restart or promotion authority. This closes the manual-only
 monitoring gap without adding another scheduled task.
 
+The sealed metadata-only launch dry run now follows each successful periodic
+readiness checkpoint in that same supervisor. It atomically replaces only the
+ignored latest status report, remembers the prior state across supervisor
+restarts, and journals only launch-status transitions or evaluation failures.
+Its result cannot affect worker restart decisions, strategy state, annotation,
+the write-once result, or orders. The automation code is hash-pinned and fails
+closed; OI, volume, funding, and genuine 24-hour LIVE warm-up remain natural
+evidence gates rather than parameters to relax.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio
