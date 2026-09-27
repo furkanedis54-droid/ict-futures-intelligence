@@ -563,9 +563,14 @@ process tree and log before acting. Do not start a duplicate collector.
   sidecar resumed the newest LIVE cycle, but its former 12-interval catch-up
   horizon could not reach the oldest outage boundary. Recovery is now pinned
   to the `2026-09-26T14:00:00Z` forward epoch, bounded to 8,640 five-minute
-  intervals (30 days), oldest-first, and capped at one target per cycle. Verify
-  each deployed heartbeat reports this floor and that the backlog drains
-  without any recovered panel entering the LIVE suffix.
+  intervals (30 days), oldest-first, and capped at one target per cycle. The
+  deployed heartbeat has now proved that contract: the first run recovered 198
+  facts for `20:00Z`/`20:05Z` as `RECOVERED`, separately stored the current
+  `06:45Z`/`06:50Z` panel as `99/99 LIVE`, and reported zero failures. At the
+  subsequent checkpoint 127 historical panels remained, both sidecar
+  heartbeats were fresh, SQLite was `ok`, and real-order authority was false.
+  Continue checking that the backlog drains without recovered panels entering
+  the LIVE suffix.
 - **Remaining decision path:** eight conditional gates precede limited-live
   review: intake/charter; causal semantics/prefix tests; blind 100-symbol
   supply/payoff preflight; chronological cost-aware OOS; isolated forward

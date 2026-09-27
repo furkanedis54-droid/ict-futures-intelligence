@@ -364,6 +364,14 @@ or materially revising strategies.
   epoch, capped at the 30-day OI horizon, oldest-first, and still limited to one
   complete target per cycle. It never relabels recovery as LIVE or touches
   strategy/order authority.
+- Deployment proof at `2026-09-27T06:56:32Z`: the first expanded-recovery run
+  reported the frozen `14:00Z` floor, 8,640-interval horizon, zero failures, and
+  198 recovered facts for the oldest missing target (`99` kline plus `99` OI).
+  The same run separately stored the newest panel as `99/99 LIVE`. The unified
+  checkpoint then showed fresh supervisor/sidecar heartbeats, `quick_check=ok`,
+  no unresolved recorded gaps, and 127 still-missing historical panels. That
+  backlog intentionally keeps the derivatives readiness state `DEGRADED` while
+  it drains; this is operational attention, not an order or strategy failure.
 
 ## Continuous architectural oversight mandate
 
