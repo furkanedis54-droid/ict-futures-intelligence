@@ -701,11 +701,26 @@ process tree and log before acting. Do not start a duplicate collector.
   continuity was 11.67/24 hours. The existing immutable backup also predates
   exact cutoff-attestation support. Frozen sources, backup hash/size/closure,
   output absence, and storage headroom passed.
-- **Next parallel outcome-free task:** add exact cutoff provenance to newly
-  verified immutable sidecar backups. Compute it from the closed backup's own
-  complete eligible-symbol panel, never from a later live-database snapshot.
-  Do not modify or relabel existing backups; prove creation and launch-manifest
-  reconciliation synthetically before deploying the new backup producer.
+- **Closed-backup cutoff provenance complete and deployed:** new schema-v2
+  backup status derives the latest contiguous complete eligible-symbol panel,
+  OI/volume panel counts, LIVE suffix, minimum funding count, unresolved gaps,
+  and causal input cutoff from the closed copy itself. `panel_target_at` is the
+  event target; `input_cutoff` is the maximum event/availability/receipt time
+  needed for that panel and its instrument membership. No active-database
+  value can overstate the backup's readiness, and schema-v1 backups were not
+  rewritten.
+- **Deployment evidence:** only the derivatives task was restarted after commit
+  `5bdcb7d`. The new closed backup is schema 2, hash-valid, has no WAL/SHM/
+  journal, and records panel target `2026-09-27T20:25:00Z`, causal cutoff
+  `2026-09-27T20:31:46.479786Z`, 366 contiguous panels, 12.5 LIVE hours, and
+  minimum funding 9. The readiness checkpoint independently reconciles the
+  same backup. The launch dry run remains `BLOCKED` only on natural OI, volume,
+  funding, and 24-hour LIVE gates; the cutoff-provenance blocker is closed.
+- **Next parallel outcome-free task:** integrate the metadata-only sealed launch
+  dry run into the existing periodic readiness cycle. Refresh only its ignored
+  latest report and append durable events for status transitions or evaluation
+  failures. It must not invoke annotation, restart a healthy worker, create the
+  write-once result, or grant any authority.
 - **OI-policy deployment verified:** at `2026-09-27T07:59Z`, only the
   derivatives task was restarted so its persistent process loaded the corrected
   8,653-panel policy. The worker returned `FRESH`, `OBSERVATION_ONLY`, and real
@@ -808,6 +823,21 @@ process tree and log before acting. Do not start a duplicate collector.
   zero, the genuine LIVE suffix is 140/288, warm-up is 356/8653, and minimum
   funding is 9/91. The dry run read metadata and backup bytes only; both real
   order authorities remain false.
+- **Post-cutoff-provenance deployment (`2026-09-27T20:34Z`):** the derivatives
+  supervisor and worker are `FRESH`, the latest run is `COMPLETE` with zero
+  failures, unresolved gaps remain zero, and real-order submission is false.
+  Windows shows the expected venv launcher/child process chain under the one
+  scheduled supervisor, not an independently started collector. The schema-v2
+  backup and readiness checkpoint identities reconcile exactly.
+- **Recovery proof after deployment (`2026-09-27T20:42Z`):** a transient DNS
+  failure affected only `ZENUSDT` OI at the `20:30Z` panel. The collector made
+  the run explicitly `DEGRADED` with one unresolved gap; the next oldest-first
+  cycle recovered exactly that fact, completed `20:35Z` with zero failures,
+  and restored 368/368 contiguous panels with no missing panel or unresolved
+  gap. Because recovered data cannot count as LIVE, the active LIVE suffix is
+  correctly reset to one panel. HTF remains fresh at 100% coverage with one
+  genuine confirmation and complete capture; all order authority remains
+  false.
 - **Silent-degradation guard complete:** the derivatives supervisor no longer
   treats every fresh heartbeat as healthy. `DEGRADED` runs, positive failure
   or unresolved-gap counts, unverified backups, failed database quick-check,
@@ -940,8 +970,9 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **719 passed** after the sealed metadata-only
-launch-manifest dry run and its fail-closed blocker coverage were added.
+The last full suite completed with **720 passed** after closed-backup causal
+cutoff provenance, backup/readiness reconciliation, and launch-gate coverage
+were added.
 Funding-tail, funding-episode, contract-OI,
 volume, raid, MSS, FVG ownership, first-retrace, next-open, stop, target, payoff,
 cost-stress, episode-lifecycle, and snapshot-orchestration primitives plus

@@ -485,12 +485,24 @@ or materially revising strategies.
   `BLOCKED`: OI/volume panels 356/8653 and 356/2017, funding 9/91, LIVE
   continuity 11.67/24 hours, plus a missing exact backup cutoff attestation.
   Source identity, backup hash/size/closure, and resource headroom passed.
-- The next parallel outcome-free task is to seal exact cutoff provenance into
-  newly verified immutable backups. The cutoff must be computed from the
-  backup's own complete eligible-symbol panel, not copied from the live
-  database after backup creation; backup creation and the launch dry run need
-  deterministic tests before deployment. Existing backups remain immutable
-  and must not be retroactively relabeled.
+- The twenty-second outcome-free increment seals exact cutoff provenance into
+  newly verified immutable backups. Schema-v2 backup status derives its latest
+  contiguous complete eligible-symbol panel, warm-up counters, LIVE suffix,
+  funding minimum, unresolved gaps, and causal input cutoff from the closed
+  backup itself. `panel_target_at` remains market event time; `input_cutoff` is
+  the maximum event/availability/receipt time required to expose that panel
+  and its instrument membership. Live-checkpoint values cannot make an older
+  backup appear ready. The committed producer was deployed only to the
+  derivatives task and created a hash-valid closed backup with panel target
+  `2026-09-27T20:25Z`, cutoff `20:31:46Z`, 366 panels, 12.5 LIVE hours, and
+  funding minimum 9. A later one-symbol DNS failure was durably marked
+  degraded and automatically recovered on the next cycle; final continuity was
+  368/368 with zero gaps. Existing schema-v1 backups remain untouched.
+- The next parallel outcome-free task is observation-only launch-status
+  automation: run the metadata-only sealed dry run after the existing periodic
+  readiness checkpoint, atomically refresh its ignored latest report, and
+  journal only status transitions or evaluation failures. It must never invoke
+  annotation, restart a healthy worker, or create the write-once result.
 - Deployment check at `2026-09-27T07:59Z`: the derivatives task was restarted
   in isolation so its long-running readiness process loaded the corrected
   8,653-panel policy. It returned `FRESH`, `OBSERVATION_ONLY`, and real-order
