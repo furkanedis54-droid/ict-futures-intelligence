@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "policy_id": "DERIVATIVE_CROWDING_SEALED_LAUNCH_MANIFEST_V1",
+  "status": "FROZEN_BEFORE_REAL_ANNOTATION",
+  "authority": "READ_ONLY_DRY_RUN_NO_LAUNCH_AUTHORITY",
+  "paths": {
+    "readiness_checkpoint": "artifacts/derivatives_sidecar/readiness_checkpoint.json",
+    "backup_status": "artifacts/derivatives_sidecar/backup_status.json",
+    "allowed_backup_directory": "data/backups/derivatives_sidecar",
+    "planned_write_once_report": "artifacts/derivatives_sidecar/derivative_crowding_blind_preflight_v1.json",
+    "latest_dry_run_report": "artifacts/derivatives_sidecar/crowding_launch_manifest_latest.json"
+  },
+  "frozen_sources": {
+    "blind_preflight_contract": {
+      "path": "docs/DERIVATIVE_CROWDING_BLIND_PREFLIGHT_V1.json",
+      "sha256": "4049f9e970fe991028aa086b2855b091c3c03899cc09bc5bde08dc0ff8f4ce84"
+    },
+    "runner_policy": {
+      "path": "docs/DERIVATIVE_CROWDING_RUNNER_V1.json",
+      "sha256": "5b5f421d28a113e7c652955c15d2014ee1b906e9e20aaea56f04225122114f69"
+    },
+    "locked_runner": {
+      "path": "scripts/run_derivative_crowding_locked_runner.py",
+      "sha256": "ca1a32b6cf1a4b207907619ae81c422d1c6a8c6dd3b7a3453683610551d99cdc"
+    },
+    "blind_adapter": {
+      "path": "scripts/derivative_crowding_blind_adapter.py",
+      "sha256": "ef22425eb0cd117501170569099271a3e3df21996d9840eeed613a83b89408db"
+    },
+    "blind_evaluator": {
+      "path": "scripts/run_derivative_crowding_blind_preflight.py",
+      "sha256": "5e415440e6e864c8e3c1f581650a5ce5d74f1fd3615bf5b5c3ce94008b122647"
+    },
+    "contract_validator": {
+      "path": "scripts/validate_derivative_crowding_blind_preflight.py",
+      "sha256": "989f606262136538cb44b6859ecbb5a5a24211e9ed95e9c0d0493d4fc38ce8c6"
+    },
+    "one_symbol_orchestrator": {
+      "path": "src/features/derivative_crowding_orchestrator.py",
+      "sha256": "2b3927c842b36fa8ca9458ab7a64168aff061917256b912ce45a7d3b52d1e5a8"
+    },
+    "cohort_orchestrator": {
+      "path": "src/features/derivative_crowding_cohort.py",
+      "sha256": "42fffa4bd5edb7990c326b0eebb3380aa43dec9a04b24c289ada04fd10642057"
+    },
+    "lifecycle_implementation": {
+      "path": "src/features/derivative_crowding.py",
+      "sha256": "7f2f248d07cc4f3fea752ea3cd1cbfc7b809b736877e501fc6d9fc5121e84410"
+    },
+    "readiness_policy": {
+      "path": "configs/operations/derivatives_sidecar_readiness_v1.json",
+      "sha256": "07d52d7ddc6e3dfa1d84db05f1f95db7abb4c46f961655daadc2810c5718b411"
+    }
+  },
+  "resource_headroom": {
+    "minimum_free_bytes": 10000000000,
+    "minimum_free_bytes_as_database_multiple": 3,
+    "maximum_database_bytes_source": "DERIVATIVE_CROWDING_RUNNER_V1.resource_limits.maximum_database_bytes"
+  },
+  "freshness": {
+    "maximum_checkpoint_age_seconds": 1200,
+    "maximum_backup_age_seconds": 93600
+  },
+  "requirements": {
+    "exact_backup_hash_and_size": true,
+    "backup_must_be_closed_without_sidecars": true,
+    "backup_input_cutoff_must_equal_planned_cutoff": true,
+    "planned_report_must_not_exist": true,
+    "all_frozen_hashes_must_match": true,
+    "annotation_loader_invoked": false,
+    "annotation_rows_read": false,
+    "outcomes_read": false
+  },
+  "ready_status": "READY_FOR_EXPLICIT_ANNOTATION_REVIEW",
+  "blocked_status": "BLOCKED",
+  "prohibitions": [
+    "This dry run never invokes the snapshot or annotation loader.",
+    "READY does not authorize annotation, outcomes, runtime mutation, or orders.",
+    "A backup without an exact input-cutoff attestation cannot be launched.",
+    "A pre-existing write-once report path blocks launch review."
+  ]
+}

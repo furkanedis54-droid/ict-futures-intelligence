@@ -475,11 +475,22 @@ or materially revising strategies.
   can rearm for a second canonical episode. All runner tests use injected or
   synthetic closed snapshots; the real warm-up database and outcomes remain
   unopened.
-- The next parallel outcome-free task is a sealed launch-manifest dry run. It
-  must validate the readiness attestation, immutable backup identity, frozen
-  policy/cohort/code hashes, planned cutoff, output nonexistence, and resource
-  headroom without invoking the annotation loader. It grants no authority and
-  must remain blocked until every natural warm-up/readiness gate is satisfied.
+- The twenty-first outcome-free increment completes the sealed launch-manifest
+  dry run. Its pure evaluator and metadata-only CLI validate a fresh canonical
+  readiness checkpoint, frozen policy/cohort/code hashes, exact closed-backup
+  hash and size, backup scope and absent sidecars, planned cutoff identity,
+  write-once output absence, database ceiling, and disk headroom. It never
+  invokes the snapshot/annotation loader, reads annotation rows or outcomes, or
+  grants authority. The first real metadata-only run correctly returned
+  `BLOCKED`: OI/volume panels 356/8653 and 356/2017, funding 9/91, LIVE
+  continuity 11.67/24 hours, plus a missing exact backup cutoff attestation.
+  Source identity, backup hash/size/closure, and resource headroom passed.
+- The next parallel outcome-free task is to seal exact cutoff provenance into
+  newly verified immutable backups. The cutoff must be computed from the
+  backup's own complete eligible-symbol panel, not copied from the live
+  database after backup creation; backup creation and the launch dry run need
+  deterministic tests before deployment. Existing backups remain immutable
+  and must not be retroactively relabeled.
 - Deployment check at `2026-09-27T07:59Z`: the derivatives task was restarted
   in isolation so its long-running readiness process loaded the corrected
   8,653-panel policy. It returned `FRESH`, `OBSERVATION_ONLY`, and real-order
@@ -752,6 +763,8 @@ Read these authoritative documents rather than reconstructing plans from chat:
   the persistent-supervision gate.
 - `docs/DERIVATIVE_CROWDING_RUNNER_V1.json` — frozen end-to-end runner,
   prefix-cutoff, resource-ceiling, identity, and atomic-write policy.
+- `docs/DERIVATIVE_CROWDING_LAUNCH_MANIFEST_V1.json` — sealed metadata-only
+  launch-review policy, blockers, source pins, and non-authority boundary.
 - `docs/STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md` — MI-01 through MI-20 material
   mechanisms, anti-cosmetic gate, falsification, robustness, execution, and
   sequential evidence.

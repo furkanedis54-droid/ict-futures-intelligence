@@ -688,11 +688,24 @@ process tree and log before acting. Do not start a duplicate collector.
   reset is matched only to an episode that had already started, preventing an
   old recovered settlement with the same availability time from terminating a
   later episode.
-- **Next parallel outcome-free task:** build a sealed launch-manifest dry run
-  that checks the readiness attestation, immutable backup identity, frozen
-  policy/cohort/code hashes, planned cutoff, output nonexistence, and resource
-  headroom without invoking the annotation loader. It must grant no authority
-  and remain blocked until the natural readiness gates pass.
+- **Sealed launch-manifest dry run complete:** the pure evaluator and
+  metadata-only CLI verify a fresh canonical checkpoint, every frozen source
+  hash, cohort/contract/runner validity, exact closed-backup hash and size,
+  backup-directory scope, absent SQLite sidecars, exact backup cutoff,
+  write-once output absence, database ceiling, and disk headroom. It imports no
+  annotation rows and never invokes the snapshot/annotation loader. Even its
+  READY state would only permit explicit review; annotation, outcomes, runtime,
+  and order authority remain false.
+- **First real dry run correctly blocked:** OI and volume history were 356
+  panels versus 8653/2017, minimum funding was 9/91, and genuine LIVE
+  continuity was 11.67/24 hours. The existing immutable backup also predates
+  exact cutoff-attestation support. Frozen sources, backup hash/size/closure,
+  output absence, and storage headroom passed.
+- **Next parallel outcome-free task:** add exact cutoff provenance to newly
+  verified immutable sidecar backups. Compute it from the closed backup's own
+  complete eligible-symbol panel, never from a later live-database snapshot.
+  Do not modify or relabel existing backups; prove creation and launch-manifest
+  reconciliation synthetically before deploying the new backup producer.
 - **OI-policy deployment verified:** at `2026-09-27T07:59Z`, only the
   derivatives task was restarted so its persistent process loaded the corrected
   8,653-panel policy. The worker returned `FRESH`, `OBSERVATION_ONLY`, and real
@@ -788,6 +801,13 @@ process tree and log before acting. Do not start a duplicate collector.
   minimum funding is 9/91. Both real-order authorities remain false;
   `DEGRADED` still reflects historical attestation and immature warm-up, not a
   current crash.
+- **Post-launch-dry-run runtime check (`2026-09-27T19:46Z`):** HTF remains
+  fresh at 100/100 with one genuine LIVE confirmation and complete quote/L1/
+  depth capture on that denominator. Derivatives worker/supervisor and SQLite
+  are fresh/`ok`; all 356 expected panels are complete, missing panels remain
+  zero, the genuine LIVE suffix is 140/288, warm-up is 356/8653, and minimum
+  funding is 9/91. The dry run read metadata and backup bytes only; both real
+  order authorities remain false.
 - **Silent-degradation guard complete:** the derivatives supervisor no longer
   treats every fresh heartbeat as healthy. `DEGRADED` runs, positive failure
   or unresolved-gap counts, unverified backups, failed database quick-check,
@@ -920,9 +940,8 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **715 passed** after the readiness-locked
-end-to-end runner, resource ceilings, and settled-central reset integration
-were added.
+The last full suite completed with **719 passed** after the sealed metadata-only
+launch-manifest dry run and its fail-closed blocker coverage were added.
 Funding-tail, funding-episode, contract-OI,
 volume, raid, MSS, FVG ownership, first-retrace, next-open, stop, target, payoff,
 cost-stress, episode-lifecycle, and snapshot-orchestration primitives plus
