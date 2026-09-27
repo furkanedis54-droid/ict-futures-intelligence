@@ -64,7 +64,23 @@ def validate_semantics(
             and funding["lower_tail_percentile"] == 0.05
             and funding["upper_tail_percentile"] == 0.95
             and funding["comparison_is_past_only"] is True
+            and funding["state_event_time"] == "PREMIUM_SNAPSHOT_EVENT_AT"
+            and funding["state_available_time"] == "FUNDING_TAIL_DECISION_AT"
+            and funding["start_transition"]
+            == "FIRST_CONTIGUOUS_READY_CENTRAL_TO_TAIL"
+            and funding["state_interval_minutes"] == 5
+            and funding["missing_late_or_reordered_state_policy"]
+            == "FAIL_CLOSED_NO_TRANSITION"
+            and funding["persistent_tail_policy"] == "SUPPRESS_REPEAT_EPISODE"
+            and funding["maximum_episode_hours"] == 24
             and funding["maximum_plans_per_episode"] == 1
+            and funding["reset"]
+            == "ONE_COMPLETE_SETTLED_FUNDING_OBSERVATION_INSIDE_CENTRAL_BAND"
+            and funding["reset_effective_at"] == "SETTLEMENT_FACT_AVAILABLE_AT"
+            and funding["post_terminal_rearm_requires_reset_strictly_after_terminal"]
+            is True
+            and funding["expiry_precedes_same_time_reset"] is True
+            and funding["canonical_start_feeds_lifecycle_assembler"] is True
         ),
         "contract_oi_not_quote_oi_gate": (
             oi["source_units"] == "CONTRACTS"
@@ -237,6 +253,7 @@ def validate_semantics(
             and semantics["lifecycle_assembly"]
             == {
                 "episode_key": "SYMBOL_PLUS_EPISODE_START_PLUS_FUNDING_TAIL",
+                "episode_start_source": "FUNDING_EPISODE_TRANSITION_MACHINE",
                 "episode_start_requires_prior_state": "CENTRAL",
                 "reset_at_requires_complete_central_settlement": True,
                 "reset_terminal_time": "CENTRAL_SETTLEMENT_AVAILABLE_AT",

@@ -131,6 +131,19 @@ class CrowdingEpisodeLifecycleStatus(StrEnum):
     ELIGIBLE_REFERENCE_PLAN = "ELIGIBLE_REFERENCE_PLAN"
 
 
+class FundingEpisodeMachineStatus(StrEnum):
+    AWAITING_INITIAL_CENTRAL = "AWAITING_INITIAL_CENTRAL"
+    ARMED_FOR_TAIL = "ARMED_FOR_TAIL"
+    EPISODE_ACTIVE = "EPISODE_ACTIVE"
+    AWAITING_SETTLED_CENTRAL_RESET = "AWAITING_SETTLED_CENTRAL_RESET"
+
+
+class FundingEpisodeTerminationReason(StrEnum):
+    MAXIMUM_24H_EPISODE_EXPIRED = "MAXIMUM_24H_EPISODE_EXPIRED"
+    CENTRAL_SETTLEMENT_RESET = "CENTRAL_SETTLEMENT_RESET"
+    LIFECYCLE_TERMINAL = "LIFECYCLE_TERMINAL"
+
+
 _EPISODE_TERMINAL_PRECEDENCE = (
     CrowdingEpisodeLifecycleStatus.REQUIRED_DATA_UNAVAILABLE_OR_CORRUPT,
     CrowdingEpisodeLifecycleStatus.FUNDING_EPISODE_EXPIRED_OR_RESET,
@@ -151,6 +164,7 @@ _EPISODE_TERMINAL_PRECEDENCE = (
 @dataclass(frozen=True, slots=True)
 class FundingTailObservation:
     symbol: str
+    event_at: datetime
     decision_at: datetime
     status: FundingTailStatus
     required_settlement_count: int
@@ -172,6 +186,32 @@ class FundingEpisodeResetObservation:
     available_at: datetime
     state: FundingTailState
     complete_settlement: bool = True
+
+
+@dataclass(frozen=True, slots=True)
+class FundingEpisodeStartObservation:
+    episode_key: str
+    symbol: str
+    episode_started_at: datetime
+    available_at: datetime
+    episode_expires_at: datetime
+    tail_state: FundingTailState
+    prior_state: FundingTailState
+    squeeze_direction: MarketTrend
+    funding_tail: FundingTailObservation
+    transition_rule: str = "FIRST_CONTIGUOUS_CENTRAL_TO_TAIL_TRANSITION"
+    maximum_episode_hours: int = 24
+    observation_only: bool = True
+
+
+@dataclass(frozen=True, slots=True)
+class FundingEpisodeTerminationObservation:
+    episode_key: str
+    symbol: str
+    terminal_at: datetime
+    reason: FundingEpisodeTerminationReason
+    lifecycle_status: CrowdingEpisodeLifecycleStatus | None = None
+    observation_only: bool = True
 
 
 @dataclass(frozen=True, slots=True)
@@ -405,6 +445,7 @@ class CrowdingEpisodeLifecycleObservation:
     terminal: bool
     terminal_at: datetime | None
     reason_code: str
+    episode_start: FundingEpisodeStartObservation
     funding_tail: FundingTailObservation
     oi_buildup: OIBuildupObservation
     funding_reset: FundingEpisodeResetObservation | None = None
@@ -424,6 +465,25 @@ class CrowdingEpisodeLifecycleObservation:
         _EPISODE_TERMINAL_PRECEDENCE
     )
     funding_or_path_outcome_read: bool = False
+    observation_only: bool = True
+
+
+@dataclass(frozen=True, slots=True)
+class FundingEpisodeMachineObservation:
+    symbol: str
+    decision_at: datetime
+    status: FundingEpisodeMachineStatus
+    episode_starts: tuple[FundingEpisodeStartObservation, ...]
+    terminations: tuple[FundingEpisodeTerminationObservation, ...]
+    active_episode: FundingEpisodeStartObservation | None = None
+    central_reference_event_at: datetime | None = None
+    last_terminal_at: datetime | None = None
+    last_reset_available_at: datetime | None = None
+    suppressed_tail_observation_count: int = 0
+    unavailable_observation_count: int = 0
+    continuity_break_count: int = 0
+    exact_redelivery_count: int = 0
+    future_suffix_ignored_count: int = 0
     observation_only: bool = True
 
 
@@ -1427,12 +1487,297 @@ def observe_payoff_cost_stress(
     )
 
 
+def observe_funding_episode_transitions(
+    funding_states: Sequence[FundingTailObservation],
+    *,
+    symbol: str,
+    decision_at: datetime,
+    resets: Sequence[FundingEpisodeResetObservation] = (),
+    terminal_lifecycles: Sequence[CrowdingEpisodeLifecycleObservation] = (),
+) -> FundingEpisodeMachineObservation:
+    """Own central-to-tail episodes and require settled-central rearming."""
+    decision_at = _utc(decision_at, "decision_at")
+    if not symbol:
+        raise ValueError("symbol must not be empty")
+
+    redelivery_count = 0
+    future_ignored = 0
+    state_by_event: dict[datetime, FundingTailObservation] = {}
+    for item in funding_states:
+        if item.symbol != symbol:
+            raise ValueError("all funding states must match the requested symbol")
+        event_at = _utc(item.event_at, "funding_state.event_at")
+        available_at = _utc(item.decision_at, "funding_state.decision_at")
+        if available_at < event_at:
+            raise ValueError("funding state cannot be available before its event")
+        if event_at.second or event_at.microsecond or event_at.minute % 5:
+            raise ValueError("funding state event time must align to five minutes")
+        existing = state_by_event.get(event_at)
+        if existing is not None:
+            if existing != item:
+                raise ValueError("conflicting funding states share an event time")
+            redelivery_count += 1
+            continue
+        state_by_event[event_at] = item
+        if available_at > decision_at:
+            future_ignored += 1
+
+    reset_by_settlement: dict[datetime, FundingEpisodeResetObservation] = {}
+    for item in resets:
+        if item.symbol != symbol:
+            raise ValueError("all reset facts must match the requested symbol")
+        settlement_at = _utc(item.settlement_at, "reset.settlement_at")
+        available_at = _utc(item.available_at, "reset.available_at")
+        if (
+            not item.complete_settlement
+            or item.state is not FundingTailState.CENTRAL
+        ):
+            raise ValueError("reset requires a complete central settlement")
+        if available_at < settlement_at:
+            raise ValueError("reset cannot be available before settlement")
+        existing = reset_by_settlement.get(settlement_at)
+        if existing is not None:
+            if existing != item:
+                raise ValueError("conflicting reset facts share a settlement time")
+            redelivery_count += 1
+            continue
+        reset_by_settlement[settlement_at] = item
+        if available_at > decision_at:
+            future_ignored += 1
+
+    terminal_by_key: dict[str, CrowdingEpisodeLifecycleObservation] = {}
+    for item in terminal_lifecycles:
+        if item.symbol != symbol:
+            raise ValueError("all terminal lifecycles must match the requested symbol")
+        if not item.terminal or item.terminal_at is None:
+            raise ValueError("episode-machine lifecycle inputs must be terminal")
+        terminal_at = _utc(item.terminal_at, "lifecycle.terminal_at")
+        existing = terminal_by_key.get(item.episode_key)
+        if existing is not None:
+            if existing != item:
+                raise ValueError("conflicting terminal lifecycles share an episode key")
+            redelivery_count += 1
+            continue
+        terminal_by_key[item.episode_key] = item
+        if terminal_at > decision_at:
+            future_ignored += 1
+
+    timeline: list[tuple[datetime, int, str, object]] = []
+    timeline.extend(
+        (item.terminal_at, 0, "TERMINAL", item)
+        for item in terminal_by_key.values()
+        if item.terminal_at is not None and item.terminal_at <= decision_at
+    )
+    timeline.extend(
+        (item.available_at, 1, "RESET", item)
+        for item in reset_by_settlement.values()
+        if item.available_at <= decision_at
+    )
+    timeline.extend(
+        (item.decision_at, 2, "STATE", item)
+        for item in state_by_event.values()
+        if item.decision_at <= decision_at
+    )
+    def timeline_tie_key(item: tuple[datetime, int, str, object]) -> str:
+        raw = item[3]
+        if isinstance(raw, FundingTailObservation):
+            return raw.event_at.isoformat()
+        if isinstance(raw, FundingEpisodeResetObservation):
+            return raw.settlement_at.isoformat()
+        if isinstance(raw, CrowdingEpisodeLifecycleObservation):
+            return raw.episode_key
+        raise TypeError("unsupported funding episode timeline item")
+
+    timeline.sort(key=lambda item: (item[0], item[1], timeline_tie_key(item)))
+
+    starts: list[FundingEpisodeStartObservation] = []
+    terminations: list[FundingEpisodeTerminationObservation] = []
+    active: FundingEpisodeStartObservation | None = None
+    central_reference: datetime | None = None
+    reset_armed = False
+    last_terminal_at: datetime | None = None
+    last_reset_available_at: datetime | None = None
+    last_state_event_at: datetime | None = None
+    suppressed_tail_count = 0
+    unavailable_count = 0
+    continuity_break_count = 0
+
+    def terminate_active(
+        terminal_at: datetime,
+        reason: FundingEpisodeTerminationReason,
+        lifecycle_status: CrowdingEpisodeLifecycleStatus | None = None,
+    ) -> None:
+        nonlocal active, central_reference, last_terminal_at, reset_armed
+        if active is None:
+            raise ValueError("cannot terminate an absent funding episode")
+        terminations.append(
+            FundingEpisodeTerminationObservation(
+                episode_key=active.episode_key,
+                symbol=symbol,
+                terminal_at=terminal_at,
+                reason=reason,
+                lifecycle_status=lifecycle_status,
+            )
+        )
+        active = None
+        central_reference = None
+        reset_armed = False
+        last_terminal_at = terminal_at
+
+    def expire_active_through(boundary: datetime) -> None:
+        if active is not None and active.episode_expires_at <= boundary:
+            terminate_active(
+                active.episode_expires_at,
+                FundingEpisodeTerminationReason.MAXIMUM_24H_EPISODE_EXPIRED,
+                CrowdingEpisodeLifecycleStatus.FUNDING_EPISODE_EXPIRED_OR_RESET,
+            )
+
+    for occurred_at, _, kind, raw_item in timeline:
+        occurred_at = _utc(occurred_at, "timeline.occurred_at")
+        expire_active_through(occurred_at)
+        if kind == "TERMINAL":
+            item = raw_item
+            assert isinstance(item, CrowdingEpisodeLifecycleObservation)
+            matching = next(
+                (
+                    known
+                    for known in terminations
+                    if known.episode_key == item.episode_key
+                    and known.terminal_at == occurred_at
+                ),
+                None,
+            )
+            if matching is not None:
+                continue
+            if active is None or active.episode_key != item.episode_key:
+                raise ValueError("terminal lifecycle does not match the active episode")
+            if item.episode_start != active:
+                raise ValueError("terminal lifecycle rewrites the canonical episode start")
+            terminate_active(
+                occurred_at,
+                FundingEpisodeTerminationReason.LIFECYCLE_TERMINAL,
+                item.status,
+            )
+            continue
+        if kind == "RESET":
+            item = raw_item
+            assert isinstance(item, FundingEpisodeResetObservation)
+            if active is not None:
+                terminate_active(
+                    occurred_at,
+                    FundingEpisodeTerminationReason.CENTRAL_SETTLEMENT_RESET,
+                    CrowdingEpisodeLifecycleStatus.FUNDING_EPISODE_EXPIRED_OR_RESET,
+                )
+                central_reference = item.settlement_at
+                reset_armed = True
+            elif last_terminal_at is None or occurred_at > last_terminal_at:
+                central_reference = item.settlement_at
+                reset_armed = True
+            last_reset_available_at = occurred_at
+            continue
+
+        item = raw_item
+        assert isinstance(item, FundingTailObservation)
+        if last_state_event_at is not None and item.event_at <= last_state_event_at:
+            continuity_break_count += 1
+            unavailable_count += 1
+            central_reference = None
+            continue
+        if last_state_event_at is not None:
+            delta = item.event_at - last_state_event_at
+            if delta != timedelta(minutes=5):
+                continuity_break_count += 1
+                reset_bridge = (
+                    reset_armed
+                    and central_reference is not None
+                    and item.event_at - central_reference
+                    in (timedelta(0), timedelta(minutes=5))
+                )
+                if not reset_bridge:
+                    central_reference = None
+        last_state_event_at = item.event_at
+        if item.status is not FundingTailStatus.READY or item.state is None:
+            unavailable_count += 1
+            central_reference = None
+            continue
+        if item.state is FundingTailState.CENTRAL:
+            if active is None and (not starts or reset_armed):
+                central_reference = item.event_at
+            continue
+
+        if active is not None:
+            suppressed_tail_count += 1
+            continue
+        can_start = (
+            central_reference is not None
+            and item.event_at - central_reference
+            in (timedelta(0), timedelta(minutes=5))
+            and (last_terminal_at is None or reset_armed)
+        )
+        if not can_start:
+            suppressed_tail_count += 1
+            continue
+        squeeze_direction = (
+            MarketTrend.BEARISH
+            if item.state is FundingTailState.LOWER_TAIL
+            else MarketTrend.BULLISH
+        )
+        episode_key = f"{symbol}|{item.event_at.isoformat()}|{item.state.value}"
+        active = FundingEpisodeStartObservation(
+            episode_key=episode_key,
+            symbol=symbol,
+            episode_started_at=item.event_at,
+            available_at=item.decision_at,
+            episode_expires_at=item.event_at + timedelta(hours=24),
+            tail_state=item.state,
+            prior_state=FundingTailState.CENTRAL,
+            squeeze_direction=squeeze_direction,
+            funding_tail=item,
+        )
+        starts.append(active)
+        central_reference = None
+        reset_armed = False
+
+    expire_active_through(decision_at)
+    known_episode_keys = {item.episode_key for item in starts}
+    if any(
+        item.terminal_at is not None
+        and item.terminal_at <= decision_at
+        and item.episode_key not in known_episode_keys
+        for item in terminal_by_key.values()
+    ):
+        raise ValueError("terminal lifecycle references an unknown funding episode")
+
+    if active is not None:
+        status = FundingEpisodeMachineStatus.EPISODE_ACTIVE
+    elif central_reference is not None and (not starts or reset_armed):
+        status = FundingEpisodeMachineStatus.ARMED_FOR_TAIL
+    elif last_terminal_at is not None:
+        status = FundingEpisodeMachineStatus.AWAITING_SETTLED_CENTRAL_RESET
+    else:
+        status = FundingEpisodeMachineStatus.AWAITING_INITIAL_CENTRAL
+    return FundingEpisodeMachineObservation(
+        symbol=symbol,
+        decision_at=decision_at,
+        status=status,
+        episode_starts=tuple(starts),
+        terminations=tuple(terminations),
+        active_episode=active,
+        central_reference_event_at=central_reference,
+        last_terminal_at=last_terminal_at,
+        last_reset_available_at=last_reset_available_at,
+        suppressed_tail_observation_count=suppressed_tail_count,
+        unavailable_observation_count=unavailable_count,
+        continuity_break_count=continuity_break_count,
+        exact_redelivery_count=redelivery_count,
+        future_suffix_ignored_count=future_ignored,
+    )
+
+
 def assemble_crowding_episode_lifecycle(
     *,
-    funding_tail: FundingTailObservation,
+    episode_start: FundingEpisodeStartObservation,
     oi_buildup: OIBuildupObservation,
-    prior_funding_state: FundingTailState,
-    squeeze_direction: MarketTrend,
     decision_at: datetime,
     funding_reset: FundingEpisodeResetObservation | None = None,
     raid: FirstSwingRaidObservation | None = None,
@@ -1448,8 +1793,18 @@ def assemble_crowding_episode_lifecycle(
 ) -> CrowdingEpisodeLifecycleObservation:
     """Bind one causal crowding episode without reading outcomes or creating orders."""
     decision_at = _utc(decision_at, "decision_at")
-    episode_started_at = _utc(funding_tail.decision_at, "funding_tail.decision_at")
-    episode_expires_at = episode_started_at + timedelta(hours=24)
+    funding_tail = episode_start.funding_tail
+    episode_started_at = _utc(
+        episode_start.episode_started_at, "episode_start.episode_started_at"
+    )
+    episode_available_at = _utc(
+        episode_start.available_at, "episode_start.available_at"
+    )
+    episode_expires_at = _utc(
+        episode_start.episode_expires_at, "episode_start.episode_expires_at"
+    )
+    prior_funding_state = episode_start.prior_state
+    squeeze_direction = episode_start.squeeze_direction
     if funding_reset is not None:
         reset_settlement_at = _utc(
             funding_reset.settlement_at, "funding_reset.settlement_at"
@@ -1470,6 +1825,8 @@ def assemble_crowding_episode_lifecycle(
             raise ValueError("funding reset cannot precede episode start")
     if decision_at < episode_started_at:
         raise ValueError("decision_at cannot precede episode start")
+    if decision_at < episode_available_at:
+        raise ValueError("decision_at cannot precede episode availability")
     if prior_funding_state is not FundingTailState.CENTRAL:
         raise ValueError("episode start requires an explicit central-to-tail transition")
     if not isinstance(squeeze_direction, MarketTrend):
@@ -1494,9 +1851,20 @@ def assemble_crowding_episode_lifecycle(
         else MarketTrend.BEARISH
     )
     symbol = funding_tail.symbol
-    episode_key = (
+    episode_key = episode_start.episode_key
+    expected_episode_key = (
         f"{symbol}|{episode_started_at.isoformat()}|{funding_tail.state.value}"
     )
+    if episode_key != expected_episode_key:
+        raise ValueError("episode start key does not reconcile")
+    if (
+        episode_start.symbol != symbol
+        or episode_start.tail_state is not funding_tail.state
+        or funding_tail.event_at != episode_started_at
+        or funding_tail.decision_at != episode_available_at
+        or episode_expires_at != episode_started_at + timedelta(hours=24)
+    ):
+        raise ValueError("episode start must preserve its canonical funding transition")
 
     observations = [
         oi_buildup,
@@ -1840,6 +2208,7 @@ def assemble_crowding_episode_lifecycle(
         terminal=terminal,
         terminal_at=terminal_at,
         reason_code=reason,
+        episode_start=episode_start,
         funding_tail=funding_tail,
         oi_buildup=oi_buildup,
         funding_reset=funding_reset,
@@ -2083,6 +2452,7 @@ def observe_funding_tail(
     if not premium_available:
         return FundingTailObservation(
             symbol=symbol,
+            event_at=premium.event_at,
             decision_at=decision_at,
             status=FundingTailStatus.PREMIUM_NOT_AVAILABLE,
             required_settlement_count=required,
@@ -2102,6 +2472,7 @@ def observe_funding_tail(
     if len(eligible) < required:
         return FundingTailObservation(
             symbol=symbol,
+            event_at=premium.event_at,
             decision_at=decision_at,
             status=FundingTailStatus.INSUFFICIENT_SETTLEMENT_HISTORY,
             required_settlement_count=required,
@@ -2116,6 +2487,7 @@ def observe_funding_tail(
         if interval_hours <= 0:
             return FundingTailObservation(
                 symbol=symbol,
+                event_at=premium.event_at,
                 decision_at=decision_at,
                 status=FundingTailStatus.INVALID_SETTLEMENT_INTERVAL,
                 required_settlement_count=required,
@@ -2131,6 +2503,7 @@ def observe_funding_tail(
     if current_interval_hours <= 0:
         return FundingTailObservation(
             symbol=symbol,
+            event_at=premium.event_at,
             decision_at=decision_at,
             status=FundingTailStatus.INVALID_CURRENT_FUNDING_INTERVAL,
             required_settlement_count=required,
@@ -2149,6 +2522,7 @@ def observe_funding_tail(
         state = FundingTailState.CENTRAL
     return FundingTailObservation(
         symbol=symbol,
+        event_at=premium.event_at,
         decision_at=decision_at,
         status=FundingTailStatus.READY,
         required_settlement_count=required,

@@ -615,11 +615,19 @@ process tree and log before acting. Do not start a duplicate collector.
   record redelivery collapses, conflicting same-key facts fail closed, complete payoff requires
   its cost-stress record, and one episode emits at most one plan. Synthetic full-
   chain, expiry, attribution, broken-chain, deduplication, and prefix tests pass.
-- **Next parallel outcome-free task:** implement the pure funding episode
-  transition/reset state machine. It must emit one canonical central-to-tail
-  start, suppress persistent-tail repeats, and rearm only from a complete
-  central settled fact at availability. Do not annotate the real cohort, open
-  outcomes, register EXP-0046, or change runtime/orders.
+- **Funding episode transition/reset machine complete:** funding-tail market
+  event and availability times are distinct. Only a contiguous ready central-
+  to-tail transition starts one canonical episode. Persistent tails, gaps,
+  late/reordered facts, future suffixes, and input order cannot create duplicate
+  starts. Terminal/expiry events disarm; only a complete central settlement
+  available strictly afterward rearms, and expiry precedes a same-time reset.
+  Exact redelivery collapses, conflicts fail closed, and the assembler accepts
+  only the machine's canonical start. No real cohort/outcome/runtime was opened.
+- **Next parallel outcome-free task:** freeze the 100-symbol blind annotation/
+  preflight contract and seal its synthetic runner without executing against
+  the incomplete real warm-up cohort. Pin semantics/cohort, reconcile every
+  reason-coded terminal, enforce unique episode keys/one plan, and declare
+  supply, payoff, continuity, concentration, and prefix gates before data use.
 - **OI-policy deployment verified:** at `2026-09-27T07:59Z`, only the
   derivatives task was restarted so its persistent process loaded the corrected
   8,653-panel policy. The worker returned `FRESH`, `OBSERVATION_ONLY`, and real
@@ -684,6 +692,12 @@ process tree and log before acting. Do not start a duplicate collector.
   Complete panels are 226, prefix 149, missing outage panels 53, LIVE suffix
   63, and minimum funding 8/91. Aggregate degraded status remains historical/
   warm-up evidence rather than a current worker failure.
+- **Post-funding-state-machine runtime check (`2026-09-27T13:41Z`):** HTF
+  remains `FRESH/MONITOR` with 100/100 symbols; derivatives worker/supervisor
+  are `FRESH`, SQLite is `ok`, unresolved gaps are zero, and real orders are
+  false. Complete panels are 234, prefix 153, missing outage panels 49, LIVE
+  suffix 67, and minimum funding 8/91. Aggregate degraded status remains
+  historical/warm-up evidence rather than a current worker failure.
 - **Silent-degradation guard complete:** the derivatives supervisor no longer
   treats every fresh heartbeat as healthy. `DEGRADED` runs, positive failure
   or unresolved-gap counts, unverified backups, failed database quick-check,
@@ -816,10 +830,11 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **674 passed** after deterministic episode
-lifecycle assembly was added. Funding-tail, contract-OI, volume, raid, MSS, FVG
-ownership, first-retrace, next-open, stop, target, payoff, cost-stress, and
-episode-lifecycle primitives plus their frozen semantics all validate. The
+The last full suite completed with **679 passed** after the funding episode
+transition/reset machine was added. Funding-tail, funding-episode, contract-OI,
+volume, raid, MSS, FVG ownership, first-retrace, next-open, stop, target, payoff,
+cost-stress, and episode-lifecycle primitives plus their frozen semantics all
+validate. The
 targeted sleep/outage recovery suite completed with **28 passed**.
 The suite has
 four existing FastAPI deprecation warnings and no failures.

@@ -75,6 +75,22 @@ trade, or non-trade terminality, the symbol cannot rearm until one complete
 settled funding observation is inside the central band. This prevents repeated
 5m signals from one persistent funding condition.
 
+The transition machine uses each premium snapshot's 5m `event_at` for market
+identity and the funding-tail observation's `decision_at` for availability.
+Only a contiguous pair of ready states can create the initial central-to-tail
+transition. Missing, late, or availability-reordered observations break the
+transition chain and cannot be repaired retrospectively. Further tail states
+while an episode is active are counted but suppressed.
+
+Expiry and lifecycle terminal facts disarm the symbol. Indicative central
+states alone cannot rearm it; a complete settled central funding fact must
+become available strictly after terminality. Expiry precedes a reset arriving
+at the same timestamp. A central settlement that itself resets an active
+episode may arm the following contiguous tail transition. Exact fact
+redelivery collapses, conflicting identities fail closed, and future suffixes
+are ignored at the declared decision timestamp. The machine's canonical start
+record is the only episode-start input accepted by the lifecycle assembler.
+
 ## OI buildup
 
 - Use closed 5m contract open interest, not quote-value OI, for the eligibility

@@ -412,12 +412,21 @@ or materially revising strategies.
   one episode emits at most one reference plan. Complete-chain, expiry,
   terminal, broken-chain, deduplication, and future-suffix tests are synthetic.
   No real cohort, outcomes, EXP-0046, runtime, or order authority was opened.
-- The next parallel outcome-free task is the pure funding episode transition/
-  reset state machine. It must derive one canonical central-to-tail start,
-  suppress repeated observations inside a persistent tail, and rearm only from
-  a complete central settled fact at its availability time. It must feed the
-  assembler deterministically without annotating the real cohort or changing
-  runtime/orders.
+- The fourteenth outcome-free causal increment now implements that machine.
+  Funding-tail facts preserve separate 5m event and availability times. Only a
+  contiguous ready central-to-tail transition starts an episode; persistent
+  tails, gaps, late/reordered facts, and future suffixes cannot duplicate it.
+  Terminal/expiry events disarm the symbol, and only a complete central
+  settlement available strictly afterward can rearm it; expiry precedes a
+  same-time reset. Exact redelivery collapses, conflicts fail closed, input
+  order is deterministic, and the canonical start is the assembler's only
+  accepted start contract. Tests are synthetic; no real cohort or outcomes were
+  opened and runtime/orders remain unchanged.
+- The next parallel outcome-free task is to freeze the 100-symbol blind
+  annotation/preflight contract and seal a synthetic runner without executing
+  it against the incomplete real warm-up cohort. It must pin semantics/cohort,
+  reconcile the full reason-coded funnel, enforce unique episode keys and one
+  plan per episode, declare supply/payoff/prefix gates, and remain write-once.
 - Deployment check at `2026-09-27T07:59Z`: the derivatives task was restarted
   in isolation so its long-running readiness process loaded the corrected
   8,653-panel policy. It returned `FRESH`, `OBSERVATION_ONLY`, and real-order
@@ -490,6 +499,12 @@ or materially revising strategies.
   `FRESH`, SQLite was `ok`, unresolved gaps were zero, and real orders were
   false. Complete panels reached 226, contiguous prefix 149, missing outage
   panels fell to 53, LIVE suffix reached 63, and minimum funding remained 8/91.
+  Aggregate `DEGRADED` remains historical/warm-up evidence, not a current crash.
+- Post-funding-state-machine checkpoint at `2026-09-27T13:41Z`: HTF remained
+  `FRESH/MONITOR` with 100/100 symbols; derivatives worker/supervisor were
+  `FRESH`, SQLite was `ok`, unresolved gaps were zero, and real orders were
+  false. Complete panels reached 234, contiguous prefix 153, missing outage
+  panels fell to 49, LIVE suffix reached 67, and minimum funding remained 8/91.
   Aggregate `DEGRADED` remains historical/warm-up evidence, not a current crash.
 - The independent `ICT Derivatives Sidecar Supervisor` scheduled task is now
   installed and running. Two natural targets (`13:45Z`, `13:50Z`) completed at

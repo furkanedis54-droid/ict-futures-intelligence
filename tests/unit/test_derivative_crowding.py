@@ -18,6 +18,8 @@ from features.derivative_crowding import (
     CausalTargetStatus,
     CostStressStatus,
     CrowdingEpisodeLifecycleStatus,
+    FundingEpisodeMachineStatus,
+    FundingEpisodeTerminationReason,
     FirstSwingRaidStatus,
     FirstSwingRaidObservation,
     FiveMinuteEntryReferenceStatus,
@@ -39,6 +41,7 @@ from features.derivative_crowding import (
     deduplicate_crowding_episode_lifecycles,
     empirical_nearest_rank,
     observe_funding_tail,
+    observe_funding_episode_transitions,
     observe_first_five_minute_swing_raid,
     observe_first_fvg_retrace_rejection,
     observe_next_contiguous_five_minute_open,
@@ -126,6 +129,7 @@ def test_funding_tail_requires_91_settlements_for_90_normalized_values() -> None
     assert insufficient.status is FundingTailStatus.INSUFFICIENT_SETTLEMENT_HISTORY
     assert insufficient.required_settlement_count == 91
     assert ready.status is FundingTailStatus.READY
+    assert ready.event_at == current.event_at
     assert ready.normalized_baseline_count == 90
     assert ready.lower_tail_threshold == Decimal("0.000005")
     assert ready.upper_tail_threshold == Decimal("0.000086")
@@ -2561,6 +2565,7 @@ def test_cost_stress_rejects_invalid_or_corrupt_1x_geometry() -> None:
 def ready_episode_context(event_at: datetime):
     funding = FundingTailObservation(
         symbol="BTCUSDT",
+        event_at=event_at,
         decision_at=event_at,
         status=FundingTailStatus.READY,
         required_settlement_count=91,
@@ -2585,6 +2590,24 @@ def ready_episode_context(event_at: datetime):
         qualifies=True,
     )
     return funding, oi
+
+
+def canonical_episode_start(funding: FundingTailObservation):
+    central = replace(
+        funding,
+        event_at=funding.event_at - timedelta(minutes=5),
+        decision_at=funding.decision_at - timedelta(minutes=5),
+        state=FundingTailState.CENTRAL,
+        indicative_rate_per_hour=Decimal("0"),
+    )
+    machine = observe_funding_episode_transitions(
+        [central, funding],
+        symbol=funding.symbol,
+        decision_at=funding.decision_at,
+    )
+    assert machine.status is FundingEpisodeMachineStatus.EPISODE_ACTIVE
+    assert len(machine.episode_starts) == 1
+    return machine.episode_starts[0]
 
 
 def complete_bearish_episode_inputs():
@@ -2649,10 +2672,8 @@ def complete_bearish_episode_inputs():
     )
     funding, oi = ready_episode_context(bars[0].event_time)
     return {
-        "funding_tail": funding,
+        "episode_start": canonical_episode_start(funding),
         "oi_buildup": oi,
-        "prior_funding_state": FundingTailState.CENTRAL,
-        "squeeze_direction": MarketTrend.BULLISH,
         "decision_at": stress.decision_at,
         "raid": raid,
         "participation": participation,
@@ -2665,6 +2686,194 @@ def complete_bearish_episode_inputs():
         "payoff": payoff,
         "cost_stress": stress,
     }
+
+
+def funding_state_at(
+    template: FundingTailObservation,
+    event_at: datetime,
+    state: FundingTailState,
+):
+    rate = {
+        FundingTailState.CENTRAL: Decimal("0"),
+        FundingTailState.UPPER_TAIL: Decimal("0.001"),
+        FundingTailState.LOWER_TAIL: Decimal("-0.001"),
+    }[state]
+    return replace(
+        template,
+        event_at=event_at,
+        decision_at=event_at,
+        state=state,
+        indicative_rate_per_hour=rate,
+    )
+
+
+def test_funding_episode_machine_owns_only_first_contiguous_tail_transition() -> None:
+    event_at = confirmed_high_target().confirmed_at
+    template, _ = ready_episode_context(event_at)
+    central = funding_state_at(
+        template, event_at - timedelta(minutes=5), FundingTailState.CENTRAL
+    )
+    first_tail = funding_state_at(template, event_at, FundingTailState.UPPER_TAIL)
+    repeated_tail = funding_state_at(
+        template, event_at + timedelta(minutes=5), FundingTailState.UPPER_TAIL
+    )
+
+    result = observe_funding_episode_transitions(
+        [central, first_tail, repeated_tail],
+        symbol="BTCUSDT",
+        decision_at=repeated_tail.decision_at,
+    )
+
+    assert result.status is FundingEpisodeMachineStatus.EPISODE_ACTIVE
+    assert len(result.episode_starts) == 1
+    assert result.active_episode == result.episode_starts[0]
+    assert result.active_episode.funding_tail == first_tail
+    assert result.suppressed_tail_observation_count == 1
+    assert result.active_episode.prior_state is FundingTailState.CENTRAL
+    assert observe_funding_episode_transitions(
+        [repeated_tail, first_tail, central],
+        symbol="BTCUSDT",
+        decision_at=repeated_tail.decision_at,
+    ) == result
+
+
+def test_funding_episode_machine_gap_cannot_invent_first_transition() -> None:
+    event_at = confirmed_high_target().confirmed_at
+    template, _ = ready_episode_context(event_at)
+    central = funding_state_at(template, event_at, FundingTailState.CENTRAL)
+    gapped_tail = funding_state_at(
+        template, event_at + timedelta(minutes=10), FundingTailState.UPPER_TAIL
+    )
+    new_central = funding_state_at(
+        template, event_at + timedelta(minutes=15), FundingTailState.CENTRAL
+    )
+    valid_tail = funding_state_at(
+        template, event_at + timedelta(minutes=20), FundingTailState.UPPER_TAIL
+    )
+
+    result = observe_funding_episode_transitions(
+        [central, gapped_tail, new_central, valid_tail],
+        symbol="BTCUSDT",
+        decision_at=valid_tail.decision_at,
+    )
+
+    assert len(result.episode_starts) == 1
+    assert result.episode_starts[0].funding_tail == valid_tail
+    assert result.continuity_break_count == 1
+    assert result.suppressed_tail_observation_count == 1
+
+
+def test_funding_episode_machine_requires_settled_reset_after_terminal() -> None:
+    inputs = complete_bearish_episode_inputs()
+    terminal = assemble_crowding_episode_lifecycle(**inputs)
+    start = inputs["episode_start"]
+    template = start.funding_tail
+    central = funding_state_at(
+        template,
+        start.funding_tail.event_at - timedelta(minutes=5),
+        FundingTailState.CENTRAL,
+    )
+    blocked_tail = funding_state_at(
+        template,
+        terminal.terminal_at + timedelta(minutes=5),
+        FundingTailState.UPPER_TAIL,
+    )
+    reset = FundingEpisodeResetObservation(
+        symbol="BTCUSDT",
+        settlement_at=terminal.terminal_at + timedelta(minutes=10),
+        available_at=terminal.terminal_at + timedelta(minutes=10),
+        state=FundingTailState.CENTRAL,
+    )
+    rearmed_tail = funding_state_at(
+        template,
+        reset.settlement_at + timedelta(minutes=5),
+        FundingTailState.UPPER_TAIL,
+    )
+
+    blocked = observe_funding_episode_transitions(
+        [central, start.funding_tail, blocked_tail],
+        symbol="BTCUSDT",
+        decision_at=blocked_tail.decision_at,
+        terminal_lifecycles=[terminal],
+    )
+    rearmed = observe_funding_episode_transitions(
+        [central, start.funding_tail, blocked_tail, rearmed_tail],
+        symbol="BTCUSDT",
+        decision_at=rearmed_tail.decision_at,
+        resets=[reset],
+        terminal_lifecycles=[terminal],
+    )
+
+    assert blocked.status is FundingEpisodeMachineStatus.AWAITING_SETTLED_CENTRAL_RESET
+    assert len(blocked.episode_starts) == 1
+    assert blocked.suppressed_tail_observation_count == 1
+    assert len(rearmed.episode_starts) == 2
+    assert rearmed.active_episode == rearmed.episode_starts[1]
+    assert rearmed.last_reset_available_at == reset.available_at
+
+
+def test_funding_episode_machine_expiry_precedes_same_time_reset() -> None:
+    event_at = confirmed_high_target().confirmed_at
+    template, _ = ready_episode_context(event_at)
+    central = funding_state_at(
+        template, event_at - timedelta(minutes=5), FundingTailState.CENTRAL
+    )
+    tail = funding_state_at(template, event_at, FundingTailState.UPPER_TAIL)
+    expiry = event_at + timedelta(hours=24)
+    same_time_reset = FundingEpisodeResetObservation(
+        symbol="BTCUSDT",
+        settlement_at=expiry,
+        available_at=expiry,
+        state=FundingTailState.CENTRAL,
+    )
+
+    result = observe_funding_episode_transitions(
+        [central, tail],
+        symbol="BTCUSDT",
+        decision_at=expiry,
+        resets=[same_time_reset],
+    )
+
+    assert result.status is FundingEpisodeMachineStatus.AWAITING_SETTLED_CENTRAL_RESET
+    assert result.terminations[0].reason is FundingEpisodeTerminationReason.MAXIMUM_24H_EPISODE_EXPIRED
+    assert result.active_episode is None
+
+
+def test_funding_episode_machine_dedup_and_future_suffix_are_causal() -> None:
+    event_at = confirmed_high_target().confirmed_at
+    template, _ = ready_episode_context(event_at)
+    central = funding_state_at(
+        template, event_at - timedelta(minutes=5), FundingTailState.CENTRAL
+    )
+    tail = funding_state_at(template, event_at, FundingTailState.UPPER_TAIL)
+    future = funding_state_at(
+        template, event_at + timedelta(minutes=5), FundingTailState.LOWER_TAIL
+    )
+
+    result = observe_funding_episode_transitions(
+        [central, central, tail, future],
+        symbol="BTCUSDT",
+        decision_at=tail.decision_at,
+    )
+
+    assert len(result.episode_starts) == 1
+    assert result.exact_redelivery_count == 1
+    assert result.future_suffix_ignored_count == 1
+    conflicting = replace(central, state=FundingTailState.UPPER_TAIL)
+    with pytest.raises(ValueError, match="conflicting funding states"):
+        observe_funding_episode_transitions(
+            [central, conflicting],
+            symbol="BTCUSDT",
+            decision_at=tail.decision_at,
+        )
+    late_central = replace(central, decision_at=tail.decision_at + timedelta(minutes=1))
+    late_result = observe_funding_episode_transitions(
+        [late_central, tail],
+        symbol="BTCUSDT",
+        decision_at=late_central.decision_at,
+    )
+    assert late_result.episode_starts == ()
+    assert late_result.continuity_break_count == 1
 
 
 def test_episode_lifecycle_binds_complete_chain_and_emits_one_plan() -> None:
@@ -2686,7 +2895,7 @@ def test_episode_lifecycle_binds_complete_chain_and_emits_one_plan() -> None:
 
 def test_episode_lifecycle_preserves_earlier_plan_after_later_expiry() -> None:
     inputs = complete_bearish_episode_inputs()
-    inputs["decision_at"] = inputs["funding_tail"].decision_at + timedelta(hours=25)
+    inputs["decision_at"] = inputs["episode_start"].episode_started_at + timedelta(hours=25)
 
     result = assemble_crowding_episode_lifecycle(**inputs)
 
@@ -2697,6 +2906,7 @@ def test_episode_lifecycle_preserves_earlier_plan_after_later_expiry() -> None:
 def test_episode_lifecycle_attributes_non_reclaim_and_participation_failure() -> None:
     mss, bars = confirmed_bearish_mss_window()
     funding, oi = ready_episode_context(bars[0].event_time)
+    episode_start = canonical_episode_start(funding)
     failed_raid = FirstSwingRaidObservation(
         symbol="BTCUSDT",
         target=confirmed_high_target(),
@@ -2708,10 +2918,8 @@ def test_episode_lifecycle_attributes_non_reclaim_and_participation_failure() ->
         first_trade_through_bar=bars[0],
     )
     non_reclaim = assemble_crowding_episode_lifecycle(
-        funding_tail=funding,
+        episode_start=episode_start,
         oi_buildup=oi,
-        prior_funding_state=FundingTailState.CENTRAL,
-        squeeze_direction=MarketTrend.BULLISH,
         decision_at=failed_raid.decision_at,
         raid=failed_raid,
     )
@@ -2731,10 +2939,8 @@ def test_episode_lifecycle_attributes_non_reclaim_and_participation_failure() ->
         for bar in bars
     )
     no_participation = assemble_crowding_episode_lifecycle(
-        funding_tail=funding,
+        episode_start=episode_start,
         oi_buildup=oi,
-        prior_funding_state=FundingTailState.CENTRAL,
-        squeeze_direction=MarketTrend.BULLISH,
         decision_at=mss.decision_at,
         raid=raid,
         participation=participation,
@@ -2750,16 +2956,15 @@ def test_episode_lifecycle_attributes_non_reclaim_and_participation_failure() ->
 def test_episode_lifecycle_data_precedence_and_expiry_are_deterministic() -> None:
     event_at = confirmed_high_target().confirmed_at
     funding, oi = ready_episode_context(event_at)
+    episode_start = canonical_episode_start(funding)
     unavailable = replace(
         oi,
         status=OIBuildupStatus.HISTORY_CONTINUITY_UNAVAILABLE,
         qualifies=None,
     )
     result = assemble_crowding_episode_lifecycle(
-        funding_tail=funding,
+        episode_start=episode_start,
         oi_buildup=unavailable,
-        prior_funding_state=FundingTailState.CENTRAL,
-        squeeze_direction=MarketTrend.BULLISH,
         decision_at=event_at,
         funding_reset=FundingEpisodeResetObservation(
             symbol="BTCUSDT",
@@ -2769,10 +2974,8 @@ def test_episode_lifecycle_data_precedence_and_expiry_are_deterministic() -> Non
         ),
     )
     expired = assemble_crowding_episode_lifecycle(
-        funding_tail=funding,
+        episode_start=episode_start,
         oi_buildup=oi,
-        prior_funding_state=FundingTailState.CENTRAL,
-        squeeze_direction=MarketTrend.BULLISH,
         decision_at=event_at + timedelta(hours=24),
     )
 
@@ -2786,12 +2989,18 @@ def test_episode_lifecycle_rejects_broken_chain_and_future_evidence() -> None:
     inputs = complete_bearish_episode_inputs()
     with pytest.raises(ValueError, match="central-to-tail"):
         assemble_crowding_episode_lifecycle(
-            **{**inputs, "prior_funding_state": FundingTailState.UPPER_TAIL},
+            **{
+                **inputs,
+                "episode_start": replace(
+                    inputs["episode_start"],
+                    prior_state=FundingTailState.UPPER_TAIL,
+                ),
+            },
         )
     invalid_reset = FundingEpisodeResetObservation(
         symbol="BTCUSDT",
-        settlement_at=inputs["funding_tail"].decision_at,
-        available_at=inputs["funding_tail"].decision_at,
+        settlement_at=inputs["episode_start"].episode_started_at,
+        available_at=inputs["episode_start"].episode_started_at,
         state=FundingTailState.UPPER_TAIL,
     )
     with pytest.raises(ValueError, match="complete central settlement"):
@@ -2861,10 +3070,8 @@ def test_episode_lifecycle_is_invariant_to_upstream_future_suffix() -> None:
     )
     funding, oi = ready_episode_context(bars[0].event_time)
     common = {
-        "funding_tail": funding,
+        "episode_start": canonical_episode_start(funding),
         "oi_buildup": oi,
-        "prior_funding_state": FundingTailState.CENTRAL,
-        "squeeze_direction": MarketTrend.BULLISH,
         "decision_at": bars[0].available_at,
     }
 

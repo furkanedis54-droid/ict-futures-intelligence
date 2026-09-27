@@ -401,6 +401,16 @@ the real forward cohort, EXP-0046, runtime, or orders. The next causal primitive
 is the deterministic central-to-tail/rearm state machine that supplies episode
 starts without repeated-tail spam.
 
+That transition/rearm machine is now implemented outcome-free. It separates
+funding-state market time from availability, requires a contiguous ready
+central-to-tail pair, suppresses persistent tails, and fails closed across
+missing, late, or reordered facts. Terminal and 24-hour expiry events disarm
+the symbol; only a complete central settlement available strictly afterward
+rearms it. Equal-time expiry beats reset. Exact redelivery, conflicting facts,
+future suffixes, and input-order determinism are tested. Its canonical start is
+the lifecycle assembler's sole start input. No real cohort was annotated and no
+outcome, EXP-0046, runtime, or order authority was opened.
+
 ## Promotion gate
 
 A candidate can be proposed—not automatically promoted—only when all of the

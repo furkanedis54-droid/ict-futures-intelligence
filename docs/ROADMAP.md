@@ -881,6 +881,19 @@ and future-suffix tests pass without cohort annotation or outcomes. Next is the
 pure funding episode transition/reset state machine that produces canonical
 episode starts for this assembler; runtime and EXP-0046 remain closed.
 
+The fourteenth outcome-free causal increment implements that funding episode
+transition/reset state machine. Funding-tail facts now retain separate 5m event
+and availability times. Only a contiguous ready `CENTRAL -> TAIL` transition
+creates a canonical episode; persistent-tail repeats, gaps, late/reordered
+facts, and future suffixes cannot create another. Expiry and lifecycle terminal
+facts disarm the symbol. Indicative central observations alone cannot rearm it:
+one complete central settlement must become available strictly after
+terminality, while expiry wins a same-time reset. Exact redelivery collapses,
+conflicts fail closed, input ordering is deterministic, and the canonical start
+is now the lifecycle assembler's only start contract. Next is to freeze the
+outcome-blind 100-symbol annotation/preflight contract and synthetic runner
+seal without executing it against the incomplete real warm-up cohort.
+
 The independent scheduled supervisor is now installed and running. Singleton
 enforcement, two natural 5m cycles, exact-process controlled restart, schema-v2
 fact migration, post-restart 99/99 panels, zero gaps, and restore-ready backup

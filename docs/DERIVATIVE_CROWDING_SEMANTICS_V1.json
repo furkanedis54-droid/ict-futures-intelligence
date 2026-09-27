@@ -45,9 +45,19 @@
     "lower_tail_percentile": 0.05,
     "upper_tail_percentile": 0.95,
     "comparison_is_past_only": true,
+    "state_event_time": "PREMIUM_SNAPSHOT_EVENT_AT",
+    "state_available_time": "FUNDING_TAIL_DECISION_AT",
+    "start_transition": "FIRST_CONTIGUOUS_READY_CENTRAL_TO_TAIL",
+    "state_interval_minutes": 5,
+    "missing_late_or_reordered_state_policy": "FAIL_CLOSED_NO_TRANSITION",
+    "persistent_tail_policy": "SUPPRESS_REPEAT_EPISODE",
     "maximum_episode_hours": 24,
     "maximum_plans_per_episode": 1,
-    "reset": "ONE_COMPLETE_SETTLED_FUNDING_OBSERVATION_INSIDE_CENTRAL_BAND"
+    "reset": "ONE_COMPLETE_SETTLED_FUNDING_OBSERVATION_INSIDE_CENTRAL_BAND",
+    "reset_effective_at": "SETTLEMENT_FACT_AVAILABLE_AT",
+    "post_terminal_rearm_requires_reset_strictly_after_terminal": true,
+    "expiry_precedes_same_time_reset": true,
+    "canonical_start_feeds_lifecycle_assembler": true
   },
   "oi_buildup": {
     "source_units": "CONTRACTS",
@@ -199,6 +209,7 @@
   ],
   "lifecycle_assembly": {
     "episode_key": "SYMBOL_PLUS_EPISODE_START_PLUS_FUNDING_TAIL",
+    "episode_start_source": "FUNDING_EPISODE_TRANSITION_MACHINE",
     "episode_start_requires_prior_state": "CENTRAL",
     "reset_at_requires_complete_central_settlement": true,
     "reset_terminal_time": "CENTRAL_SETTLEMENT_AVAILABLE_AT",
