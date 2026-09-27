@@ -633,11 +633,22 @@ process tree and log before acting. Do not start a duplicate collector.
   exact redelivery, rejects conflicts/future-leak fields/broken funnels, and
   refuses an immature real-run attestation before annotation input is read.
   Real annotation was not run; outcomes/runtime/orders remain closed.
-- **Next parallel outcome-free task:** implement the sidecar-to-terminal-record
-  annotation adapter and exact six-prefix execution harness behind the frozen
-  readiness lock. Synthetic fixtures must cover all 13 terminal states and a
-  full 100-symbol write-once dry run. Do not read the incomplete real cohort,
-  create a real report, assign EXP-0046, or weaken the readiness thresholds.
+- **Blind adapter and prefix harness complete:** the adapter converts only
+  terminal, observation-only lifecycle facts into the frozen preflight schema,
+  attributes data failures to their furthest causal stage, preserves exact
+  1x/2x/3x geometry, and rejects active/outcome-tainted/incomplete records. The
+  six frozen symbol/fraction prefixes compare complete terminal signatures,
+  not counts. The write-once runner validates the canonical contract and its
+  source hashes, checks readiness before invoking any real loader, and records
+  contract/adapter/evaluator/lifecycle hashes. Synthetic coverage includes all
+  13 terminal states and a passing 100-symbol dry run; no real sidecar rows or
+  outcomes were opened.
+- **Next parallel outcome-free task:** add a read-only, cutoff-bound sidecar
+  snapshot projection that reconstructs typed kline/OI/premium/funding/
+  instrument facts with event-time and availability-time checks. Seal it on a
+  synthetic SQLite database and connect it to the loader boundary, but do not
+  run the lifecycle annotator on incomplete real warm-up data or create the
+  write-once real report.
 - **OI-policy deployment verified:** at `2026-09-27T07:59Z`, only the
   derivatives task was restarted so its persistent process loaded the corrected
   8,653-panel policy. The worker returned `FRESH`, `OBSERVATION_ONLY`, and real
@@ -840,8 +851,8 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **685 passed** after the readiness-locked
-100-symbol blind preflight contract and synthetic evaluator were added.
+The last full suite completed with **690 passed** after the readiness-locked
+adapter, exact-prefix harness, and 100-symbol synthetic write-once run were added.
 Funding-tail, funding-episode, contract-OI,
 volume, raid, MSS, FVG ownership, first-retrace, next-open, stop, target, payoff,
 cost-stress, and episode-lifecycle primitives plus their frozen semantics all

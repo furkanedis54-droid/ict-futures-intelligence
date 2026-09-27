@@ -430,11 +430,19 @@ or materially revising strategies.
   six prefix checks. Its pure evaluator collapses exact redelivery and rejects
   conflicts, future-leak flags, broken stage prefixes, incomplete/inverted cost
   geometry, or immature readiness attestations. Only synthetic records ran.
-- The next parallel outcome-free task is a sidecar-to-terminal-record adapter
-  plus the exact six-prefix harness behind that readiness lock. Cover all 13
-  terminal states and a 100-symbol write-once dry run synthetically; do not read
-  the incomplete real cohort, create a real report, assign EXP-0046, or change
-  runtime/order authority.
+- The sixteenth outcome-free increment seals that adapter boundary. Terminal
+  lifecycle facts alone become frozen preflight rows; active, outcome-tainted,
+  conflicting, incomplete-cost, or broken-prefix facts fail closed. Six exact
+  terminal-signature comparisons detect future-suffix mutation. The canonical
+  contract and source pins are revalidated before either loader runs; real
+  readiness is checked before a sidecar loader can be invoked. All 13 terminal
+  states and a 100-symbol write-once run pass synthetically; no real rows,
+  outcomes, EXP-0046, runtime, or order authority were opened.
+- The next parallel outcome-free task is a read-only cutoff-bound sidecar
+  snapshot projection for typed kline/OI/premium/funding/instrument facts. Seal
+  event/availability-time, schema, cohort, cutoff, and deterministic-order
+  behavior with synthetic SQLite; then connect it to the locked loader boundary
+  without running real annotation before warm-up.
 - Deployment check at `2026-09-27T07:59Z`: the derivatives task was restarted
   in isolation so its long-running readiness process loaded the corrected
   8,653-panel policy. It returned `FRESH`, `OBSERVATION_ONLY`, and real-order
@@ -521,6 +529,14 @@ or materially revising strategies.
   missing panels, complete/contiguous panels reached 242/157, the LIVE suffix
   reached 71/288, and funding remained 8/91. `DEGRADED` still reflects
   historical attestation gaps and unfinished warm-up, not a current crash.
+- Post-adapter checkpoint at `2026-09-27T17:31Z`: HTF remained `FRESH/MONITOR`
+  with 100/100 symbols, one genuine LIVE confirmation, and zero unresolved
+  gaps; real orders remained false. Derivatives worker/supervisor and SQLite
+  were fresh/`ok`. Backlog recovery reached 326/329 complete panels with three
+  historical panels left, contiguous history reached 199/8653, the genuine
+  LIVE suffix reached 113/288, and minimum funding reached 9/91. The remaining
+  `DEGRADED` classification is historical attestation/warm-up evidence, not a
+  current process failure.
 - The independent `ICT Derivatives Sidecar Supervisor` scheduled task is now
   installed and running. Two natural targets (`13:45Z`, `13:50Z`) completed at
   99/99 kline/OI coverage with zero failures/gaps; a second collector was
