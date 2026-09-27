@@ -848,6 +848,16 @@ and future or late-confirmed swings cannot rewrite the result. No valid level is
 explicit `NO_CAUSAL_DESTINATION`. Next is Decimal gross/net payoff geometry and
 the frozen 1x room veto; path outcomes remain closed.
 
+The eleventh outcome-free causal increment implements Decimal payoff geometry
+and the frozen 1x room veto. Raw structural risk and causal-target reward produce
+gross R. Each 2 bps adverse-slippage leg is applied to its own entry/target
+price and each 4 bps fee to that adverse execution notional; 12 bps remains the
+flat-price round-trip reference rather than an entry-notional shortcut. Net
+target-path reward is divided by raw structural risk and must be at least 1.5R,
+inclusive. Invalid geometry and insufficient room remain attributable. No
+holding path or funding is read. Next is deterministic 2x/3x cost stress over
+the same frozen geometry; outcomes remain closed.
+
 The independent scheduled supervisor is now installed and running. Singleton
 enforcement, two natural 5m cycles, exact-process controlled restart, schema-v2
 fact migration, post-restart 99/99 panels, zero gaps, and restore-ready backup

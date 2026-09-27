@@ -599,10 +599,15 @@ process tree and log before acting. Do not start a duplicate collector.
   latest confirmation/event/index ties are enforced. Missing/wrong-side/equal-
   price/late/future levels cannot be forced or rewrite the result. Payoff and
   path outcomes remain closed.
-- **Next parallel outcome-free task:** compute Decimal raw risk/reward, gross R,
-  frozen 12-bps 1x friction and net R from owned entry/stop/target, then apply
-  the preregistered 1.5R room veto. Keep funding, holding path, outcomes,
-  EXP-0046, runtime, and orders closed.
+- **Decimal 1x payoff room gate complete:** owned entry/stop/target produce raw
+  risk/reward and gross R. Each 2 bps adverse-slippage and 4 bps fee leg applies
+  to its own adverse execution price; 12 bps is the flat-price reference total.
+  Net target reward divided by raw risk must reach 1.5R inclusively. Invalid
+  geometry and insufficient room are explicit. Funding/path remain unread.
+- **Next parallel outcome-free task:** compute deterministic 2x/3x fee and
+  slippage stress on the identical geometry, record monotonic net-R erosion and
+  survival without turning stress into a new eligibility gate. Keep funding,
+  outcomes, EXP-0046, runtime, and orders closed.
 - **OI-policy deployment verified:** at `2026-09-27T07:59Z`, only the
   derivatives task was restarted so its persistent process loaded the corrected
   8,653-panel policy. The worker returned `FRESH`, `OBSERVATION_ONLY`, and real
@@ -649,6 +654,11 @@ process tree and log before acting. Do not start a duplicate collector.
   `FRESH/MONITOR`; derivatives worker/supervisor are `FRESH`, SQLite is `ok`,
   unresolved gaps are zero, and real orders are false. Complete panels are 179,
   prefix 126, missing outage panels 76, LIVE suffix 39, and minimum funding
+  8/91. Aggregate degraded status remains historical/warm-up evidence.
+- **Post-payoff-geometry runtime check (`2026-09-27T11:52Z`):** HTF remains
+  `FRESH/MONITOR`; derivatives worker/supervisor are `FRESH`, SQLite is `ok`,
+  unresolved gaps are zero, and real orders are false. Complete panels are 191,
+  prefix 132, missing outage panels 70, LIVE suffix 45, and minimum funding
   8/91. Aggregate degraded status remains historical/warm-up evidence.
 - **Silent-degradation guard complete:** the derivatives supervisor no longer
   treats every fresh heartbeat as healthy. `DEGRADED` runs, positive failure
@@ -782,9 +792,9 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **655 passed** after the outcome-free strict
-1H/4H causal-target primitive was added. Funding-tail, contract-OI, volume,
-raid, MSS, FVG ownership, first-retrace, next-open, stop, and target primitives
+The last full suite completed with **661 passed** after the outcome-free Decimal
+1x payoff-room primitive was added. Funding-tail, contract-OI, volume, raid,
+MSS, FVG ownership, first-retrace, next-open, stop, target, and payoff primitives
 plus their frozen semantics all validate. The
 targeted sleep/outage recovery suite completed with **28 passed**.
 The suite has

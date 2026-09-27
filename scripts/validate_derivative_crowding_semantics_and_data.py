@@ -191,6 +191,19 @@ def validate_semantics(
             and risk_reward["no_valid_target"] == "NO_CAUSAL_DESTINATION"
             and risk_reward["future_target_replacement_authorized"] is False
             and risk_reward["minimum_net_rr_1x"] == 1.5
+            and risk_reward["one_x_round_trip_bps_before_funding"] == 12
+            and risk_reward["one_x_round_trip_bps_meaning"]
+            == "FLAT_PRICE_REFERENCE_TOTAL_OF_TWO_4_BPS_FEES_AND_TWO_2_BPS_ADVERSE_SLIPPAGE_LEGS"
+            and risk_reward["friction_application"]
+            == "APPLY_EACH_SLIPPAGE_AND_FEE_TO_ITS_OWN_ADVERSE_ENTRY_OR_TARGET_EXECUTION_PRICE"
+            and risk_reward["gross_rr_formula"]
+            == "ABS_TARGET_MINUS_ENTRY_DIVIDED_BY_ABS_ENTRY_MINUS_STOP"
+            and risk_reward["net_rr_1x_formula"]
+            == "TARGET_PATH_REWARD_AFTER_ADVERSE_SLIPPAGE_AND_FEES_DIVIDED_BY_RAW_STRUCTURAL_RISK"
+            and risk_reward["minimum_net_rr_boundary"]
+            == "GREATER_THAN_OR_EQUAL_TO_1_5"
+            and risk_reward["funding_included_in_room_gate"] is False
+            and risk_reward["holding_path_authorized_in_room_gate"] is False
         ),
         "two_controls_only": len(semantics["falsification_controls"]) == 2,
         "semantic_authority_closed": not any(claims.values()),

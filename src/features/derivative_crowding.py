@@ -102,6 +102,12 @@ class CausalTargetStatus(StrEnum):
     NO_CAUSAL_DESTINATION = "NO_CAUSAL_DESTINATION"
 
 
+class PayoffGeometryStatus(StrEnum):
+    ELIGIBLE_REFERENCE_PLAN = "ELIGIBLE_REFERENCE_PLAN"
+    INSUFFICIENT_NET_ROOM = "INSUFFICIENT_NET_ROOM"
+    INVALID_PAYOFF_GEOMETRY = "INVALID_PAYOFF_GEOMETRY"
+
+
 @dataclass(frozen=True, slots=True)
 class FundingTailObservation:
     symbol: str
@@ -266,6 +272,35 @@ class CausalTargetObservation:
     hierarchy_rank: int | None = None
     hierarchy_rule: str = "NEAREST_1H_EXTERNAL_SWING_THEN_4H_FALLBACK"
     tie_break_rule: str = "LATEST_CONFIRMATION_EVENT_INDEX"
+    observation_only: bool = True
+
+
+@dataclass(frozen=True, slots=True)
+class PayoffGeometryObservation:
+    symbol: str
+    direction: MarketTrend
+    decision_at: datetime
+    reference_entry_at: datetime
+    entry_price: Decimal
+    stop_price: Decimal
+    target_price: Decimal
+    status: PayoffGeometryStatus
+    raw_risk: Decimal
+    raw_reward: Decimal
+    gross_rr: Decimal | None = None
+    one_x_round_trip_bps: Decimal = Decimal("12")
+    commission_bps_per_fill: Decimal = Decimal("4")
+    adverse_slippage_bps_per_fill: Decimal = Decimal("2")
+    adverse_entry_price: Decimal | None = None
+    adverse_target_price: Decimal | None = None
+    adverse_slippage_amount: Decimal | None = None
+    commission_amount: Decimal | None = None
+    one_x_cost_amount: Decimal | None = None
+    net_reward_1x: Decimal | None = None
+    net_rr_1x: Decimal | None = None
+    minimum_net_rr_1x: Decimal = Decimal("1.5")
+    funding_included: bool = False
+    holding_path_read: bool = False
     observation_only: bool = True
 
 
@@ -1055,6 +1090,119 @@ def observe_causal_target(
         target_timeframe=owned.timeframe,
         target_confirmed_at=owned.confirmed_at,
         hierarchy_rank=1 if owned.timeframe == "1h" else 2,
+    )
+
+
+def observe_payoff_geometry_1x(
+    entry: FiveMinuteEntryReferenceObservation,
+    stop: StructuralStopObservation,
+    target: CausalTargetObservation,
+    *,
+    decision_at: datetime,
+) -> PayoffGeometryObservation:
+    """Apply frozen 12-bps 1x friction to causal entry/stop/target geometry."""
+    decision_at = _utc(decision_at, "decision_at")
+    if entry.status is not FiveMinuteEntryReferenceStatus.OWNED:
+        raise ValueError("entry reference must be owned before payoff geometry")
+    if stop.status is not StructuralStopStatus.READY:
+        raise ValueError("structural stop must be ready before payoff geometry")
+    if target.status is not CausalTargetStatus.OWNED:
+        raise ValueError("causal target must be owned before payoff geometry")
+    if entry.reference_entry_at is None or entry.reference_open_price is None:
+        raise ValueError("owned entry reference must preserve time and open price")
+    if entry.evidence_available_at is None:
+        raise ValueError("owned entry reference must preserve evidence availability")
+    if stop.stop_price is None or stop.stop_distance is None:
+        raise ValueError("structural stop must preserve price and distance")
+    if target.target_price is None or target.target_swing is None:
+        raise ValueError("stop and target must preserve their prices")
+
+    entry_price = Decimal(str(entry.reference_open_price))
+    if (
+        stop.symbol != entry.symbol
+        or target.symbol != entry.symbol
+        or stop.direction is not entry.direction
+        or target.direction is not entry.direction
+        or stop.reference_entry_at != entry.reference_entry_at
+        or target.reference_entry_at != entry.reference_entry_at
+        or stop.reference_entry_price != entry_price
+        or target.reference_entry_price != entry_price
+    ):
+        raise ValueError("entry, stop, and target identity must match")
+    if decision_at < max(
+        entry.evidence_available_at,
+        stop.decision_at,
+        target.decision_at,
+    ):
+        raise ValueError("decision_at cannot precede causal geometry availability")
+
+    stop_price = stop.stop_price
+    target_price = target.target_price
+    if target_price != Decimal(str(target.target_swing.price)):
+        raise ValueError("target price must match the owned swing")
+    if target.target_timeframe != target.target_swing.timeframe:
+        raise ValueError("target timeframe must match the owned swing")
+    if entry.direction is MarketTrend.BULLISH:
+        raw_risk = entry_price - stop_price
+        raw_reward = target_price - entry_price
+    elif entry.direction is MarketTrend.BEARISH:
+        raw_risk = stop_price - entry_price
+        raw_reward = entry_price - target_price
+    else:
+        raise ValueError("entry direction must be BULLISH or BEARISH")
+    if raw_risk != stop.stop_distance:
+        raise ValueError("stop distance must match entry-to-stop geometry")
+    common = {
+        "symbol": entry.symbol,
+        "direction": entry.direction,
+        "decision_at": decision_at,
+        "reference_entry_at": entry.reference_entry_at,
+        "entry_price": entry_price,
+        "stop_price": stop_price,
+        "target_price": target_price,
+        "raw_risk": raw_risk,
+        "raw_reward": raw_reward,
+    }
+    if raw_risk <= 0 or raw_reward <= 0:
+        return PayoffGeometryObservation(
+            **common,
+            status=PayoffGeometryStatus.INVALID_PAYOFF_GEOMETRY,
+        )
+
+    cost_bps = Decimal("12")
+    commission = Decimal("4") / Decimal("10000")
+    slippage = Decimal("2") / Decimal("10000")
+    minimum = Decimal("1.5")
+    if entry.direction is MarketTrend.BULLISH:
+        adverse_entry = entry_price * (Decimal("1") + slippage)
+        adverse_target = target_price * (Decimal("1") - slippage)
+        reward_after_slippage = adverse_target - adverse_entry
+    else:
+        adverse_entry = entry_price * (Decimal("1") - slippage)
+        adverse_target = target_price * (Decimal("1") + slippage)
+        reward_after_slippage = adverse_entry - adverse_target
+    slippage_amount = raw_reward - reward_after_slippage
+    commission_amount = commission * (adverse_entry + adverse_target)
+    cost_amount = slippage_amount + commission_amount
+    net_reward = reward_after_slippage - commission_amount
+    gross_rr = raw_reward / raw_risk
+    net_rr = net_reward / raw_risk
+    status = (
+        PayoffGeometryStatus.ELIGIBLE_REFERENCE_PLAN
+        if net_rr >= minimum
+        else PayoffGeometryStatus.INSUFFICIENT_NET_ROOM
+    )
+    return PayoffGeometryObservation(
+        **common,
+        status=status,
+        gross_rr=gross_rr,
+        adverse_entry_price=adverse_entry,
+        adverse_target_price=adverse_target,
+        adverse_slippage_amount=slippage_amount,
+        commission_amount=commission_amount,
+        one_x_cost_amount=cost_amount,
+        net_reward_1x=net_reward,
+        net_rr_1x=net_rr,
     )
 
 

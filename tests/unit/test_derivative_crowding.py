@@ -22,6 +22,7 @@ from features.derivative_crowding import (
     FundingTailState,
     FundingTailStatus,
     OIBuildupStatus,
+    PayoffGeometryStatus,
     PostRaidMSSStatus,
     QuoteVolumeParticipationStatus,
     RaidToMSSFVGObservation,
@@ -35,6 +36,7 @@ from features.derivative_crowding import (
     observe_earliest_raid_to_mss_fvg,
     observe_causal_target,
     observe_oi_buildup,
+    observe_payoff_geometry_1x,
     observe_post_raid_mss,
     observe_quote_volume_participation,
     observe_structural_stop,
@@ -2230,4 +2232,161 @@ def test_causal_target_rejects_conflicting_identity_and_unready_stop() -> None:
             invalid_stop,
             [swing],
             decision_at=stop.decision_at,
+        )
+
+
+def owned_target_at(entry, stop, price: float):
+    swing = external_swing(
+        entry.reference_entry_at,
+        timeframe="1h",
+        swing_type=(
+            SwingType.SWING_HIGH
+            if entry.direction is MarketTrend.BULLISH
+            else SwingType.SWING_LOW
+        ),
+        price=price,
+        event_minutes_before=180,
+        confirmed_minutes_before=60,
+        bar_index=1,
+    )
+    target = observe_causal_target(
+        entry,
+        stop,
+        [swing],
+        decision_at=stop.decision_at,
+    )
+    assert target.status is CausalTargetStatus.OWNED
+    return target
+
+
+def test_bearish_payoff_geometry_applies_each_cost_to_its_execution_leg() -> None:
+    entry, stop = ready_bearish_plan()
+    target = owned_target_at(entry, stop, 70)
+
+    result = observe_payoff_geometry_1x(
+        entry,
+        stop,
+        target,
+        decision_at=target.decision_at,
+    )
+
+    assert result.status is PayoffGeometryStatus.ELIGIBLE_REFERENCE_PLAN
+    assert result.entry_price == Decimal("98")
+    assert result.stop_price == Decimal("111.1")
+    assert result.target_price == Decimal("70")
+    assert result.raw_risk == Decimal("13.1")
+    assert result.raw_reward == Decimal("28")
+    assert result.gross_rr == Decimal("28") / Decimal("13.1")
+    assert result.adverse_entry_price == Decimal("97.9804")
+    assert result.adverse_target_price == Decimal("70.014")
+    assert result.adverse_slippage_amount == Decimal("0.0336")
+    assert result.commission_amount == Decimal("0.06719776")
+    assert result.one_x_cost_amount == Decimal("0.10079776")
+    assert result.net_reward_1x == Decimal("27.89920224")
+    assert result.net_rr_1x == Decimal("27.89920224") / Decimal("13.1")
+    assert result.funding_included is False
+    assert result.holding_path_read is False
+
+
+def test_bullish_payoff_geometry_is_directionally_symmetric() -> None:
+    entry, stop = ready_bullish_plan()
+    target = owned_target_at(entry, stop, 130)
+
+    result = observe_payoff_geometry_1x(
+        entry,
+        stop,
+        target,
+        decision_at=target.decision_at,
+    )
+
+    assert result.status is PayoffGeometryStatus.ELIGIBLE_REFERENCE_PLAN
+    assert result.raw_risk == Decimal("13.1")
+    assert result.raw_reward == Decimal("28")
+    assert result.adverse_entry_price == Decimal("102.0204")
+    assert result.adverse_target_price == Decimal("129.974")
+    assert result.one_x_cost_amount == Decimal("0.13919776")
+
+
+def test_payoff_geometry_vetoes_insufficient_net_room() -> None:
+    entry, stop = ready_bearish_plan()
+    target = owned_target_at(entry, stop, 90)
+
+    result = observe_payoff_geometry_1x(
+        entry,
+        stop,
+        target,
+        decision_at=target.decision_at,
+    )
+
+    assert result.gross_rr is not None and result.gross_rr < Decimal("1.5")
+    assert result.net_rr_1x is not None and result.net_rr_1x < Decimal("1.5")
+    assert result.status is PayoffGeometryStatus.INSUFFICIENT_NET_ROOM
+
+
+def test_payoff_geometry_accepts_exact_inclusive_1_5r_boundary() -> None:
+    entry, stop = ready_bearish_plan()
+    target = owned_target_at(entry, stop, 78)
+    boundary_stop = replace(
+        stop,
+        stop_price=Decimal("111.2629344"),
+        stop_distance=Decimal("13.2629344"),
+    )
+
+    result = observe_payoff_geometry_1x(
+        entry,
+        boundary_stop,
+        target,
+        decision_at=target.decision_at,
+    )
+
+    assert result.net_rr_1x == Decimal("1.5000")
+    assert result.status is PayoffGeometryStatus.ELIGIBLE_REFERENCE_PLAN
+
+
+def test_payoff_geometry_fails_closed_on_non_positive_structural_geometry() -> None:
+    entry, stop = ready_bullish_plan()
+    target = owned_target_at(entry, stop, 130)
+    impossible_stop = replace(
+        stop,
+        stop_price=Decimal("110"),
+        stop_distance=Decimal("-8"),
+    )
+
+    result = observe_payoff_geometry_1x(
+        entry,
+        impossible_stop,
+        target,
+        decision_at=target.decision_at,
+    )
+
+    assert result.status is PayoffGeometryStatus.INVALID_PAYOFF_GEOMETRY
+    assert result.gross_rr is None
+    assert result.net_rr_1x is None
+
+
+def test_payoff_geometry_rejects_corrupt_or_unowned_target_chain() -> None:
+    entry, stop = ready_bearish_plan()
+    target = owned_target_at(entry, stop, 70)
+    corrupt = replace(target, target_price=Decimal("69"))
+    with pytest.raises(ValueError, match="target price must match"):
+        observe_payoff_geometry_1x(
+            entry,
+            stop,
+            corrupt,
+            decision_at=target.decision_at,
+        )
+
+    unavailable = replace(
+        target,
+        status=CausalTargetStatus.NO_CAUSAL_DESTINATION,
+        target_swing=None,
+        target_price=None,
+        target_timeframe=None,
+    )
+    with pytest.raises(ValueError, match="target must be owned"):
+        observe_payoff_geometry_1x(
+            entry,
+            stop,
+            unavailable,
+            decision_at=target.decision_at,
         )

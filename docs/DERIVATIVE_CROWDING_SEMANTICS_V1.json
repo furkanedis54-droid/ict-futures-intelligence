@@ -159,6 +159,13 @@
     "minimum_net_rr_1x": 1.5,
     "fixed_r_reporting_controls": [1.5, 2.0, 3.0],
     "one_x_round_trip_bps_before_funding": 12,
+    "one_x_round_trip_bps_meaning": "FLAT_PRICE_REFERENCE_TOTAL_OF_TWO_4_BPS_FEES_AND_TWO_2_BPS_ADVERSE_SLIPPAGE_LEGS",
+    "friction_application": "APPLY_EACH_SLIPPAGE_AND_FEE_TO_ITS_OWN_ADVERSE_ENTRY_OR_TARGET_EXECUTION_PRICE",
+    "gross_rr_formula": "ABS_TARGET_MINUS_ENTRY_DIVIDED_BY_ABS_ENTRY_MINUS_STOP",
+    "net_rr_1x_formula": "TARGET_PATH_REWARD_AFTER_ADVERSE_SLIPPAGE_AND_FEES_DIVIDED_BY_RAW_STRUCTURAL_RISK",
+    "minimum_net_rr_boundary": "GREATER_THAN_OR_EQUAL_TO_1_5",
+    "funding_included_in_room_gate": false,
+    "holding_path_authorized_in_room_gate": false,
     "one_x_components_bps": {
       "entry_taker_fee": 4,
       "exit_taker_fee": 4,

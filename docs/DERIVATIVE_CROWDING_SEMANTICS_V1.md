@@ -208,8 +208,13 @@ crowding-side hypothesis; the later ICT event supplies reversal direction.
 - Reference 1x friction is 4 bps taker fee per side plus 2 bps adverse slippage
   per side, for 12 bps round trip, plus signed funding if the holding interval
   crosses settlement. The same registered components are stressed at 2x/3x.
+- Twelve bps is the flat-price reference total, not an entry-notional shortcut.
+  Apply adverse slippage separately to entry and target prices, then charge each
+  4 bps fee on its own adverse executed price. Divide resulting target-path net
+  reward by raw structural entry-to-stop risk. This pre-entry room gate reads no
+  holding path and excludes funding, which requires an actual holding interval.
 - The causal target must retain at least 1.5R after 1x friction. Otherwise the
-  terminal outcome is `INSUFFICIENT_NET_ROOM`.
+  terminal outcome is `INSUFFICIENT_NET_ROOM`; equality at 1.5R qualifies.
 
 ## Lifecycle precedence
 

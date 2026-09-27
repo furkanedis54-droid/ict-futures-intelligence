@@ -2,13 +2,13 @@
   "schema_version": 1,
   "status": "HISTORICAL_FULL_COHORT_REPLAY_BLOCKED_FORWARD_SIDECAR_REQUIRED",
   "observed_at": "2026-09-25T22:40:21Z",
-  "amended_at": "2026-09-27T11:21:04Z",
-  "amendment_reason": "PRE_ANNOTATION_CAUSAL_WARMUP_THROUGH_STRICT_1H_4H_TARGET_OWNERSHIP_EXPLICIT",
+  "amended_at": "2026-09-27T11:50:47Z",
+  "amendment_reason": "PRE_ANNOTATION_CAUSAL_WARMUP_THROUGH_DECIMAL_1X_PAYOFF_ROOM_GATE_EXPLICIT",
   "experiment_id_assigned": false,
   "source_pins": {
     "semantics": {
       "path": "docs/DERIVATIVE_CROWDING_SEMANTICS_V1.json",
-      "sha256": "d1244568db9aba2ff5d28fe27cac63e99cbce766a787401e24eb4cc9dae965be"
+      "sha256": "ad8e6f3f6a29dec5e858cb5c92a09cd611124fc1ed5ec595144e38304fea0809"
     },
     "cohort": {
       "path": "experiments/EXP-0022C-capacity-gated-forward-100/manifest.json",

@@ -374,8 +374,15 @@ Causal target ownership is now implemented outcome-free. It uses strict 1H-
 then-4H priority, direction/type/strict-price eligibility, entry-time
 confirmation cutoff, and deterministic recency ties. Missing, wrong-side,
 equal-price, late/future, fallback, and future-suffix behavior are explicit.
-No target is invented when the hierarchy is empty. Payoff, path outcomes, and
-runtime authority remain closed.
+No target is invented when the hierarchy is empty. That checkpoint opened no
+payoff, path outcome, or runtime authority.
+
+Decimal 1x payoff geometry is now implemented without price-path access. It
+combines owned entry, stop, and target; computes raw risk/reward and gross R;
+then applies each adverse-slippage and fee leg to its own execution price. The
+resulting net target reward is measured against raw structural risk and the
+inclusive 1.5R gate. Funding is excluded because no holding interval exists.
+This is a room/feasibility decision, not a trade outcome or profitability claim.
 
 ## Promotion gate
 
