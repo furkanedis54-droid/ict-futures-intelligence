@@ -604,10 +604,14 @@ process tree and log before acting. Do not start a duplicate collector.
   to its own adverse execution price; 12 bps is the flat-price reference total.
   Net target reward divided by raw risk must reach 1.5R inclusively. Invalid
   geometry and insufficient room are explicit. Funding/path remain unread.
-- **Next parallel outcome-free task:** compute deterministic 2x/3x fee and
-  slippage stress on the identical geometry, record monotonic net-R erosion and
-  survival without turning stress into a new eligibility gate. Keep funding,
-  outcomes, EXP-0046, runtime, and orders closed.
+- **Deterministic 1x/2x/3x cost stress complete:** both fee and adverse-
+  slippage legs scale on identical geometry. The 1x point reconciles exactly;
+  total cost cannot decrease and net R cannot increase. Stress arms report 1.5R
+  survival but cannot rewrite 1x eligibility. Funding/path remain unread.
+- **Next parallel outcome-free task:** assemble one deterministic lifecycle per
+  symbol/crowding episode, enforce terminal precedence and at-most-one-plan
+  deduplication, and test prefix invariance. Do not annotate the real cohort,
+  open outcomes, register EXP-0046, or change runtime/orders.
 - **OI-policy deployment verified:** at `2026-09-27T07:59Z`, only the
   derivatives task was restarted so its persistent process loaded the corrected
   8,653-panel policy. The worker returned `FRESH`, `OBSERVATION_ONLY`, and real
@@ -660,6 +664,12 @@ process tree and log before acting. Do not start a duplicate collector.
   unresolved gaps are zero, and real orders are false. Complete panels are 191,
   prefix 132, missing outage panels 70, LIVE suffix 45, and minimum funding
   8/91. Aggregate degraded status remains historical/warm-up evidence.
+- **Post-cost-stress runtime check (`2026-09-27T12:51Z`):** HTF remains
+  `FRESH/MONITOR`; derivatives worker/supervisor are `FRESH`, SQLite is `ok`,
+  unresolved gaps are zero, and real orders are false. Complete panels are 214,
+  prefix 143, missing outage panels 59, LIVE suffix 57, and minimum funding
+  8/91. Aggregate degraded status remains historical/warm-up evidence rather
+  than a current worker failure.
 - **Silent-degradation guard complete:** the derivatives supervisor no longer
   treats every fresh heartbeat as healthy. `DEGRADED` runs, positive failure
   or unresolved-gap counts, unverified backups, failed database quick-check,
@@ -792,10 +802,10 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **661 passed** after the outcome-free Decimal
-1x payoff-room primitive was added. Funding-tail, contract-OI, volume, raid,
-MSS, FVG ownership, first-retrace, next-open, stop, target, and payoff primitives
-plus their frozen semantics all validate. The
+The last full suite completed with **667 passed** after deterministic 1x/2x/3x
+cost stress was added. Funding-tail, contract-OI, volume, raid, MSS, FVG
+ownership, first-retrace, next-open, stop, target, payoff, and cost-stress
+primitives plus their frozen semantics all validate. The
 targeted sleep/outage recovery suite completed with **28 passed**.
 The suite has
 four existing FastAPI deprecation warnings and no failures.

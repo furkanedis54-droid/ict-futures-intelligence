@@ -858,6 +858,15 @@ inclusive. Invalid geometry and insufficient room remain attributable. No
 holding path or funding is read. Next is deterministic 2x/3x cost stress over
 the same frozen geometry; outcomes remain closed.
 
+The twelfth outcome-free causal increment implements deterministic 1x/2x/3x
+cost stress over the identical causal geometry. Both fee and adverse-slippage
+legs scale by the registered multiplier; the 1x point must reconcile exactly
+with the eligibility calculation. Total cost is monotonic non-decreasing and
+net R monotonic non-increasing. Each arm reports 1.5R survival, but 2x/3x never
+rewrite the frozen 1x eligibility status. Funding and holding paths remain
+unread. Next is one-episode/one-plan lifecycle assembly, terminal precedence,
+and deduplication before any annotation or outcome access.
+
 The independent scheduled supervisor is now installed and running. Singleton
 enforcement, two natural 5m cycles, exact-process controlled restart, schema-v2
 fact migration, post-restart 99/99 panels, zero gaps, and restore-ready backup

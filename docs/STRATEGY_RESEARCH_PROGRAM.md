@@ -384,6 +384,12 @@ resulting net target reward is measured against raw structural risk and the
 inclusive 1.5R gate. Funding is excluded because no holding interval exists.
 This is a room/feasibility decision, not a trade outcome or profitability claim.
 
+The same frozen geometry now has deterministic 1x/2x/3x friction stress. Fee
+and adverse-slippage legs scale together, 1x reconciles exactly, and cost/net-R
+monotonicity is enforced. Stress survival is reporting-only: it cannot promote,
+reject, or rewrite the preregistered 1x eligibility result. Funding and holding
+paths remain excluded, so this still makes no realized-edge claim.
+
 ## Promotion gate
 
 A candidate can be proposed—not automatically promoted—only when all of the

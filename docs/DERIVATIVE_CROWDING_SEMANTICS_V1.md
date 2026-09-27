@@ -215,6 +215,12 @@ crowding-side hypothesis; the later ICT event supplies reversal direction.
   holding path and excludes funding, which requires an actual holding interval.
 - The causal target must retain at least 1.5R after 1x friction. Otherwise the
   terminal outcome is `INSUFFICIENT_NET_ROOM`; equality at 1.5R qualifies.
+- Report 1x/2x/3x stress on the identical entry/stop/target geometry by
+  multiplying both adverse-slippage and fee legs. The 1x point must reconcile
+  exactly with the room gate; total cost must be non-decreasing and net R
+  non-increasing. Each point reports whether it retains 1.5R, but 2x/3x cannot
+  change the frozen 1x eligibility decision. Funding and holding path remain
+  excluded from this pre-entry diagnostic.
 
 ## Lifecycle precedence
 

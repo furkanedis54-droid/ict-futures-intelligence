@@ -172,7 +172,15 @@
       "entry_adverse_slippage": 2,
       "exit_adverse_slippage": 2
     },
-    "cost_stress_multipliers": [1, 2, 3]
+    "cost_stress_multipliers": [1, 2, 3],
+    "cost_stress_application": "MULTIPLY_BOTH_COMMISSION_AND_ADVERSE_SLIPPAGE_LEGS_ON_IDENTICAL_GEOMETRY",
+    "cost_stress_must_reconcile_one_x": true,
+    "cost_stress_net_rr_erosion": "MONOTONIC_NON_INCREASING",
+    "cost_stress_total_cost": "MONOTONIC_NON_DECREASING",
+    "cost_stress_survival_threshold": 1.5,
+    "cost_stress_changes_one_x_eligibility": false,
+    "cost_stress_funding_included": false,
+    "cost_stress_holding_path_authorized": false
   },
   "terminal_precedence": [
     "REQUIRED_DATA_UNAVAILABLE_OR_CORRUPT",

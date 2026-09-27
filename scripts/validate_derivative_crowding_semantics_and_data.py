@@ -204,6 +204,18 @@ def validate_semantics(
             == "GREATER_THAN_OR_EQUAL_TO_1_5"
             and risk_reward["funding_included_in_room_gate"] is False
             and risk_reward["holding_path_authorized_in_room_gate"] is False
+            and risk_reward["cost_stress_multipliers"] == [1, 2, 3]
+            and risk_reward["cost_stress_application"]
+            == "MULTIPLY_BOTH_COMMISSION_AND_ADVERSE_SLIPPAGE_LEGS_ON_IDENTICAL_GEOMETRY"
+            and risk_reward["cost_stress_must_reconcile_one_x"] is True
+            and risk_reward["cost_stress_net_rr_erosion"]
+            == "MONOTONIC_NON_INCREASING"
+            and risk_reward["cost_stress_total_cost"]
+            == "MONOTONIC_NON_DECREASING"
+            and risk_reward["cost_stress_survival_threshold"] == 1.5
+            and risk_reward["cost_stress_changes_one_x_eligibility"] is False
+            and risk_reward["cost_stress_funding_included"] is False
+            and risk_reward["cost_stress_holding_path_authorized"] is False
         ),
         "two_controls_only": len(semantics["falsification_controls"]) == 2,
         "semantic_authority_closed": not any(claims.values()),

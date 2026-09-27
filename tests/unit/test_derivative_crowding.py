@@ -16,6 +16,7 @@ from data.derivative_observations import (
 )
 from features.derivative_crowding import (
     CausalTargetStatus,
+    CostStressStatus,
     FirstSwingRaidStatus,
     FiveMinuteEntryReferenceStatus,
     FVGRejectionStatus,
@@ -37,6 +38,7 @@ from features.derivative_crowding import (
     observe_causal_target,
     observe_oi_buildup,
     observe_payoff_geometry_1x,
+    observe_payoff_cost_stress,
     observe_post_raid_mss,
     observe_quote_volume_participation,
     observe_structural_stop,
@@ -2389,4 +2391,160 @@ def test_payoff_geometry_rejects_corrupt_or_unowned_target_chain() -> None:
             stop,
             unavailable,
             decision_at=target.decision_at,
+        )
+
+
+def eligible_bearish_payoff():
+    entry, stop = ready_bearish_plan()
+    target = owned_target_at(entry, stop, 70)
+    payoff = observe_payoff_geometry_1x(
+        entry,
+        stop,
+        target,
+        decision_at=target.decision_at,
+    )
+    assert payoff.status is PayoffGeometryStatus.ELIGIBLE_REFERENCE_PLAN
+    return payoff
+
+
+def test_cost_stress_reconciles_1x_and_erodes_net_r_monotonically() -> None:
+    payoff = eligible_bearish_payoff()
+
+    result = observe_payoff_cost_stress(
+        payoff,
+        decision_at=payoff.decision_at,
+    )
+
+    assert result.status is CostStressStatus.READY
+    assert result.multipliers == (1, 2, 3)
+    assert tuple(point.multiplier for point in result.points) == (1, 2, 3)
+    assert result.points[0].net_rr == payoff.net_rr_1x
+    assert result.points[0].total_cost_amount == payoff.one_x_cost_amount
+    assert result.points[0].net_rr > result.points[1].net_rr > result.points[2].net_rr
+    assert (
+        result.points[0].total_cost_amount
+        < result.points[1].total_cost_amount
+        < result.points[2].total_cost_amount
+    )
+    assert result.one_x_eligibility_status is payoff.status
+    assert result.stress_changes_eligibility is False
+    assert result.funding_included is False
+    assert result.holding_path_read is False
+
+
+def test_cost_stress_multiplies_both_fee_and_slippage_legs() -> None:
+    payoff = eligible_bearish_payoff()
+    result = observe_payoff_cost_stress(
+        payoff,
+        decision_at=payoff.decision_at,
+    )
+    one, two, three = result.points
+
+    assert one.commission_bps_per_fill == Decimal("4")
+    assert two.commission_bps_per_fill == Decimal("8")
+    assert three.commission_bps_per_fill == Decimal("12")
+    assert one.adverse_slippage_bps_per_fill == Decimal("2")
+    assert two.adverse_slippage_bps_per_fill == Decimal("4")
+    assert three.adverse_slippage_bps_per_fill == Decimal("6")
+    assert two.adverse_entry_price == Decimal("97.9608")
+    assert two.adverse_target_price == Decimal("70.028")
+    assert three.adverse_entry_price == Decimal("97.9412")
+    assert three.adverse_target_price == Decimal("70.042")
+
+
+def test_cost_stress_reports_survival_without_becoming_an_eligibility_gate() -> None:
+    entry, stop = ready_bearish_plan()
+    target = owned_target_at(entry, stop, 78)
+    boundary_stop = replace(
+        stop,
+        stop_price=Decimal("111.2629344"),
+        stop_distance=Decimal("13.2629344"),
+    )
+    payoff = observe_payoff_geometry_1x(
+        entry,
+        boundary_stop,
+        target,
+        decision_at=target.decision_at,
+    )
+    result = observe_payoff_cost_stress(
+        payoff,
+        decision_at=payoff.decision_at,
+    )
+
+    assert payoff.status is PayoffGeometryStatus.ELIGIBLE_REFERENCE_PLAN
+    assert result.points[0].survives_1_5r is True
+    assert result.points[1].survives_1_5r is False
+    assert result.points[2].survives_1_5r is False
+    assert result.one_x_eligibility_status is PayoffGeometryStatus.ELIGIBLE_REFERENCE_PLAN
+    assert result.stress_changes_eligibility is False
+
+
+def test_cost_stress_can_report_already_vetoed_1x_geometry() -> None:
+    entry, stop = ready_bearish_plan()
+    target = owned_target_at(entry, stop, 90)
+    payoff = observe_payoff_geometry_1x(
+        entry,
+        stop,
+        target,
+        decision_at=target.decision_at,
+    )
+
+    result = observe_payoff_cost_stress(
+        payoff,
+        decision_at=payoff.decision_at,
+    )
+
+    assert payoff.status is PayoffGeometryStatus.INSUFFICIENT_NET_ROOM
+    assert result.one_x_eligibility_status is PayoffGeometryStatus.INSUFFICIENT_NET_ROOM
+    assert all(point.survives_1_5r is False for point in result.points)
+
+
+def test_cost_stress_is_bullish_symmetric() -> None:
+    entry, stop = ready_bullish_plan()
+    target = owned_target_at(entry, stop, 130)
+    payoff = observe_payoff_geometry_1x(
+        entry,
+        stop,
+        target,
+        decision_at=target.decision_at,
+    )
+
+    result = observe_payoff_cost_stress(
+        payoff,
+        decision_at=payoff.decision_at,
+    )
+
+    assert result.points[1].adverse_entry_price == Decimal("102.0408")
+    assert result.points[1].adverse_target_price == Decimal("129.948")
+    assert result.points[0].net_rr > result.points[1].net_rr > result.points[2].net_rr
+
+
+def test_cost_stress_rejects_invalid_or_corrupt_1x_geometry() -> None:
+    payoff = eligible_bearish_payoff()
+    corrupt = replace(payoff, net_rr_1x=payoff.net_rr_1x + Decimal("0.01"))
+    with pytest.raises(ValueError, match="reconcile exactly"):
+        observe_payoff_cost_stress(
+            corrupt,
+            decision_at=corrupt.decision_at,
+        )
+
+    invalid = replace(
+        payoff,
+        status=PayoffGeometryStatus.INVALID_PAYOFF_GEOMETRY,
+        gross_rr=None,
+        one_x_cost_amount=None,
+        net_reward_1x=None,
+        net_rr_1x=None,
+    )
+    with pytest.raises(ValueError, match="valid payoff geometry"):
+        observe_payoff_cost_stress(
+            invalid,
+            decision_at=invalid.decision_at,
+        )
+
+    changed_cost = replace(payoff, commission_bps_per_fill=Decimal("3"))
+    with pytest.raises(ValueError, match="frozen 1x contract"):
+        observe_payoff_cost_stress(
+            changed_cost,
+            decision_at=changed_cost.decision_at,
         )

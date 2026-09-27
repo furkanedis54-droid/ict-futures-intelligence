@@ -108,6 +108,10 @@ class PayoffGeometryStatus(StrEnum):
     INVALID_PAYOFF_GEOMETRY = "INVALID_PAYOFF_GEOMETRY"
 
 
+class CostStressStatus(StrEnum):
+    READY = "READY"
+
+
 @dataclass(frozen=True, slots=True)
 class FundingTailObservation:
     symbol: str
@@ -299,6 +303,43 @@ class PayoffGeometryObservation:
     net_reward_1x: Decimal | None = None
     net_rr_1x: Decimal | None = None
     minimum_net_rr_1x: Decimal = Decimal("1.5")
+    funding_included: bool = False
+    holding_path_read: bool = False
+    observation_only: bool = True
+
+
+@dataclass(frozen=True, slots=True)
+class CostStressPoint:
+    multiplier: int
+    commission_bps_per_fill: Decimal
+    adverse_slippage_bps_per_fill: Decimal
+    adverse_entry_price: Decimal
+    adverse_target_price: Decimal
+    adverse_slippage_amount: Decimal
+    commission_amount: Decimal
+    total_cost_amount: Decimal
+    net_reward: Decimal
+    net_rr: Decimal
+    survives_1_5r: bool
+
+
+@dataclass(frozen=True, slots=True)
+class CostStressObservation:
+    symbol: str
+    direction: MarketTrend
+    decision_at: datetime
+    reference_entry_at: datetime
+    entry_price: Decimal
+    stop_price: Decimal
+    target_price: Decimal
+    raw_risk: Decimal
+    raw_reward: Decimal
+    gross_rr: Decimal
+    one_x_eligibility_status: PayoffGeometryStatus
+    status: CostStressStatus
+    points: tuple[CostStressPoint, CostStressPoint, CostStressPoint]
+    multipliers: tuple[int, int, int] = (1, 2, 3)
+    stress_changes_eligibility: bool = False
     funding_included: bool = False
     holding_path_read: bool = False
     observation_only: bool = True
@@ -1203,6 +1244,104 @@ def observe_payoff_geometry_1x(
         one_x_cost_amount=cost_amount,
         net_reward_1x=net_reward,
         net_rr_1x=net_rr,
+    )
+
+
+def observe_payoff_cost_stress(
+    payoff: PayoffGeometryObservation,
+    *,
+    decision_at: datetime,
+) -> CostStressObservation:
+    """Report 1x/2x/3x friction on one unchanged causal payoff geometry."""
+    decision_at = _utc(decision_at, "decision_at")
+    if payoff.status is PayoffGeometryStatus.INVALID_PAYOFF_GEOMETRY:
+        raise ValueError("valid payoff geometry is required for cost stress")
+    if (
+        payoff.gross_rr is None
+        or payoff.one_x_cost_amount is None
+        or payoff.net_reward_1x is None
+        or payoff.net_rr_1x is None
+    ):
+        raise ValueError("payoff geometry must preserve complete 1x metrics")
+    if payoff.raw_risk <= 0 or payoff.raw_reward <= 0:
+        raise ValueError("payoff geometry must preserve positive risk and reward")
+    if (
+        payoff.one_x_round_trip_bps != Decimal("12")
+        or payoff.commission_bps_per_fill != Decimal("4")
+        or payoff.adverse_slippage_bps_per_fill != Decimal("2")
+        or payoff.minimum_net_rr_1x != Decimal("1.5")
+        or payoff.funding_included
+        or payoff.holding_path_read
+    ):
+        raise ValueError("payoff geometry must preserve the frozen 1x contract")
+    if payoff.gross_rr != payoff.raw_reward / payoff.raw_risk:
+        raise ValueError("gross R must reconcile with raw reward and risk")
+    if decision_at < payoff.decision_at:
+        raise ValueError("decision_at cannot precede payoff availability")
+
+    points: list[CostStressPoint] = []
+    for multiplier in (1, 2, 3):
+        factor = Decimal(multiplier)
+        commission_bps = payoff.commission_bps_per_fill * factor
+        slippage_bps = payoff.adverse_slippage_bps_per_fill * factor
+        commission = commission_bps / Decimal("10000")
+        slippage = slippage_bps / Decimal("10000")
+        if payoff.direction is MarketTrend.BULLISH:
+            adverse_entry = payoff.entry_price * (Decimal("1") + slippage)
+            adverse_target = payoff.target_price * (Decimal("1") - slippage)
+            reward_after_slippage = adverse_target - adverse_entry
+        elif payoff.direction is MarketTrend.BEARISH:
+            adverse_entry = payoff.entry_price * (Decimal("1") - slippage)
+            adverse_target = payoff.target_price * (Decimal("1") + slippage)
+            reward_after_slippage = adverse_entry - adverse_target
+        else:
+            raise ValueError("payoff direction must be BULLISH or BEARISH")
+        slippage_amount = payoff.raw_reward - reward_after_slippage
+        commission_amount = commission * (adverse_entry + adverse_target)
+        total_cost = slippage_amount + commission_amount
+        net_reward = reward_after_slippage - commission_amount
+        net_rr = net_reward / payoff.raw_risk
+        points.append(
+            CostStressPoint(
+                multiplier=multiplier,
+                commission_bps_per_fill=commission_bps,
+                adverse_slippage_bps_per_fill=slippage_bps,
+                adverse_entry_price=adverse_entry,
+                adverse_target_price=adverse_target,
+                adverse_slippage_amount=slippage_amount,
+                commission_amount=commission_amount,
+                total_cost_amount=total_cost,
+                net_reward=net_reward,
+                net_rr=net_rr,
+                survives_1_5r=net_rr >= payoff.minimum_net_rr_1x,
+            )
+        )
+
+    if points[0].net_rr != payoff.net_rr_1x:
+        raise ValueError("1x stress must reconcile exactly with payoff geometry")
+    if not (points[0].net_rr >= points[1].net_rr >= points[2].net_rr):
+        raise ValueError("cost stress must erode net R monotonically")
+    if not (
+        points[0].total_cost_amount
+        <= points[1].total_cost_amount
+        <= points[2].total_cost_amount
+    ):
+        raise ValueError("cost stress must increase total cost monotonically")
+
+    return CostStressObservation(
+        symbol=payoff.symbol,
+        direction=payoff.direction,
+        decision_at=decision_at,
+        reference_entry_at=payoff.reference_entry_at,
+        entry_price=payoff.entry_price,
+        stop_price=payoff.stop_price,
+        target_price=payoff.target_price,
+        raw_risk=payoff.raw_risk,
+        raw_reward=payoff.raw_reward,
+        gross_rr=payoff.gross_rr,
+        one_x_eligibility_status=payoff.status,
+        status=CostStressStatus.READY,
+        points=(points[0], points[1], points[2]),
     )
 
 

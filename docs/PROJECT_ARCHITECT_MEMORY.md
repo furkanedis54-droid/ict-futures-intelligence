@@ -396,10 +396,17 @@ or materially revising strategies.
   must be at least 1.5R inclusively. Invalid geometry and insufficient room are
   explicit; funding and holding path remain unread. No EXP-0046/runtime/order or
   profitability authority is created.
-- The next parallel outcome-free task is 2x/3x cost-stress geometry over the
-  identical owned entry/stop/target, multiplying both fee and adverse slippage
-  legs without funding or path access. Record monotonic erosion and whether the
-  reference plan survives each stress; do not make 2x/3x a new eligibility gate.
+- The twelfth outcome-free causal increment implements 1x/2x/3x cost stress on
+  identical entry/stop/target geometry. Both fee and adverse-slippage legs scale;
+  1x reconciles exactly, total costs cannot decrease, and net R cannot increase.
+  Each point reports 1.5R survival, but 2x/3x do not alter the frozen 1x
+  eligibility status. Funding/path/outcomes, EXP-0046, runtime, and orders remain
+  closed.
+- The next parallel outcome-free task is the episode lifecycle assembler. It
+  must bind the causal primitives into one symbol/crowding-episode record,
+  enforce the frozen terminal precedence, emit at most one reference plan, and
+  prove deterministic deduplication/prefix behavior. Do not annotate the real
+  cohort, inspect outcomes, register EXP-0046, or change runtime.
 - Deployment check at `2026-09-27T07:59Z`: the derivatives task was restarted
   in isolation so its long-running readiness process loaded the corrected
   8,653-panel policy. It returned `FRESH`, `OBSERVATION_ONLY`, and real-order
@@ -461,6 +468,12 @@ or materially revising strategies.
   191, contiguous prefix 132, missing outage panels fell to 70, LIVE suffix
   reached 45, and minimum funding remained 8/91. Aggregate `DEGRADED` remains
   historical attestation/unfinished warm-up evidence.
+- Post-cost-stress checkpoint at `2026-09-27T12:51Z`: HTF remained
+  `FRESH/MONITOR`; derivatives worker/supervisor were `FRESH`, SQLite was `ok`,
+  unresolved gaps were zero, and real orders were false. Complete panels reached
+  214, contiguous prefix 143, missing outage panels fell to 59, LIVE suffix
+  reached 57, and minimum funding remained 8/91. Aggregate `DEGRADED` remains
+  historical attestation/unfinished warm-up evidence, not a current crash.
 - The independent `ICT Derivatives Sidecar Supervisor` scheduled task is now
   installed and running. Two natural targets (`13:45Z`, `13:50Z`) completed at
   99/99 kline/OI coverage with zero failures/gaps; a second collector was
