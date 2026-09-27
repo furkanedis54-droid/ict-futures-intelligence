@@ -4,6 +4,11 @@ Status: **completed initial audit; RA-01–04 closed; OOS replay setup next**
 
 Audit date: **2026-09-25 (Europe/Istanbul)**
 
+Current state reconciliation is maintained in
+`RISK_CONTROL_TRACEABILITY.md`. The original audit below remains historical
+evidence of the pre-outcome review; the traceability map records which controls
+are now implemented/monitored, partial, or deferred to a named later gate.
+
 This audit reviews completed and planned work without opening EXP-0038
 outcomes. It does not change the frozen HTF shadow strategy and does not grant
 paper, Telegram, demo-order, or live authority.

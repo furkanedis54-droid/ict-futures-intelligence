@@ -770,11 +770,25 @@ process tree and log before acting. Do not start a duplicate collector.
   final week of October 2026. That date opens evaluation only; it does not claim
   edge. HTF remains at 1/30 genuine confirmations and 0/50 closed trades, so a
   responsible forward-success ETA cannot yet be inferred.
-- **Next parallel outcome-free task:** refresh the roadmap-wide risk-to-control
-  traceability audit against the user's saved concerns and newer architecture.
-  Mark each item implemented, monitored, deferred to a named gate, or still
-  open; do not convert research hypotheses into production features. Natural
-  collection remains the controlling evidence gate.
+- **Roadmap-wide risk traceability refreshed:** all 22 registered risks now map
+  to a present control, residual gap, and named evidence gate in
+  `RISK_CONTROL_TRACEABILITY.md`: 6 implemented/monitored, 4 partial active,
+  12 deferred, and none unowned. The map preserves the user's saved concerns
+  without promoting research hypotheses or opening order authority.
+- **Post-audit runtime check (`2026-09-27T22:48Z`):** HTF supervisor, both
+  dependence panels, and strategy pipeline were fresh at full 100-symbol
+  coverage; genuine confirmations remained 1/30 with 100% quote/L1/depth
+  capture on that single eligible event and zero unresolved gaps. Derivatives
+  showed 393/393 complete panels, a 26/288 genuine-LIVE suffix, 393/8,653 OI
+  panels, minimum funding 9/91, fresh worker/supervisor/backup, SQLite `ok`,
+  zero unresolved gaps, and all order/annotation authority false. Aggregate
+  derivatives status remains `DEGRADED` because historical attestation gaps
+  and natural warm-up gates are incomplete, not because the collector is down.
+- **Next parallel outcome-free task:** specify and test the extended-soak
+  operations telemetry contract for process RSS/handles, clock offset, ghost-
+  socket/stream age, request rejection counts, and local/off-host dead-man
+  boundaries. Do not add an external service or live-order path merely to close
+  the document gap; natural collection remains the controlling evidence gate.
 - **OI-policy deployment verified:** at `2026-09-27T07:59Z`, only the
   derivatives task was restarted so its persistent process loaded the corrected
   8,653-panel policy. The worker returned `FRESH`, `OBSERVATION_ONLY`, and real

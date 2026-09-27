@@ -825,6 +825,13 @@ Read these authoritative documents rather than reconstructing plans from chat:
 - `docs/ROADMAP_RISK_AUDIT.md` — completed initial phase/experiment risk audit
   and the four pre-outcome assurance packages.
 
+- `docs/RISK_CONTROL_TRACEABILITY.md` — current roadmap-wide ownership map for
+  all 22 registered risks: 6 implemented/monitored, 4 partial active, 12
+  deferred to explicit later gates, and none unowned as of 2026-09-28. The
+  highest active residuals are off-host dead-man alerting, extended resource/
+  clock/ghost-socket telemetry, and order-era recovery throttling. This map is
+  governance evidence, not strategy edge or live authorization.
+
 ## Permanent architectural judgment
 
 The best route to a long-term system is not a giant composite score. Build a

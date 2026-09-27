@@ -5,7 +5,7 @@ silently degrade forward collection, or make an apparently valid trade plan
 unexecutable. It complements `RISK_CONSTITUTION.md`; it does not authorize a
 strategy, production, risk-limit, or live-trading change.
 
-Last updated: **2026-09-25**
+Last updated: **2026-09-28**
 
 The initial roadmap-wide audit was completed on **2026-09-25** and is recorded
 in `ROADMAP_RISK_AUDIT.md`. The audit identified four pre-outcome assurance
@@ -13,6 +13,11 @@ packages: RA-01 end-to-end causality, RA-02 anomaly/data-quality review, RA-03
 experiment-family and interaction freeze, and RA-04 executable OOS protocol.
 Other open risks remain attached to their paper, live, scaling, or continuous
 operations gates rather than blocking unrelated offline research.
+
+The current control state for every registered risk is reconciled in
+`RISK_CONTROL_TRACEABILITY.md`. That map distinguishes implemented/monitored
+controls, partial active controls, and later controls deferred to a named gate;
+it does not turn a research hypothesis into a production feature.
 
 RA-01 is now closed: a real BTC 1m end-to-end audit compared 120-, 240-, and
 330-day truncated prefixes with the same opportunities computed in the
@@ -30,16 +35,16 @@ funding dataset and replay implementation are next.
 
 ## Review order
 
-1. Resume and complete the currently queued EXP-0038 ten-symbol outcome-blind
-   trade-plan feasibility checkpoint.
-2. Do not open outcomes merely to perform this review.
-3. After that checkpoint, audit every completed and planned roadmap stage for
-   data, causality, sampling, regime, portfolio, execution, operational,
-   governance, and human-intervention failure modes.
-4. Give every material finding an owner stage, severity, observable detection
-   signal, mitigation, and evidence required for closure.
-5. Add controls only where the risk is credible and phase-relevant; do not pull
-   speculative later-phase complexity into the running baseline.
+1. Preserve the sealed/inconclusive historical results and do not reopen held-
+   out outcomes or weaken evidence gates.
+2. Continue natural HTF and derivatives collection while outcome-free
+   reliability work proceeds in parallel.
+3. Keep each risk attached to its named research, paper, demo, live, scaling,
+   or continuous-operations gate.
+4. Require an observable signal, deterministic test or monitored artifact,
+   response, and residual limitation before a control is called closed.
+5. Review `RISK_CONTROL_TRACEABILITY.md` after every material checkpoint; do
+   not pull speculative later-phase complexity into the running baseline.
 
 ## Initial cross-cutting findings to carry into the audit
 

@@ -969,6 +969,13 @@ LIVE continuity, 30-day OI, volume baseline, funding, complete/missing panels,
 gaps, database, worker/supervisor, backup, freshness, and closed authority are
 visible together. `RECOVERED` history remains excluded from LIVE duration.
 
+The roadmap-wide risk inventory is now reconciled in
+`RISK_CONTROL_TRACEABILITY.md`. Every one of the 22 registered concerns has an
+explicit present control, residual limitation, and owner gate: 6 are
+implemented/monitored, 4 are partially active, 12 are intentionally deferred,
+and none are unowned. Deferred execution, capital, regime, and external-risk
+controls remain blocked from production until their named evidence gates.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio
