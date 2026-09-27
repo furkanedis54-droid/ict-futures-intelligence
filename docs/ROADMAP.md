@@ -779,6 +779,17 @@ future suffixes or unrelated OHLC/taker fields cannot change the observation.
 Raid-through-MSS aggregation remains a later price-chain task. No outcome,
 runtime decision, EXP-0046, or order authority was opened.
 
+The fourth outcome-free causal increment reuses the existing strict 2-left/
+2-right `SwingDetector` for 4H targets and adds deterministic cross-timeframe
+raid ownership. Only 4H swings confirmed by episode start and directionally
+beyond the reference price are selectable; nearest-distance ties resolve by
+latest confirmation/event/index. Every 5m bar through the declared boundary
+must be available and contiguous. The first strict trade-through owns the sole
+attempt: reclaim on that close confirms the raid, while a close beyond the
+level terminates it and cannot be rescued by a later reclaim. Long/short
+symmetry, missing/late data, confirmation boundaries, and future suffixes are
+tested. No runtime, outcome, EXP-0046, or order authority was opened.
+
 The independent scheduled supervisor is now installed and running. Singleton
 enforcement, two natural 5m cycles, exact-process controlled restart, schema-v2
 fact migration, post-restart 99/99 panels, zero gaps, and restore-ready backup

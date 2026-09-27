@@ -5,6 +5,7 @@ from decimal import Decimal
 
 import pytest
 
+from core.domain import Candlestick, MarketTrend, SwingPoint, SwingType
 from data.derivative_observations import (
     FundingSettlement,
     OpenInterest5m,
@@ -12,16 +13,20 @@ from data.derivative_observations import (
     PremiumSnapshot,
 )
 from features.derivative_crowding import (
+    FirstSwingRaidStatus,
     FundingTailState,
     FundingTailStatus,
     OIBuildupStatus,
     QuoteVolumeParticipationStatus,
     empirical_nearest_rank,
     observe_funding_tail,
+    observe_first_five_minute_swing_raid,
     observe_oi_buildup,
     observe_quote_volume_participation,
     required_oi_observation_count,
+    select_nearest_confirmed_four_hour_swing,
 )
+from engine.structure import SwingDetector
 
 
 UTC = timezone.utc
@@ -558,4 +563,253 @@ def test_quote_volume_future_suffix_and_other_fields_cannot_rewrite_result() -> 
         event_at=current.event_at,
         decision_at=current.available_at,
         baseline_bar_count=10,
+    ) == first
+
+
+def structure_bar(
+    index: int,
+    *,
+    timeframe: str,
+    minutes: int,
+    high: float,
+    low: float,
+    close: float,
+) -> Candlestick:
+    event_at = START + timedelta(minutes=minutes * index)
+    return Candlestick(
+        symbol="BTCUSDT",
+        timeframe=timeframe,
+        event_time=event_at,
+        available_at=event_at + timedelta(minutes=minutes),
+        open=close,
+        high=high,
+        low=low,
+        close=close,
+        volume=100.0,
+    )
+
+
+def confirmed_high_target() -> SwingPoint:
+    bars = [
+        structure_bar(index, timeframe="4h", minutes=240, high=high, low=90, close=95)
+        for index, high in enumerate((100, 102, 110, 105, 103))
+    ]
+    return SwingDetector().detect_swings(bars)[0]
+
+
+def raid_bar(index: int, *, high: float, low: float, close: float) -> Candlestick:
+    target = confirmed_high_target()
+    episode = target.confirmed_at
+    event_at = episode + timedelta(minutes=5 * index)
+    return Candlestick(
+        symbol="BTCUSDT",
+        timeframe="5m",
+        event_time=event_at,
+        available_at=event_at + timedelta(minutes=5),
+        open=close,
+        high=high,
+        low=low,
+        close=close,
+        volume=100.0,
+    )
+
+
+def test_four_hour_swing_is_unavailable_until_second_right_bar_closes() -> None:
+    bars = [
+        structure_bar(index, timeframe="4h", minutes=240, high=high, low=90, close=95)
+        for index, high in enumerate((100, 102, 110, 105, 103))
+    ]
+    assert SwingDetector().detect_swings(bars[:-1]) == []
+    target = SwingDetector().detect_swings(bars)[0]
+
+    assert select_nearest_confirmed_four_hour_swing(
+        [target],
+        symbol="BTCUSDT",
+        squeeze_direction=MarketTrend.BULLISH,
+        reference_price=100,
+        as_of=target.confirmed_at - timedelta(microseconds=1),
+    ) is None
+    assert select_nearest_confirmed_four_hour_swing(
+        [target],
+        symbol="BTCUSDT",
+        squeeze_direction=MarketTrend.BULLISH,
+        reference_price=100,
+        as_of=target.confirmed_at,
+    ) == target
+
+
+def test_nearest_swing_selection_is_directional_and_future_suffix_invariant() -> None:
+    target = confirmed_high_target()
+    farther = SwingPoint(
+        symbol="BTCUSDT",
+        timeframe="4h",
+        swing_type=SwingType.SWING_HIGH,
+        price=120,
+        event_time=target.event_time - timedelta(hours=8),
+        confirmed_at=target.confirmed_at - timedelta(hours=8),
+        bar_index=0,
+    )
+    future_closer = SwingPoint(
+        symbol="BTCUSDT",
+        timeframe="4h",
+        swing_type=SwingType.SWING_HIGH,
+        price=105,
+        event_time=target.event_time + timedelta(hours=4),
+        confirmed_at=target.confirmed_at + timedelta(hours=12),
+        bar_index=3,
+    )
+
+    assert select_nearest_confirmed_four_hour_swing(
+        [farther, target, future_closer],
+        symbol="BTCUSDT",
+        squeeze_direction=MarketTrend.BULLISH,
+        reference_price=100,
+        as_of=target.confirmed_at,
+    ) == target
+    assert select_nearest_confirmed_four_hour_swing(
+        [farther, target],
+        symbol="BTCUSDT",
+        squeeze_direction=MarketTrend.BEARISH,
+        reference_price=100,
+        as_of=target.confirmed_at,
+    ) is None
+
+
+def test_first_trade_through_reclaim_owns_the_raid() -> None:
+    target = confirmed_high_target()
+    bars = [
+        raid_bar(0, high=109, low=107, close=108),
+        raid_bar(1, high=111, low=108, close=110),
+        raid_bar(2, high=112, low=108, close=109),
+    ]
+
+    result = observe_first_five_minute_swing_raid(
+        bars,
+        target=target,
+        episode_started_at=bars[0].event_time,
+        observed_through_event_at=bars[-1].event_time,
+        decision_at=bars[-1].available_at,
+    )
+
+    assert result.status is FirstSwingRaidStatus.RAID_RECLAIMED
+    assert result.first_trade_through_bar == bars[1]
+    assert result.expected_bar_count == 3
+    assert result.missing_bar_count == 0
+
+
+def test_first_trade_through_without_reclaim_is_terminal() -> None:
+    target = confirmed_high_target()
+    bars = [
+        raid_bar(0, high=111, low=108, close=110.5),
+        raid_bar(1, high=112, low=108, close=109),
+    ]
+
+    result = observe_first_five_minute_swing_raid(
+        bars,
+        target=target,
+        episode_started_at=bars[0].event_time,
+        observed_through_event_at=bars[-1].event_time,
+        decision_at=bars[-1].available_at,
+    )
+
+    assert result.status is FirstSwingRaidStatus.FIRST_TRADE_THROUGH_NOT_RECLAIMED
+    assert result.first_trade_through_bar == bars[0]
+    assert result.strict_first_trade_through_terminal is True
+
+
+def test_no_trade_through_is_an_explicit_non_event() -> None:
+    target = confirmed_high_target()
+    bars = [
+        raid_bar(0, high=109, low=107, close=108),
+        raid_bar(1, high=110, low=108, close=109),
+    ]
+
+    result = observe_first_five_minute_swing_raid(
+        bars,
+        target=target,
+        episode_started_at=bars[0].event_time,
+        observed_through_event_at=bars[-1].event_time,
+        decision_at=bars[-1].available_at,
+    )
+
+    assert result.status is FirstSwingRaidStatus.NO_TRADE_THROUGH
+    assert result.first_trade_through_bar is None
+
+
+def test_low_raid_is_symmetric() -> None:
+    high = confirmed_high_target()
+    target = SwingPoint(
+        symbol="BTCUSDT",
+        timeframe="4h",
+        swing_type=SwingType.SWING_LOW,
+        price=90,
+        event_time=high.event_time,
+        confirmed_at=high.confirmed_at,
+        bar_index=high.bar_index,
+    )
+    bars = [raid_bar(0, high=93, low=91, close=92), raid_bar(1, high=92, low=89, close=90)]
+
+    result = observe_first_five_minute_swing_raid(
+        bars,
+        target=target,
+        episode_started_at=bars[0].event_time,
+        observed_through_event_at=bars[-1].event_time,
+        decision_at=bars[-1].available_at,
+    )
+
+    assert result.status is FirstSwingRaidStatus.RAID_RECLAIMED
+    assert result.first_trade_through_bar == bars[1]
+
+
+def test_raid_missing_bar_fails_closed_and_future_suffix_cannot_rewrite() -> None:
+    target = confirmed_high_target()
+    bars = [
+        raid_bar(0, high=109, low=107, close=108),
+        raid_bar(1, high=111, low=108, close=110),
+        raid_bar(2, high=109, low=107, close=108),
+    ]
+    first = observe_first_five_minute_swing_raid(
+        bars,
+        target=target,
+        episode_started_at=bars[0].event_time,
+        observed_through_event_at=bars[-1].event_time,
+        decision_at=bars[-1].available_at,
+    )
+    missing = observe_first_five_minute_swing_raid(
+        [bars[0], bars[2]],
+        target=target,
+        episode_started_at=bars[0].event_time,
+        observed_through_event_at=bars[-1].event_time,
+        decision_at=bars[-1].available_at,
+    )
+    late_middle = Candlestick(
+        symbol=bars[1].symbol,
+        timeframe=bars[1].timeframe,
+        event_time=bars[1].event_time,
+        available_at=bars[-1].available_at + timedelta(minutes=1),
+        open=bars[1].open,
+        high=bars[1].high,
+        low=bars[1].low,
+        close=bars[1].close,
+        volume=bars[1].volume,
+    )
+    late = observe_first_five_minute_swing_raid(
+        [bars[0], late_middle, bars[2]],
+        target=target,
+        episode_started_at=bars[0].event_time,
+        observed_through_event_at=bars[-1].event_time,
+        decision_at=bars[-1].available_at,
+    )
+    future = raid_bar(3, high=1000, low=1, close=999)
+
+    assert missing.status is FirstSwingRaidStatus.DATA_CONTINUITY_UNAVAILABLE
+    assert missing.missing_bar_count == 1
+    assert late.status is FirstSwingRaidStatus.DATA_CONTINUITY_UNAVAILABLE
+    assert late.missing_bar_count == 1
+    assert observe_first_five_minute_swing_raid(
+        bars + [future],
+        target=target,
+        episode_started_at=bars[0].event_time,
+        observed_through_event_at=bars[-1].event_time,
+        decision_at=bars[-1].available_at,
     ) == first

@@ -99,9 +99,17 @@ crowding-side hypothesis; the later ICT event supplies reversal direction.
 - The raided level is the nearest eligible 4H swing in the squeeze direction.
   A 4H swing uses two left and two right source bars and becomes available only
   when the second right bar closes.
+- The target must already be confirmed when the funding episode starts and must
+  sit directionally beyond the episode reference price. Equal-distance targets
+  resolve deterministically by latest confirmation, latest event, then bar
+  index; the supplied eligible set must already exclude consumed levels.
 - The first closed 5m bar in the episode whose wick trades strictly beyond the
-  level and whose close returns at or inside it is the owned raid. Later raids
-  cannot replace it.
+  level owns the only attempt. A close at or inside the level confirms the raid
+  at that bar's close. A close beyond it is terminal
+  `FIRST_TRADE_THROUGH_NOT_RECLAIMED`; a later reclaim cannot replace it.
+- Every 5m bar from episode start through the declared observation boundary
+  must be present and available at the decision timestamp. Missing or late bars
+  return `DATA_CONTINUITY_UNAVAILABLE` rather than being skipped.
 - From the raid bar through the eventual MSS bar, at least one closed 5m bar's
   perpetual quote-notional volume must be at or above the symbol's past-only
   90th percentile over the prior 2,016 closed 5m bars (seven days).

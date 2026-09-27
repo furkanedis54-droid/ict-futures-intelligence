@@ -325,6 +325,14 @@ strictly prior baseline, excludes the closed candidate bar, and therefore
 requires 2,017 contiguous available 5m klines. It is not yet aggregated across
 a raid-to-MSS lifecycle and remains disconnected from runtime and outcomes.
 
+The causal price chain now also reuses the existing confirmed 4H swing detector
+and owns the first 5m trade-through attempt. Targets must be confirmed by
+episode start and directionally beyond the reference price. The first attempt
+either reclaims on its close or terminates; later bars cannot repair it.
+Continuity, availability, symmetry, and future-suffix behavior are deterministic.
+This remains a standalone primitive, not a registered experiment or runtime
+strategy path.
+
 ## Promotion gate
 
 A candidate can be proposed—not automatically promoted—only when all of the

@@ -2,13 +2,13 @@
   "schema_version": 1,
   "status": "HISTORICAL_FULL_COHORT_REPLAY_BLOCKED_FORWARD_SIDECAR_REQUIRED",
   "observed_at": "2026-09-25T22:40:21Z",
-  "amended_at": "2026-09-27T08:19:58Z",
-  "amendment_reason": "PRE_ANNOTATION_CAUSAL_WARMUP_COUNTS_EXPLICIT_FOR_FUNDING_OI_AND_VOLUME_BASELINES",
+  "amended_at": "2026-09-27T08:44:09Z",
+  "amendment_reason": "PRE_ANNOTATION_CAUSAL_WARMUP_AND_FIRST_RAID_OWNERSHIP_EXPLICIT",
   "experiment_id_assigned": false,
   "source_pins": {
     "semantics": {
       "path": "docs/DERIVATIVE_CROWDING_SEMANTICS_V1.json",
-      "sha256": "22496932dad63ad2a8243d878e347f437b3afebf7e041c1ecbfcd3caf20d75db"
+      "sha256": "1482619d02b041331bb35201500cc666731fa78d638b9decdc3149e6a12c3cfa"
     },
     "cohort": {
       "path": "experiments/EXP-0022C-capacity-gated-forward-100/manifest.json",

@@ -555,10 +555,17 @@ process tree and log before acting. Do not start a duplicate collector.
   suffixes and unrelated kline fields cannot rewrite the result. Raid-to-MSS
   aggregation is intentionally deferred. Runtime, outcomes, EXP-0046, and
   orders remain closed.
-- **Next parallel outcome-free task:** implement causal confirmed-4H-swing and
-  first-5m-raid/reclaim ownership primitives with timestamp-boundary,
-  missing-bar, strict first-event, and future-suffix tests. Reuse shared domain
-  logic where possible; do not connect it to runtime or outcomes.
+- **Causal 4H target and first-raid primitive complete:** the existing strict
+  2-left/2-right swing detector is reused. A target must be confirmed by episode
+  start, directionally beyond reference price, and deterministically nearest.
+  The first 5m trade-through either reclaims on its close or terminates; later
+  reclaims cannot replace it. Complete 5m continuity, missing/late status,
+  symmetry, confirmation boundaries, and future suffixes are tested. Runtime,
+  outcomes, EXP-0046, and orders remain closed.
+- **Next parallel outcome-free task:** implement closed-5m MSS against the
+  latest pre-open confirmed internal swing opposite the squeeze, with a strict
+  close-through inside six bars, complete continuity, and future-suffix tests.
+  Do not construct entries or access outcomes yet.
 - **OI-policy deployment verified:** at `2026-09-27T07:59Z`, only the
   derivatives task was restarted so its persistent process loaded the corrected
   8,653-panel policy. The worker returned `FRESH`, `OBSERVATION_ONLY`, and real
@@ -572,6 +579,11 @@ process tree and log before acting. Do not start a duplicate collector.
   while missing outage panels fell 116 -> 113. The post-restart/recovery LIVE
   suffix is 3 and must accumulate naturally; aggregate `DEGRADED` remains
   historical/backlog evidence rather than a current worker failure.
+- **Post-raid runtime check (`2026-09-27T08:45Z`):** both workers remain fresh,
+  SQLite is `ok`, and real orders are false. Recovery advanced complete panels
+  106 -> 116 and prefix 89 -> 94, reduced missing panels 113 -> 108, and rebuilt
+  the LIVE suffix 3 -> 8. The aggregate degraded label remains historical/
+  backlog evidence, not a current crash.
 - **Silent-degradation guard complete:** the derivatives supervisor no longer
   treats every fresh heartbeat as healthy. `DEGRADED` runs, positive failure
   or unresolved-gap counts, unverified backups, failed database quick-check,
@@ -704,9 +716,9 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **606 passed** after the outcome-free
-quote-volume participation feature was added. Funding-tail, contract-OI, and
-volume causal primitives plus their frozen semantics all validate. The
+The last full suite completed with **613 passed** after the outcome-free causal
+4H-target/first-raid ownership primitive was added. Funding-tail, contract-OI,
+volume, and raid primitives plus their frozen semantics all validate. The
 targeted sleep/outage recovery suite completed with **28 passed**.
 The suite has
 four existing FastAPI deprecation warnings and no failures.

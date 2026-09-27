@@ -66,7 +66,13 @@
   "raid": {
     "level": "NEAREST_CONFIRMED_4H_SWING_IN_SQUEEZE_DIRECTION",
     "swing_confirmation": "TWO_LEFT_TWO_RIGHT_CLOSED_4H_BARS",
-    "predicate": "FIRST_5M_WICK_STRICTLY_BEYOND_AND_CLOSE_AT_OR_INSIDE_LEVEL",
+    "target_must_be_confirmed_by_episode_start": true,
+    "target_must_be_directionally_beyond_reference_price": true,
+    "equal_distance_tie_break": "LATEST_CONFIRMATION_THEN_LATEST_EVENT_THEN_BAR_INDEX",
+    "predicate": "FIRST_5M_TRADE_THROUGH_WICK_STRICTLY_BEYOND_AND_CLOSE_AT_OR_INSIDE_LEVEL",
+    "first_trade_through_without_reclaim_is_terminal": true,
+    "requires_complete_5m_continuity": true,
+    "raid_available_at": "TRADE_THROUGH_5M_BAR_CLOSE",
     "later_raid_replacement_authorized": false
   },
   "participation": {

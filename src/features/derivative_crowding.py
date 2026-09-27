@@ -6,8 +6,10 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, ROUND_CEILING
 from enum import StrEnum
+from math import isfinite
 from typing import Sequence
 
+from core.domain import Candlestick, MarketTrend, SwingPoint, SwingType
 from data.derivative_observations import (
     FundingSettlement,
     OpenInterest5m,
@@ -41,6 +43,13 @@ class QuoteVolumeParticipationStatus(StrEnum):
     READY = "READY"
     CURRENT_BAR_NOT_AVAILABLE = "CURRENT_BAR_NOT_AVAILABLE"
     HISTORY_CONTINUITY_UNAVAILABLE = "HISTORY_CONTINUITY_UNAVAILABLE"
+
+
+class FirstSwingRaidStatus(StrEnum):
+    RAID_RECLAIMED = "RAID_RECLAIMED"
+    FIRST_TRADE_THROUGH_NOT_RECLAIMED = "FIRST_TRADE_THROUGH_NOT_RECLAIMED"
+    NO_TRADE_THROUGH = "NO_TRADE_THROUGH"
+    DATA_CONTINUITY_UNAVAILABLE = "DATA_CONTINUITY_UNAVAILABLE"
 
 
 @dataclass(frozen=True, slots=True)
@@ -93,6 +102,20 @@ class QuoteVolumeParticipationObservation:
     percentile_method: str = "EMPIRICAL_NEAREST_RANK"
 
 
+@dataclass(frozen=True, slots=True)
+class FirstSwingRaidObservation:
+    symbol: str
+    target: SwingPoint
+    episode_started_at: datetime
+    observed_through_event_at: datetime
+    decision_at: datetime
+    status: FirstSwingRaidStatus
+    expected_bar_count: int
+    missing_bar_count: int = 0
+    first_trade_through_bar: Candlestick | None = None
+    strict_first_trade_through_terminal: bool = True
+
+
 def _utc(value: datetime, name: str) -> datetime:
     if value.tzinfo is None or value.utcoffset() is None:
         raise ValueError(f"{name} must be timezone-aware")
@@ -124,6 +147,144 @@ def required_oi_observation_count(
     if comparison_days <= 0 or lag_intervals <= 0:
         raise ValueError("comparison_days and lag_intervals must be positive")
     return comparison_days * 24 * 12 + lag_intervals + 1
+
+
+def select_nearest_confirmed_four_hour_swing(
+    eligible_swings: Sequence[SwingPoint],
+    *,
+    symbol: str,
+    squeeze_direction: MarketTrend,
+    reference_price: float,
+    as_of: datetime,
+) -> SwingPoint | None:
+    """Select a deterministic nearest directional 4H target known at ``as_of``."""
+    as_of = _utc(as_of, "as_of")
+    if not isinstance(squeeze_direction, MarketTrend):
+        raise TypeError("squeeze_direction must be a MarketTrend")
+    if squeeze_direction is MarketTrend.NEUTRAL:
+        raise ValueError("squeeze_direction must be BULLISH or BEARISH")
+    if not isfinite(reference_price) or reference_price <= 0:
+        raise ValueError("reference_price must be finite and positive")
+    if any(
+        item.symbol != symbol or item.timeframe != "4h"
+        for item in eligible_swings
+    ):
+        raise ValueError("eligible swings must match the requested 4H stream")
+    if len(set(eligible_swings)) != len(eligible_swings):
+        raise ValueError("eligible swings must not contain duplicates")
+
+    if squeeze_direction is MarketTrend.BULLISH:
+        candidates = [
+            item
+            for item in eligible_swings
+            if item.confirmed_at <= as_of
+            and item.swing_type is SwingType.SWING_HIGH
+            and item.price > reference_price
+        ]
+    else:
+        candidates = [
+            item
+            for item in eligible_swings
+            if item.confirmed_at <= as_of
+            and item.swing_type is SwingType.SWING_LOW
+            and item.price < reference_price
+        ]
+    if not candidates:
+        return None
+    return min(
+        candidates,
+        key=lambda item: (
+            abs(item.price - reference_price),
+            -item.confirmed_at.timestamp(),
+            -item.event_time.timestamp(),
+            -item.bar_index,
+        ),
+    )
+
+
+def observe_first_five_minute_swing_raid(
+    bars: Sequence[Candlestick],
+    *,
+    target: SwingPoint,
+    episode_started_at: datetime,
+    observed_through_event_at: datetime,
+    decision_at: datetime,
+) -> FirstSwingRaidObservation:
+    """Own the first 5m trade-through attempt against a preconfirmed 4H swing."""
+    episode_started_at = _utc(episode_started_at, "episode_started_at")
+    observed_through_event_at = _utc(
+        observed_through_event_at, "observed_through_event_at"
+    )
+    decision_at = _utc(decision_at, "decision_at")
+    for name, value in (
+        ("episode_started_at", episode_started_at),
+        ("observed_through_event_at", observed_through_event_at),
+    ):
+        if value.second or value.microsecond or value.minute % 5:
+            raise ValueError(f"{name} must align to a five-minute bar open")
+    if observed_through_event_at < episode_started_at:
+        raise ValueError("observed_through_event_at must not precede episode start")
+    if decision_at < observed_through_event_at:
+        raise ValueError("decision_at must not precede the observed-through event")
+    if target.timeframe != "4h":
+        raise ValueError("target must be a confirmed 4H swing")
+    if target.confirmed_at > episode_started_at:
+        raise ValueError("target must be confirmed before the episode starts")
+    if any(item.symbol != target.symbol or item.timeframe != "5m" for item in bars):
+        raise ValueError("raid bars must match the target symbol and use 5m")
+
+    relevant = [
+        item
+        for item in bars
+        if episode_started_at <= item.event_time <= observed_through_event_at
+        and item.available_at <= decision_at
+    ]
+    if len({item.event_time for item in relevant}) != len(relevant):
+        raise ValueError("raid bar event times must be unique")
+    expected_count = int(
+        (observed_through_event_at - episode_started_at).total_seconds() // 300
+    ) + 1
+    by_event = {item.event_time: item for item in relevant}
+    expected = tuple(
+        episode_started_at + timedelta(minutes=5 * index)
+        for index in range(expected_count)
+    )
+    missing = tuple(item for item in expected if item not in by_event)
+    if missing:
+        return FirstSwingRaidObservation(
+            symbol=target.symbol,
+            target=target,
+            episode_started_at=episode_started_at,
+            observed_through_event_at=observed_through_event_at,
+            decision_at=decision_at,
+            status=FirstSwingRaidStatus.DATA_CONTINUITY_UNAVAILABLE,
+            expected_bar_count=expected_count,
+            missing_bar_count=len(missing),
+        )
+
+    ordered = [by_event[item] for item in expected]
+    if target.swing_type is SwingType.SWING_HIGH:
+        first = next((item for item in ordered if item.high > target.price), None)
+        reclaimed = first is not None and first.close <= target.price
+    else:
+        first = next((item for item in ordered if item.low < target.price), None)
+        reclaimed = first is not None and first.close >= target.price
+    if first is None:
+        status = FirstSwingRaidStatus.NO_TRADE_THROUGH
+    elif reclaimed:
+        status = FirstSwingRaidStatus.RAID_RECLAIMED
+    else:
+        status = FirstSwingRaidStatus.FIRST_TRADE_THROUGH_NOT_RECLAIMED
+    return FirstSwingRaidObservation(
+        symbol=target.symbol,
+        target=target,
+        episode_started_at=episode_started_at,
+        observed_through_event_at=observed_through_event_at,
+        decision_at=decision_at,
+        status=status,
+        expected_bar_count=expected_count,
+        first_trade_through_bar=first,
+    )
 
 
 def observe_quote_volume_participation(

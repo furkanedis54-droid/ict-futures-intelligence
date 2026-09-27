@@ -35,6 +35,7 @@ def validate_semantics(
     funding = semantics["funding_episode"]
     oi = semantics["oi_buildup"]
     participation = semantics["participation"]
+    raid = semantics["raid"]
     risk_reward = semantics["risk_reward"]
     claims = semantics["claim_boundaries"]
     return {
@@ -86,6 +87,19 @@ def validate_semantics(
             and participation["candidate_bar_excluded_from_baseline"] is True
             and participation["required_raw_5m_bars_per_candidate"] == 2017
             and participation["requires_complete_continuity"] is True
+        ),
+        "causal_first_raid_ownership": (
+            raid["swing_confirmation"]
+            == "TWO_LEFT_TWO_RIGHT_CLOSED_4H_BARS"
+            and raid["target_must_be_confirmed_by_episode_start"] is True
+            and raid["target_must_be_directionally_beyond_reference_price"]
+            is True
+            and raid["equal_distance_tie_break"]
+            == "LATEST_CONFIRMATION_THEN_LATEST_EVENT_THEN_BAR_INDEX"
+            and raid["first_trade_through_without_reclaim_is_terminal"] is True
+            and raid["requires_complete_5m_continuity"] is True
+            and raid["raid_available_at"] == "TRADE_THROUGH_5M_BAR_CLOSE"
+            and raid["later_raid_replacement_authorized"] is False
         ),
         "single_entry_route": (
             semantics["entry_route"]["reference_entry"]
