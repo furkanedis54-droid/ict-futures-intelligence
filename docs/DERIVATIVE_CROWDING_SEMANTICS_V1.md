@@ -197,6 +197,13 @@ crowding-side hypothesis; the later ICT event supplies reversal direction.
   external swing in the trade direction; if none exists, nearest already-
   confirmed 4H external swing in that direction. A level must lie beyond entry
   and have been available before the entry decision.
+- This is strict timeframe priority, not a global nearest-distance contest. A
+  valid 1H target outranks every 4H target. Bullish requires a swing high
+  strictly above entry; bearish requires a swing low strictly below it.
+- Confirmation at the reference-entry event boundary is eligible. Equal-price,
+  wrong-side/type, late-confirmed, or future-event swings are excluded. Equal-
+  distance ties use latest confirmation, event time, then bar index. No valid
+  level is explicit `NO_CAUSAL_DESTINATION`; future swings cannot replace it.
 - Fixed 1.5R, 2R, and 3R are reporting controls, not selected destinations.
 - Reference 1x friction is 4 bps taker fee per side plus 2 bps adverse slippage
   per side, for 12 bps round trip, plus signed funding if the holding interval

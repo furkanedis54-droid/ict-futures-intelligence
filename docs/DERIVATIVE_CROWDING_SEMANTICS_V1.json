@@ -149,6 +149,13 @@
       "NEAREST_CAUSALLY_KNOWN_1H_EXTERNAL_SWING_IN_TRADE_DIRECTION",
       "NEAREST_CAUSALLY_KNOWN_4H_EXTERNAL_SWING_IN_TRADE_DIRECTION"
     ],
+    "target_hierarchy_is_strict_priority_not_global_distance": true,
+    "bullish_target": "STRICTLY_ABOVE_ENTRY_CONFIRMED_SWING_HIGH",
+    "bearish_target": "STRICTLY_BELOW_ENTRY_CONFIRMED_SWING_LOW",
+    "target_availability_cutoff": "CONFIRMED_AT_OR_BEFORE_REFERENCE_ENTRY_EVENT_TIME",
+    "target_tie_break": "LATEST_CONFIRMATION_THEN_EVENT_THEN_BAR_INDEX",
+    "no_valid_target": "NO_CAUSAL_DESTINATION",
+    "future_target_replacement_authorized": false,
     "minimum_net_rr_1x": 1.5,
     "fixed_r_reporting_controls": [1.5, 2.0, 3.0],
     "one_x_round_trip_bps_before_funding": 12,

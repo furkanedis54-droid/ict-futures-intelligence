@@ -97,6 +97,11 @@ class StructuralStopStatus(StrEnum):
     INVALID_STOP_GEOMETRY = "INVALID_STOP_GEOMETRY"
 
 
+class CausalTargetStatus(StrEnum):
+    OWNED = "OWNED"
+    NO_CAUSAL_DESTINATION = "NO_CAUSAL_DESTINATION"
+
+
 @dataclass(frozen=True, slots=True)
 class FundingTailObservation:
     symbol: str
@@ -243,6 +248,24 @@ class StructuralStopObservation:
     stop_distance: Decimal | None = None
     adverse_tick_count: int = 1
     rounding_rule: str = "DIRECTIONAL_GRID_THEN_ONE_ADVERSE_TICK"
+    observation_only: bool = True
+
+
+@dataclass(frozen=True, slots=True)
+class CausalTargetObservation:
+    symbol: str
+    direction: MarketTrend
+    decision_at: datetime
+    reference_entry_at: datetime
+    reference_entry_price: Decimal
+    status: CausalTargetStatus
+    target_swing: SwingPoint | None = None
+    target_price: Decimal | None = None
+    target_timeframe: str | None = None
+    target_confirmed_at: datetime | None = None
+    hierarchy_rank: int | None = None
+    hierarchy_rule: str = "NEAREST_1H_EXTERNAL_SWING_THEN_4H_FALLBACK"
+    tie_break_rule: str = "LATEST_CONFIRMATION_EVENT_INDEX"
     observation_only: bool = True
 
 
@@ -941,6 +964,97 @@ def observe_structural_stop(
         **common,
         **metadata,
         status=StructuralStopStatus.READY,
+    )
+
+
+def observe_causal_target(
+    entry: FiveMinuteEntryReferenceObservation,
+    stop: StructuralStopObservation,
+    external_swings: Sequence[SwingPoint],
+    *,
+    decision_at: datetime,
+) -> CausalTargetObservation:
+    """Own the nearest known directional 1H swing, else the nearest 4H swing."""
+    decision_at = _utc(decision_at, "decision_at")
+    if entry.status is not FiveMinuteEntryReferenceStatus.OWNED:
+        raise ValueError("entry reference must be owned before target construction")
+    if stop.status is not StructuralStopStatus.READY:
+        raise ValueError("structural stop must be ready before target construction")
+    if entry.reference_entry_at is None or entry.reference_open_price is None:
+        raise ValueError("owned entry reference must preserve time and open price")
+    if entry.evidence_available_at is None:
+        raise ValueError("owned entry reference must preserve evidence availability")
+    entry_price = Decimal(str(entry.reference_open_price))
+    if (
+        stop.symbol != entry.symbol
+        or stop.direction is not entry.direction
+        or stop.reference_entry_at != entry.reference_entry_at
+        or stop.reference_entry_price != entry_price
+    ):
+        raise ValueError("entry and structural-stop identity must match")
+    if decision_at < max(entry.evidence_available_at, stop.decision_at):
+        raise ValueError("decision_at cannot precede causal plan availability")
+    if any(item.symbol != entry.symbol for item in external_swings):
+        raise ValueError("external swings must match the entry symbol")
+    if any(item.timeframe not in {"1h", "4h"} for item in external_swings):
+        raise ValueError("external swings must use only 1h or 4h timeframes")
+    if len(set(external_swings)) != len(external_swings):
+        raise ValueError("external swings must be unique")
+    identities = [
+        (item.timeframe, item.swing_type, item.event_time, item.bar_index)
+        for item in external_swings
+    ]
+    if len(set(identities)) != len(identities):
+        raise ValueError("external swing identities must be unique")
+
+    common = {
+        "symbol": entry.symbol,
+        "direction": entry.direction,
+        "decision_at": decision_at,
+        "reference_entry_at": entry.reference_entry_at,
+        "reference_entry_price": entry_price,
+    }
+    required_type = (
+        SwingType.SWING_HIGH
+        if entry.direction is MarketTrend.BULLISH
+        else SwingType.SWING_LOW
+    )
+    known = [
+        item
+        for item in external_swings
+        if item.swing_type is required_type
+        and item.event_time < entry.reference_entry_at
+        and item.confirmed_at <= entry.reference_entry_at
+        and (
+            Decimal(str(item.price)) > entry_price
+            if entry.direction is MarketTrend.BULLISH
+            else Decimal(str(item.price)) < entry_price
+        )
+    ]
+    one_hour = [item for item in known if item.timeframe == "1h"]
+    pool = one_hour or [item for item in known if item.timeframe == "4h"]
+    if not pool:
+        return CausalTargetObservation(
+            **common,
+            status=CausalTargetStatus.NO_CAUSAL_DESTINATION,
+        )
+    owned = min(
+        pool,
+        key=lambda item: (
+            abs(Decimal(str(item.price)) - entry_price),
+            -item.confirmed_at.timestamp(),
+            -item.event_time.timestamp(),
+            -item.bar_index,
+        ),
+    )
+    return CausalTargetObservation(
+        **common,
+        status=CausalTargetStatus.OWNED,
+        target_swing=owned,
+        target_price=Decimal(str(owned.price)),
+        target_timeframe=owned.timeframe,
+        target_confirmed_at=owned.confirmed_at,
+        hierarchy_rank=1 if owned.timeframe == "1h" else 2,
     )
 
 

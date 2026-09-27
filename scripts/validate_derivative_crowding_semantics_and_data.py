@@ -179,6 +179,17 @@ def validate_semantics(
             and risk_reward["future_tick_metadata_authorized"] is False
             and risk_reward["volatility_generated_stop_authorized"] is False
             and len(risk_reward["target_hierarchy"]) == 2
+            and risk_reward["target_hierarchy_is_strict_priority_not_global_distance"] is True
+            and risk_reward["bullish_target"]
+            == "STRICTLY_ABOVE_ENTRY_CONFIRMED_SWING_HIGH"
+            and risk_reward["bearish_target"]
+            == "STRICTLY_BELOW_ENTRY_CONFIRMED_SWING_LOW"
+            and risk_reward["target_availability_cutoff"]
+            == "CONFIRMED_AT_OR_BEFORE_REFERENCE_ENTRY_EVENT_TIME"
+            and risk_reward["target_tie_break"]
+            == "LATEST_CONFIRMATION_THEN_EVENT_THEN_BAR_INDEX"
+            and risk_reward["no_valid_target"] == "NO_CAUSAL_DESTINATION"
+            and risk_reward["future_target_replacement_authorized"] is False
             and risk_reward["minimum_net_rr_1x"] == 1.5
         ),
         "two_controls_only": len(semantics["falsification_controls"]) == 2,

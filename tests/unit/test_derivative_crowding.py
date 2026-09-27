@@ -15,6 +15,7 @@ from data.derivative_observations import (
     PremiumSnapshot,
 )
 from features.derivative_crowding import (
+    CausalTargetStatus,
     FirstSwingRaidStatus,
     FiveMinuteEntryReferenceStatus,
     FVGRejectionStatus,
@@ -32,6 +33,7 @@ from features.derivative_crowding import (
     observe_first_fvg_retrace_rejection,
     observe_next_contiguous_five_minute_open,
     observe_earliest_raid_to_mss_fvg,
+    observe_causal_target,
     observe_oi_buildup,
     observe_post_raid_mss,
     observe_quote_volume_participation,
@@ -1934,3 +1936,298 @@ def test_structural_stop_rejects_invalid_snapshot_chronology() -> None:
     )
 
     assert result.status is StructuralStopStatus.TICK_METADATA_INVALID
+
+
+def ready_bearish_plan():
+    rejection, entry = owned_bearish_entry()
+    snapshot = instrument_snapshot(
+        entry.reference_entry_at,
+        tick_size=Decimal("0.1"),
+    )
+    stop = observe_structural_stop(
+        entry,
+        rejection,
+        [snapshot],
+        venue="BINANCE_USDM",
+        decision_at=entry.evidence_available_at,
+    )
+    assert stop.status is StructuralStopStatus.READY
+    return entry, stop
+
+
+def ready_bullish_plan():
+    ownership, source = bullish_fvg_ownership()
+    touch = retrace_bar(4, open_=101, high=104, low=94, close=101)
+    rejection = observe_first_fvg_retrace_rejection(
+        [source[-1], touch],
+        ownership=ownership,
+        observed_through_event_at=touch.event_time,
+        decision_at=touch.available_at,
+    )
+    entry_bar = retrace_bar(5, open_=102, high=105, low=100, close=104)
+    entry = observe_next_contiguous_five_minute_open(
+        [entry_bar],
+        rejection=rejection,
+        decision_at=entry_bar.available_at,
+    )
+    snapshot = instrument_snapshot(
+        entry.reference_entry_at,
+        tick_size=Decimal("0.1"),
+    )
+    stop = observe_structural_stop(
+        entry,
+        rejection,
+        [snapshot],
+        venue="BINANCE_USDM",
+        decision_at=entry.evidence_available_at,
+    )
+    assert stop.status is StructuralStopStatus.READY
+    return entry, stop
+
+
+def external_swing(
+    entry_at: datetime,
+    *,
+    timeframe: str,
+    swing_type: SwingType,
+    price: float,
+    event_minutes_before: int,
+    confirmed_minutes_before: int,
+    bar_index: int,
+) -> SwingPoint:
+    return SwingPoint(
+        symbol="BTCUSDT",
+        timeframe=timeframe,
+        swing_type=swing_type,
+        price=price,
+        event_time=entry_at - timedelta(minutes=event_minutes_before),
+        confirmed_at=entry_at - timedelta(minutes=confirmed_minutes_before),
+        bar_index=bar_index,
+    )
+
+
+def test_causal_target_prefers_nearest_valid_one_hour_over_closer_four_hour() -> None:
+    entry, stop = ready_bullish_plan()
+    one_hour_near = external_swing(
+        entry.reference_entry_at,
+        timeframe="1h",
+        swing_type=SwingType.SWING_HIGH,
+        price=110,
+        event_minutes_before=180,
+        confirmed_minutes_before=60,
+        bar_index=1,
+    )
+    one_hour_far = external_swing(
+        entry.reference_entry_at,
+        timeframe="1h",
+        swing_type=SwingType.SWING_HIGH,
+        price=120,
+        event_minutes_before=300,
+        confirmed_minutes_before=120,
+        bar_index=2,
+    )
+    closer_four_hour = external_swing(
+        entry.reference_entry_at,
+        timeframe="4h",
+        swing_type=SwingType.SWING_HIGH,
+        price=105,
+        event_minutes_before=720,
+        confirmed_minutes_before=240,
+        bar_index=3,
+    )
+
+    result = observe_causal_target(
+        entry,
+        stop,
+        [one_hour_far, closer_four_hour, one_hour_near],
+        decision_at=stop.decision_at,
+    )
+
+    assert result.status is CausalTargetStatus.OWNED
+    assert result.target_swing == one_hour_near
+    assert result.target_price == Decimal("110")
+    assert result.target_timeframe == "1h"
+    assert result.hierarchy_rank == 1
+
+
+def test_causal_target_falls_back_to_four_hour_when_no_valid_one_hour() -> None:
+    entry, stop = ready_bullish_plan()
+    wrong_side = external_swing(
+        entry.reference_entry_at,
+        timeframe="1h",
+        swing_type=SwingType.SWING_HIGH,
+        price=98,
+        event_minutes_before=180,
+        confirmed_minutes_before=60,
+        bar_index=1,
+    )
+    late = external_swing(
+        entry.reference_entry_at,
+        timeframe="1h",
+        swing_type=SwingType.SWING_HIGH,
+        price=108,
+        event_minutes_before=30,
+        confirmed_minutes_before=-1,
+        bar_index=2,
+    )
+    fallback = external_swing(
+        entry.reference_entry_at,
+        timeframe="4h",
+        swing_type=SwingType.SWING_HIGH,
+        price=115,
+        event_minutes_before=720,
+        confirmed_minutes_before=240,
+        bar_index=3,
+    )
+
+    result = observe_causal_target(
+        entry,
+        stop,
+        [wrong_side, late, fallback],
+        decision_at=stop.decision_at,
+    )
+
+    assert result.status is CausalTargetStatus.OWNED
+    assert result.target_swing == fallback
+    assert result.hierarchy_rank == 2
+
+
+def test_causal_target_is_bearish_symmetric_and_nearest() -> None:
+    entry, stop = ready_bearish_plan()
+    far = external_swing(
+        entry.reference_entry_at,
+        timeframe="1h",
+        swing_type=SwingType.SWING_LOW,
+        price=90,
+        event_minutes_before=240,
+        confirmed_minutes_before=120,
+        bar_index=1,
+    )
+    near = external_swing(
+        entry.reference_entry_at,
+        timeframe="1h",
+        swing_type=SwingType.SWING_LOW,
+        price=95,
+        event_minutes_before=180,
+        confirmed_minutes_before=60,
+        bar_index=2,
+    )
+
+    result = observe_causal_target(
+        entry,
+        stop,
+        [far, near],
+        decision_at=stop.decision_at,
+    )
+
+    assert result.status is CausalTargetStatus.OWNED
+    assert result.target_swing == near
+    assert result.target_price == Decimal("95")
+
+
+def test_causal_target_reports_no_destination_without_forcing_wrong_side() -> None:
+    entry, stop = ready_bearish_plan()
+    wrong_type = external_swing(
+        entry.reference_entry_at,
+        timeframe="1h",
+        swing_type=SwingType.SWING_HIGH,
+        price=120,
+        event_minutes_before=180,
+        confirmed_minutes_before=60,
+        bar_index=1,
+    )
+    wrong_side = external_swing(
+        entry.reference_entry_at,
+        timeframe="4h",
+        swing_type=SwingType.SWING_LOW,
+        price=98,
+        event_minutes_before=720,
+        confirmed_minutes_before=240,
+        bar_index=2,
+    )
+
+    result = observe_causal_target(
+        entry,
+        stop,
+        [wrong_type, wrong_side],
+        decision_at=stop.decision_at,
+    )
+
+    assert result.status is CausalTargetStatus.NO_CAUSAL_DESTINATION
+    assert result.target_swing is None
+    assert result.target_price is None
+
+
+def test_causal_target_tie_uses_latest_confirmation_and_future_cannot_rewrite() -> None:
+    entry, stop = ready_bullish_plan()
+    older = external_swing(
+        entry.reference_entry_at,
+        timeframe="1h",
+        swing_type=SwingType.SWING_HIGH,
+        price=110,
+        event_minutes_before=300,
+        confirmed_minutes_before=120,
+        bar_index=1,
+    )
+    latest = external_swing(
+        entry.reference_entry_at,
+        timeframe="1h",
+        swing_type=SwingType.SWING_HIGH,
+        price=110,
+        event_minutes_before=180,
+        confirmed_minutes_before=60,
+        bar_index=2,
+    )
+    future_closer = external_swing(
+        entry.reference_entry_at,
+        timeframe="1h",
+        swing_type=SwingType.SWING_HIGH,
+        price=105,
+        event_minutes_before=-5,
+        confirmed_minutes_before=-10,
+        bar_index=3,
+    )
+    first = observe_causal_target(
+        entry,
+        stop,
+        [older, latest],
+        decision_at=stop.decision_at,
+    )
+
+    assert first.target_swing == latest
+    assert observe_causal_target(
+        entry,
+        stop,
+        [older, latest, future_closer],
+        decision_at=stop.decision_at,
+    ) == first
+
+
+def test_causal_target_rejects_conflicting_identity_and_unready_stop() -> None:
+    entry, stop = ready_bullish_plan()
+    swing = external_swing(
+        entry.reference_entry_at,
+        timeframe="1h",
+        swing_type=SwingType.SWING_HIGH,
+        price=110,
+        event_minutes_before=180,
+        confirmed_minutes_before=60,
+        bar_index=1,
+    )
+    conflicting = replace(swing, price=111)
+    with pytest.raises(ValueError, match="swing identities must be unique"):
+        observe_causal_target(
+            entry,
+            stop,
+            [swing, conflicting],
+            decision_at=stop.decision_at,
+        )
+
+    invalid_stop = replace(stop, status=StructuralStopStatus.INVALID_STOP_GEOMETRY)
+    with pytest.raises(ValueError, match="stop must be ready"):
+        observe_causal_target(
+            entry,
+            invalid_stop,
+            [swing],
+            decision_at=stop.decision_at,
+        )

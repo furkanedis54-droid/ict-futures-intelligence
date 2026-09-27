@@ -3,6 +3,8 @@
 from .pd_array_quality import PDArrayQualityAnnotator
 from .participation import ParticipationAnnotator
 from .derivative_crowding import (
+    CausalTargetObservation,
+    CausalTargetStatus,
     FundingTailObservation,
     FundingTailState,
     FundingTailStatus,
@@ -28,6 +30,7 @@ from .derivative_crowding import (
     observe_first_fvg_retrace_rejection,
     observe_next_contiguous_five_minute_open,
     observe_earliest_raid_to_mss_fvg,
+    observe_causal_target,
     observe_oi_buildup,
     observe_post_raid_mss,
     observe_quote_volume_participation,
@@ -39,6 +42,8 @@ from .derivative_crowding import (
 __all__ = [
     "PDArrayQualityAnnotator",
     "ParticipationAnnotator",
+    "CausalTargetObservation",
+    "CausalTargetStatus",
     "FundingTailObservation",
     "FundingTailState",
     "FundingTailStatus",
@@ -64,6 +69,7 @@ __all__ = [
     "observe_first_fvg_retrace_rejection",
     "observe_next_contiguous_five_minute_open",
     "observe_earliest_raid_to_mss_fvg",
+    "observe_causal_target",
     "observe_oi_buildup",
     "observe_post_raid_mss",
     "observe_quote_volume_participation",

@@ -368,7 +368,14 @@ to be eligible, trading, and chronologically valid. Decimal direction-aware
 grid rounding places one additional adverse tick beyond the owned raid extreme.
 Missing/invalid metadata, invalid distance,
 symmetry, and future-metadata invariance are explicit. It does not introduce an
-ATR/bps stop or live authority. Target, payoff, and outcomes remain closed.
+ATR/bps stop or live authority. That checkpoint opened no target or payoff.
+
+Causal target ownership is now implemented outcome-free. It uses strict 1H-
+then-4H priority, direction/type/strict-price eligibility, entry-time
+confirmation cutoff, and deterministic recency ties. Missing, wrong-side,
+equal-price, late/future, fallback, and future-suffix behavior are explicit.
+No target is invented when the hierarchy is empty. Payoff, path outcomes, and
+runtime authority remain closed.
 
 ## Promotion gate
 

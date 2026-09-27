@@ -381,10 +381,17 @@ or materially revising strategies.
   tick metadata and non-positive stop geometry fail closed; future metadata
   cannot rewrite the result. It remains observation-only with no ATR/bps stop,
   EXP-0046, runtime, order, payoff, or outcome authority.
-- The next parallel outcome-free task is causal target ownership: choose the
-  nearest directionally valid external swing already confirmed by entry event
-  time, preferring 1H and falling back to 4H, with deterministic ties, missing
-  target, wrong-side, availability, and future-suffix tests. Keep payoff closed.
+- The tenth outcome-free causal increment implements target ownership. It uses
+  strict 1H-first priority and falls back to 4H only if no valid 1H target
+  exists. Bullish requires a confirmed swing high strictly above entry; bearish
+  requires a swing low strictly below. Entry-time availability, latest
+  confirmation/event/index ties, missing/wrong-side/equal-price states, and
+  future-suffix invariance are tested. It has no payoff, path outcome, EXP-0046,
+  runtime, or order authority.
+- The next parallel outcome-free task is Decimal payoff geometry: combine the
+  owned entry, structural stop, and causal target; compute positive raw risk and
+  reward, gross R, frozen 12-bps 1x round-trip friction and net R, then apply the
+  preregistered 1.5R room veto. Keep holding-path outcomes and funding closed.
 - Deployment check at `2026-09-27T07:59Z`: the derivatives task was restarted
   in isolation so its long-running readiness process loaded the corrected
   8,653-panel policy. It returned `FRESH`, `OBSERVATION_ONLY`, and real-order
@@ -433,6 +440,12 @@ or materially revising strategies.
   unresolved gaps were zero, and real orders were false. Complete panels reached
   176, contiguous prefix 124, missing outage panels fell to 78, LIVE suffix
   reached 38, and minimum funding remained 8/91. Aggregate `DEGRADED` remains
+  historical attestation/unfinished warm-up evidence.
+- Post-causal-target checkpoint at `2026-09-27T11:22Z`: HTF remained
+  `FRESH/MONITOR`; derivatives worker/supervisor were `FRESH`, SQLite was `ok`,
+  unresolved gaps were zero, and real orders were false. Complete panels reached
+  179, contiguous prefix 126, missing outage panels fell to 76, LIVE suffix
+  reached 39, and minimum funding remained 8/91. Aggregate `DEGRADED` remains
   historical attestation/unfinished warm-up evidence.
 - The independent `ICT Derivatives Sidecar Supervisor` scheduled task is now
   installed and running. Two natural targets (`13:45Z`, `13:50Z`) completed at

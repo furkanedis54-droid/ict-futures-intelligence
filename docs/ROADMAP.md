@@ -839,6 +839,15 @@ closed, while future metadata cannot rewrite the result. ATR and universal-bps
 stops remain forbidden. This is observation-only; next is causal target
 ownership, with payoff and outcomes still closed.
 
+The tenth outcome-free causal increment implements target ownership. It selects
+the nearest directionally valid external 1H swing already confirmed by entry
+event time; only an empty valid 1H pool permits the 4H fallback. This is strict
+timeframe priority rather than global distance. Target price must lie strictly
+beyond entry, equal-distance ties resolve by latest confirmation/event/index,
+and future or late-confirmed swings cannot rewrite the result. No valid level is
+explicit `NO_CAUSAL_DESTINATION`. Next is Decimal gross/net payoff geometry and
+the frozen 1x room veto; path outcomes remain closed.
+
 The independent scheduled supervisor is now installed and running. Singleton
 enforcement, two natural 5m cycles, exact-process controlled restart, schema-v2
 fact migration, post-restart 99/99 panels, zero gaps, and restore-ready backup
