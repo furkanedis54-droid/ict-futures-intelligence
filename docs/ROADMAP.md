@@ -790,6 +790,17 @@ level terminates it and cannot be rescued by a later reclaim. Long/short
 symmetry, missing/late data, confirmation boundaries, and future suffixes are
 tested. No runtime, outcome, EXP-0046, or order authority was opened.
 
+The fifth outcome-free causal increment implements the closed-5m post-raid MSS
+primitive. For every one of the next six bars it selects the latest matching
+internal swing already confirmed at that candidate bar's open: swing-low for a
+bearish reversal after an upside squeeze, swing-high for the symmetric bullish
+case. Only a strict close through the anchor qualifies; wick penetration or an
+equal close does not. The raid bar is excluded from the six-bar count, complete
+continuity is mandatory, and no-break/no-anchor deadline states are separately
+terminal. Anchor timing, latest-anchor behavior, symmetry, exact expiry,
+missing/late data, and future suffixes pass. It is not wired to runtime and
+opens no outcome, EXP-0046, entry, or order authority.
+
 The independent scheduled supervisor is now installed and running. Singleton
 enforcement, two natural 5m cycles, exact-process controlled restart, schema-v2
 fact migration, post-restart 99/99 panels, zero gaps, and restore-ready backup

@@ -17,11 +17,13 @@ from features.derivative_crowding import (
     FundingTailState,
     FundingTailStatus,
     OIBuildupStatus,
+    PostRaidMSSStatus,
     QuoteVolumeParticipationStatus,
     empirical_nearest_rank,
     observe_funding_tail,
     observe_first_five_minute_swing_raid,
     observe_oi_buildup,
+    observe_post_raid_mss,
     observe_quote_volume_participation,
     required_oi_observation_count,
     select_nearest_confirmed_four_hour_swing,
@@ -813,3 +815,271 @@ def test_raid_missing_bar_fails_closed_and_future_suffix_cannot_rewrite() -> Non
         observed_through_event_at=bars[-1].event_time,
         decision_at=bars[-1].available_at,
     ) == first
+
+
+def internal_swing(
+    swing_type: SwingType,
+    price: float,
+    *,
+    event_at: datetime,
+    confirmed_at: datetime,
+    bar_index: int,
+) -> SwingPoint:
+    return SwingPoint(
+        symbol="BTCUSDT",
+        timeframe="5m",
+        swing_type=swing_type,
+        price=price,
+        event_time=event_at,
+        confirmed_at=confirmed_at,
+        bar_index=bar_index,
+    )
+
+
+def test_post_raid_mss_uses_latest_swing_known_at_each_bar_open() -> None:
+    raid = raid_bar(0, high=111, low=108, close=109)
+    older = internal_swing(
+        SwingType.SWING_LOW,
+        105,
+        event_at=raid.event_time - timedelta(minutes=20),
+        confirmed_at=raid.event_time - timedelta(minutes=10),
+        bar_index=1,
+    )
+    latest = internal_swing(
+        SwingType.SWING_LOW,
+        100,
+        event_at=raid.event_time - timedelta(minutes=15),
+        confirmed_at=raid.event_time,
+        bar_index=2,
+    )
+    bars = [
+        raid_bar(1, high=108, low=101, close=102),
+        raid_bar(2, high=103, low=98, close=99),
+    ]
+
+    result = observe_post_raid_mss(
+        bars,
+        [older, latest],
+        raid_bar=raid,
+        squeeze_direction=MarketTrend.BULLISH,
+        observed_through_event_at=bars[-1].event_time,
+        decision_at=bars[-1].available_at,
+    )
+
+    assert result.status is PostRaidMSSStatus.CONFIRMED
+    assert result.reversal_direction is MarketTrend.BEARISH
+    assert result.broken_internal_swing == latest
+    assert result.confirmation_bar == bars[1]
+    assert result.observed_bar_count == 2
+
+
+def test_mss_anchor_confirmed_at_bar_close_cannot_be_used_at_bar_open() -> None:
+    raid = raid_bar(0, high=111, low=108, close=109)
+    first = raid_bar(1, high=108, low=98, close=99)
+    second = raid_bar(2, high=104, low=100, close=103)
+    late_anchor = internal_swing(
+        SwingType.SWING_LOW,
+        100,
+        event_at=raid.event_time - timedelta(minutes=5),
+        confirmed_at=first.available_at,
+        bar_index=3,
+    )
+
+    result = observe_post_raid_mss(
+        [first, second],
+        [late_anchor],
+        raid_bar=raid,
+        squeeze_direction=MarketTrend.BULLISH,
+        observed_through_event_at=second.event_time,
+        decision_at=second.available_at,
+    )
+
+    assert result.status is PostRaidMSSStatus.WAITING
+    assert result.confirmation_bar is None
+
+
+def test_mss_requires_strict_close_not_wick_or_equal_close() -> None:
+    raid = raid_bar(0, high=111, low=108, close=109)
+    anchor = internal_swing(
+        SwingType.SWING_LOW,
+        100,
+        event_at=raid.event_time - timedelta(minutes=15),
+        confirmed_at=raid.event_time,
+        bar_index=1,
+    )
+    wick_only = raid_bar(1, high=103, low=98, close=101)
+    equal = raid_bar(2, high=102, low=99, close=100)
+
+    result = observe_post_raid_mss(
+        [wick_only, equal],
+        [anchor],
+        raid_bar=raid,
+        squeeze_direction=MarketTrend.BULLISH,
+        observed_through_event_at=equal.event_time,
+        decision_at=equal.available_at,
+    )
+
+    assert result.status is PostRaidMSSStatus.WAITING
+
+
+def test_post_raid_mss_is_long_short_symmetric() -> None:
+    raid = raid_bar(0, high=92, low=89, close=90)
+    anchor = internal_swing(
+        SwingType.SWING_HIGH,
+        100,
+        event_at=raid.event_time - timedelta(minutes=15),
+        confirmed_at=raid.event_time,
+        bar_index=1,
+    )
+    break_bar = raid_bar(1, high=102, low=99, close=101)
+
+    result = observe_post_raid_mss(
+        [break_bar],
+        [anchor],
+        raid_bar=raid,
+        squeeze_direction=MarketTrend.BEARISH,
+        observed_through_event_at=break_bar.event_time,
+        decision_at=break_bar.available_at,
+    )
+
+    assert result.status is PostRaidMSSStatus.CONFIRMED
+    assert result.reversal_direction is MarketTrend.BULLISH
+    assert result.broken_internal_swing == anchor
+
+
+def test_mss_expires_after_exactly_six_closed_bars() -> None:
+    raid = raid_bar(0, high=111, low=108, close=109)
+    anchor = internal_swing(
+        SwingType.SWING_LOW,
+        100,
+        event_at=raid.event_time - timedelta(minutes=15),
+        confirmed_at=raid.event_time,
+        bar_index=1,
+    )
+    bars = [raid_bar(index, high=105, low=100, close=101) for index in range(1, 7)]
+
+    before = observe_post_raid_mss(
+        bars[:5],
+        [anchor],
+        raid_bar=raid,
+        squeeze_direction=MarketTrend.BULLISH,
+        observed_through_event_at=bars[4].event_time,
+        decision_at=bars[4].available_at,
+    )
+    expired = observe_post_raid_mss(
+        bars,
+        [anchor],
+        raid_bar=raid,
+        squeeze_direction=MarketTrend.BULLISH,
+        observed_through_event_at=bars[-1].event_time,
+        decision_at=bars[-1].available_at,
+    )
+
+    assert before.status is PostRaidMSSStatus.WAITING
+    assert expired.status is PostRaidMSSStatus.EXPIRED
+    assert expired.observed_bar_count == 6
+
+
+def test_mss_without_matching_anchor_is_terminal_at_deadline() -> None:
+    raid = raid_bar(0, high=111, low=108, close=109)
+    wrong_side_anchor = internal_swing(
+        SwingType.SWING_HIGH,
+        110,
+        event_at=raid.event_time - timedelta(minutes=15),
+        confirmed_at=raid.event_time,
+        bar_index=1,
+    )
+    bars = [raid_bar(index, high=105, low=100, close=101) for index in range(1, 7)]
+
+    result = observe_post_raid_mss(
+        bars,
+        [wrong_side_anchor],
+        raid_bar=raid,
+        squeeze_direction=MarketTrend.BULLISH,
+        observed_through_event_at=bars[-1].event_time,
+        decision_at=bars[-1].available_at,
+    )
+
+    assert result.status is PostRaidMSSStatus.INTERNAL_SWING_UNAVAILABLE
+    assert result.observed_bar_count == 6
+
+
+def test_mss_missing_or_late_bar_fails_closed() -> None:
+    raid = raid_bar(0, high=111, low=108, close=109)
+    anchor = internal_swing(
+        SwingType.SWING_LOW,
+        100,
+        event_at=raid.event_time - timedelta(minutes=15),
+        confirmed_at=raid.event_time,
+        bar_index=1,
+    )
+    bars = [raid_bar(index, high=105, low=101, close=102) for index in range(1, 4)]
+    missing = observe_post_raid_mss(
+        [bars[0], bars[2]],
+        [anchor],
+        raid_bar=raid,
+        squeeze_direction=MarketTrend.BULLISH,
+        observed_through_event_at=bars[-1].event_time,
+        decision_at=bars[-1].available_at,
+    )
+    late_middle = Candlestick(
+        symbol=bars[1].symbol,
+        timeframe=bars[1].timeframe,
+        event_time=bars[1].event_time,
+        available_at=bars[-1].available_at + timedelta(minutes=1),
+        open=bars[1].open,
+        high=bars[1].high,
+        low=bars[1].low,
+        close=bars[1].close,
+        volume=bars[1].volume,
+    )
+    late = observe_post_raid_mss(
+        [bars[0], late_middle, bars[2]],
+        [anchor],
+        raid_bar=raid,
+        squeeze_direction=MarketTrend.BULLISH,
+        observed_through_event_at=bars[-1].event_time,
+        decision_at=bars[-1].available_at,
+    )
+
+    assert missing.status is PostRaidMSSStatus.DATA_CONTINUITY_UNAVAILABLE
+    assert missing.missing_bar_count == 1
+    assert late.status is PostRaidMSSStatus.DATA_CONTINUITY_UNAVAILABLE
+    assert late.missing_bar_count == 1
+
+
+def test_mss_future_suffix_cannot_rewrite_confirmation() -> None:
+    raid = raid_bar(0, high=111, low=108, close=109)
+    anchor = internal_swing(
+        SwingType.SWING_LOW,
+        100,
+        event_at=raid.event_time - timedelta(minutes=15),
+        confirmed_at=raid.event_time,
+        bar_index=1,
+    )
+    first = raid_bar(1, high=102, low=98, close=99)
+    future_bar = raid_bar(2, high=1000, low=1, close=999)
+    future_swing = internal_swing(
+        SwingType.SWING_LOW,
+        50,
+        event_at=future_bar.event_time,
+        confirmed_at=future_bar.available_at + timedelta(minutes=10),
+        bar_index=99,
+    )
+    initial = observe_post_raid_mss(
+        [first],
+        [anchor],
+        raid_bar=raid,
+        squeeze_direction=MarketTrend.BULLISH,
+        observed_through_event_at=first.event_time,
+        decision_at=first.available_at,
+    )
+
+    assert observe_post_raid_mss(
+        [first, future_bar],
+        [anchor, future_swing],
+        raid_bar=raid,
+        squeeze_direction=MarketTrend.BULLISH,
+        observed_through_event_at=first.event_time,
+        decision_at=first.available_at,
+    ) == initial

@@ -342,10 +342,18 @@ or materially revising strategies.
   Complete 5m continuity, missing/late status, long/short symmetry, confirmation
   boundaries, and future suffixes are tested. It has no runtime, outcome,
   EXP-0046, or order authority.
-- The next parallel outcome-free task is the closed-5m MSS primitive: the latest
-  pre-open confirmed internal swing opposite the squeeze, a strict close
-  through it within six bars after the raid, complete continuity, and future-
-  suffix invariance. It must not yet construct entries or access outcomes.
+- The fifth outcome-free causal increment implements post-raid closed-5m MSS.
+  At each of the six candidate bars it uses the latest matching internal swing
+  confirmed by that bar's open: swing low for bearish reversal after bullish
+  squeeze, swing high for the symmetric case. Only strict close-through
+  qualifies; wick/equal close cannot. The raid bar is excluded, continuity is
+  mandatory, and expiry/no-anchor/missing-data remain separate. Anchor timing,
+  recency, symmetry, exact deadline, missing/late data, and future suffixes are
+  tested. It has no runtime, entry, outcome, EXP-0046, or order authority.
+- The next parallel outcome-free task is the earliest directional three-candle
+  5m FVG ownership primitive from raid through MSS, publishing only at the
+  third source-bar close and preserving complete continuity, direction
+  symmetry, deduplication, and future-suffix invariance. No retrace/entry yet.
 - Deployment check at `2026-09-27T07:59Z`: the derivatives task was restarted
   in isolation so its long-running readiness process loaded the corrected
   8,653-panel policy. It returned `FRESH`, `OBSERVATION_ONLY`, and real-order
@@ -366,6 +374,11 @@ or materially revising strategies.
   prefix 89 -> 94, reduced missing outage panels 113 -> 108, and rebuilt the
   LIVE suffix from 3 -> 8. Aggregate `DEGRADED` still reflects historical
   attestation/backlog evidence, not current worker failure.
+- Post-MSS checkpoint at `2026-09-27T09:43Z`: HTF remained `FRESH/MONITOR`;
+  the derivatives worker was `FRESH`, SQLite was `ok`, and real orders were
+  false. Complete panels reached 140, contiguous prefix 106, missing outage
+  panels 96, LIVE suffix 20, and minimum funding 8/91. Aggregate `DEGRADED`
+  remains attributable to historical attestation/backlog evidence.
 - The independent `ICT Derivatives Sidecar Supervisor` scheduled task is now
   installed and running. Two natural targets (`13:45Z`, `13:50Z`) completed at
   99/99 kline/OI coverage with zero failures/gaps; a second collector was

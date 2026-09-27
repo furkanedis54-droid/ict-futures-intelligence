@@ -36,6 +36,7 @@ def validate_semantics(
     oi = semantics["oi_buildup"]
     participation = semantics["participation"]
     raid = semantics["raid"]
+    mss = semantics["mss"]
     risk_reward = semantics["risk_reward"]
     claims = semantics["claim_boundaries"]
     return {
@@ -100,6 +101,25 @@ def validate_semantics(
             and raid["requires_complete_5m_continuity"] is True
             and raid["raid_available_at"] == "TRADE_THROUGH_5M_BAR_CLOSE"
             and raid["later_raid_replacement_authorized"] is False
+        ),
+        "causal_post_raid_mss": (
+            mss["anchor_scope"]
+            == "LATEST_MATCHING_INTERNAL_5M_SWING_AT_EACH_CANDIDATE_BAR_OPEN"
+            and mss["bullish_squeeze_anchor"]
+            == "SWING_LOW_FOR_BEARISH_REVERSAL"
+            and mss["bearish_squeeze_anchor"]
+            == "SWING_HIGH_FOR_BULLISH_REVERSAL"
+            and mss["anchor_availability"]
+            == "CONFIRMED_AT_OR_BEFORE_CANDIDATE_BAR_OPEN"
+            and mss["predicate"] == "STRICT_CLOSE_THROUGH_ANCHOR_OPPOSITE_SQUEEZE"
+            and mss["wick_or_equal_close_qualifies"] is False
+            and mss["raid_bar_in_deadline_count"] is False
+            and mss["maximum_closed_bars_after_raid"] == 6
+            and mss["complete_5m_continuity_required"] is True
+            and mss["terminal_without_anchor_at_deadline"]
+            == "INTERNAL_SWING_UNAVAILABLE"
+            and mss["terminal_without_break_at_deadline"] == "MSS_EXPIRED"
+            and mss["indicator_confirmation_authorized"] is False
         ),
         "single_entry_route": (
             semantics["entry_route"]["reference_entry"]

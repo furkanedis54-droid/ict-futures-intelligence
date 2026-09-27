@@ -52,6 +52,14 @@ class FirstSwingRaidStatus(StrEnum):
     DATA_CONTINUITY_UNAVAILABLE = "DATA_CONTINUITY_UNAVAILABLE"
 
 
+class PostRaidMSSStatus(StrEnum):
+    CONFIRMED = "CONFIRMED"
+    WAITING = "WAITING"
+    EXPIRED = "EXPIRED"
+    INTERNAL_SWING_UNAVAILABLE = "INTERNAL_SWING_UNAVAILABLE"
+    DATA_CONTINUITY_UNAVAILABLE = "DATA_CONTINUITY_UNAVAILABLE"
+
+
 @dataclass(frozen=True, slots=True)
 class FundingTailObservation:
     symbol: str
@@ -114,6 +122,22 @@ class FirstSwingRaidObservation:
     missing_bar_count: int = 0
     first_trade_through_bar: Candlestick | None = None
     strict_first_trade_through_terminal: bool = True
+
+
+@dataclass(frozen=True, slots=True)
+class PostRaidMSSObservation:
+    symbol: str
+    squeeze_direction: MarketTrend
+    reversal_direction: MarketTrend
+    raid_bar: Candlestick
+    observed_through_event_at: datetime
+    decision_at: datetime
+    status: PostRaidMSSStatus
+    maximum_closed_bars: int = 6
+    observed_bar_count: int = 0
+    missing_bar_count: int = 0
+    broken_internal_swing: SwingPoint | None = None
+    confirmation_bar: Candlestick | None = None
 
 
 def _utc(value: datetime, name: str) -> datetime:
@@ -285,6 +309,139 @@ def observe_first_five_minute_swing_raid(
         expected_bar_count=expected_count,
         first_trade_through_bar=first,
     )
+
+
+def observe_post_raid_mss(
+    bars: Sequence[Candlestick],
+    internal_swings: Sequence[SwingPoint],
+    *,
+    raid_bar: Candlestick,
+    squeeze_direction: MarketTrend,
+    observed_through_event_at: datetime,
+    decision_at: datetime,
+) -> PostRaidMSSObservation:
+    """Observe a strict close through the latest pre-open internal swing."""
+    observed_through_event_at = _utc(
+        observed_through_event_at, "observed_through_event_at"
+    )
+    decision_at = _utc(decision_at, "decision_at")
+    if not isinstance(squeeze_direction, MarketTrend):
+        raise TypeError("squeeze_direction must be a MarketTrend")
+    if squeeze_direction is MarketTrend.NEUTRAL:
+        raise ValueError("squeeze_direction must be BULLISH or BEARISH")
+    if raid_bar.timeframe != "5m":
+        raise ValueError("raid_bar must use the 5m timeframe")
+    first_event = raid_bar.event_time + timedelta(minutes=5)
+    final_event = raid_bar.event_time + timedelta(minutes=30)
+    if observed_through_event_at < first_event:
+        raise ValueError("observation boundary must include a post-raid bar")
+    if observed_through_event_at > final_event:
+        raise ValueError("MSS observation boundary cannot exceed six bars")
+    if (
+        observed_through_event_at.second
+        or observed_through_event_at.microsecond
+        or observed_through_event_at.minute % 5
+    ):
+        raise ValueError("observed_through_event_at must align to a 5m bar open")
+    if decision_at < observed_through_event_at + timedelta(minutes=5):
+        raise ValueError("decision_at must include the observed-through bar close")
+    if any(
+        item.symbol != raid_bar.symbol or item.timeframe != "5m" for item in bars
+    ):
+        raise ValueError("MSS bars must match the raid 5m stream")
+    if any(
+        item.symbol != raid_bar.symbol or item.timeframe != "5m"
+        for item in internal_swings
+    ):
+        raise ValueError("internal swings must match the raid 5m stream")
+    if len(set(internal_swings)) != len(internal_swings):
+        raise ValueError("internal swings must not contain duplicates")
+
+    observed_count = int(
+        (observed_through_event_at - raid_bar.event_time).total_seconds() // 300
+    )
+    expected = tuple(
+        first_event + timedelta(minutes=5 * index)
+        for index in range(observed_count)
+    )
+    relevant = [
+        item
+        for item in bars
+        if first_event <= item.event_time <= observed_through_event_at
+        and item.available_at <= decision_at
+    ]
+    if len({item.event_time for item in relevant}) != len(relevant):
+        raise ValueError("MSS bar event times must be unique")
+    by_event = {item.event_time: item for item in relevant}
+    missing = tuple(item for item in expected if item not in by_event)
+    reversal = (
+        MarketTrend.BEARISH
+        if squeeze_direction is MarketTrend.BULLISH
+        else MarketTrend.BULLISH
+    )
+    common = {
+        "symbol": raid_bar.symbol,
+        "squeeze_direction": squeeze_direction,
+        "reversal_direction": reversal,
+        "raid_bar": raid_bar,
+        "observed_through_event_at": observed_through_event_at,
+        "decision_at": decision_at,
+        "observed_bar_count": observed_count,
+    }
+    if missing:
+        return PostRaidMSSObservation(
+            **common,
+            status=PostRaidMSSStatus.DATA_CONTINUITY_UNAVAILABLE,
+            missing_bar_count=len(missing),
+        )
+
+    required_type = (
+        SwingType.SWING_LOW
+        if reversal is MarketTrend.BEARISH
+        else SwingType.SWING_HIGH
+    )
+    anchor_seen = False
+    for event_at in expected:
+        bar = by_event[event_at]
+        eligible = [
+            item
+            for item in internal_swings
+            if item.swing_type is required_type
+            and item.confirmed_at <= bar.event_time
+            and item.event_time < bar.event_time
+        ]
+        if not eligible:
+            continue
+        anchor_seen = True
+        anchor = max(
+            eligible,
+            key=lambda item: (
+                item.confirmed_at,
+                item.event_time,
+                item.bar_index,
+            ),
+        )
+        confirmed = (
+            bar.close < anchor.price
+            if reversal is MarketTrend.BEARISH
+            else bar.close > anchor.price
+        )
+        if confirmed:
+            return PostRaidMSSObservation(
+                **common,
+                status=PostRaidMSSStatus.CONFIRMED,
+                broken_internal_swing=anchor,
+                confirmation_bar=bar,
+            )
+
+    complete_window = observed_through_event_at == final_event
+    if complete_window and not anchor_seen:
+        status = PostRaidMSSStatus.INTERNAL_SWING_UNAVAILABLE
+    elif complete_window:
+        status = PostRaidMSSStatus.EXPIRED
+    else:
+        status = PostRaidMSSStatus.WAITING
+    return PostRaidMSSObservation(**common, status=status)
 
 
 def observe_quote_volume_participation(

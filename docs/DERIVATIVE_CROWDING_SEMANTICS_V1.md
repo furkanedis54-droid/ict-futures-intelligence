@@ -129,10 +129,20 @@ crowding-side hypothesis; the later ICT event supplies reversal direction.
 - Within the next six closed 5m bars, price must close through the latest
   confirmed internal 5m swing opposite the squeeze direction. That swing must
   have completed its two-right-bar confirmation before the MSS bar opened.
+- The anchor is evaluated separately at each candidate bar open: an upside/
+  bullish squeeze seeks a strict close below the latest available internal
+  swing low; a downside/bearish squeeze seeks a strict close above the latest
+  available internal swing high. Recency is confirmation time, then event time,
+  then bar index. An anchor confirmed exactly at bar open is available; one
+  confirmed at that bar's close is not.
 - A close through the internal swing is the single MSS definition. Heikin-Ashi,
   RSI, Stochastic RSI, Nadaraya-Watson, Bollinger/Keltner, and proprietary
   Visivero scores have no eligibility role.
 - Failure to confirm within six bars is terminal `MSS_EXPIRED`.
+- The raid bar is excluded from the six-bar count. Wick-only penetration and an
+  equal close do not qualify. Missing or late bars are
+  `DATA_CONTINUITY_UNAVAILABLE`; if the sixth bar closes without any available
+  matching anchor, terminality is `INTERNAL_SWING_UNAVAILABLE`.
 
 ## FVG route and entry
 

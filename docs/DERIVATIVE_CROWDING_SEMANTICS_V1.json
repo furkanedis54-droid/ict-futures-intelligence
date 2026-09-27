@@ -93,8 +93,17 @@
     ]
   },
   "mss": {
-    "predicate": "CLOSE_THROUGH_LATEST_PRE_OPEN_CONFIRMED_INTERNAL_5M_SWING_OPPOSITE_SQUEEZE",
+    "anchor_scope": "LATEST_MATCHING_INTERNAL_5M_SWING_AT_EACH_CANDIDATE_BAR_OPEN",
+    "bullish_squeeze_anchor": "SWING_LOW_FOR_BEARISH_REVERSAL",
+    "bearish_squeeze_anchor": "SWING_HIGH_FOR_BULLISH_REVERSAL",
+    "anchor_availability": "CONFIRMED_AT_OR_BEFORE_CANDIDATE_BAR_OPEN",
+    "predicate": "STRICT_CLOSE_THROUGH_ANCHOR_OPPOSITE_SQUEEZE",
+    "wick_or_equal_close_qualifies": false,
+    "raid_bar_in_deadline_count": false,
     "maximum_closed_bars_after_raid": 6,
+    "complete_5m_continuity_required": true,
+    "terminal_without_anchor_at_deadline": "INTERNAL_SWING_UNAVAILABLE",
+    "terminal_without_break_at_deadline": "MSS_EXPIRED",
     "indicator_confirmation_authorized": false
   },
   "entry_route": {

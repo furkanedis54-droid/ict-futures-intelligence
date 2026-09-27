@@ -333,6 +333,14 @@ Continuity, availability, symmetry, and future-suffix behavior are deterministic
 This remains a standalone primitive, not a registered experiment or runtime
 strategy path.
 
+The next causal price primitive is also complete: post-raid MSS checks only the
+six subsequent closed 5m bars and, at each bar open, uses the latest matching
+internal swing already confirmed then. Upside squeeze reversal requires a
+strict close below a swing-low anchor; downside reversal is symmetric above a
+swing-high anchor. Wick/equal closes do not qualify, continuity is mandatory,
+and expiry versus missing-anchor terminality remains attributable. No entry or
+outcome path is open.
+
 ## Promotion gate
 
 A candidate can be proposed—not automatically promoted—only when all of the
