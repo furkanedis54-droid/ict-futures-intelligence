@@ -9,6 +9,7 @@ import pytest
 
 from features.derivative_crowding import CrowdingEpisodeLifecycleStatus
 from scripts.derivative_crowding_blind_adapter import (
+    BlindRecordBatch,
     audit_prefix_invariance,
     lifecycle_to_terminal_record,
     run_write_once_preflight,
@@ -213,4 +214,38 @@ def test_real_loader_is_never_called_before_readiness_passes():
                 readiness_attestation={"minimum_contiguous_oi_panels": 1},
             )
         assert calls == []
+        assert not output.exists()
+
+
+def test_real_runner_rejects_loaded_database_identity_mismatch():
+    symbols, records = _synthetic_population()
+    attestation = {
+        "minimum_contiguous_oi_panels": 8653,
+        "minimum_raw_funding_settlements": 91,
+        "minimum_candidate_volume_bars": 2017,
+        "contiguous_live_hours": 24,
+        "unresolved_gaps": 0,
+        "sqlite_quick_check": "ok",
+        "worker_status": "FRESH",
+        "supervisor_status": "FRESH",
+        "authority": "OBSERVATION_ONLY",
+        "input_cutoff": "2026-01-31T00:00:00Z",
+        "database_sha256": "a" * 64,
+    }
+    Path("artifacts").mkdir(exist_ok=True)
+    with TemporaryDirectory(dir="artifacts") as directory:
+        output = Path(directory) / "must-not-exist.json"
+        with pytest.raises(ValueError, match="conflicts with readiness"):
+            run_write_once_preflight(
+                output_path=output,
+                contract=_contract(),
+                registration_order=symbols,
+                record_loader=lambda: BlindRecordBatch(
+                    records=tuple(records),
+                    input_cutoff=attestation["input_cutoff"],
+                    database_sha256="b" * 64,
+                ),
+                prefix_loader=_prefix_runs,
+                readiness_attestation=attestation,
+            )
         assert not output.exists()

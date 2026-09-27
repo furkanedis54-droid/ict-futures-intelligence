@@ -643,12 +643,22 @@ process tree and log before acting. Do not start a duplicate collector.
   contract/adapter/evaluator/lifecycle hashes. Synthetic coverage includes all
   13 terminal states and a passing 100-symbol dry run; no real sidecar rows or
   outcomes were opened.
-- **Next parallel outcome-free task:** add a read-only, cutoff-bound sidecar
-  snapshot projection that reconstructs typed kline/OI/premium/funding/
-  instrument facts with event-time and availability-time checks. Seal it on a
-  synthetic SQLite database and connect it to the loader boundary, but do not
-  run the lifecycle annotator on incomplete real warm-up data or create the
-  write-once real report.
+- **Cutoff-bound sidecar projection complete:** only a closed immutable SQLite
+  backup is accepted; active WAL/SHM inputs fail closed. The projection is
+  `mode=ro`, `immutable`, hash-stable, schema/table/quick-check verified, fixed-
+  cohort scoped, and deterministically ordered. It reconstructs typed 5m
+  kline, contract-OI, premium, funding, and instrument facts only when event,
+  availability, and receipt times are all at or before cutoff. Semantic fact
+  tampering, schema mismatch, malformed provenance, missing instruments, and
+  late recovered facts are explicitly tested. The locked loader returns a
+  hash/cutoff-bound batch and the runner reconciles it to the readiness
+  attestation before prefix work or report creation. No real annotation ran.
+- **Next parallel outcome-free task:** implement the pure snapshot-to-lifecycle
+  orchestration for one symbol, composing the already frozen funding, OI, raid,
+  MSS, participation, FVG, retrace, entry, stop, target, payoff, cost-stress,
+  and terminal primitives. Prove complete and failed paths plus future-prefix
+  invariance on synthetic typed snapshots; do not execute it against the real
+  warm-up database.
 - **OI-policy deployment verified:** at `2026-09-27T07:59Z`, only the
   derivatives task was restarted so its persistent process loaded the corrected
   8,653-panel policy. The worker returned `FRESH`, `OBSERVATION_ONLY`, and real
@@ -851,8 +861,8 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **690 passed** after the readiness-locked
-adapter, exact-prefix harness, and 100-symbol synthetic write-once run were added.
+The last full suite completed with **696 passed** after the immutable,
+cutoff-bound sidecar snapshot projection and hash-bound loader were added.
 Funding-tail, funding-episode, contract-OI,
 volume, raid, MSS, FVG ownership, first-retrace, next-open, stop, target, payoff,
 cost-stress, and episode-lifecycle primitives plus their frozen semantics all

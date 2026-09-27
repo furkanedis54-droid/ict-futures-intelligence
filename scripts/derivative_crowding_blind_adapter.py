@@ -9,10 +9,15 @@ from __future__ import annotations
 
 import hashlib
 import json
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Sequence
 
+from adapters.derivatives_sidecar_snapshot import (
+    DerivativesSidecarSnapshot,
+    load_cutoff_snapshot,
+)
 from features.derivative_crowding import (
     CrowdingEpisodeLifecycleObservation,
     CrowdingEpisodeLifecycleStatus,
@@ -43,6 +48,13 @@ _TERMINAL_PREFIX_LENGTH = {
 }
 
 
+@dataclass(frozen=True, slots=True)
+class BlindRecordBatch:
+    records: tuple[dict[str, Any], ...]
+    input_cutoff: str
+    database_sha256: str
+
+
 def _sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
@@ -55,6 +67,13 @@ def _iso(value: datetime) -> str:
     if value.utcoffset() is None:
         raise ValueError("lifecycle timestamps must be timezone-aware")
     return value.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def _time(value: str) -> datetime:
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if parsed.utcoffset() is None:
+        raise ValueError("identity cutoff must be timezone-aware")
+    return parsed.astimezone(timezone.utc)
 
 
 def _data_failure_prefix_length(item: CrowdingEpisodeLifecycleObservation) -> int:
@@ -132,6 +151,35 @@ def adapt_terminal_lifecycles(
     return [lifecycle_to_terminal_record(item, contract) for item in observations]
 
 
+def make_sidecar_record_loader(
+    *,
+    database_path: str | Path,
+    cutoff_at: datetime,
+    cohort: tuple[str, ...],
+    contract: dict[str, Any],
+    annotator: Callable[
+        [DerivativesSidecarSnapshot],
+        Sequence[CrowdingEpisodeLifecycleObservation],
+    ],
+) -> Callable[[], BlindRecordBatch]:
+    """Build the loader invoked only after the write-once readiness lock."""
+
+    def load() -> BlindRecordBatch:
+        snapshot = load_cutoff_snapshot(
+            database_path,
+            cutoff_at=cutoff_at,
+            cohort=cohort,
+        )
+        records = adapt_terminal_lifecycles(annotator(snapshot), contract)
+        return BlindRecordBatch(
+            records=tuple(records),
+            input_cutoff=snapshot.cutoff_at.isoformat(),
+            database_sha256=snapshot.database_sha256,
+        )
+
+    return load
+
+
 def _signature(row: dict[str, Any]) -> tuple[Any, ...]:
     return (
         row["episode_key"],
@@ -192,7 +240,7 @@ def run_write_once_preflight(
     output_path: Path,
     contract: dict[str, Any],
     registration_order: Sequence[str],
-    record_loader: Callable[[], Sequence[dict[str, Any]]],
+    record_loader: Callable[[], Sequence[dict[str, Any]] | BlindRecordBatch],
     prefix_loader: Callable[[Sequence[dict[str, Any]]], Sequence[dict[str, Any]]],
     synthetic: bool = False,
     readiness_attestation: dict[str, Any] | None = None,
@@ -211,7 +259,28 @@ def run_write_once_preflight(
             raise PermissionError("real blind annotation requires a readiness attestation")
         assert_real_run_readiness(readiness_attestation, contract)
 
-    records = list(record_loader())
+    loaded = record_loader()
+    if isinstance(loaded, BlindRecordBatch):
+        records = list(loaded.records)
+        loaded_identity = {
+            "input_cutoff": loaded.input_cutoff,
+            "database_sha256": loaded.database_sha256,
+        }
+    else:
+        records = list(loaded)
+        loaded_identity = None
+    if not synthetic:
+        if loaded_identity is None:
+            raise ValueError("real loader must return a hash-bound BlindRecordBatch")
+        if (
+            _time(loaded_identity["input_cutoff"])
+            != _time(readiness_attestation["input_cutoff"])
+            or loaded_identity["database_sha256"]
+            != readiness_attestation["database_sha256"]
+        ):
+            raise ValueError(
+                "loaded sidecar identity conflicts with readiness attestation"
+            )
     prefix_runs = list(prefix_loader(records))
     prefix_checks = audit_prefix_invariance(records, prefix_runs, contract)
     report = evaluate(records, contract, registration_order, prefix_checks)
@@ -219,10 +288,7 @@ def run_write_once_preflight(
     report["readiness_identity"] = (
         None
         if synthetic
-        else {
-            "input_cutoff": readiness_attestation["input_cutoff"],
-            "database_sha256": readiness_attestation["database_sha256"],
-        }
+        else loaded_identity
     )
     evaluator_path = Path(__file__).with_name(
         "run_derivative_crowding_blind_preflight.py"

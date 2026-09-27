@@ -46,7 +46,8 @@ def _text(value: object) -> object:
     return value
 
 
-def _fingerprint(payload: dict[str, object]) -> str:
+def fact_fingerprint(payload: dict[str, object]) -> str:
+    """Return the semantic identity hash used by immutable sidecar facts."""
     provenance_fields = {"received_at", "available_at", "raw_sha256", "quality"}
     canonical = {
         key: _text(value)
@@ -218,7 +219,7 @@ class DerivativesSidecarStore:
                 }
                 self.connection.execute(
                     f'UPDATE "{table}" SET fact_sha256=? WHERE rowid=?',
-                    (_fingerprint(payload), row["rowid"]),
+                    (fact_fingerprint(payload), row["rowid"]),
                 )
 
     def store_raw(self, family: str, payload: PublicPayload) -> None:
@@ -258,7 +259,7 @@ class DerivativesSidecarStore:
         key_columns: tuple[str, ...],
         values: dict[str, object],
     ) -> bool:
-        values = {**values, "fact_sha256": _fingerprint(values)}
+        values = {**values, "fact_sha256": fact_fingerprint(values)}
         columns = tuple(values)
         placeholders = ",".join("?" for _ in columns)
         cursor = self.connection.execute(
