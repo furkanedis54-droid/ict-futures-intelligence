@@ -312,12 +312,33 @@ or materially revising strategies.
   funding facts, and zero unresolved gaps. An earlier cross-boundary OI skew
   was caught, corrected through exact timestamp requests, and quarantined.
   Next is isolated persistent supervision and natural-boundary/restart proof;
-  the 30-day/91-raw-settlement evidence clock is not yet operationally certified.
+  the 8,653-panel/91-raw-settlement evidence clock is not yet operationally
+  certified.
 - The first outcome-free causal feature increment now implements funding-tail
   context as a pure feature module. It enforces point-in-time availability,
   adjacent variable settlement intervals, the 91-to-90 warm-up, empirical
   nearest-rank ties, explicit data-status reasons, and future-suffix invariance.
   It is not connected to strategy/runtime code and opens no EXP-0046 authority.
+- The second outcome-free causal feature increment implements contract-OI
+  buildup as a pure feature module. The comparison has exactly 8,640 one-hour
+  log changes ending from `t-30d` through `t-5m`; their lag sources plus current
+  endpoint require 8,653 consecutive 5m contract-OI observations. It requires
+  a positive change at or above empirical nearest-rank 75%, fails closed on
+  missing/late/non-positive facts, ignores quote-value OI, and is future-suffix
+  invariant. The readiness denominator was corrected before annotation. It is
+  not connected to strategy/runtime and opens no EXP-0046 authority.
+- The next parallel outcome-free task is the causal seven-day quote-volume
+  percentile feature: 2,016 prior closed 5m bars, empirical nearest-rank 90%,
+  complete continuity/availability, and future-suffix invariance. It must not
+  connect to strategy/runtime or read outcomes.
+- Deployment check at `2026-09-27T07:59Z`: the derivatives task was restarted
+  in isolation so its long-running readiness process loaded the corrected
+  8,653-panel policy. It returned `FRESH`, `OBSERVATION_ONLY`, and real-order
+  submission false. The read-only checkpoint saw 99 complete panels, an
+  85-panel contiguous prefix, a 12-panel LIVE suffix, 116 outage-backlog panels
+  still missing, minimum funding 7/91, and `quick_check=ok`. `DEGRADED` remains
+  attributable to historical attestation gaps/backlog, not a current silent
+  process failure. HTF was not restarted.
 - The independent `ICT Derivatives Sidecar Supervisor` scheduled task is now
   installed and running. Two natural targets (`13:45Z`, `13:50Z`) completed at
   99/99 kline/OI coverage with zero failures/gaps; a second collector was
@@ -336,8 +357,8 @@ or materially revising strategies.
   authority, backup hash/restore status, schema health, gaps, failed runs, and
   disk headroom. It is embedded in the unified forward bundle but is not an
   edge gate. The first integrated reading at `15:01:28Z` was healthy with
-  11/288 24h panels, 11/8640 30d panels, and a corrected 3/91 raw-funding
-  minimum; all research
+  11/288 24h panels, a retrospectively corrected 11/8653 OI warm-up, and a
+  corrected 3/91 raw-funding minimum; all research
   and order authorities remain false. The early disk-growth estimate is
   provisional until the real 24-hour sample removes startup/page overhead.
 - Sidecar supervision now separates process liveness from operational data

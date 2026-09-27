@@ -130,11 +130,14 @@ launch, and monitor disk growth. L2 ticks are excluded from this first sidecar.
 - Funding percentiles need 91 raw settlements to define 90 adjacent-interval-
   normalized observations. Long venue funding history
   can seed this baseline with versioned raw facts.
-- OI comparison needs 30 past days. Binance's recent window may seed at most a
-  carefully validated rolling warm-up; collection must continue append-only so
-  the evidence does not disappear with the venue retention window.
-- No blind supply/payoff annotation starts until the sidecar has at least 30
-  complete days for every hard-gate family and passes gaps, coverage,
+- OI comparison needs 8,640 one-hour changes ending in the prior 30 days. The
+  one-hour lag behind the earliest endpoint plus the current observation makes
+  the exact causal source requirement 8,653 consecutive 5m observations
+  (`t-30d-1h` through `t`). Binance's recent window may seed at most a carefully
+  validated rolling warm-up; collection must continue append-only so the
+  evidence does not disappear with the venue retention window.
+- No blind supply/payoff annotation starts until the sidecar has 8,653 complete
+  consecutive panels for every hard-gate family and passes gaps, coverage,
   timestamp, duplicate, and prefix tests.
 - Historical Bybit research, if later used, is a separate venue-native
   feasibility cohort and cannot select or repair the Binance rules.

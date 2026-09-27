@@ -718,7 +718,9 @@ uses the current per-hour rate against 90 settled, interval-normalized baseline
 observations and enters only the 5%/95% tails. Producing those 90 values requires
 91 raw settlements; empirical nearest-rank thresholds are frozen at ranks 5
 and 86. Contract OI must have a positive
-one-hour log change at or above its past-only 30-day 75th percentile. The first
+one-hour log change at or above its past-only 30-day 75th percentile. Its 8,640
+comparison changes require 8,653 consecutive 5m source observations once the
+one-hour lag and current endpoint are included. The first
 5m wick raid/reclaim of a preconfirmed 4H swing owns the event; at least one
 raid-to-MSS bar must exceed the prior seven-day 90th percentile of perpetual
 quote volume. A close-confirmed 5m MSS within six bars and the first causal 5m
@@ -759,6 +761,14 @@ explicit unavailability reason codes, and ignores unavailable/future suffixes.
 Synthetic variable-interval, tie, 91-to-90 warm-up, and prefix-invariance tests
 pass. This is feature evidence only: no price outcome, episode annotation,
 EXP-0046 registration, strategy decision, or order authority was opened.
+
+The second outcome-free causal increment now implements contract-OI buildup as
+a pure feature. It uses exactly 8,640 past-only one-hour log changes, empirical
+nearest-rank 75%, 8,653 fully continuous 5m contract-OI observations, explicit
+unavailability reasons, and ignores quote-value OI and future suffixes. The
+readiness threshold was corrected before annotation from 8,640 panels to 8,653.
+It remains disconnected from strategy/runtime and opens no outcome, EXP-0046,
+or order authority.
 
 The independent scheduled supervisor is now installed and running. Singleton
 enforcement, two natural 5m cycles, exact-process controlled restart, schema-v2

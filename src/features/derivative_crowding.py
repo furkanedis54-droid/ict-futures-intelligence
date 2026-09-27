@@ -3,12 +3,16 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal, ROUND_CEILING
 from enum import StrEnum
 from typing import Sequence
 
-from data.derivative_observations import FundingSettlement, PremiumSnapshot
+from data.derivative_observations import (
+    FundingSettlement,
+    OpenInterest5m,
+    PremiumSnapshot,
+)
 
 
 class FundingTailState(StrEnum):
@@ -25,6 +29,13 @@ class FundingTailStatus(StrEnum):
     INVALID_CURRENT_FUNDING_INTERVAL = "INVALID_CURRENT_FUNDING_INTERVAL"
 
 
+class OIBuildupStatus(StrEnum):
+    READY = "READY"
+    CURRENT_OBSERVATION_NOT_AVAILABLE = "CURRENT_OBSERVATION_NOT_AVAILABLE"
+    HISTORY_CONTINUITY_UNAVAILABLE = "HISTORY_CONTINUITY_UNAVAILABLE"
+    NON_POSITIVE_CONTRACT_OI = "NON_POSITIVE_CONTRACT_OI"
+
+
 @dataclass(frozen=True, slots=True)
 class FundingTailObservation:
     symbol: str
@@ -39,6 +50,23 @@ class FundingTailObservation:
     latest_settlement_at: datetime | None = None
     current_interval_hours: Decimal | None = None
     interval_source: str = "ADJACENT_SETTLEMENT_EVENT_DELTA"
+    percentile_method: str = "EMPIRICAL_NEAREST_RANK"
+
+
+@dataclass(frozen=True, slots=True)
+class OIBuildupObservation:
+    symbol: str
+    event_at: datetime
+    decision_at: datetime
+    status: OIBuildupStatus
+    required_observation_count: int
+    comparison_change_count: int
+    missing_observation_count: int = 0
+    log_change_1h: Decimal | None = None
+    threshold_75th: Decimal | None = None
+    positive: bool | None = None
+    qualifies: bool | None = None
+    source_units: str = "CONTRACTS"
     percentile_method: str = "EMPIRICAL_NEAREST_RANK"
 
 
@@ -65,6 +93,114 @@ def empirical_nearest_rank(
         )
     )
     return ordered[rank - 1]
+
+
+def required_oi_observation_count(
+    *, comparison_days: int = 30, lag_intervals: int = 12
+) -> int:
+    if comparison_days <= 0 or lag_intervals <= 0:
+        raise ValueError("comparison_days and lag_intervals must be positive")
+    return comparison_days * 24 * 12 + lag_intervals + 1
+
+
+def observe_oi_buildup(
+    observations: Sequence[OpenInterest5m],
+    *,
+    symbol: str,
+    event_at: datetime,
+    decision_at: datetime,
+    comparison_days: int = 30,
+    lag_intervals: int = 12,
+) -> OIBuildupObservation:
+    """Measure a causal one-hour contract-OI change against a past-only window."""
+    event_at = _utc(event_at, "event_at")
+    decision_at = _utc(decision_at, "decision_at")
+    if decision_at < event_at:
+        raise ValueError("decision_at must not precede event_at")
+    if event_at.second or event_at.microsecond or event_at.minute % 5:
+        raise ValueError("event_at must align to a closed five-minute boundary")
+    required = required_oi_observation_count(
+        comparison_days=comparison_days,
+        lag_intervals=lag_intervals,
+    )
+    comparison_count = comparison_days * 24 * 12
+    if any(item.symbol != symbol for item in observations):
+        raise ValueError("all OI facts must match the requested symbol")
+
+    eligible = [
+        item
+        for item in observations
+        if item.event_at <= event_at and item.available_at <= decision_at
+    ]
+    if len({item.event_at for item in eligible}) != len(eligible):
+        raise ValueError("OI event times must be unique")
+    by_event = {item.event_at: item for item in eligible}
+    current = by_event.get(event_at)
+    if current is None:
+        return OIBuildupObservation(
+            symbol=symbol,
+            event_at=event_at,
+            decision_at=decision_at,
+            status=OIBuildupStatus.CURRENT_OBSERVATION_NOT_AVAILABLE,
+            required_observation_count=required,
+            comparison_change_count=comparison_count,
+            missing_observation_count=1,
+        )
+
+    first_event = event_at - timedelta(
+        days=comparison_days, minutes=5 * lag_intervals
+    )
+    expected = tuple(
+        first_event + timedelta(minutes=5 * index) for index in range(required)
+    )
+    missing = tuple(item for item in expected if item not in by_event)
+    if missing:
+        return OIBuildupObservation(
+            symbol=symbol,
+            event_at=event_at,
+            decision_at=decision_at,
+            status=OIBuildupStatus.HISTORY_CONTINUITY_UNAVAILABLE,
+            required_observation_count=required,
+            comparison_change_count=comparison_count,
+            missing_observation_count=len(missing),
+        )
+    if any(by_event[item].contracts <= 0 for item in expected):
+        return OIBuildupObservation(
+            symbol=symbol,
+            event_at=event_at,
+            decision_at=decision_at,
+            status=OIBuildupStatus.NON_POSITIVE_CONTRACT_OI,
+            required_observation_count=required,
+            comparison_change_count=comparison_count,
+        )
+
+    lag = timedelta(minutes=5 * lag_intervals)
+    comparison_start = event_at - timedelta(days=comparison_days)
+    comparison_end = event_at - timedelta(minutes=5)
+    comparison_changes: list[Decimal] = []
+    endpoint = comparison_start
+    while endpoint <= comparison_end:
+        comparison_changes.append(
+            (by_event[endpoint].contracts / by_event[endpoint - lag].contracts).ln()
+        )
+        endpoint += timedelta(minutes=5)
+    current_change = (
+        by_event[event_at].contracts / by_event[event_at - lag].contracts
+    ).ln()
+    threshold = empirical_nearest_rank(comparison_changes, Decimal("0.75"))
+    positive = current_change > 0
+    return OIBuildupObservation(
+        symbol=symbol,
+        event_at=event_at,
+        decision_at=decision_at,
+        status=OIBuildupStatus.READY,
+        required_observation_count=required,
+        comparison_change_count=len(comparison_changes),
+        log_change_1h=current_change,
+        threshold_75th=threshold,
+        positive=positive,
+        qualifies=positive and current_change >= threshold,
+    )
 
 
 def observe_funding_tail(

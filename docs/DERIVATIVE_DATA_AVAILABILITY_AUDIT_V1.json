@@ -2,13 +2,13 @@
   "schema_version": 1,
   "status": "HISTORICAL_FULL_COHORT_REPLAY_BLOCKED_FORWARD_SIDECAR_REQUIRED",
   "observed_at": "2026-09-25T22:40:21Z",
-  "amended_at": "2026-09-27T07:30:00Z",
-  "amendment_reason": "PRE_ANNOTATION_INTERVAL_NORMALIZATION_REQUIRES_91_RAW_SETTLEMENTS_FOR_90_BASELINE_VALUES",
+  "amended_at": "2026-09-27T07:56:30Z",
+  "amendment_reason": "PRE_ANNOTATION_CAUSAL_WARMUP_COUNTS_CORRECTED_FOR_FUNDING_INTERVALS_AND_OI_LAG_ENDPOINTS",
   "experiment_id_assigned": false,
   "source_pins": {
     "semantics": {
       "path": "docs/DERIVATIVE_CROWDING_SEMANTICS_V1.json",
-      "sha256": "7c2296f9967f6505e5b56c313f5fa65d948440452d18d7a3fab14388d5320e95"
+      "sha256": "091e373c70f5e13f78c35ab9bc782cb8873ccf5c723bfc67b9aa58a5c26316f6"
     },
     "cohort": {
       "path": "experiments/EXP-0022C-capacity-gated-forward-100/manifest.json",
@@ -116,9 +116,11 @@
     "raw_funding_settlements_required": 91,
     "normalized_funding_baseline_required": 90,
     "oi_days_required": 30,
+    "oi_comparison_changes_required": 8640,
+    "raw_oi_5m_observations_required": 8653,
     "blind_annotation_before_warmup_complete": false
   },
-  "next_gate": "OBSERVATION_ONLY_DERIVATIVES_SIDECAR_CONTRACT_AND_IMPLEMENTATION",
+  "next_gate": "FORWARD_WARMUP_AND_CAUSAL_PREFIX_PREFLIGHT",
   "claim_boundaries": {
     "outcomes_accessed": false,
     "historical_replay_authorized": false,

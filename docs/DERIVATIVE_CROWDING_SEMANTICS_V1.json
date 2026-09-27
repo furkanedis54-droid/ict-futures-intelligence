@@ -51,10 +51,15 @@
   },
   "oi_buildup": {
     "source_units": "CONTRACTS",
-    "change": "LOG_CHANGE_OVER_12_CLOSED_5M_OBSERVATIONS",
+    "change": "LOG_CHANGE_OVER_12_CLOSED_5M_INTERVALS",
     "must_be_positive": true,
     "minimum_past_only_percentile": 0.75,
+    "percentile_method": "EMPIRICAL_NEAREST_RANK",
     "comparison_window_days": 30,
+    "comparison_endpoint_window": "[T_MINUS_30D,T_MINUS_5M]",
+    "comparison_change_count": 8640,
+    "required_source_window": "[T_MINUS_30D_MINUS_1H,T]",
+    "required_raw_5m_observations": 8653,
     "requires_complete_continuity": true,
     "quote_value_is_eligibility_input": false
   },

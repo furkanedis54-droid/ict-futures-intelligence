@@ -518,8 +518,8 @@ process tree and log before acting. Do not start a duplicate collector.
   verify supervisor/heartbeat continuity, every natural panel, gap/recovery
   history, measured disk growth, and the next daily restore-ready backup. Do
   not simulate elapsed time or attach it to the HTF supervisor. Blind
-  annotation remains blocked until 30 complete OI days and 91 raw funding
-  settlements per eligible symbol (yielding 90 normalized baselines) pass
+  annotation remains blocked until 8,653 consecutive 5m OI observations and 91
+  raw funding settlements per eligible symbol (yielding 90 normalized baselines) pass
   integrity and prefix gates.
 - **Checkpoint instrumentation complete:**
   `scripts/run_derivatives_sidecar_checkpoint.py` and its versioned policy
@@ -529,7 +529,8 @@ process tree and log before acting. Do not start a duplicate collector.
   complete, 99 eligible symbols were coherent, gaps/non-complete runs were
   zero, both heartbeats and the verified backup were fresh, SQLite V2 passed
   `quick_check`, and 579.9 GB disk remained free. Progress was only 11/288 for
-  24h, 11/8640 for 30d, and a corrected 3/91 raw-funding minimum. The
+  24h, a retrospectively corrected 11/8653 for the OI warm-up, and a corrected
+  3/91 raw-funding minimum. The
   approximately 2.50 GB/30d
   early logical-growth projection is provisional and must be recalculated at
   24h; no annotation or EXP-0046 authority was opened.
@@ -539,6 +540,25 @@ process tree and log before acting. Do not start a duplicate collector.
   current interval, freezes nearest-rank 5%/95% thresholds, and fails closed on
   unavailable data. Synthetic ties, variable intervals, warm-up, and future-
   suffix tests pass. The module is not wired to the running strategy or orders.
+- **Parallel causal OI feature complete without outcomes:** the contract-OI
+  feature computes the current one-hour log change against exactly 8,640
+  past-only changes ending from `t-30d` through `t-5m`. The one-hour lag source
+  plus current endpoint require 8,653 consecutive 5m observations. It uses
+  empirical nearest-rank 75%, requires a positive change, fails closed on
+  missing/late/non-positive facts, ignores quote-value OI, and passes
+  future-suffix invariance. The readiness denominator is now 8,653. It is not
+  wired to the running strategy or orders; outcomes and EXP-0046 remain closed.
+- **Next parallel outcome-free task:** implement the causal seven-day
+  quote-volume percentile feature with 2,016 prior closed 5m bars, empirical
+  nearest-rank 90%, complete continuity/availability, and future-suffix tests.
+  Do not connect it to runtime or access outcomes.
+- **OI-policy deployment verified:** at `2026-09-27T07:59Z`, only the
+  derivatives task was restarted so its persistent process loaded the corrected
+  8,653-panel policy. The worker returned `FRESH`, `OBSERVATION_ONLY`, and real
+  orders false. The next read-only checkpoint reported 99 complete panels, an
+  85-panel prefix, 12-panel LIVE suffix, 116 missing outage-backlog panels,
+  minimum funding 7/91, and `quick_check=ok`. Historical attestation gaps keep
+  the aggregate status `DEGRADED`; this is not evidence of a current crash.
 - **Silent-degradation guard complete:** the derivatives supervisor no longer
   treats every fresh heartbeat as healthy. `DEGRADED` runs, positive failure
   or unresolved-gap counts, unverified backups, failed database quick-check,
@@ -671,8 +691,9 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **594 passed** after the outcome-free funding
-tail causal feature and corrected 91-to-90 warm-up contract were added. The
+The last full suite completed with **600 passed** after the outcome-free
+contract-OI causal feature and corrected 8,653-panel warm-up contract were
+added. The
 targeted sleep/outage recovery suite completed with **28 passed**.
 The suite has
 four existing FastAPI deprecation warnings and no failures.

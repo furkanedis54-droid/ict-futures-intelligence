@@ -81,9 +81,14 @@ settled funding observation is inside the central band. This prevents repeated
   change. Quote-value OI remains descriptive because price mechanically affects
   it.
 - Compute `log(OI_contracts_t / OI_contracts_t-12)` over exactly one hour.
-- Construct the comparison distribution from one-hour changes ending in the
-  prior 30 calendar days, using only observations available before `t`.
+- Construct the comparison distribution from 8,640 one-hour changes whose
+  endpoints run from `t-30d` through `t-5m`, using only observations available
+  before `t`. Computing the earliest endpoint also requires its `t-30d-1h`
+  source, so the complete source window through the current observation is
+  8,653 consecutive 5m observations, not 8,640.
 - The change must be positive and at or above the past-only 75th percentile.
+  Percentiles use the empirical nearest-rank definition and include ties at the
+  boundary.
 - Require complete 5m continuity for both endpoints and the comparison window.
 
 OI does not reveal which side opened the contracts. Funding tail supplies the

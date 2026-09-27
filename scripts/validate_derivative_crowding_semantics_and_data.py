@@ -65,8 +65,17 @@ def validate_semantics(
         ),
         "contract_oi_not_quote_oi_gate": (
             oi["source_units"] == "CONTRACTS"
+            and oi["change"] == "LOG_CHANGE_OVER_12_CLOSED_5M_INTERVALS"
             and oi["must_be_positive"] is True
             and oi["minimum_past_only_percentile"] == 0.75
+            and oi["percentile_method"] == "EMPIRICAL_NEAREST_RANK"
+            and oi["comparison_endpoint_window"]
+            == "[T_MINUS_30D,T_MINUS_5M]"
+            and oi["comparison_change_count"] == 8640
+            and oi["required_source_window"]
+            == "[T_MINUS_30D_MINUS_1H,T]"
+            and oi["required_raw_5m_observations"] == 8653
+            and oi["requires_complete_continuity"] is True
             and oi["quote_value_is_eligibility_input"] is False
         ),
         "bounded_participation_gate": (
@@ -135,6 +144,8 @@ def validate_audit(audit: dict[str, Any], root: Path = ROOT) -> dict[str, bool]:
             audit["warmup"]["raw_funding_settlements_required"] == 91
             and audit["warmup"]["normalized_funding_baseline_required"] == 90
             and audit["warmup"]["oi_days_required"] == 30
+            and audit["warmup"]["oi_comparison_changes_required"] == 8640
+            and audit["warmup"]["raw_oi_5m_observations_required"] == 8653
             and audit["warmup"]["blind_annotation_before_warmup_complete"]
             is False
         ),

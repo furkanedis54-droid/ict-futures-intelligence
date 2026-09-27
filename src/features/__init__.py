@@ -6,8 +6,12 @@ from .derivative_crowding import (
     FundingTailObservation,
     FundingTailState,
     FundingTailStatus,
+    OIBuildupObservation,
+    OIBuildupStatus,
     empirical_nearest_rank,
     observe_funding_tail,
+    observe_oi_buildup,
+    required_oi_observation_count,
 )
 
 __all__ = [
@@ -16,6 +20,10 @@ __all__ = [
     "FundingTailObservation",
     "FundingTailState",
     "FundingTailStatus",
+    "OIBuildupObservation",
+    "OIBuildupStatus",
     "empirical_nearest_rank",
     "observe_funding_tail",
+    "observe_oi_buildup",
+    "required_oi_observation_count",
 ]

@@ -296,8 +296,10 @@ exact-boundary OI panels, covered premium and settled funding, recorded zero
 unresolved gaps, and verified an online backup. The first smoke exposed and
 caused correction of a staggered OI-boundary defect; its facts were quarantined
 and are not research-admissible. Next is isolated persistent supervision,
-natural-boundary/restart proof, and gap recovery. Thirty complete OI days and
-91 raw funding settlements per eligible symbol, yielding 90 interval-normalized
+natural-boundary/restart proof, and gap recovery. The exact OI warm-up is 8,653
+consecutive 5m observations: 8,640 prior-30-day comparison endpoints plus the
+one-hour lag source and current observation. These observations and 91 raw
+funding settlements per eligible symbol, yielding 90 interval-normalized
 baseline observations, remain mandatory before blind
 supply/payoff annotation.
 

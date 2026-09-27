@@ -17,7 +17,7 @@ bounded summary to its existing durable event journal; readiness failure never
 grants authority or directly restarts a healthy collector.
 
 `operations/derivatives_sidecar_readiness_v1.json` freezes the read-only
-operational epoch and the 24-hour, 30-day, 91-raw-funding, heartbeat, backup, and
+operational epoch and the 24-hour, 8,653-panel OI, 91-raw-funding, heartbeat, backup, and
 disk-safety thresholds used by `scripts/run_derivatives_sidecar_checkpoint.py`.
 It also pins the durable supervisor event journal and maximum attestation gap.
 It has no strategy, annotation, Telegram, paper-order, or real-order authority.

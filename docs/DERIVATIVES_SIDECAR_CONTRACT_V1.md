@@ -54,8 +54,9 @@ reconstruction without storing repeated payloads.
 
 ## Retention and expected growth
 
-The database retains all V1 facts while the 30-day OI and 91-raw-settlement funding
-warm-up is established. Kline and OI each add at most 28,800 symbol-interval
+The database retains all V1 facts while the 8,653-panel OI and 91-raw-settlement
+funding warm-up is established. The OI total contains 8,640 prior-30-day change
+endpoints, the one-hour lag source, and the current observation. Kline and OI each add at most 28,800 symbol-interval
 facts per day for a 100-symbol cohort. Raw payloads are compressed and
 content-addressed. Disk growth is exposed in every heartbeat; no automatic
 destructive retention is enabled before measured growth and backup integrity
@@ -65,7 +66,8 @@ are reviewed.
 
 Collection does not assign EXP-0046 and does not calculate funding tails, OI
 percentiles, entries, exits, returns, or labels. Blind annotation remains
-blocked until all hard-gate families have at least 30 complete days, funding
+blocked until all hard-gate families have 8,653 consecutive 5m panels (the
+exact 30-day OI comparison source window), funding
 has 91 raw settlements per eligible symbol (producing 90 interval-normalized
 baseline values), and gap, duplicate,
 timestamp, coverage, backup, and future-prefix tests pass.

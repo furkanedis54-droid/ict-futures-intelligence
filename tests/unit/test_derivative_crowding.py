@@ -5,12 +5,19 @@ from decimal import Decimal
 
 import pytest
 
-from data.derivative_observations import FundingSettlement, PremiumSnapshot
+from data.derivative_observations import (
+    FundingSettlement,
+    OpenInterest5m,
+    PremiumSnapshot,
+)
 from features.derivative_crowding import (
     FundingTailState,
     FundingTailStatus,
+    OIBuildupStatus,
     empirical_nearest_rank,
     observe_funding_tail,
+    observe_oi_buildup,
+    required_oi_observation_count,
 )
 
 
@@ -183,3 +190,189 @@ def test_duplicate_settlement_times_fail_closed() -> None:
         observe_funding_tail(
             history + [history[-1]], current, decision_at=current.available_at
         )
+
+
+def oi_history(*, comparison_days: int = 1) -> list[OpenInterest5m]:
+    count = required_oi_observation_count(
+        comparison_days=comparison_days, lag_intervals=12
+    )
+    first = START
+    return [
+        OpenInterest5m(
+            symbol="BTCUSDT",
+            event_at=first + timedelta(minutes=5 * index),
+            received_at=first + timedelta(minutes=5 * index, seconds=1),
+            available_at=first + timedelta(minutes=5 * index, seconds=1),
+            raw_sha256=HASH,
+            contracts=Decimal(2) ** index,
+            quote_value=Decimal(10) ** (index + 1),
+        )
+        for index in range(count)
+    ]
+
+
+def test_oi_warmup_requires_8653_observations_for_30_day_distribution() -> None:
+    assert required_oi_observation_count() == 8653
+
+
+def test_oi_buildup_uses_exact_past_window_and_inclusive_percentile_tie() -> None:
+    history = oi_history()
+    current = history[-1]
+
+    result = observe_oi_buildup(
+        history,
+        symbol="BTCUSDT",
+        event_at=current.event_at,
+        decision_at=current.available_at,
+        comparison_days=1,
+    )
+
+    assert result.status is OIBuildupStatus.READY
+    assert result.required_observation_count == 301
+    assert result.comparison_change_count == 288
+    assert result.missing_observation_count == 0
+    assert result.log_change_1h == result.threshold_75th
+    assert result.positive is True
+    assert result.qualifies is True
+    assert result.source_units == "CONTRACTS"
+
+
+def test_oi_buildup_requires_positive_change_even_when_threshold_is_lower() -> None:
+    history = oi_history()
+    current = history[-1]
+    replacement = OpenInterest5m(
+        symbol=current.symbol,
+        event_at=current.event_at,
+        received_at=current.received_at,
+        available_at=current.available_at,
+        raw_sha256="b" * 64,
+        contracts=history[-13].contracts,
+        quote_value=current.quote_value,
+    )
+
+    result = observe_oi_buildup(
+        history[:-1] + [replacement],
+        symbol="BTCUSDT",
+        event_at=current.event_at,
+        decision_at=current.available_at,
+        comparison_days=1,
+    )
+
+    assert result.status is OIBuildupStatus.READY
+    assert result.log_change_1h == Decimal(0)
+    assert result.positive is False
+    assert result.qualifies is False
+
+
+def test_oi_missing_or_late_history_fails_continuity_closed() -> None:
+    history = oi_history()
+    current = history[-1]
+    missing = observe_oi_buildup(
+        history[:100] + history[101:],
+        symbol="BTCUSDT",
+        event_at=current.event_at,
+        decision_at=current.available_at,
+        comparison_days=1,
+    )
+    late_source = history[100]
+    late = OpenInterest5m(
+        symbol=late_source.symbol,
+        event_at=late_source.event_at,
+        received_at=current.available_at + timedelta(minutes=1),
+        available_at=current.available_at + timedelta(minutes=1),
+        raw_sha256="c" * 64,
+        contracts=late_source.contracts,
+        quote_value=late_source.quote_value,
+    )
+    unavailable = observe_oi_buildup(
+        history[:100] + [late] + history[101:],
+        symbol="BTCUSDT",
+        event_at=current.event_at,
+        decision_at=current.available_at,
+        comparison_days=1,
+    )
+
+    assert missing.status is OIBuildupStatus.HISTORY_CONTINUITY_UNAVAILABLE
+    assert missing.missing_observation_count == 1
+    assert unavailable.status is OIBuildupStatus.HISTORY_CONTINUITY_UNAVAILABLE
+    assert unavailable.missing_observation_count == 1
+
+
+def test_oi_current_unavailable_and_non_positive_contracts_have_reason_codes() -> None:
+    history = oi_history()
+    current = history[-1]
+    unavailable = observe_oi_buildup(
+        history,
+        symbol="BTCUSDT",
+        event_at=current.event_at,
+        decision_at=current.event_at,
+        comparison_days=1,
+    )
+    zero = OpenInterest5m(
+        symbol=current.symbol,
+        event_at=current.event_at,
+        received_at=current.received_at,
+        available_at=current.available_at,
+        raw_sha256="e" * 64,
+        contracts=Decimal(0),
+        quote_value=current.quote_value,
+    )
+    non_positive = observe_oi_buildup(
+        history[:-1] + [zero],
+        symbol="BTCUSDT",
+        event_at=current.event_at,
+        decision_at=current.available_at,
+        comparison_days=1,
+    )
+
+    assert unavailable.status is OIBuildupStatus.CURRENT_OBSERVATION_NOT_AVAILABLE
+    assert non_positive.status is OIBuildupStatus.NON_POSITIVE_CONTRACT_OI
+
+
+def test_oi_future_suffix_and_quote_value_cannot_change_contract_signal() -> None:
+    history = oi_history()
+    current = history[-1]
+    first = observe_oi_buildup(
+        history,
+        symbol="BTCUSDT",
+        event_at=current.event_at,
+        decision_at=current.available_at,
+        comparison_days=1,
+    )
+    future_event = current.event_at + timedelta(minutes=5)
+    future = OpenInterest5m(
+        symbol="BTCUSDT",
+        event_at=future_event,
+        received_at=future_event + timedelta(seconds=1),
+        available_at=future_event + timedelta(seconds=1),
+        raw_sha256="d" * 64,
+        contracts=Decimal("1E+999"),
+        quote_value=Decimal("1E+999"),
+    )
+    quote_changed = [
+        OpenInterest5m(
+            symbol=item.symbol,
+            event_at=item.event_at,
+            received_at=item.received_at,
+            available_at=item.available_at,
+            raw_sha256=item.raw_sha256,
+            contracts=item.contracts,
+            quote_value=Decimal("1"),
+        )
+        for item in history
+    ]
+
+    assert observe_oi_buildup(
+        history + [future],
+        symbol="BTCUSDT",
+        event_at=current.event_at,
+        decision_at=current.available_at,
+        comparison_days=1,
+    ) == first
+    assert observe_oi_buildup(
+        quote_changed,
+        symbol="BTCUSDT",
+        event_at=current.event_at,
+        decision_at=current.available_at,
+        comparison_days=1,
+    ) == first

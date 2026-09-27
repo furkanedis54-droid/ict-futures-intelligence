@@ -122,8 +122,12 @@ def load_policy(root: Path, path: Path) -> ReadinessPolicy:
         raise ValueError("readiness thresholds must be positive")
     if policy.attestation_24h_required_panels * policy.interval_seconds != 86400:
         raise ValueError("24h panel threshold must equal one UTC day")
-    if policy.warmup_30d_required_panels != policy.attestation_24h_required_panels * 30:
-        raise ValueError("30d panel threshold must equal thirty 24h windows")
+    expected_oi_warmup = policy.attestation_24h_required_panels * 30 + 12 + 1
+    if policy.warmup_30d_required_panels != expected_oi_warmup:
+        raise ValueError(
+            "OI warmup must include 30d comparison endpoints, the 1h lag, "
+            "and the current observation"
+        )
     return policy
 
 
