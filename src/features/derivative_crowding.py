@@ -83,6 +83,12 @@ class FVGRejectionStatus(StrEnum):
     DATA_CONTINUITY_UNAVAILABLE = "DATA_CONTINUITY_UNAVAILABLE"
 
 
+class FiveMinuteEntryReferenceStatus(StrEnum):
+    WAITING_FOR_EXACT_BAR_CLOSE = "WAITING_FOR_EXACT_BAR_CLOSE"
+    OWNED = "OWNED"
+    ENTRY_DATA_UNAVAILABLE = "ENTRY_DATA_UNAVAILABLE"
+
+
 @dataclass(frozen=True, slots=True)
 class FundingTailObservation:
     symbol: str
@@ -194,6 +200,22 @@ class FVGRejectionObservation:
     first_touch_bar: Candlestick | None = None
     terminal_bar: Candlestick | None = None
     rejection_rule: str = "CLOSE_BACK_BEYOND_PROXIMAL_EDGE"
+
+
+@dataclass(frozen=True, slots=True)
+class FiveMinuteEntryReferenceObservation:
+    symbol: str
+    direction: MarketTrend
+    rejection_bar: Candlestick
+    decision_at: datetime
+    expected_entry_at: datetime
+    expected_evidence_available_at: datetime
+    status: FiveMinuteEntryReferenceStatus
+    reference_entry_at: datetime | None = None
+    evidence_available_at: datetime | None = None
+    reference_open_price: float | None = None
+    observation_only: bool = True
+    ownership_rule: str = "NEXT_EXACTLY_CONTIGUOUS_5M_OPEN"
 
 
 def _utc(value: datetime, name: str) -> datetime:
@@ -715,6 +737,63 @@ def observe_first_fvg_retrace_rejection(
         else FVGRejectionStatus.WAITING
     )
     return FVGRejectionObservation(**common, status=status)
+
+
+def observe_next_contiguous_five_minute_open(
+    bars: Sequence[Candlestick],
+    *,
+    rejection: FVGRejectionObservation,
+    decision_at: datetime,
+) -> FiveMinuteEntryReferenceObservation:
+    """Audit the next contiguous 5m open without exposing its later path."""
+    decision_at = _utc(decision_at, "decision_at")
+    if rejection.status is not FVGRejectionStatus.REJECTION_CONFIRMED:
+        raise ValueError("rejection must be confirmed before entry ownership")
+    if rejection.first_touch_bar is None or rejection.terminal_bar is None:
+        raise ValueError("confirmed rejection must preserve its terminal touch bar")
+    if rejection.first_touch_bar != rejection.terminal_bar:
+        raise ValueError("confirmed rejection must terminate on its first touch")
+
+    rejection_bar = rejection.terminal_bar
+    expected_event = rejection_bar.available_at
+    expected_available = expected_event + timedelta(minutes=5)
+    if decision_at < rejection_bar.available_at:
+        raise ValueError("decision_at cannot precede rejection availability")
+    common = {
+        "symbol": rejection.symbol,
+        "direction": rejection.reversal_direction,
+        "rejection_bar": rejection_bar,
+        "decision_at": decision_at,
+        "expected_entry_at": expected_event,
+        "expected_evidence_available_at": expected_available,
+    }
+    if decision_at < expected_available:
+        return FiveMinuteEntryReferenceObservation(
+            **common,
+            status=FiveMinuteEntryReferenceStatus.WAITING_FOR_EXACT_BAR_CLOSE,
+        )
+    if any(
+        item.symbol != rejection.symbol or item.timeframe != "5m" for item in bars
+    ):
+        raise ValueError("entry bars must match the rejection 5m stream")
+
+    exact = [item for item in bars if item.event_time == expected_event]
+    if len(exact) > 1:
+        raise ValueError("exact entry bar event time must be unique")
+    if not exact or exact[0].available_at != expected_available:
+        return FiveMinuteEntryReferenceObservation(
+            **common,
+            status=FiveMinuteEntryReferenceStatus.ENTRY_DATA_UNAVAILABLE,
+        )
+
+    bar = exact[0]
+    return FiveMinuteEntryReferenceObservation(
+        **common,
+        status=FiveMinuteEntryReferenceStatus.OWNED,
+        reference_entry_at=bar.event_time,
+        evidence_available_at=bar.available_at,
+        reference_open_price=bar.open,
+    )
 
 
 def observe_quote_volume_participation(

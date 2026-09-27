@@ -171,6 +171,11 @@ crowding-side hypothesis; the later ICT event supplies reversal direction.
   enough for this thesis invalidation.
 - The reference entry is the next exactly contiguous 5m open. A missing next
   bar is `ENTRY_DATA_UNAVAILABLE`; there is no later substitute.
+- In closed-bar preflight, `reference_entry_at` is that bar's event/open time,
+  while `evidence_available_at` is its close. This is a retrospective causal
+  reference, not a claim that the closed OHLC record or a live fill was known at
+  the open. High, low, close, volume, and later bars cannot affect ownership or
+  its open price. A late exact bar is unavailable rather than silently retimed.
 - The first partial touch must occur within six closed 5m bars after FVG
   availability. Otherwise it is terminal `ENTRY_EXPIRED`.
 

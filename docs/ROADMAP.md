@@ -818,6 +818,16 @@ print a directionally coloured candle. A non-rejecting first touch is terminal,
 later touches cannot repair it, and missing/late bars fail closed. Entry remains
 unopened; the next causal task is ownership of the next exactly contiguous 5m
 open after a confirmed rejection.
+
+The eighth outcome-free causal increment owns that next exactly contiguous 5m
+open as an observation-only reference. Its event time is the confirmed
+rejection bar's availability boundary; in closed-bar preflight its evidence is
+not considered available until the exact next bar closes. Missing or late exact
+bars are terminal data unavailability and later bars cannot substitute. Only
+the open price enters the reference: the same bar's high/low/close/volume and
+future suffix are excluded, preventing path outcomes from leaking into entry
+ownership. This is not a live-fill claim or runtime wiring. Next is the
+structural stop/tick-rounding primitive; target and payoff remain unopened.
 Direction symmetry and multiple-gap ordering pass. Retrace, rejection, entry,
 outcomes, EXP-0046, runtime, and orders remain closed.
 

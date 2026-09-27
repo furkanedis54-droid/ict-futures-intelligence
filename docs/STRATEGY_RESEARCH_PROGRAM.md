@@ -352,8 +352,15 @@ observes at most six closed 5m bars, gives close-based raid invalidation and ful
 mitigation precedence, and permits only the first partial touch. Confirmation
 requires a strict close back beyond the proximal FVG edge; candle colour alone
 does not qualify. First-touch failure, expiry, missing/late data, symmetry, and
-future-suffix invariance are explicit. Next-open entry logic and all outcomes
-remain intentionally unopened.
+future-suffix invariance are explicit. That checkpoint opened no entry or
+outcome path.
+
+The exact next-contiguous 5m-open reference is now implemented as a separate
+observation-only primitive. It binds event time to the rejection close and
+audit availability to the exact next bar close, rejects missing/late exact bars
+without a later substitute, and reads only the open price. Same-bar path fields
+and future suffixes cannot rewrite it. It is neither a simulated/live fill nor
+runtime authority. Structural stop, target, payoff, and outcomes remain closed.
 
 ## Promotion gate
 

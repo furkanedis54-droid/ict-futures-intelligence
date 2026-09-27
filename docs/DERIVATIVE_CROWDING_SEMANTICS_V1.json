@@ -127,6 +127,11 @@
     "raid_extreme_invalidation_precedes_fvg_state": true,
     "first_touch_terminal_if_not_rejected": true,
     "reference_entry": "NEXT_EXACTLY_CONTIGUOUS_5M_OPEN",
+    "reference_entry_event_time": "CONFIRMED_REJECTION_BAR_AVAILABLE_AT",
+    "reference_entry_evidence_available_at": "EXACT_ENTRY_BAR_CLOSE",
+    "missing_or_late_exact_entry_bar": "ENTRY_DATA_UNAVAILABLE_WITHOUT_LATER_SUBSTITUTE",
+    "same_entry_bar_path_authorized": false,
+    "reference_entry_is_live_fill_claim": false,
     "maximum_touch_delay_closed_bars": 6
   },
   "risk_reward": {

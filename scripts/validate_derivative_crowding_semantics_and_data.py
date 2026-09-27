@@ -152,6 +152,14 @@ def validate_semantics(
             and entry_route["maximum_touch_delay_closed_bars"] == 6
             and entry_route["reference_entry"]
             == "NEXT_EXACTLY_CONTIGUOUS_5M_OPEN"
+            and entry_route["reference_entry_event_time"]
+            == "CONFIRMED_REJECTION_BAR_AVAILABLE_AT"
+            and entry_route["reference_entry_evidence_available_at"]
+            == "EXACT_ENTRY_BAR_CLOSE"
+            and entry_route["missing_or_late_exact_entry_bar"]
+            == "ENTRY_DATA_UNAVAILABLE_WITHOUT_LATER_SUBSTITUTE"
+            and entry_route["same_entry_bar_path_authorized"] is False
+            and entry_route["reference_entry_is_live_fill_claim"] is False
             and entry_route["full_mitigation_terminal"] is True
         ),
         "structural_stop_and_causal_target": (

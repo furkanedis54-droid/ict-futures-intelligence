@@ -14,6 +14,7 @@ from data.derivative_observations import (
 )
 from features.derivative_crowding import (
     FirstSwingRaidStatus,
+    FiveMinuteEntryReferenceStatus,
     FVGRejectionStatus,
     FundingTailState,
     FundingTailStatus,
@@ -26,6 +27,7 @@ from features.derivative_crowding import (
     observe_funding_tail,
     observe_first_five_minute_swing_raid,
     observe_first_fvg_retrace_rejection,
+    observe_next_contiguous_five_minute_open,
     observe_earliest_raid_to_mss_fvg,
     observe_oi_buildup,
     observe_post_raid_mss,
@@ -1534,3 +1536,153 @@ def test_fvg_retrace_ignores_future_suffix_and_rejects_rewritten_mss() -> None:
             observed_through_event_at=touch.event_time,
             decision_at=touch.available_at,
         )
+
+
+def confirmed_bearish_rejection():
+    ownership, source = bearish_fvg_ownership()
+    touch = retrace_bar(4, open_=99, high=105, low=97, close=99)
+    rejection = observe_first_fvg_retrace_rejection(
+        [source[-1], touch],
+        ownership=ownership,
+        observed_through_event_at=touch.event_time,
+        decision_at=touch.available_at,
+    )
+    assert rejection.status is FVGRejectionStatus.REJECTION_CONFIRMED
+    return rejection
+
+
+def test_next_contiguous_open_waits_for_closed_bar_evidence_then_owns_open() -> None:
+    rejection = confirmed_bearish_rejection()
+    entry = retrace_bar(5, open_=98, high=101, low=96, close=100)
+    before_close = observe_next_contiguous_five_minute_open(
+        [entry],
+        rejection=rejection,
+        decision_at=entry.available_at - timedelta(microseconds=1),
+    )
+    owned = observe_next_contiguous_five_minute_open(
+        [entry],
+        rejection=rejection,
+        decision_at=entry.available_at,
+    )
+
+    assert before_close.status is FiveMinuteEntryReferenceStatus.WAITING_FOR_EXACT_BAR_CLOSE
+    assert before_close.reference_open_price is None
+    assert owned.status is FiveMinuteEntryReferenceStatus.OWNED
+    assert owned.reference_entry_at == entry.event_time
+    assert owned.evidence_available_at == entry.available_at
+    assert owned.reference_open_price == entry.open
+    assert owned.observation_only is True
+
+
+def test_next_open_missing_exact_bar_has_no_later_substitute() -> None:
+    rejection = confirmed_bearish_rejection()
+    later = retrace_bar(6, open_=97, high=100, low=95, close=99)
+
+    result = observe_next_contiguous_five_minute_open(
+        [later],
+        rejection=rejection,
+        decision_at=later.available_at,
+    )
+
+    assert result.status is FiveMinuteEntryReferenceStatus.ENTRY_DATA_UNAVAILABLE
+    assert result.reference_entry_at is None
+    assert result.reference_open_price is None
+
+
+def test_next_open_rejects_late_evidence_instead_of_retiming_entry() -> None:
+    rejection = confirmed_bearish_rejection()
+    exact = retrace_bar(5, open_=98, high=101, low=96, close=100)
+    late = Candlestick(
+        symbol=exact.symbol,
+        timeframe=exact.timeframe,
+        event_time=exact.event_time,
+        available_at=exact.available_at + timedelta(seconds=1),
+        open=exact.open,
+        high=exact.high,
+        low=exact.low,
+        close=exact.close,
+        volume=exact.volume,
+    )
+
+    result = observe_next_contiguous_five_minute_open(
+        [late],
+        rejection=rejection,
+        decision_at=late.available_at,
+    )
+
+    assert result.status is FiveMinuteEntryReferenceStatus.ENTRY_DATA_UNAVAILABLE
+
+
+def test_next_open_result_is_blind_to_same_bar_path_and_future_suffix() -> None:
+    rejection = confirmed_bearish_rejection()
+    entry = retrace_bar(5, open_=98, high=101, low=96, close=100)
+    first = observe_next_contiguous_five_minute_open(
+        [entry],
+        rejection=rejection,
+        decision_at=entry.available_at,
+    )
+    altered_path = Candlestick(
+        symbol=entry.symbol,
+        timeframe=entry.timeframe,
+        event_time=entry.event_time,
+        available_at=entry.available_at,
+        open=entry.open,
+        high=500,
+        low=1,
+        close=250,
+        volume=999,
+    )
+    future = retrace_bar(6, open_=250, high=300, low=2, close=10)
+
+    assert observe_next_contiguous_five_minute_open(
+        [altered_path, future],
+        rejection=rejection,
+        decision_at=entry.available_at,
+    ) == first
+
+
+def test_next_open_rejects_duplicate_exact_event_and_unconfirmed_rejection() -> None:
+    rejection = confirmed_bearish_rejection()
+    entry = retrace_bar(5, open_=98, high=101, low=96, close=100)
+    with pytest.raises(ValueError, match="must be unique"):
+        observe_next_contiguous_five_minute_open(
+            [entry, entry],
+            rejection=rejection,
+            decision_at=entry.available_at,
+        )
+
+    ownership, source = bearish_fvg_ownership()
+    untouched = observe_first_fvg_retrace_rejection(
+        [source[-1]],
+        ownership=ownership,
+        observed_through_event_at=source[-1].event_time,
+        decision_at=source[-1].available_at,
+    )
+    with pytest.raises(ValueError, match="rejection must be confirmed"):
+        observe_next_contiguous_five_minute_open(
+            [entry],
+            rejection=untouched,
+            decision_at=entry.available_at,
+        )
+
+
+def test_next_open_carries_bullish_direction_without_path_dependency() -> None:
+    ownership, source = bullish_fvg_ownership()
+    touch = retrace_bar(4, open_=101, high=104, low=94, close=101)
+    rejection = observe_first_fvg_retrace_rejection(
+        [source[-1], touch],
+        ownership=ownership,
+        observed_through_event_at=touch.event_time,
+        decision_at=touch.available_at,
+    )
+    entry = retrace_bar(5, open_=102, high=105, low=100, close=104)
+
+    result = observe_next_contiguous_five_minute_open(
+        [entry],
+        rejection=rejection,
+        decision_at=entry.available_at,
+    )
+
+    assert result.status is FiveMinuteEntryReferenceStatus.OWNED
+    assert result.direction is MarketTrend.BULLISH
+    assert result.reference_open_price == 102
