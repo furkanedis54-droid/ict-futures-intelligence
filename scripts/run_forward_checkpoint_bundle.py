@@ -42,6 +42,7 @@ SUPERVISOR_CONFIG = "configs/operations/forward_shadow_supervisor_v1.json"
 DERIVATIVES_READINESS_CONFIG = (
     "configs/operations/derivatives_sidecar_readiness_v1.json"
 )
+DERIVATIVES_LAUNCH_POLICY = "docs/DERIVATIVE_CROWDING_LAUNCH_MANIFEST_V1.json"
 
 
 def _json(path: Path) -> dict:
@@ -435,6 +436,78 @@ def supervisor_heartbeat(root: Path, *, now: datetime) -> dict:
         }
 
 
+def sealed_launch_status(root: Path, *, now: datetime) -> dict:
+    """Read the latest sealed dry-run result without re-evaluating or authorizing it."""
+    try:
+        policy = _json(root / DERIVATIVES_LAUNCH_POLICY)
+        if policy.get("authority") != "READ_ONLY_DRY_RUN_NO_LAUNCH_AUTHORITY":
+            raise ValueError("unsafe launch policy authority")
+        report_path = root / policy["paths"]["latest_dry_run_report"]
+        report = _json(report_path)
+        generated_at = datetime.fromisoformat(
+            str(report["generated_at"]).replace("Z", "+00:00")
+        )
+        if generated_at.tzinfo is None:
+            raise ValueError("launch report timestamp must be timezone-aware")
+        age_seconds = max(
+            0.0,
+            (now.astimezone(timezone.utc) - generated_at.astimezone(timezone.utc))
+            .total_seconds(),
+        )
+        maximum_age_seconds = int(
+            policy["freshness"]["maximum_checkpoint_age_seconds"]
+        )
+        status = report.get("status")
+        if status not in {policy["blocked_status"], policy["ready_status"]}:
+            raise ValueError("unexpected launch report status")
+        boundary_fields = (
+            "annotation_loader_invoked",
+            "annotation_rows_read",
+            "outcomes_read",
+            "annotation_authorized",
+            "runtime_changed",
+            "order_authority",
+        )
+        if any(report.get(field) is not False for field in boundary_fields):
+            raise ValueError("launch report crosses the read-only boundary")
+        blockers = report.get("blockers")
+        if not isinstance(blockers, list):
+            raise ValueError("launch report blockers must be a list")
+        return {
+            "status": status,
+            "fresh": age_seconds <= maximum_age_seconds,
+            "generated_at": report["generated_at"],
+            "age_seconds": age_seconds,
+            "maximum_age_seconds": maximum_age_seconds,
+            "blocker_codes": [
+                str(item["code"])
+                for item in blockers
+                if isinstance(item, dict) and item.get("code")
+            ],
+            "planned_input": report.get("planned_input", {}),
+            "annotation_authorized": False,
+            "order_authority": False,
+            "changes_trading_decisions": False,
+        }
+    except (
+        FileNotFoundError,
+        OSError,
+        KeyError,
+        TypeError,
+        ValueError,
+        json.JSONDecodeError,
+    ) as exc:
+        return {
+            "status": "REPORT_MISSING_OR_INVALID",
+            "fresh": False,
+            "error": f"{type(exc).__name__}: {str(exc)[:240]}",
+            "blocker_codes": [],
+            "annotation_authorized": False,
+            "order_authority": False,
+            "changes_trading_decisions": False,
+        }
+
+
 def summarize(reports: dict[str, dict], *, generated_at: str) -> dict:
     """Reduce detailed reports without inventing one combined promotion gate."""
     operational = reports["OPERATIONAL"]
@@ -613,17 +686,32 @@ def collect(root: Path, *, generated_at: str | None = None) -> dict:
     derivatives_checkpoint = build_derivatives_checkpoint(
         derivatives_policy, now=evaluated_at
     )
-    return attach_parallel_collectors(report, derivatives_checkpoint)
+    launch_status = sealed_launch_status(root, now=evaluated_at)
+    return attach_parallel_collectors(
+        report, derivatives_checkpoint, launch_status=launch_status
+    )
 
 
 def attach_parallel_collectors(
-    report: dict, derivatives_checkpoint: dict
+    report: dict,
+    derivatives_checkpoint: dict,
+    *,
+    launch_status: dict | None = None,
 ) -> dict:
     """Attach independent collectors without turning warm-up into an edge gate."""
+    derivatives = dict(derivatives_checkpoint)
+    if launch_status is not None:
+        derivatives["sealed_launch"] = launch_status
     report["parallel_collectors"] = {
-        "derivatives_sidecar": derivatives_checkpoint,
+        "derivatives_sidecar": derivatives,
     }
-    if not derivatives_checkpoint.get("health_ok", False):
+    launch_observability_healthy = bool(
+        launch_status is None or launch_status.get("fresh", False)
+    )
+    if (
+        not derivatives_checkpoint.get("health_ok", False)
+        or not launch_observability_healthy
+    ):
         report["overall_status"] = "OPERATIONAL_ATTENTION_REQUIRED"
     return report
 
@@ -643,6 +731,7 @@ def markdown(report: dict) -> str:
     attestation = derivatives.get("attestation_24h", {})
     warmup = derivatives.get("warmup_30d", {})
     funding = derivatives.get("funding_warmup", {})
+    sealed_launch = derivatives.get("sealed_launch", {})
     derivatives_lines = ""
     if derivatives:
         derivatives_lines = f"""
@@ -653,6 +742,8 @@ def markdown(report: dict) -> str:
 - 24h continuity: {attestation.get('observed_contiguous_panels')} / {attestation.get('required_panels')} panels ({attestation.get('progress', 0):.1%})
 - 30d warm-up: {warmup.get('observed_contiguous_panels')} / {warmup.get('required_panels')} panels ({warmup.get('progress', 0):.1%})
 - Funding minimum: {funding.get('minimum_observed_per_eligible_symbol')} / {funding.get('required_per_eligible_symbol')} per eligible symbol ({funding.get('progress', 0):.1%})
+- Sealed launch dry run: {sealed_launch.get('status', 'NOT_ATTACHED')} ({'FRESH' if sealed_launch.get('fresh') else 'ATTENTION REQUIRED'})
+- Launch blockers: {', '.join(sealed_launch.get('blocker_codes', [])) or 'none'}
 - Authority: {derivatives.get('authority', {}).get('mode')}
 """
     return f"""# Forward Checkpoint Bundle

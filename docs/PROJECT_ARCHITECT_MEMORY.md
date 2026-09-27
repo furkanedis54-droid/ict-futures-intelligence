@@ -515,6 +515,12 @@ or materially revising strategies.
   remained false. Because the prior persisted status was already `BLOCKED`, no
   duplicate launch-status transition event was written. Continue natural
   collection and verified backups; do not synthesize warm-up or open rows.
+- The unified read-only forward checkpoint now includes the latest sealed-
+  launch status, freshness, blocker codes, planned input identity, and explicit
+  false authority fields. A valid `BLOCKED` result remains evidence collection,
+  not an edge failure; only a missing, stale, malformed, or authority-unsafe
+  launch report can add operational attention. The bundle never re-evaluates
+  the launch, opens annotation, or changes a decision.
 - Deployment check at `2026-09-27T07:59Z`: the derivatives task was restarted
   in isolation so its long-running readiness process loaded the corrected
   8,653-panel policy. It returned `FRESH`, `OBSERVATION_ONLY`, and real-order

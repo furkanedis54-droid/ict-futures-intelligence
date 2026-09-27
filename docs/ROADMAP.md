@@ -950,6 +950,13 @@ checkpoint while retaining `BLOCKED` solely on natural warm-up. It restored the
 prior persisted status across the controlled supervisor restart, so no duplicate
 transition event was emitted; worker health and order authority were unchanged.
 
+The unified read-only forward checkpoint now also surfaces that persisted
+launch status, its freshness and blocker codes, planned input identity, and
+explicitly closed authority fields. It does not re-run the evaluator. A fresh
+`BLOCKED` result is displayed as collection evidence and does not become an
+edge gate; only missing, stale, malformed, or authority-unsafe observability
+requests operational attention.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio

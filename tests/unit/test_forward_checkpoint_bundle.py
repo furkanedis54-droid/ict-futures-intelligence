@@ -7,6 +7,7 @@ import json
 from scripts.run_forward_checkpoint_bundle import (
     MANIFESTS,
     attach_parallel_collectors,
+    sealed_launch_status,
     summarize,
     supervisor_event_history,
     supervisor_heartbeat,
@@ -143,6 +144,115 @@ def test_unhealthy_parallel_sidecar_requests_operational_attention() -> None:
     )
 
     assert attached["overall_status"] == "OPERATIONAL_ATTENTION_REQUIRED"
+
+
+def test_sealed_launch_status_is_visible_without_becoming_an_edge_gate(
+    tmp_path,
+) -> None:
+    policy_path = tmp_path / "docs" / "DERIVATIVE_CROWDING_LAUNCH_MANIFEST_V1.json"
+    policy_path.parent.mkdir(parents=True)
+    report_path = tmp_path / "artifacts" / "launch.json"
+    report_path.parent.mkdir(parents=True)
+    policy_path.write_text(
+        json.dumps({
+            "authority": "READ_ONLY_DRY_RUN_NO_LAUNCH_AUTHORITY",
+            "paths": {"latest_dry_run_report": "artifacts/launch.json"},
+            "freshness": {"maximum_checkpoint_age_seconds": 1200},
+            "blocked_status": "BLOCKED",
+            "ready_status": "READY_FOR_EXPLICIT_ANNOTATION_REVIEW",
+        }),
+        encoding="utf-8",
+    )
+    report_path.write_text(
+        json.dumps({
+            "generated_at": "2026-09-21T00:55:00+00:00",
+            "status": "BLOCKED",
+            "blockers": [{"code": "OI_WARMUP_INCOMPLETE"}],
+            "planned_input": {"cutoff": "2026-09-21T00:50:00+00:00"},
+            "annotation_loader_invoked": False,
+            "annotation_rows_read": False,
+            "outcomes_read": False,
+            "annotation_authorized": False,
+            "runtime_changed": False,
+            "order_authority": False,
+        }),
+        encoding="utf-8",
+    )
+
+    launch = sealed_launch_status(
+        tmp_path, now=datetime(2026, 9, 21, 1, tzinfo=timezone.utc)
+    )
+    report = summarize(_reports(), generated_at="2026-09-21T01:00:00+00:00")
+    attached = attach_parallel_collectors(
+        report,
+        {"status": "COLLECTING", "health_ok": True},
+        launch_status=launch,
+    )
+
+    assert launch["status"] == "BLOCKED"
+    assert launch["fresh"] is True
+    assert launch["blocker_codes"] == ["OI_WARMUP_INCOMPLETE"]
+    assert attached["overall_status"] == "COLLECTING_FORWARD_EVIDENCE"
+    assert (
+        attached["parallel_collectors"]["derivatives_sidecar"]["sealed_launch"]
+        ["order_authority"]
+        is False
+    )
+
+
+def test_invalid_or_stale_launch_report_requests_observability_attention(
+    tmp_path,
+) -> None:
+    policy_path = tmp_path / "docs" / "DERIVATIVE_CROWDING_LAUNCH_MANIFEST_V1.json"
+    policy_path.parent.mkdir(parents=True)
+    report_path = tmp_path / "artifacts" / "launch.json"
+    report_path.parent.mkdir(parents=True)
+    policy_path.write_text(
+        json.dumps({
+            "authority": "READ_ONLY_DRY_RUN_NO_LAUNCH_AUTHORITY",
+            "paths": {"latest_dry_run_report": "artifacts/launch.json"},
+            "freshness": {"maximum_checkpoint_age_seconds": 1200},
+            "blocked_status": "BLOCKED",
+            "ready_status": "READY_FOR_EXPLICIT_ANNOTATION_REVIEW",
+        }),
+        encoding="utf-8",
+    )
+    report_path.write_text(
+        json.dumps({
+            "generated_at": "2026-09-20T23:00:00+00:00",
+            "status": "BLOCKED",
+            "blockers": [],
+            "annotation_loader_invoked": False,
+            "annotation_rows_read": False,
+            "outcomes_read": False,
+            "annotation_authorized": False,
+            "runtime_changed": False,
+            "order_authority": False,
+        }),
+        encoding="utf-8",
+    )
+
+    stale = sealed_launch_status(
+        tmp_path, now=datetime(2026, 9, 21, 1, tzinfo=timezone.utc)
+    )
+    report = summarize(_reports(), generated_at="2026-09-21T01:00:00+00:00")
+    attached = attach_parallel_collectors(
+        report,
+        {"status": "COLLECTING", "health_ok": True},
+        launch_status=stale,
+    )
+
+    assert stale["fresh"] is False
+    assert attached["overall_status"] == "OPERATIONAL_ATTENTION_REQUIRED"
+
+    payload = json.loads(report_path.read_text(encoding="utf-8"))
+    payload["order_authority"] = True
+    report_path.write_text(json.dumps(payload), encoding="utf-8")
+    unsafe = sealed_launch_status(
+        tmp_path, now=datetime(2026, 9, 21, 1, tzinfo=timezone.utc)
+    )
+    assert unsafe["status"] == "REPORT_MISSING_OR_INVALID"
+    assert unsafe["order_authority"] is False
 
 
 def test_summary_does_not_claim_joint_readiness_from_one_ready_gate() -> None:

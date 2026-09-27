@@ -742,6 +742,19 @@ process tree and log before acting. Do not start a duplicate collector.
   synthesize elapsed time, weaken the 8,653/2,017/91/24h gates, or open
   annotation/outcomes before all sealed requirements pass and the user reviews
   the result explicitly.
+- **Unified launch observability complete:** the read-only forward checkpoint
+  now attaches the latest sealed-launch status, report freshness, blocker
+  codes, planned input, and closed authority fields beneath the derivatives
+  sidecar. A fresh `BLOCKED` result does not become an edge gate or create
+  operational attention. Missing, stale, malformed, or authority-unsafe status
+  does request operational attention without authorizing restart or trading.
+  The real bundle showed `FRESH/BLOCKED` with the four natural warm-up blockers,
+  387/387 complete derivatives panels, zero gaps, and all authority false.
+- **Next parallel outcome-free task:** expose this already-computed compact
+  sealed-launch status in the existing read-only Forward Shadow dashboard/API,
+  without re-running the evaluator or coupling UI state to strategy, restart,
+  annotation, or order decisions. Natural collection remains the controlling
+  evidence gate.
 - **OI-policy deployment verified:** at `2026-09-27T07:59Z`, only the
   derivatives task was restarted so its persistent process loaded the corrected
   8,653-panel policy. The worker returned `FRESH`, `OBSERVATION_ONLY`, and real
@@ -991,9 +1004,10 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **724 passed** after closed-backup causal
+The last full suite completed with **726 passed** after closed-backup causal
 cutoff provenance, backup/readiness reconciliation, launch-gate coverage, and
-periodic metadata-only launch-status automation were added.
+periodic metadata-only launch-status automation plus unified read-only launch
+observability were added.
 Funding-tail, funding-episode, contract-OI,
 volume, raid, MSS, FVG ownership, first-retrace, next-open, stop, target, payoff,
 cost-stress, episode-lifecycle, and snapshot-orchestration primitives plus
