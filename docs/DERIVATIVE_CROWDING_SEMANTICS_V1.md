@@ -105,6 +105,10 @@ crowding-side hypothesis; the later ICT event supplies reversal direction.
 - From the raid bar through the eventual MSS bar, at least one closed 5m bar's
   perpetual quote-notional volume must be at or above the symbol's past-only
   90th percentile over the prior 2,016 closed 5m bars (seven days).
+- Each candidate bar is excluded from its own baseline. Its evaluation
+  therefore requires 2,017 consecutive bars: 2,016 strictly earlier closed
+  bars plus the closed candidate bar. Percentiles use empirical nearest rank;
+  equality at the 90th-percentile boundary qualifies.
 - Missing bars or missing volume terminate the setup as
   `PARTICIPATION_DATA_UNAVAILABLE`.
 - Spot volume, taker imbalance, account ratios, top-trader ratios, basis, and

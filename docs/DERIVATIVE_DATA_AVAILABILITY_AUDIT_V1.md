@@ -136,6 +136,10 @@ launch, and monitor disk growth. L2 ticks are excluded from this first sidecar.
   (`t-30d-1h` through `t`). Binance's recent window may seed at most a carefully
   validated rolling warm-up; collection must continue append-only so the
   evidence does not disappear with the venue retention window.
+- Each quote-volume candidate needs 2,016 strictly prior closed 5m bars plus
+  the closed candidate itself, for 2,017 consecutive bars. The longer OI
+  warm-up subsumes this count but does not waive its independent continuity
+  and availability checks.
 - No blind supply/payoff annotation starts until the sidecar has 8,653 complete
   consecutive panels for every hard-gate family and passes gaps, coverage,
   timestamp, duplicate, and prefix tests.

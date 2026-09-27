@@ -548,10 +548,17 @@ process tree and log before acting. Do not start a duplicate collector.
   missing/late/non-positive facts, ignores quote-value OI, and passes
   future-suffix invariance. The readiness denominator is now 8,653. It is not
   wired to the running strategy or orders; outcomes and EXP-0046 remain closed.
-- **Next parallel outcome-free task:** implement the causal seven-day
-  quote-volume percentile feature with 2,016 prior closed 5m bars, empirical
-  nearest-rank 90%, complete continuity/availability, and future-suffix tests.
-  Do not connect it to runtime or access outcomes.
+- **Parallel causal volume feature complete without outcomes:** each closed
+  candidate uses 2,016 strictly prior contiguous 5m quote-volume bars and is
+  excluded from its own empirical nearest-rank 90% baseline, requiring 2,017
+  total bars. Boundary ties qualify; missing/late facts fail closed; future
+  suffixes and unrelated kline fields cannot rewrite the result. Raid-to-MSS
+  aggregation is intentionally deferred. Runtime, outcomes, EXP-0046, and
+  orders remain closed.
+- **Next parallel outcome-free task:** implement causal confirmed-4H-swing and
+  first-5m-raid/reclaim ownership primitives with timestamp-boundary,
+  missing-bar, strict first-event, and future-suffix tests. Reuse shared domain
+  logic where possible; do not connect it to runtime or outcomes.
 - **OI-policy deployment verified:** at `2026-09-27T07:59Z`, only the
   derivatives task was restarted so its persistent process loaded the corrected
   8,653-panel policy. The worker returned `FRESH`, `OBSERVATION_ONLY`, and real
@@ -559,6 +566,12 @@ process tree and log before acting. Do not start a duplicate collector.
   85-panel prefix, 12-panel LIVE suffix, 116 missing outage-backlog panels,
   minimum funding 7/91, and `quick_check=ok`. Historical attestation gaps keep
   the aggregate status `DEGRADED`; this is not evidence of a current crash.
+- **Latest runtime check (`2026-09-27T08:20Z`):** HTF is `FRESH/MONITOR`; the
+  derivatives worker is `FRESH`, SQLite is `ok`, and real orders are false.
+  Recovery advanced complete panels 99 -> 106 and contiguous prefix 85 -> 89,
+  while missing outage panels fell 116 -> 113. The post-restart/recovery LIVE
+  suffix is 3 and must accumulate naturally; aggregate `DEGRADED` remains
+  historical/backlog evidence rather than a current worker failure.
 - **Silent-degradation guard complete:** the derivatives supervisor no longer
   treats every fresh heartbeat as healthy. `DEGRADED` runs, positive failure
   or unresolved-gap counts, unverified backups, failed database quick-check,
@@ -691,9 +704,9 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **600 passed** after the outcome-free
-contract-OI causal feature and corrected 8,653-panel warm-up contract were
-added. The
+The last full suite completed with **606 passed** after the outcome-free
+quote-volume participation feature was added. Funding-tail, contract-OI, and
+volume causal primitives plus their frozen semantics all validate. The
 targeted sleep/outage recovery suite completed with **28 passed**.
 The suite has
 four existing FastAPI deprecation warnings and no failures.

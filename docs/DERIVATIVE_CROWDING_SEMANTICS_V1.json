@@ -72,7 +72,11 @@
   "participation": {
     "hard_gate": "MAX_PERP_QUOTE_NOTIONAL_VOLUME_FROM_RAID_THROUGH_MSS",
     "minimum_past_only_percentile": 0.90,
+    "percentile_method": "EMPIRICAL_NEAREST_RANK",
     "lookback_closed_5m_bars": 2016,
+    "candidate_bar_excluded_from_baseline": true,
+    "required_raw_5m_bars_per_candidate": 2017,
+    "requires_complete_continuity": true,
     "metadata_only": [
       "SPOT_VOLUME",
       "TAKER_IMBALANCE",

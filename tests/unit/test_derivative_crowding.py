@@ -8,15 +8,18 @@ import pytest
 from data.derivative_observations import (
     FundingSettlement,
     OpenInterest5m,
+    PerpetualKline5m,
     PremiumSnapshot,
 )
 from features.derivative_crowding import (
     FundingTailState,
     FundingTailStatus,
     OIBuildupStatus,
+    QuoteVolumeParticipationStatus,
     empirical_nearest_rank,
     observe_funding_tail,
     observe_oi_buildup,
+    observe_quote_volume_participation,
     required_oi_observation_count,
 )
 
@@ -375,4 +378,184 @@ def test_oi_future_suffix_and_quote_value_cannot_change_contract_signal() -> Non
         event_at=current.event_at,
         decision_at=current.available_at,
         comparison_days=1,
+    ) == first
+
+
+def volume_bar(index: int, quote_volume: Decimal) -> PerpetualKline5m:
+    event_at = START + timedelta(minutes=5 * index)
+    return PerpetualKline5m(
+        symbol="BTCUSDT",
+        event_at=event_at,
+        received_at=event_at + timedelta(minutes=5, seconds=1),
+        available_at=event_at + timedelta(minutes=5, milliseconds=1),
+        raw_sha256=HASH,
+        open=Decimal("100"),
+        high=Decimal("102"),
+        low=Decimal("99"),
+        close=Decimal("101"),
+        base_volume=quote_volume / Decimal("100"),
+        quote_volume=quote_volume,
+        trade_count=10,
+        taker_buy_base=Decimal("0"),
+        taker_buy_quote=Decimal("0"),
+    )
+
+
+def volume_history(current_volume: Decimal = Decimal(9)) -> list[PerpetualKline5m]:
+    return [volume_bar(index, Decimal(index + 1)) for index in range(10)] + [
+        volume_bar(10, current_volume)
+    ]
+
+
+def test_quote_volume_uses_2016_prior_bars_by_default() -> None:
+    current = volume_bar(2016, Decimal("1"))
+    result = observe_quote_volume_participation(
+        [current],
+        symbol="BTCUSDT",
+        event_at=current.event_at,
+        decision_at=current.available_at,
+    )
+
+    assert result.baseline_bar_count == 2016
+    assert result.required_bar_count == 2017
+    assert result.status is QuoteVolumeParticipationStatus.HISTORY_CONTINUITY_UNAVAILABLE
+    assert result.missing_bar_count == 2016
+
+
+def test_quote_volume_excludes_current_bar_and_includes_percentile_tie() -> None:
+    history = volume_history()
+    current = history[-1]
+
+    result = observe_quote_volume_participation(
+        history,
+        symbol="BTCUSDT",
+        event_at=current.event_at,
+        decision_at=current.available_at,
+        baseline_bar_count=10,
+    )
+
+    assert result.status is QuoteVolumeParticipationStatus.READY
+    assert result.threshold_90th == Decimal(9)
+    assert result.quote_volume == Decimal(9)
+    assert result.qualifies is True
+    assert result.source_units == "PERPETUAL_QUOTE_NOTIONAL"
+
+
+def test_quote_volume_candidate_cannot_raise_its_own_threshold() -> None:
+    history = volume_history(current_volume=Decimal(1000))
+    current = history[-1]
+
+    result = observe_quote_volume_participation(
+        history,
+        symbol="BTCUSDT",
+        event_at=current.event_at,
+        decision_at=current.available_at,
+        baseline_bar_count=10,
+    )
+
+    assert result.threshold_90th == Decimal(9)
+    assert result.quote_volume == Decimal(1000)
+    assert result.qualifies is True
+
+
+def test_quote_volume_missing_or_late_bar_fails_continuity_closed() -> None:
+    history = volume_history()
+    current = history[-1]
+    missing = observe_quote_volume_participation(
+        history[:3] + history[4:],
+        symbol="BTCUSDT",
+        event_at=current.event_at,
+        decision_at=current.available_at,
+        baseline_bar_count=10,
+    )
+    source = history[3]
+    late = PerpetualKline5m(
+        symbol=source.symbol,
+        event_at=source.event_at,
+        received_at=current.available_at + timedelta(minutes=1),
+        available_at=current.available_at + timedelta(minutes=1),
+        raw_sha256="f" * 64,
+        open=source.open,
+        high=source.high,
+        low=source.low,
+        close=source.close,
+        base_volume=source.base_volume,
+        quote_volume=source.quote_volume,
+        trade_count=source.trade_count,
+        taker_buy_base=source.taker_buy_base,
+        taker_buy_quote=source.taker_buy_quote,
+    )
+    unavailable = observe_quote_volume_participation(
+        history[:3] + [late] + history[4:],
+        symbol="BTCUSDT",
+        event_at=current.event_at,
+        decision_at=current.available_at,
+        baseline_bar_count=10,
+    )
+
+    assert missing.status is QuoteVolumeParticipationStatus.HISTORY_CONTINUITY_UNAVAILABLE
+    assert missing.missing_bar_count == 1
+    assert unavailable.status is QuoteVolumeParticipationStatus.HISTORY_CONTINUITY_UNAVAILABLE
+    assert unavailable.missing_bar_count == 1
+
+
+def test_quote_volume_current_must_be_closed_and_available() -> None:
+    history = volume_history()
+    current = history[-1]
+
+    result = observe_quote_volume_participation(
+        history,
+        symbol="BTCUSDT",
+        event_at=current.event_at,
+        decision_at=current.event_at + timedelta(minutes=4),
+        baseline_bar_count=10,
+    )
+
+    assert result.status is QuoteVolumeParticipationStatus.CURRENT_BAR_NOT_AVAILABLE
+
+
+def test_quote_volume_future_suffix_and_other_fields_cannot_rewrite_result() -> None:
+    history = volume_history()
+    current = history[-1]
+    first = observe_quote_volume_participation(
+        history,
+        symbol="BTCUSDT",
+        event_at=current.event_at,
+        decision_at=current.available_at,
+        baseline_bar_count=10,
+    )
+    future = volume_bar(11, Decimal("1E+99"))
+    altered = [
+        PerpetualKline5m(
+            symbol=item.symbol,
+            event_at=item.event_at,
+            received_at=item.received_at,
+            available_at=item.available_at,
+            raw_sha256=item.raw_sha256,
+            open=Decimal("200"),
+            high=Decimal("202"),
+            low=Decimal("199"),
+            close=Decimal("201"),
+            base_volume=Decimal("999"),
+            quote_volume=item.quote_volume,
+            trade_count=999,
+            taker_buy_base=Decimal("999"),
+            taker_buy_quote=Decimal("999"),
+        )
+        for item in history
+    ]
+
+    assert observe_quote_volume_participation(
+        history + [future],
+        symbol="BTCUSDT",
+        event_at=current.event_at,
+        decision_at=current.available_at,
+        baseline_bar_count=10,
+    ) == first
+    assert observe_quote_volume_participation(
+        altered,
+        symbol="BTCUSDT",
+        event_at=current.event_at,
+        decision_at=current.available_at,
+        baseline_bar_count=10,
     ) == first

@@ -11,6 +11,7 @@ from typing import Sequence
 from data.derivative_observations import (
     FundingSettlement,
     OpenInterest5m,
+    PerpetualKline5m,
     PremiumSnapshot,
 )
 
@@ -34,6 +35,12 @@ class OIBuildupStatus(StrEnum):
     CURRENT_OBSERVATION_NOT_AVAILABLE = "CURRENT_OBSERVATION_NOT_AVAILABLE"
     HISTORY_CONTINUITY_UNAVAILABLE = "HISTORY_CONTINUITY_UNAVAILABLE"
     NON_POSITIVE_CONTRACT_OI = "NON_POSITIVE_CONTRACT_OI"
+
+
+class QuoteVolumeParticipationStatus(StrEnum):
+    READY = "READY"
+    CURRENT_BAR_NOT_AVAILABLE = "CURRENT_BAR_NOT_AVAILABLE"
+    HISTORY_CONTINUITY_UNAVAILABLE = "HISTORY_CONTINUITY_UNAVAILABLE"
 
 
 @dataclass(frozen=True, slots=True)
@@ -70,6 +77,22 @@ class OIBuildupObservation:
     percentile_method: str = "EMPIRICAL_NEAREST_RANK"
 
 
+@dataclass(frozen=True, slots=True)
+class QuoteVolumeParticipationObservation:
+    symbol: str
+    event_at: datetime
+    decision_at: datetime
+    status: QuoteVolumeParticipationStatus
+    baseline_bar_count: int
+    required_bar_count: int
+    missing_bar_count: int = 0
+    quote_volume: Decimal | None = None
+    threshold_90th: Decimal | None = None
+    qualifies: bool | None = None
+    source_units: str = "PERPETUAL_QUOTE_NOTIONAL"
+    percentile_method: str = "EMPIRICAL_NEAREST_RANK"
+
+
 def _utc(value: datetime, name: str) -> datetime:
     if value.tzinfo is None or value.utcoffset() is None:
         raise ValueError(f"{name} must be timezone-aware")
@@ -101,6 +124,78 @@ def required_oi_observation_count(
     if comparison_days <= 0 or lag_intervals <= 0:
         raise ValueError("comparison_days and lag_intervals must be positive")
     return comparison_days * 24 * 12 + lag_intervals + 1
+
+
+def observe_quote_volume_participation(
+    bars: Sequence[PerpetualKline5m],
+    *,
+    symbol: str,
+    event_at: datetime,
+    decision_at: datetime,
+    baseline_bar_count: int = 2016,
+) -> QuoteVolumeParticipationObservation:
+    """Compare one closed bar with an excluding, past-only quote-volume window."""
+    event_at = _utc(event_at, "event_at")
+    decision_at = _utc(decision_at, "decision_at")
+    if decision_at < event_at:
+        raise ValueError("decision_at must not precede event_at")
+    if event_at.second or event_at.microsecond or event_at.minute % 5:
+        raise ValueError("event_at must align to a five-minute kline open")
+    if baseline_bar_count <= 0:
+        raise ValueError("baseline_bar_count must be positive")
+    if any(item.symbol != symbol for item in bars):
+        raise ValueError("all kline facts must match the requested symbol")
+
+    required = baseline_bar_count + 1
+    eligible = [
+        item
+        for item in bars
+        if item.event_at <= event_at and item.available_at <= decision_at
+    ]
+    if len({item.event_at for item in eligible}) != len(eligible):
+        raise ValueError("kline event times must be unique")
+    by_event = {item.event_at: item for item in eligible}
+    current = by_event.get(event_at)
+    if current is None:
+        return QuoteVolumeParticipationObservation(
+            symbol=symbol,
+            event_at=event_at,
+            decision_at=decision_at,
+            status=QuoteVolumeParticipationStatus.CURRENT_BAR_NOT_AVAILABLE,
+            baseline_bar_count=baseline_bar_count,
+            required_bar_count=required,
+            missing_bar_count=1,
+        )
+
+    first_event = event_at - timedelta(minutes=5 * baseline_bar_count)
+    expected = tuple(
+        first_event + timedelta(minutes=5 * index) for index in range(required)
+    )
+    missing = tuple(item for item in expected if item not in by_event)
+    if missing:
+        return QuoteVolumeParticipationObservation(
+            symbol=symbol,
+            event_at=event_at,
+            decision_at=decision_at,
+            status=QuoteVolumeParticipationStatus.HISTORY_CONTINUITY_UNAVAILABLE,
+            baseline_bar_count=baseline_bar_count,
+            required_bar_count=required,
+            missing_bar_count=len(missing),
+        )
+
+    baseline = [by_event[item].quote_volume for item in expected[:-1]]
+    threshold = empirical_nearest_rank(baseline, Decimal("0.90"))
+    return QuoteVolumeParticipationObservation(
+        symbol=symbol,
+        event_at=event_at,
+        decision_at=decision_at,
+        status=QuoteVolumeParticipationStatus.READY,
+        baseline_bar_count=baseline_bar_count,
+        required_bar_count=required,
+        quote_volume=current.quote_volume,
+        threshold_90th=threshold,
+        qualifies=current.quote_volume >= threshold,
+    )
 
 
 def observe_oi_buildup(

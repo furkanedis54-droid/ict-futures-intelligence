@@ -770,6 +770,15 @@ readiness threshold was corrected before annotation from 8,640 panels to 8,653.
 It remains disconnected from strategy/runtime and opens no outcome, EXP-0046,
 or order authority.
 
+The third outcome-free causal increment implements the perpetual quote-volume
+participation measurement as a pure feature. A closed candidate bar is compared
+with 2,016 strictly earlier, contiguous, available 5m bars; it is deliberately
+excluded from its own empirical nearest-rank 90% baseline, so 2,017 raw bars
+are required. Boundary ties qualify, while missing/late facts fail closed and
+future suffixes or unrelated OHLC/taker fields cannot change the observation.
+Raid-through-MSS aggregation remains a later price-chain task. No outcome,
+runtime decision, EXP-0046, or order authority was opened.
+
 The independent scheduled supervisor is now installed and running. Singleton
 enforcement, two natural 5m cycles, exact-process controlled restart, schema-v2
 fact migration, post-restart 99/99 panels, zero gaps, and restore-ready backup

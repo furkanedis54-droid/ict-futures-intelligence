@@ -327,10 +327,18 @@ or materially revising strategies.
   missing/late/non-positive facts, ignores quote-value OI, and is future-suffix
   invariant. The readiness denominator was corrected before annotation. It is
   not connected to strategy/runtime and opens no EXP-0046 authority.
-- The next parallel outcome-free task is the causal seven-day quote-volume
-  percentile feature: 2,016 prior closed 5m bars, empirical nearest-rank 90%,
-  complete continuity/availability, and future-suffix invariance. It must not
-  connect to strategy/runtime or read outcomes.
+- The third outcome-free causal feature increment implements quote-volume
+  participation as a pure feature. Each closed candidate is excluded from its
+  2,016 strictly prior contiguous 5m-bar baseline, requiring 2,017 total bars.
+  It uses empirical nearest-rank 90%, includes boundary ties, fails closed on
+  missing/late facts, and is invariant to future suffixes and unrelated kline
+  fields. Raid-through-MSS aggregation is intentionally not yet implemented.
+  The feature has no runtime, outcome, EXP-0046, or order authority.
+- The next parallel outcome-free task is causal 4H swing confirmation and the
+  first 5m raid/reclaim ownership primitive, including timestamp boundaries,
+  strict first-event terminality, missing-bar handling, and future-suffix
+  invariance. It must reuse shared domain logic where possible and remain
+  disconnected from runtime and outcomes.
 - Deployment check at `2026-09-27T07:59Z`: the derivatives task was restarted
   in isolation so its long-running readiness process loaded the corrected
   8,653-panel policy. It returned `FRESH`, `OBSERVATION_ONLY`, and real-order
@@ -339,6 +347,12 @@ or materially revising strategies.
   still missing, minimum funding 7/91, and `quick_check=ok`. `DEGRADED` remains
   attributable to historical attestation gaps/backlog, not a current silent
   process failure. HTF was not restarted.
+- Post-volume checkpoint at `2026-09-27T08:20Z`: HTF remained `FRESH/MONITOR`;
+  the derivatives worker was `FRESH`, SQLite was `ok`, and both real-order
+  authorities were false. Automated recovery advanced complete panels from 99
+  to 106, the contiguous prefix from 85 to 89, and reduced missing outage
+  panels from 116 to 113. The LIVE suffix was 3 after the controlled restart
+  and recovery activity, so its genuine 24-hour clock is still accumulating.
 - The independent `ICT Derivatives Sidecar Supervisor` scheduled task is now
   installed and running. Two natural targets (`13:45Z`, `13:50Z`) completed at
   99/99 kline/OI coverage with zero failures/gaps; a second collector was

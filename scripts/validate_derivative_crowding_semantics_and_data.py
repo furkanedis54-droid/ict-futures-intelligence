@@ -81,6 +81,11 @@ def validate_semantics(
         "bounded_participation_gate": (
             participation["minimum_past_only_percentile"] == 0.90
             and participation["lookback_closed_5m_bars"] == 2016
+            and participation["percentile_method"]
+            == "EMPIRICAL_NEAREST_RANK"
+            and participation["candidate_bar_excluded_from_baseline"] is True
+            and participation["required_raw_5m_bars_per_candidate"] == 2017
+            and participation["requires_complete_continuity"] is True
         ),
         "single_entry_route": (
             semantics["entry_route"]["reference_entry"]
@@ -146,6 +151,9 @@ def validate_audit(audit: dict[str, Any], root: Path = ROOT) -> dict[str, bool]:
             and audit["warmup"]["oi_days_required"] == 30
             and audit["warmup"]["oi_comparison_changes_required"] == 8640
             and audit["warmup"]["raw_oi_5m_observations_required"] == 8653
+            and audit["warmup"]["volume_baseline_bars_required"] == 2016
+            and audit["warmup"]["raw_volume_5m_bars_per_candidate_required"]
+            == 2017
             and audit["warmup"]["blind_annotation_before_warmup_complete"]
             is False
         ),

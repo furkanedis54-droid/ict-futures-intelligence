@@ -319,6 +319,12 @@ first integrated snapshot was healthy but only 11/288 panels into the genuine
 symbol. This instrumentation changes no experiment identity or strategy
 decision; EXP-0046 and blind annotation remain closed.
 
+Parallel causal primitives now cover both funding-tail and contract-OI context,
+plus the quote-volume participation measurement. The latter uses a 2,016-bar
+strictly prior baseline, excludes the closed candidate bar, and therefore
+requires 2,017 contiguous available 5m klines. It is not yet aggregated across
+a raid-to-MSS lifecycle and remains disconnected from runtime and outcomes.
+
 ## Promotion gate
 
 A candidate can be proposed—not automatically promoted—only when all of the
