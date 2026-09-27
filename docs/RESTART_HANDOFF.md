@@ -663,14 +663,22 @@ process tree and log before acting. Do not start a duplicate collector.
   incomplete-OI fail-closed attribution, future-suffix invariance, and active
   reconciliation. No real sidecar snapshot, outcome, runtime mutation, or
   order authority was used.
-- **Next parallel outcome-free task:** freeze and implement the pure cohort
-  orchestration boundary. It must run the one-symbol projection in canonical
-  cohort order, retain terminal and right-censored episode reconciliation,
-  convert only terminal facts through the existing blind adapter, and fail
-  closed on symbol omissions/conflicts without creating a partial report.
-  Prove this with synthetic 100-symbol inputs and the frozen prefix harness;
-  keep the real loader behind the existing readiness lock and do not read the
-  real warm-up database yet.
+- **Pure cohort orchestration boundary complete:** all registered symbols run
+  in canonical order and no result is returned until membership, cutoff,
+  symbol identity, episode uniqueness, and terminal/ACTIVE partitions fully
+  reconcile. Terminal lifecycles alone enter the blind adapter; right-censored
+  ACTIVE keys remain explicit batch evidence. A synthetic 100-symbol run
+  retained 103 terminal plus one ACTIVE episode, passed all six independently
+  recomputed frozen prefixes and the write-once evaluator, and proved that a
+  third-symbol failure creates no partial report. The real sidecar remained
+  unopened.
+- **Next parallel outcome-free task:** wire the immutable snapshot loader,
+  cohort orchestrator, terminal batch adapter, and six prefix recomputations
+  into one readiness-locked end-to-end runner. Freeze explicit prefix-cutoff
+  derivation, resource ceilings, and atomic output behavior before any real
+  annotation. Prove the wiring with injected/synthetic closed snapshots only;
+  do not read the real warm-up database until every existing readiness gate is
+  naturally satisfied.
 - **OI-policy deployment verified:** at `2026-09-27T07:59Z`, only the
   derivatives task was restarted so its persistent process loaded the corrected
   8,653-panel policy. The worker returned `FRESH`, `OBSERVATION_ONLY`, and real
@@ -749,6 +757,14 @@ process tree and log before acting. Do not start a duplicate collector.
   missing panel, the genuine LIVE suffix is 127/288, 30-day warm-up is
   343/8653, and minimum funding is 9/91. Aggregate `DEGRADED` is attributable
   to historical attestation gaps and incomplete warm-up, not a current crash.
+- **Post-cohort runtime check (`2026-09-27T19:11Z`):** HTF remains
+  `FRESH/MONITOR` at 100/100 with one genuine LIVE confirmation, complete
+  quote/L1/depth capture on that one-event denominator, and zero unresolved
+  gaps. Derivatives worker/supervisor, backup, and SQLite are fresh/verified/
+  `ok`; 349/349 expected panels are complete, missing panels remain zero, the
+  genuine LIVE suffix is 133/288, warm-up is 349/8653, and funding is 9/91.
+  Both real-order authorities remain false; `DEGRADED` remains historical
+  attestation/incomplete-warm-up evidence rather than a current crash.
 - **Silent-degradation guard complete:** the derivatives supervisor no longer
   treats every fresh heartbeat as healthy. `DEGRADED` runs, positive failure
   or unresolved-gap counts, unverified backups, failed database quick-check,
@@ -881,8 +897,8 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **701 passed** after the pure one-symbol,
-cutoff-bound snapshot-to-lifecycle orchestrator was added.
+The last full suite completed with **705 passed** after the atomic 100-symbol
+cohort orchestration and blind-batch reconciliation boundary were added.
 Funding-tail, funding-episode, contract-OI,
 volume, raid, MSS, FVG ownership, first-retrace, next-open, stop, target, payoff,
 cost-stress, episode-lifecycle, and snapshot-orchestration primitives plus

@@ -22,6 +22,7 @@ from features.derivative_crowding import (
     CrowdingEpisodeLifecycleObservation,
     CrowdingEpisodeLifecycleStatus,
 )
+from features.derivative_crowding_cohort import CohortCrowdingOrchestration
 from scripts.run_derivative_crowding_blind_preflight import (
     assert_real_run_readiness,
     evaluate,
@@ -53,6 +54,30 @@ class BlindRecordBatch:
     records: tuple[dict[str, Any], ...]
     input_cutoff: str
     database_sha256: str
+    registration_order: tuple[str, ...] = ()
+    terminal_episode_keys: tuple[str, ...] = ()
+    active_episode_keys: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        record_keys = tuple(str(item.get("episode_key", "")) for item in self.records)
+        if len(record_keys) != len(set(record_keys)) or any(not key for key in record_keys):
+            raise ValueError("blind batch records require unique episode keys")
+        terminal_keys = self.terminal_episode_keys
+        active_keys = self.active_episode_keys
+        if terminal_keys:
+            if len(terminal_keys) != len(set(terminal_keys)):
+                raise ValueError("terminal episode keys must be unique")
+            if set(record_keys) != set(terminal_keys):
+                raise ValueError("terminal records do not reconcile with terminal lifecycles")
+        if len(active_keys) != len(set(active_keys)):
+            raise ValueError("active episode keys must be unique")
+        if set(terminal_keys) & set(active_keys):
+            raise ValueError("an episode cannot be both terminal and active")
+        if self.registration_order:
+            if len(self.registration_order) != len(set(self.registration_order)):
+                raise ValueError("batch registration order must be unique")
+            if any(item["symbol"] not in self.registration_order for item in self.records):
+                raise ValueError("blind record symbol is outside batch registration order")
 
 
 def _sha256(path: Path) -> str:
@@ -149,6 +174,28 @@ def adapt_terminal_lifecycles(
     contract: dict[str, Any],
 ) -> list[dict[str, Any]]:
     return [lifecycle_to_terminal_record(item, contract) for item in observations]
+
+
+def cohort_orchestration_to_blind_batch(
+    orchestration: CohortCrowdingOrchestration,
+    contract: dict[str, Any],
+    *,
+    database_sha256: str,
+) -> BlindRecordBatch:
+    """Adapt terminal facts atomically while retaining ACTIVE reconciliation."""
+    if orchestration.observation_only is not True:
+        raise ValueError("cohort orchestration must remain observation-only")
+    terminal = tuple(orchestration.terminal_lifecycles)
+    active = tuple(orchestration.active_lifecycles)
+    records = tuple(adapt_terminal_lifecycles(terminal, contract))
+    return BlindRecordBatch(
+        records=records,
+        input_cutoff=orchestration.cutoff_at.isoformat(),
+        database_sha256=database_sha256,
+        registration_order=orchestration.registration_order,
+        terminal_episode_keys=tuple(item.episode_key for item in terminal),
+        active_episode_keys=tuple(item.episode_key for item in active),
+    )
 
 
 def make_sidecar_record_loader(
@@ -266,9 +313,31 @@ def run_write_once_preflight(
             "input_cutoff": loaded.input_cutoff,
             "database_sha256": loaded.database_sha256,
         }
+        has_lifecycle_reconciliation = bool(
+            loaded.registration_order
+            or loaded.terminal_episode_keys
+            or loaded.active_episode_keys
+        )
+        lifecycle_reconciliation = (
+            {
+                "registration_order": list(loaded.registration_order),
+                "terminal_episode_count": len(loaded.terminal_episode_keys),
+                "active_episode_count": len(loaded.active_episode_keys),
+                "lifecycle_episode_count": (
+                    len(loaded.terminal_episode_keys)
+                    + len(loaded.active_episode_keys)
+                ),
+                "terminal_records_reconciled": (
+                    len(records) == len(loaded.terminal_episode_keys)
+                ),
+            }
+            if has_lifecycle_reconciliation
+            else None
+        )
     else:
         records = list(loaded)
         loaded_identity = None
+        lifecycle_reconciliation = None
     if not synthetic:
         if loaded_identity is None:
             raise ValueError("real loader must return a hash-bound BlindRecordBatch")
@@ -290,13 +359,21 @@ def run_write_once_preflight(
         if synthetic
         else loaded_identity
     )
+    report["lifecycle_reconciliation"] = lifecycle_reconciliation
     evaluator_path = Path(__file__).with_name(
         "run_derivative_crowding_blind_preflight.py"
     )
+    source_root = Path(__file__).resolve().parents[1] / "src" / "features"
     report["input_hashes"] = {
         "contract": _sha256(CONTRACT_PATH),
         "adapter": _sha256(Path(__file__)),
         "evaluator": _sha256(evaluator_path),
+        "one_symbol_orchestration": _sha256(
+            source_root / "derivative_crowding_orchestrator.py"
+        ),
+        "cohort_orchestration": _sha256(
+            source_root / "derivative_crowding_cohort.py"
+        ),
         "lifecycle_implementation": contract["source_pins"][
             "lifecycle_implementation"
         ]["sha256"],

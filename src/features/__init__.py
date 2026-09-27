@@ -6,6 +6,10 @@ from .derivative_crowding_orchestrator import (
     OneSymbolCrowdingOrchestration,
     orchestrate_one_symbol_crowding_snapshot,
 )
+from .derivative_crowding_cohort import (
+    CohortCrowdingOrchestration,
+    orchestrate_crowding_cohort,
+)
 from .derivative_crowding import (
     CausalTargetObservation,
     CausalTargetStatus,
@@ -66,6 +70,8 @@ __all__ = [
     "ParticipationAnnotator",
     "OneSymbolCrowdingOrchestration",
     "orchestrate_one_symbol_crowding_snapshot",
+    "CohortCrowdingOrchestration",
+    "orchestrate_crowding_cohort",
     "CausalTargetObservation",
     "CausalTargetStatus",
     "CostStressObservation",

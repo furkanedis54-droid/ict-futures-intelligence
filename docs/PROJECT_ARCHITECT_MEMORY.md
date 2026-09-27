@@ -454,11 +454,19 @@ or materially revising strategies.
   right-censored ACTIVE episodes remain explicit. Synthetic complete,
   first-raid failure, missing-OI, future-suffix, and active-path tests pass; no
   real warm-up rows or outcomes were opened.
-- The next parallel outcome-free task is the pure cohort orchestration
-  boundary: canonical symbol ordering, exact membership/reconciliation,
-  terminal-only blind adaptation, atomic fail-closed batch behavior, and the
-  frozen prefix harness on synthetic 100-symbol inputs. The real loader remains
-  readiness-locked and the real warm-up database must not be read yet.
+- The nineteenth outcome-free increment completes the pure cohort orchestration
+  boundary. Canonical ordering, exact membership/cutoff/symbol identity,
+  globally unique episode keys, and terminal/ACTIVE reconciliation are atomic.
+  Only terminal lifecycles enter the blind rows while ACTIVE keys remain in the
+  batch audit. A synthetic 100-symbol run with 103 terminal plus one ACTIVE
+  episode passed six independently recomputed prefix cutoffs and the write-once
+  preflight; an injected third-symbol fault produced no partial report. No real
+  sidecar rows were opened.
+- The next parallel outcome-free task is readiness-locked end-to-end runner
+  wiring: immutable snapshot projection -> canonical cohort orchestration ->
+  terminal batch -> six prefix recomputations -> atomic write-once report.
+  Prefix-cutoff semantics and resource ceilings must be explicit and tested on
+  injected/synthetic closed snapshots before any real warm-up read.
 - Deployment check at `2026-09-27T07:59Z`: the derivatives task was restarted
   in isolation so its long-running readiness process loaded the corrected
   8,653-panel policy. It returned `FRESH`, `OBSERVATION_ONLY`, and real-order
@@ -569,6 +577,14 @@ or materially revising strategies.
   missing, the genuine LIVE suffix reached 127/288, warm-up reached 343/8653,
   and funding remained 9/91. Historical attestation gaps and immature warm-up
   explain `DEGRADED`; there is no evidence of a current collector crash.
+- Post-cohort checkpoint at `2026-09-27T19:11Z`: HTF remained `FRESH/MONITOR`
+  at 100/100 with one genuine LIVE confirmation, complete quote/L1/depth
+  capture on the one-event denominator, and zero unresolved gaps. Derivatives
+  worker/supervisor, backup, and SQLite were fresh/verified/`ok`; 349/349
+  expected panels were complete, the genuine LIVE suffix reached 133/288,
+  warm-up reached 349/8653, and funding remained 9/91. Real orders remained
+  false; historical attestation gaps and incomplete warm-up explain
+  `DEGRADED`.
 - The independent `ICT Derivatives Sidecar Supervisor` scheduled task is now
   installed and running. Two natural targets (`13:45Z`, `13:50Z`) completed at
   99/99 kline/OI coverage with zero failures/gaps; a second collector was
