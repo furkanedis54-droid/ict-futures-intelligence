@@ -158,9 +158,17 @@ crowding-side hypothesis; the later ICT event supplies reversal direction.
   `NO_ELIGIBLE_FVG`, not a forced entry route.
 - Only its first partial retrace after availability is eligible. Full
   mitigation before or on that first touch is terminal `FVG_FULLY_MITIGATED`.
-- The first partial touch must close back in the reversal direction without
-  closing beyond the sweep extreme. Otherwise it is terminal
-  `FIRST_TOUCH_NO_REJECTION`.
+- Bearish partial touch means high at or above the FVG bottom but strictly below
+  its top; bullish is symmetric at the top/bottom edges. Full mitigation is
+  evaluated first.
+- The first partial touch must close back beyond the proximal edge in the
+  reversal direction: strictly below FVG bottom for bearish or strictly above
+  FVG top for bullish. Merely printing a same-colour candle is insufficient.
+  A non-rejecting first touch is terminal `FIRST_TOUCH_NO_REJECTION`; a later
+  touch cannot repair it.
+- A close strictly beyond the owned raid extreme is terminal and precedes FVG
+  mitigation/touch classification on the same bar. Wick-only breach is not
+  enough for this thesis invalidation.
 - The reference entry is the next exactly contiguous 5m open. A missing next
   bar is `ENTRY_DATA_UNAVAILABLE`; there is no later substitute.
 - The first partial touch must occur within six closed 5m bars after FVG

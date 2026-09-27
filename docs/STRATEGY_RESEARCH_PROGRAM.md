@@ -345,8 +345,15 @@ Earliest reversal-direction 5m FVG ownership is now causal as well. It reuses
 the shared detector and accepts only complete triples in the inclusive
 raid-through-MSS window, available at the third source close. The earliest gap
 owns the episode; later/pre-raid/post-MSS gaps cannot replace it. No eligible
-gap and missing continuity are explicit outcomes. Touch/rejection and entry
-logic are still intentionally unopened.
+gap and missing continuity are explicit outcomes.
+
+The first post-availability retrace/rejection lifecycle is now causal too. It
+observes at most six closed 5m bars, gives close-based raid invalidation and full
+mitigation precedence, and permits only the first partial touch. Confirmation
+requires a strict close back beyond the proximal FVG edge; candle colour alone
+does not qualify. First-touch failure, expiry, missing/late data, symmetry, and
+future-suffix invariance are explicit. Next-open entry logic and all outcomes
+remain intentionally unopened.
 
 ## Promotion gate
 

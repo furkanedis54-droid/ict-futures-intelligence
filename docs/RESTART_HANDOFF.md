@@ -574,10 +574,17 @@ process tree and log before acting. Do not start a duplicate collector.
   earliest owns the episode; later/pre-raid/post-MSS gaps cannot replace it.
   No-gap, missing/late data, symmetry, duplicates, multiple candidates, and
   future suffixes are tested. Retrace/entry and outcomes remain closed.
-- **Next parallel outcome-free task:** implement the owned FVG's first
-  post-availability retrace/rejection lifecycle with full-mitigation precedence,
-  directional rejection, sweep-extreme invalidation, six-bar touch expiry,
-  continuity, and future-suffix tests. Do not create next-open entry yet.
+- **First FVG retrace/rejection lifecycle complete:** only the first six closed
+  5m bars after gap availability are eligible. Close beyond the raid extreme
+  precedes full mitigation, which precedes partial touch. Valid rejection must
+  close strictly back beyond the proximal FVG edge; candle colour alone is
+  insufficient. First-touch failure is terminal and later touches cannot repair
+  it. Symmetry, exact expiry, missing/late data, preserved MSS facts, and future
+  suffixes are tested. Entry and outcomes remain closed.
+- **Next parallel outcome-free task:** own the next exactly contiguous 5m open
+  after confirmed rejection, with explicit availability, missing-data/expiry,
+  endpoint-integrity, and future-suffix tests. Do not add stop, target, payoff,
+  EXP-0046, runtime, or order authority yet.
 - **OI-policy deployment verified:** at `2026-09-27T07:59Z`, only the
   derivatives task was restarted so its persistent process loaded the corrected
   8,653-panel policy. The worker returned `FRESH`, `OBSERVATION_ONLY`, and real
@@ -605,6 +612,11 @@ process tree and log before acting. Do not start a duplicate collector.
   orders are false. Complete panels are 156, prefix 114, missing outage panels
   88, LIVE suffix 28, and minimum funding 8/91. Aggregate degraded status still
   reflects historical attestation and unfinished warm-up, not a current crash.
+- **Post-retrace runtime check (`2026-09-27T10:54Z`):** HTF remains
+  `FRESH/MONITOR`; derivatives worker/supervisor are `FRESH`, SQLite is `ok`,
+  unresolved gaps are zero, and real orders are false. Complete panels are 168,
+  prefix 120, missing outage panels 82, LIVE suffix 34, and minimum funding
+  8/91. Aggregate degraded status remains historical/warm-up evidence.
 - **Silent-degradation guard complete:** the derivatives supervisor no longer
   treats every fresh heartbeat as healthy. `DEGRADED` runs, positive failure
   or unresolved-gap counts, unverified backups, failed database quick-check,
@@ -737,10 +749,10 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **627 passed** after the outcome-free causal
-raid-to-MSS FVG ownership primitive was added. Funding-tail, contract-OI,
-volume, raid, MSS, and FVG ownership primitives plus their frozen semantics all
-validate. The
+The last full suite completed with **636 passed** after the outcome-free causal
+first-FVG retrace/rejection lifecycle was added. Funding-tail, contract-OI,
+volume, raid, MSS, FVG ownership, and first-retrace primitives plus their frozen
+semantics all validate. The
 targeted sleep/outage recovery suite completed with **28 passed**.
 The suite has
 four existing FastAPI deprecation warnings and no failures.

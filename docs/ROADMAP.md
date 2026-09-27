@@ -808,6 +808,16 @@ Only reversal-direction gaps whose complete source triples lie inside the
 contiguous window are candidates; the earliest owns the episode and later gaps
 cannot replace it. Missing/late bars fail closed, no gap remains explicit, and
 future/post-MSS suffixes or duplicate events cannot rewrite ownership.
+
+The seventh outcome-free causal increment implements the owned FVG's first
+post-availability retrace/rejection lifecycle. The first six closed 5m bars are
+the complete eligibility window. A close beyond the owned raid extreme has
+precedence; full mitigation then precedes partial-touch classification. A valid
+rejection must close strictly back beyond the FVG proximal edge, not merely
+print a directionally coloured candle. A non-rejecting first touch is terminal,
+later touches cannot repair it, and missing/late bars fail closed. Entry remains
+unopened; the next causal task is ownership of the next exactly contiguous 5m
+open after a confirmed rejection.
 Direction symmetry and multiple-gap ordering pass. Retrace, rejection, entry,
 outcomes, EXP-0046, runtime, and orders remain closed.
 

@@ -14,15 +14,18 @@ from data.derivative_observations import (
 )
 from features.derivative_crowding import (
     FirstSwingRaidStatus,
+    FVGRejectionStatus,
     FundingTailState,
     FundingTailStatus,
     OIBuildupStatus,
     PostRaidMSSStatus,
     QuoteVolumeParticipationStatus,
+    RaidToMSSFVGObservation,
     RaidToMSSFVGStatus,
     empirical_nearest_rank,
     observe_funding_tail,
     observe_first_five_minute_swing_raid,
+    observe_first_fvg_retrace_rejection,
     observe_earliest_raid_to_mss_fvg,
     observe_oi_buildup,
     observe_post_raid_mss,
@@ -1276,4 +1279,258 @@ def test_raid_to_mss_fvg_rejects_rewritten_window_endpoint() -> None:
             [*bars[:-1], rewritten_mss],
             mss=mss,
             decision_at=mss.confirmation_bar.available_at,
+        )
+
+
+def retrace_bar(
+    index: int,
+    *,
+    open_: float,
+    high: float,
+    low: float,
+    close: float,
+) -> Candlestick:
+    base = raid_bar(index, high=high, low=low, close=close)
+    return Candlestick(
+        symbol=base.symbol,
+        timeframe=base.timeframe,
+        event_time=base.event_time,
+        available_at=base.available_at,
+        open=open_,
+        high=high,
+        low=low,
+        close=close,
+        volume=base.volume,
+    )
+
+
+def bearish_fvg_ownership() -> tuple[RaidToMSSFVGObservation, list[Candlestick]]:
+    mss, bars = confirmed_bearish_mss_window()
+    ownership = observe_earliest_raid_to_mss_fvg(
+        bars,
+        mss=mss,
+        decision_at=mss.confirmation_bar.available_at,
+    )
+    assert ownership.status is RaidToMSSFVGStatus.OWNED
+    return ownership, bars
+
+
+def bullish_fvg_ownership() -> tuple[RaidToMSSFVGObservation, list[Candlestick]]:
+    raid = raid_bar(0, high=92, low=89, close=90)
+    anchor = internal_swing(
+        SwingType.SWING_HIGH,
+        100,
+        event_at=raid.event_time - timedelta(minutes=15),
+        confirmed_at=raid.event_time,
+        bar_index=1,
+    )
+    post = [
+        raid_bar(1, high=96, low=92, close=94),
+        raid_bar(2, high=100, low=97, close=98),
+        raid_bar(3, high=103, low=99, close=101),
+    ]
+    mss = observe_post_raid_mss(
+        post,
+        [anchor],
+        raid_bar=raid,
+        squeeze_direction=MarketTrend.BEARISH,
+        observed_through_event_at=post[-1].event_time,
+        decision_at=post[-1].available_at,
+    )
+    ownership = observe_earliest_raid_to_mss_fvg(
+        [raid, *post],
+        mss=mss,
+        decision_at=post[-1].available_at,
+    )
+    assert ownership.status is RaidToMSSFVGStatus.OWNED
+    return ownership, [raid, *post]
+
+
+def test_first_partial_retrace_closing_beyond_proximal_edge_confirms() -> None:
+    ownership, source = bearish_fvg_ownership()
+    touch = retrace_bar(4, open_=99, high=105, low=97, close=99)
+
+    result = observe_first_fvg_retrace_rejection(
+        [source[-1], touch],
+        ownership=ownership,
+        observed_through_event_at=touch.event_time,
+        decision_at=touch.available_at,
+    )
+
+    assert result.status is FVGRejectionStatus.REJECTION_CONFIRMED
+    assert result.first_touch_bar == touch
+    assert result.terminal_bar == touch
+    assert result.observed_bar_count == 2
+
+
+def test_fvg_retrace_rejection_is_directionally_symmetric() -> None:
+    ownership, source = bullish_fvg_ownership()
+    touch = retrace_bar(4, open_=101, high=104, low=94, close=101)
+
+    result = observe_first_fvg_retrace_rejection(
+        [source[-1], touch],
+        ownership=ownership,
+        observed_through_event_at=touch.event_time,
+        decision_at=touch.available_at,
+    )
+
+    assert result.status is FVGRejectionStatus.REJECTION_CONFIRMED
+    assert result.first_touch_bar == touch
+
+
+def test_full_mitigation_precedes_apparent_rejection() -> None:
+    ownership, source = bearish_fvg_ownership()
+    touch = retrace_bar(4, open_=99, high=109, low=97, close=99)
+
+    result = observe_first_fvg_retrace_rejection(
+        [source[-1], touch],
+        ownership=ownership,
+        observed_through_event_at=touch.event_time,
+        decision_at=touch.available_at,
+    )
+
+    assert result.status is FVGRejectionStatus.FVG_FULLY_MITIGATED
+    assert result.first_touch_bar == touch
+
+
+def test_first_touch_without_rejection_is_terminal_and_cannot_be_replaced() -> None:
+    ownership, source = bearish_fvg_ownership()
+    first_touch = retrace_bar(4, open_=99, high=105, low=98, close=102)
+    later_rejection = retrace_bar(5, open_=102, high=104, low=97, close=99)
+
+    result = observe_first_fvg_retrace_rejection(
+        [source[-1], first_touch, later_rejection],
+        ownership=ownership,
+        observed_through_event_at=later_rejection.event_time,
+        decision_at=later_rejection.available_at,
+    )
+
+    assert result.status is FVGRejectionStatus.FIRST_TOUCH_NO_REJECTION
+    assert result.first_touch_bar == first_touch
+    assert result.terminal_bar == first_touch
+
+
+def test_fvg_touch_and_rejection_boundaries_are_strict_where_frozen() -> None:
+    ownership, source = bearish_fvg_ownership()
+    gap = ownership.owned_fvg
+    assert gap is not None
+    equal_close = retrace_bar(
+        4,
+        open_=gap.bottom_price,
+        high=gap.bottom_price,
+        low=gap.bottom_price - 1,
+        close=gap.bottom_price,
+    )
+
+    result = observe_first_fvg_retrace_rejection(
+        [source[-1], equal_close],
+        ownership=ownership,
+        observed_through_event_at=equal_close.event_time,
+        decision_at=equal_close.available_at,
+    )
+
+    assert result.status is FVGRejectionStatus.FIRST_TOUCH_NO_REJECTION
+
+
+def test_close_beyond_raid_extreme_precedes_full_mitigation() -> None:
+    ownership, source = bearish_fvg_ownership()
+    invalidation = retrace_bar(4, open_=105, high=114, low=104, close=112)
+
+    result = observe_first_fvg_retrace_rejection(
+        [source[-1], invalidation],
+        ownership=ownership,
+        observed_through_event_at=invalidation.event_time,
+        decision_at=invalidation.available_at,
+    )
+
+    assert result.status is FVGRejectionStatus.CLOSE_BEYOND_RAID_EXTREME
+    assert result.first_touch_bar is None
+    assert result.terminal_bar == invalidation
+
+
+def test_fvg_touch_waits_five_bars_and_expires_on_sixth() -> None:
+    ownership, source = bearish_fvg_ownership()
+    untouched = [
+        source[-1],
+        *[
+            retrace_bar(index, open_=97, high=99, low=95, close=97)
+            for index in range(4, 9)
+        ],
+    ]
+    waiting = observe_first_fvg_retrace_rejection(
+        untouched[:5],
+        ownership=ownership,
+        observed_through_event_at=untouched[4].event_time,
+        decision_at=untouched[4].available_at,
+    )
+    expired = observe_first_fvg_retrace_rejection(
+        untouched,
+        ownership=ownership,
+        observed_through_event_at=untouched[-1].event_time,
+        decision_at=untouched[-1].available_at,
+    )
+
+    assert waiting.status is FVGRejectionStatus.WAITING
+    assert expired.status is FVGRejectionStatus.ENTRY_EXPIRED
+    assert expired.observed_bar_count == 6
+
+
+def test_fvg_retrace_missing_or_late_bar_fails_closed() -> None:
+    ownership, source = bearish_fvg_ownership()
+    middle = retrace_bar(4, open_=97, high=99, low=95, close=97)
+    last = retrace_bar(5, open_=97, high=99, low=95, close=97)
+    missing = observe_first_fvg_retrace_rejection(
+        [source[-1], last],
+        ownership=ownership,
+        observed_through_event_at=last.event_time,
+        decision_at=last.available_at,
+    )
+    late_middle = Candlestick(
+        symbol=middle.symbol,
+        timeframe=middle.timeframe,
+        event_time=middle.event_time,
+        available_at=last.available_at + timedelta(minutes=1),
+        open=middle.open,
+        high=middle.high,
+        low=middle.low,
+        close=middle.close,
+        volume=middle.volume,
+    )
+    late = observe_first_fvg_retrace_rejection(
+        [source[-1], late_middle, last],
+        ownership=ownership,
+        observed_through_event_at=last.event_time,
+        decision_at=last.available_at,
+    )
+
+    assert missing.status is FVGRejectionStatus.DATA_CONTINUITY_UNAVAILABLE
+    assert missing.missing_bar_count == 1
+    assert late.status is FVGRejectionStatus.DATA_CONTINUITY_UNAVAILABLE
+    assert late.missing_bar_count == 1
+
+
+def test_fvg_retrace_ignores_future_suffix_and_rejects_rewritten_mss() -> None:
+    ownership, source = bearish_fvg_ownership()
+    touch = retrace_bar(4, open_=99, high=105, low=97, close=99)
+    initial = observe_first_fvg_retrace_rejection(
+        [source[-1], touch],
+        ownership=ownership,
+        observed_through_event_at=touch.event_time,
+        decision_at=touch.available_at,
+    )
+    future = retrace_bar(5, open_=200, high=300, low=1, close=250)
+
+    assert observe_first_fvg_retrace_rejection(
+        [source[-1], touch, future],
+        ownership=ownership,
+        observed_through_event_at=touch.event_time,
+        decision_at=touch.available_at,
+    ) == initial
+    rewritten_mss = retrace_bar(3, open_=95, high=99, low=90, close=94)
+    with pytest.raises(ValueError, match="preserve the owned MSS"):
+        observe_first_fvg_retrace_rejection(
+            [rewritten_mss, touch],
+            ownership=ownership,
+            observed_through_event_at=touch.event_time,
+            decision_at=touch.available_at,
         )

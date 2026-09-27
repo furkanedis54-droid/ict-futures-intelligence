@@ -73,6 +73,16 @@ class RaidToMSSFVGStatus(StrEnum):
     DATA_CONTINUITY_UNAVAILABLE = "DATA_CONTINUITY_UNAVAILABLE"
 
 
+class FVGRejectionStatus(StrEnum):
+    WAITING = "WAITING"
+    REJECTION_CONFIRMED = "REJECTION_CONFIRMED"
+    CLOSE_BEYOND_RAID_EXTREME = "CLOSE_BEYOND_RAID_EXTREME"
+    FVG_FULLY_MITIGATED = "FVG_FULLY_MITIGATED"
+    FIRST_TOUCH_NO_REJECTION = "FIRST_TOUCH_NO_REJECTION"
+    ENTRY_EXPIRED = "ENTRY_EXPIRED"
+    DATA_CONTINUITY_UNAVAILABLE = "DATA_CONTINUITY_UNAVAILABLE"
+
+
 @dataclass(frozen=True, slots=True)
 class FundingTailObservation:
     symbol: str
@@ -167,6 +177,23 @@ class RaidToMSSFVGObservation:
     owned_fvg: FairValueGap | None = None
     source_bars: tuple[Candlestick, Candlestick, Candlestick] | None = None
     ownership_rule: str = "EARLIEST_DIRECTIONAL_THREE_CANDLE_FVG"
+
+
+@dataclass(frozen=True, slots=True)
+class FVGRejectionObservation:
+    symbol: str
+    reversal_direction: MarketTrend
+    owned_fvg: FairValueGap
+    raid_bar: Candlestick
+    decision_at: datetime
+    observed_through_event_at: datetime
+    status: FVGRejectionStatus
+    maximum_touch_delay_closed_bars: int
+    observed_bar_count: int
+    missing_bar_count: int = 0
+    first_touch_bar: Candlestick | None = None
+    terminal_bar: Candlestick | None = None
+    rejection_rule: str = "CLOSE_BACK_BEYOND_PROXIMAL_EDGE"
 
 
 def _utc(value: datetime, name: str) -> datetime:
@@ -565,6 +592,129 @@ def observe_earliest_raid_to_mss_fvg(
         owned_fvg=owned,
         source_bars=source,
     )
+
+
+def observe_first_fvg_retrace_rejection(
+    bars: Sequence[Candlestick],
+    *,
+    ownership: RaidToMSSFVGObservation,
+    observed_through_event_at: datetime,
+    decision_at: datetime,
+    maximum_touch_delay_closed_bars: int = 6,
+) -> FVGRejectionObservation:
+    """Evaluate only the first post-availability retrace of one owned 5m FVG."""
+    observed_through_event_at = _utc(
+        observed_through_event_at, "observed_through_event_at"
+    )
+    decision_at = _utc(decision_at, "decision_at")
+    if ownership.status is not RaidToMSSFVGStatus.OWNED:
+        raise ValueError("ownership must contain an owned FVG")
+    if ownership.owned_fvg is None or ownership.source_bars is None:
+        raise ValueError("owned FVG observation must include gap and source bars")
+    if maximum_touch_delay_closed_bars <= 0:
+        raise ValueError("maximum_touch_delay_closed_bars must be positive")
+
+    gap = ownership.owned_fvg
+    raid = ownership.raid_bar
+    first_event = gap.created_at
+    final_event = first_event + timedelta(
+        minutes=5 * (maximum_touch_delay_closed_bars - 1)
+    )
+    if observed_through_event_at < first_event:
+        raise ValueError("observation cannot precede the first post-FVG bar")
+    if (observed_through_event_at - first_event).total_seconds() % 300:
+        raise ValueError("observed_through_event_at must align to the 5m stream")
+    if observed_through_event_at > final_event:
+        raise ValueError("observation cannot exceed the frozen touch deadline")
+    if decision_at < observed_through_event_at + timedelta(minutes=5):
+        raise ValueError("decision_at must include the observed closed bar")
+    if any(item.symbol != gap.symbol or item.timeframe != "5m" for item in bars):
+        raise ValueError("retrace bars must match the owned FVG 5m stream")
+
+    relevant = [
+        item
+        for item in bars
+        if first_event <= item.event_time <= observed_through_event_at
+        and item.available_at <= decision_at
+    ]
+    if len({item.event_time for item in relevant}) != len(relevant):
+        raise ValueError("retrace bar event times must be unique")
+    by_event = {item.event_time: item for item in relevant}
+    observed_count = int(
+        (observed_through_event_at - first_event).total_seconds() // 300
+    ) + 1
+    expected = tuple(
+        first_event + timedelta(minutes=5 * index)
+        for index in range(observed_count)
+    )
+    missing = tuple(event_at for event_at in expected if event_at not in by_event)
+    common = {
+        "symbol": gap.symbol,
+        "reversal_direction": ownership.reversal_direction,
+        "owned_fvg": gap,
+        "raid_bar": raid,
+        "decision_at": decision_at,
+        "observed_through_event_at": observed_through_event_at,
+        "maximum_touch_delay_closed_bars": maximum_touch_delay_closed_bars,
+        "observed_bar_count": observed_count,
+    }
+    if missing:
+        return FVGRejectionObservation(
+            **common,
+            status=FVGRejectionStatus.DATA_CONTINUITY_UNAVAILABLE,
+            missing_bar_count=len(missing),
+        )
+    mss_bar = ownership.mss_bar
+    if (
+        first_event <= mss_bar.event_time <= observed_through_event_at
+        and by_event[mss_bar.event_time] != mss_bar
+    ):
+        raise ValueError("retrace window must preserve the owned MSS bar")
+
+    for event_at in expected:
+        bar = by_event[event_at]
+        if ownership.reversal_direction is MarketTrend.BEARISH:
+            invalidated = bar.close > raid.high
+            fully_mitigated = bar.high >= gap.top_price
+            partially_touched = bar.high >= gap.bottom_price
+            rejected = bar.close < gap.bottom_price
+        else:
+            invalidated = bar.close < raid.low
+            fully_mitigated = bar.low <= gap.bottom_price
+            partially_touched = bar.low <= gap.top_price
+            rejected = bar.close > gap.top_price
+
+        if invalidated:
+            return FVGRejectionObservation(
+                **common,
+                status=FVGRejectionStatus.CLOSE_BEYOND_RAID_EXTREME,
+                terminal_bar=bar,
+            )
+        if fully_mitigated:
+            return FVGRejectionObservation(
+                **common,
+                status=FVGRejectionStatus.FVG_FULLY_MITIGATED,
+                first_touch_bar=bar,
+                terminal_bar=bar,
+            )
+        if partially_touched:
+            return FVGRejectionObservation(
+                **common,
+                status=(
+                    FVGRejectionStatus.REJECTION_CONFIRMED
+                    if rejected
+                    else FVGRejectionStatus.FIRST_TOUCH_NO_REJECTION
+                ),
+                first_touch_bar=bar,
+                terminal_bar=bar,
+            )
+
+    status = (
+        FVGRejectionStatus.ENTRY_EXPIRED
+        if observed_through_event_at == final_event
+        else FVGRejectionStatus.WAITING
+    )
+    return FVGRejectionObservation(**common, status=status)
 
 
 def observe_quote_volume_participation(

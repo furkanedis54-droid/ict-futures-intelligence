@@ -358,11 +358,18 @@ or materially revising strategies.
   missing/late data, symmetry, duplicates, multiple candidates, and future
   suffixes are tested. Retrace/entry, outcomes, EXP-0046, runtime, and orders
   remain closed.
-- The next parallel outcome-free task is the owned FVG's first post-availability
-  retrace/rejection lifecycle: first partial touch only, full mitigation
-  precedence, directional rejection close, sweep-extreme invalidation, six-bar
-  touch expiry, and future-suffix invariance. Do not yet create the next-open
-  entry or inspect outcomes.
+- The seventh outcome-free causal increment implements the owned FVG's first
+  post-availability retrace/rejection lifecycle. It observes at most six closed
+  5m bars, gives close-based raid-extreme invalidation and full mitigation
+  precedence, owns only the first partial touch, and requires a strict close
+  back beyond the proximal FVG edge. A non-rejecting first touch is terminal;
+  later touches cannot repair it. Symmetry, exact expiry, missing/late data,
+  preserved MSS facts, and future suffixes are tested. It has no entry, outcome,
+  EXP-0046, runtime, or order authority.
+- The next parallel outcome-free task is next-open entry ownership after a
+  confirmed rejection: require the next exactly contiguous 5m bar, bind entry
+  to its open and availability, distinguish missing data from expiry, and prove
+  future-suffix invariance. Do not yet add stop/target/payoff or inspect outcomes.
 - Deployment check at `2026-09-27T07:59Z`: the derivatives task was restarted
   in isolation so its long-running readiness process loaded the corrected
   8,653-panel policy. It returned `FRESH`, `OBSERVATION_ONLY`, and real-order
@@ -394,6 +401,12 @@ or materially revising strategies.
   missing outage panels fell to 88, LIVE suffix reached 28, and minimum funding
   remained 8/91. Aggregate `DEGRADED` remains historical attestation/warm-up
   evidence rather than a current collector failure.
+- Post-retrace checkpoint at `2026-09-27T10:54Z`: HTF remained
+  `FRESH/MONITOR`; derivatives worker/supervisor were `FRESH`, SQLite was `ok`,
+  unresolved gaps were zero, and real orders were false. Complete panels reached
+  168, contiguous prefix 120, missing outage panels fell to 82, LIVE suffix
+  reached 34, and minimum funding remained 8/91. Aggregate `DEGRADED` still
+  reflects historical attestation and unfinished warm-up evidence.
 - The independent `ICT Derivatives Sidecar Supervisor` scheduled task is now
   installed and running. Two natural targets (`13:45Z`, `13:50Z`) completed at
   99/99 kline/OI coverage with zero failures/gaps; a second collector was
