@@ -757,12 +757,24 @@ process tree and log before acting. Do not start a duplicate collector.
   annotation/outcomes, writes the one-time result, restarts a worker, or changes
   a decision. Static asset versions were advanced without restarting either
   collector; 726 tests pass.
-- **Next parallel outcome-free task:** attach the latest persisted derivatives
-  readiness progress (24h LIVE continuity, 30-day OI/volume warm-up, funding,
-  gaps, backup and supervisor health) to the same API/dashboard through a
-  compact read-only projection. It must not rebuild readiness on HTTP requests
-  or reinterpret historical `RECOVERED` panels as `LIVE`. Natural collection
-  remains the controlling evidence gate.
+- **Derivatives readiness dashboard complete:** the Forward Shadow API/page now
+  reads the persisted supervisor-produced checkpoint without rebuilding it per
+  request. It shows 24h genuine LIVE, 30-day OI, volume baseline, funding,
+  complete/missing panels, gaps, DB, worker/supervisor, backup, freshness, and
+  explicitly closed authority. Recovered panels cannot enter LIVE progress.
+  The real checkpoint was fresh with 389/389 panels, zero gaps, SQLite `ok`,
+  fresh worker/supervisor/backup, and all order authority false.
+- **Evidence-clock estimate:** with uninterrupted natural collection, roughly
+  22 hours remained for 24h LIVE, 5.7 days for volume, 27.3 days for funding,
+  and 28.7 days for OI. OI controls the earliest possible blind review in the
+  final week of October 2026. That date opens evaluation only; it does not claim
+  edge. HTF remains at 1/30 genuine confirmations and 0/50 closed trades, so a
+  responsible forward-success ETA cannot yet be inferred.
+- **Next parallel outcome-free task:** refresh the roadmap-wide risk-to-control
+  traceability audit against the user's saved concerns and newer architecture.
+  Mark each item implemented, monitored, deferred to a named gate, or still
+  open; do not convert research hypotheses into production features. Natural
+  collection remains the controlling evidence gate.
 - **OI-policy deployment verified:** at `2026-09-27T07:59Z`, only the
   derivatives task was restarted so its persistent process loaded the corrected
   8,653-panel policy. The worker returned `FRESH`, `OBSERVATION_ONLY`, and real
@@ -1012,10 +1024,10 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **726 passed** after closed-backup causal
+The last full suite completed with **728 passed** after closed-backup causal
 cutoff provenance, backup/readiness reconciliation, launch-gate coverage, and
 periodic metadata-only launch-status automation plus unified read-only launch
-observability were added.
+and derivatives-readiness observability were added.
 Funding-tail, funding-episode, contract-OI,
 volume, raid, MSS, FVG ownership, first-retrace, next-open, stop, target, payoff,
 cost-stress, episode-lifecycle, and snapshot-orchestration primitives plus

@@ -526,6 +526,15 @@ or materially revising strategies.
   freshness, planned cutoff, blocker codes, and explicitly closed annotation/
   order authority. It reads the persisted dry-run only; it does not invoke the
   evaluator, touch the write-once output, or interrupt either shadow motor.
+- The Forward Shadow API/dashboard now also reads the latest persisted
+  derivatives readiness checkpoint without rebuilding it on HTTP requests. It
+  displays genuine LIVE 24h progress, 30-day OI, volume baseline, funding,
+  complete/missing panels, gaps, database, worker/supervisor, backup, freshness,
+  and closed authority. Recovered panels remain excluded from LIVE time.
+- Evidence-clock estimate at the 2026-09-28 checkpoint: about 22 hours remained
+  for genuine 24h LIVE, 5.7 days for volume, 27.3 days for funding, and 28.7
+  days for OI if collection stays uninterrupted. OI controls the earliest blind
+  research window in late October 2026. This is not a profitability date.
 - Deployment check at `2026-09-27T07:59Z`: the derivatives task was restarted
   in isolation so its long-running readiness process loaded the corrected
   8,653-panel policy. It returned `FRESH`, `OBSERVATION_ONLY`, and real-order

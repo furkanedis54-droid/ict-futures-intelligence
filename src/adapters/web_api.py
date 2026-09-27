@@ -12,6 +12,7 @@ from typing import Any, Optional
 
 from adapters.binance_client import fetch_historical_candles
 from adapters.derivatives_launch_status import read_sealed_launch_status
+from adapters.derivatives_readiness_status import read_derivatives_readiness_status
 from adapters.symbol_display import display_symbol
 
 logger = logging.getLogger(__name__)
@@ -77,6 +78,9 @@ def create_app(runner: Any = None):
         return {
             **report,
             "sealed_launch": read_sealed_launch_status(
+                project_root, now=datetime.now(timezone.utc)
+            ),
+            "derivatives_readiness": read_derivatives_readiness_status(
                 project_root, now=datetime.now(timezone.utc)
             ),
         }

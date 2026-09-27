@@ -2,7 +2,7 @@
 
 Status: **engineering foundation credible; durable trading edge unproven**
 
-Last updated: **2026-09-24**
+Last updated: **2026-09-28**
 
 ## Current management assessment
 
@@ -18,10 +18,11 @@ collector, durable health attestations, verified backups, reconciliation, and
 explicit veto/reason attribution.
 
 The second outcome remains **unproven and low-confidence today**. The active
-forward cohort has no genuine `LIVE` confirmation yet, the earlier HTF evidence
-does not authorize a profitability claim, and EXP-0038 has intentionally not
-opened outcomes. A numerical success probability would therefore be false
-precision and is prohibited until calibrated out-of-sample evidence exists.
+HTF forward cohort has one genuine `LIVE` confirmation with complete quote/L1/
+depth capture but zero closed forward trades. The derivatives candidate remains
+outcome-blind behind natural warm-up. A numerical success probability would
+therefore be false precision and is prohibited until calibrated out-of-sample
+and forward evidence exists.
 
 The working assumption is that substantial strategy revision may still be
 required. The project should be judged by whether it rejects weak ideas early
@@ -65,13 +66,38 @@ Passing a level permits review, never automatic promotion.
 - Prefer a small portfolio of independently evidenced playbooks over one large
   composite score whose components double-count the same information.
 
+## Evidence clock as of 2026-09-28
+
+The derivatives checkpoint had 389/8,653 contiguous OI panels, 386/2,017 volume
+bars in the latest verified backup, 9/91 funding settlements, and 22/288 genuine
+LIVE panels. At the natural 5-minute/8-hour rates and with no interruption or
+recovery reset, the approximate remaining calendar times were:
+
+- 24-hour LIVE continuity: about 22 hours.
+- Volume baseline: about 5.7 days.
+- Funding history: about 27.3 days.
+- OI history: about 28.7 days.
+
+OI is therefore the controlling warm-up clock. The earliest plausible blind
+research window is the final week of October 2026, not a promised success date.
+Outages, recovered panels, listing changes, integrity failures, or a failed
+sealed gate can move it later. Once ready, annotation and chronological OOS can
+be evaluated in days; promotion still depends on the result rather than time.
+
+The HTF forward program is at 1/30 genuine confirmations and 0/50 closed trades.
+That denominator is too small for a responsible arrival-rate forecast. The
+first forward edge review happens only at 50 closed trades; a stronger capital
+decision normally requires 150-200 closed trades across at least two materially
+different regimes. That is likely a multi-month evidence program after a viable
+candidate exists, and profitability is never guaranteed by elapsed time.
+
 ## Immediate next decision
 
-Run EXP-0038 trade-plan feasibility across the frozen ten-symbol cohort without
-accessing outcomes. Report the Daily-aligned population, structurally valid
-plans, room labels, and terminal lifecycle reasons by development/held-out
-symbol group. Only after that audit passes may a separately preregistered
-outcome experiment be considered.
+Continue natural HTF and derivatives collection without backfilling elapsed
+time or relabeling `RECOVERED` panels as `LIVE`. Keep the sealed launch/readiness
+reports observable. When every derivatives gate passes, conduct explicit user
+review before any annotation or outcome access; then run the frozen blind and
+cost-stressed research sequence exactly once.
 
 The subsequent strategy-development queue deliberately excludes cosmetic
 threshold tuning and is defined in

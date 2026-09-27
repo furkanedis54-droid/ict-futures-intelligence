@@ -1,0 +1,141 @@
+from __future__ import annotations
+
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+
+from adapters.derivatives_readiness_status import read_derivatives_readiness_status
+
+
+NOW = datetime(2026, 9, 28, 1, tzinfo=timezone.utc)
+
+
+def _write_fixture(root: Path) -> Path:
+    operations = root / "configs" / "operations"
+    operations.mkdir(parents=True)
+    docs = root / "docs"
+    docs.mkdir(parents=True)
+    artifacts = root / "artifacts"
+    artifacts.mkdir(parents=True)
+    (operations / "derivatives_sidecar_readiness_v1.json").write_text(
+        json.dumps({
+            "policy_version": "derivatives-sidecar-readiness-v1",
+            "authority": "READ_ONLY_OBSERVATION_AUDIT",
+            "report_path": "artifacts/readiness.json",
+            "attestation_24h_required_panels": 288,
+            "warmup_30d_required_panels": 8653,
+            "funding_required_per_symbol": 91,
+            "strategy_decisions": False,
+            "telegram_mutation": False,
+            "paper_orders": False,
+            "real_order_submission": False,
+            "annotation_authorized": False,
+        }),
+        encoding="utf-8",
+    )
+    (operations / "derivatives_sidecar_supervisor_v1.json").write_text(
+        json.dumps({
+            "authority": "OBSERVATION_ONLY",
+            "readiness_config": "configs/operations/derivatives_sidecar_readiness_v1.json",
+            "readiness_attestation_interval_seconds": 900,
+            "heartbeat_interval_seconds": 60,
+        }),
+        encoding="utf-8",
+    )
+    (docs / "DERIVATIVE_CROWDING_BLIND_PREFLIGHT_V1.json").write_text(
+        json.dumps({
+            "readiness_lock": {
+                "all_eligible_symbols_require_volume_bars_per_candidate": 2017,
+            }
+        }),
+        encoding="utf-8",
+    )
+    report_path = artifacts / "readiness.json"
+    report_path.write_text(
+        json.dumps({
+            "schema_version": 1,
+            "policy_version": "derivatives-sidecar-readiness-v1",
+            "generated_at": "2026-09-28T00:55:00+00:00",
+            "status": "DEGRADED",
+            "health_ok": False,
+            "continuity": {
+                "complete_panel_count": 400,
+                "expected_panel_count": 400,
+                "missing_or_invalid_panel_count": 0,
+                "live_contiguous_suffix_panel_count": 24,
+                "contiguous_prefix_panel_count": 400,
+            },
+            "funding_warmup": {
+                "minimum_observed_per_eligible_symbol": 10,
+            },
+            "operations": {
+                "unresolved_gap_count": 0,
+                "database_quick_check": "ok",
+                "supervisor": {"status": "FRESH"},
+                "sidecar": {"status": "FRESH"},
+                "backup": {
+                    "status": "FRESH",
+                    "verified": True,
+                    "generated_at": "2026-09-28T00:50:00+00:00",
+                    "minimum_candidate_volume_bars": 397,
+                },
+            },
+            "authority": {
+                "mode": "READ_ONLY_OBSERVATION_AUDIT",
+                "strategy_decisions": False,
+                "telegram_mutation": False,
+                "paper_orders": False,
+                "real_order_submission": False,
+                "annotation_authorized": False,
+            },
+        }),
+        encoding="utf-8",
+    )
+    return report_path
+
+
+def test_persisted_readiness_is_compact_fresh_and_non_authorizing(
+    tmp_path: Path,
+) -> None:
+    _write_fixture(tmp_path)
+
+    status = read_derivatives_readiness_status(tmp_path, now=NOW)
+
+    assert status["status"] == "DEGRADED"
+    assert status["fresh"] is True
+    assert status["complete_panels"] == {
+        "observed": 400,
+        "expected": 400,
+        "missing": 0,
+    }
+    assert status["live_24h"]["observed"] == 24
+    assert status["oi_30d"]["required"] == 8653
+    assert status["volume"] == {
+        "observed": 397,
+        "required": 2017,
+        "progress": 397 / 2017,
+        "ready": False,
+    }
+    assert status["funding"]["observed"] == 10
+    assert status["operations"]["unresolved_gap_count"] == 0
+    assert status["annotation_authorized"] is False
+    assert status["order_authority"] is False
+    assert status["changes_trading_decisions"] is False
+
+
+def test_stale_or_unsafe_readiness_fails_closed(tmp_path: Path) -> None:
+    report_path = _write_fixture(tmp_path)
+    stale = read_derivatives_readiness_status(
+        tmp_path, now=datetime(2026, 9, 28, 2, tzinfo=timezone.utc)
+    )
+    assert stale["status"] == "DEGRADED"
+    assert stale["fresh"] is False
+
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    report["authority"]["real_order_submission"] = True
+    report_path.write_text(json.dumps(report), encoding="utf-8")
+    unsafe = read_derivatives_readiness_status(tmp_path, now=NOW)
+    assert unsafe["status"] == "REPORT_MISSING_OR_INVALID"
+    assert unsafe["fresh"] is False
+    assert unsafe["annotation_authorized"] is False
+    assert unsafe["order_authority"] is False

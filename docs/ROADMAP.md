@@ -963,6 +963,12 @@ planned cutoff, blocker codes, and closed annotation/order authority without
 invoking launch evaluation or coupling display state to strategy, restart, or
 execution behavior.
 
+The dashboard also projects the latest supervisor-produced derivatives
+readiness checkpoint without rebuilding it on HTTP requests. Genuine 24-hour
+LIVE continuity, 30-day OI, volume baseline, funding, complete/missing panels,
+gaps, database, worker/supervisor, backup, freshness, and closed authority are
+visible together. `RECOVERED` history remains excluded from LIVE duration.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio
