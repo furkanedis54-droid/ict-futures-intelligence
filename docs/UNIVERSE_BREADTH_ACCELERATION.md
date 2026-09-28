@@ -57,8 +57,8 @@ as genuine LIVE continuity, funding settlements, or forward confirmations.
 
 This contract does not change the active strategy, Core-100 membership,
 portfolio limits, 30/50 forward gates, Telegram, paper orders, or real orders.
-The next implementation gate is a real census plus resource/request projection;
-it is not immediate deployment of every listed token.
+The census, resource projection, and longitudinal evaluator are implemented;
+none of them authorizes immediate deployment of every listed token.
 
 ## First real census
 
@@ -107,3 +107,24 @@ computer returns, while immutable UTC-day filenames prevent repeated runs from
 rewriting that day's first observation. The first scheduled execution completed
 successfully in 2.39 seconds. A powered-off day is still missing longitudinal
 evidence and is never fabricated or backfilled.
+
+## Longitudinal admission evaluator
+
+The scheduled census now runs the admission evaluator after each successful
+daily observation. It accepts at most one immutable snapshot per UTC day and
+uses only the latest 14 distinct observed days. It does not synthesize dates
+when the computer was off. Liquidity admission requires at least 12 passing
+days and the registered median-volume floor; execution-quality admission is a
+separate all-or-nothing gate covering H1 completeness, quote/L1/depth capture,
+spread, and $10k depth slippage. Every failed condition has a reason code.
+
+The first real evaluation is correctly
+`COLLECTING_LONGITUDINAL_CENSUS`: 1/14 distinct UTC days, 426 observed non-core
+symbols, and zero admitted symbols. Even after all evidence passes, the highest
+possible result is `READY_FOR_FIXED_EPOCH_REVIEW`; the evaluator cannot deploy
+a collector, change Core-100 or strategy/forward gates, or submit real orders.
+
+The next breadth gate is the extended isolated shard soak: per-symbol silence,
+reconnect and 24-hour boundary behavior, full-process RSS/handles, storage
+growth, and bounded rate-budget recovery. The active Core-100 collector remains
+untouched while natural daily evidence accumulates.

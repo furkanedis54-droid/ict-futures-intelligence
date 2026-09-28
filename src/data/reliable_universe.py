@@ -7,6 +7,7 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 import json
 from pathlib import Path
+from statistics import median
 from typing import Any, Iterable, Mapping, Sequence
 from math import ceil
 
@@ -363,6 +364,160 @@ def plan_provisional_extension_shards(
             "deploy_collector": False,
             "change_core_membership": False,
             "change_strategy": False,
+            "real_order_submission": False,
+        },
+    }
+
+
+def evaluate_longitudinal_admission(
+    snapshots: Sequence[Mapping[str, Any]],
+    *,
+    policy: ReliableUniversePolicy,
+    execution_quality: Mapping[str, Mapping[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Evaluate the latest distinct UTC-day window without filling missing days."""
+    by_day: dict[str, Mapping[str, Any]] = {}
+    for snapshot in snapshots:
+        if snapshot.get("schema_version") != 1:
+            raise ValueError("unsupported census snapshot schema")
+        if snapshot.get("policy_version") != policy.policy_version:
+            raise ValueError("census snapshot policy mismatch")
+        if snapshot.get("mode") != "POINT_IN_TIME_DISCOVERY_CENSUS":
+            raise ValueError("unexpected census snapshot mode")
+        observed_at = datetime.fromisoformat(str(snapshot["observed_at"]))
+        day = _utc(observed_at).date().isoformat()
+        if day in by_day:
+            raise ValueError("only one immutable census snapshot per UTC day is allowed")
+        by_day[day] = snapshot
+    ordered_days = sorted(by_day)
+    window_days = ordered_days[-policy.required_daily_snapshots:]
+    window = [by_day[day] for day in window_days]
+    window_complete = len(window) == policy.required_daily_snapshots
+
+    core: set[str] = set()
+    observations: dict[str, list[Mapping[str, Any]]] = {}
+    for snapshot in window:
+        rows = snapshot.get("symbols")
+        if not isinstance(rows, list):
+            raise ValueError("census snapshot symbols must be a list")
+        seen: set[str] = set()
+        for row in rows:
+            if not isinstance(row, Mapping):
+                raise ValueError("census snapshot symbol rows must be objects")
+            symbol = str(row.get("symbol", "")).strip().upper()
+            if not symbol or symbol in seen:
+                raise ValueError("daily census symbols must be non-empty and unique")
+            seen.add(symbol)
+            bucket = row.get("bucket")
+            if bucket == "CORE_100_FIXED":
+                core.add(symbol)
+            elif bucket in {"PROVISIONAL_EXTENSION", "OBSERVE_ONLY"}:
+                observations.setdefault(symbol, []).append(row)
+            else:
+                raise ValueError(f"unsupported census bucket: {bucket!r}")
+
+    quality = execution_quality or {}
+    results = []
+    for symbol in sorted(observations):
+        rows = observations[symbol]
+        volumes = [
+            _decimal(row.get("quote_volume_24h_usdt"), field=f"{symbol}.volume")
+            for row in rows
+        ]
+        passing = sum(
+            int(row.get("listing_age_days", -1)) >= policy.minimum_listing_age_days
+            and volume >= policy.minimum_daily_24h_quote_volume_usdt
+            for row, volume in zip(rows, volumes, strict=True)
+        )
+        median_volume = median(volumes) if volumes else Decimal("0")
+        liquidity_ready = (
+            window_complete
+            and passing >= policy.minimum_passing_snapshots
+            and median_volume >= policy.minimum_median_24h_quote_volume_usdt
+        )
+        reasons: list[str] = []
+        execution_ready = False
+        metrics = quality.get(symbol)
+        if not window_complete:
+            reasons.append("LONGITUDINAL_WINDOW_INCOMPLETE")
+        elif passing < policy.minimum_passing_snapshots:
+            reasons.append("LIQUIDITY_PASS_DAYS_INSUFFICIENT")
+        elif median_volume < policy.minimum_median_24h_quote_volume_usdt:
+            reasons.append("MEDIAN_QUOTE_VOLUME_INSUFFICIENT")
+        elif not isinstance(metrics, Mapping):
+            reasons.append("EXECUTION_QUALITY_MISSING")
+        else:
+            metric_checks = (
+                (int(metrics.get("observed_days", 0)) >= policy.required_daily_snapshots,
+                 "EXECUTION_OBSERVATION_DAYS_INSUFFICIENT"),
+                (float(metrics.get("h1_completeness", 0.0)) >= policy.minimum_h1_completeness,
+                 "H1_COMPLETENESS_INSUFFICIENT"),
+                (float(metrics.get("quote_capture_rate", 0.0)) >= policy.minimum_capture_rate,
+                 "QUOTE_CAPTURE_INSUFFICIENT"),
+                (float(metrics.get("l1_capture_rate", 0.0)) >= policy.minimum_capture_rate,
+                 "L1_CAPTURE_INSUFFICIENT"),
+                (float(metrics.get("depth_capture_rate", 0.0)) >= policy.minimum_capture_rate,
+                 "DEPTH_CAPTURE_INSUFFICIENT"),
+                (float(metrics.get("median_spread_bps", float("inf"))) <= policy.maximum_median_spread_bps,
+                 "MEDIAN_SPREAD_EXCESSIVE"),
+                (float(metrics.get("p90_spread_bps", float("inf"))) <= policy.maximum_p90_spread_bps,
+                 "P90_SPREAD_EXCESSIVE"),
+                (_decimal(metrics.get("depth_notional_usdt", "0"), field=f"{symbol}.depth_notional") == policy.depth_notional_usdt,
+                 "DEPTH_NOTIONAL_MISMATCH"),
+                (float(metrics.get("p90_depth_slippage_bps", float("inf"))) <= policy.maximum_p90_depth_slippage_bps,
+                 "P90_DEPTH_SLIPPAGE_EXCESSIVE"),
+            )
+            reasons.extend(reason for passed, reason in metric_checks if not passed)
+            execution_ready = not reasons
+        results.append({
+            "symbol": symbol,
+            "observed_days": len(rows),
+            "liquidity_passing_days": passing,
+            "median_24h_quote_volume_usdt": format(median_volume, "f"),
+            "liquidity_ready": liquidity_ready,
+            "execution_quality_ready": execution_ready,
+            "admission_ready": liquidity_ready and execution_ready,
+            "reason_codes": reasons,
+        })
+
+    ready = sum(item["admission_ready"] for item in results)
+    liquidity_ready_count = sum(item["liquidity_ready"] for item in results)
+    pending_execution = sum(
+        item["liquidity_ready"] and not item["execution_quality_ready"]
+        for item in results
+    )
+    if not window_complete:
+        status = "COLLECTING_LONGITUDINAL_CENSUS"
+    elif pending_execution:
+        status = "EXECUTION_QUALITY_PENDING"
+    elif ready:
+        status = "READY_FOR_FIXED_EPOCH_REVIEW"
+    else:
+        status = "NO_ADMISSIBLE_EXTENSION"
+    return {
+        "schema_version": 1,
+        "policy_version": policy.policy_version,
+        "mode": "LONGITUDINAL_ADMISSION_REVIEW",
+        "status": status,
+        "window": {
+            "required_distinct_utc_days": policy.required_daily_snapshots,
+            "observed_distinct_utc_days": len(window),
+            "days": window_days,
+            "complete": window_complete,
+            "missing_days_are_backfilled": False,
+        },
+        "counts": {
+            "non_core_symbols_observed": len(results),
+            "liquidity_ready": liquidity_ready_count,
+            "execution_quality_pending": pending_execution,
+            "admission_ready": ready,
+        },
+        "symbols": results,
+        "authority": {
+            "deploy_collector": False,
+            "change_core_membership": False,
+            "change_strategy": False,
+            "change_forward_gates": False,
             "real_order_submission": False,
         },
     }

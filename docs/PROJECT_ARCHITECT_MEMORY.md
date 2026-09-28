@@ -801,8 +801,14 @@ or materially revising strategies.
   This is a smoke, not a 24-hour stability proof. The observation-only daily
   census task is installed for 03:10 Europe/Istanbul with start-when-available;
   its first run completed in 2.39 seconds with result zero and orders false.
-  The full suite passes 788 tests. Next is longitudinal admission plus an
-  extended isolated shard soak, not active-strategy expansion.
+  The longitudinal evaluator is now implemented and chained to each successful
+  daily census. It rejects duplicate UTC days, never backfills powered-off
+  dates, separates the 12-of-14 liquidity gate from execution-quality evidence,
+  and can only request a fixed-epoch review. Its first real state is
+  `COLLECTING_LONGITUDINAL_CENSUS` at 1/14 days across 426 non-core symbols with
+  zero admissions and all order/deployment authority false. The full suite
+  passes 794 tests. Next is the extended isolated shard soak, not active-
+  strategy expansion.
 
 ## Continuous architectural oversight mandate
 

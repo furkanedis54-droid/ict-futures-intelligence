@@ -1,0 +1,107 @@
+from copy import deepcopy
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import pytest
+
+from data.reliable_universe import (
+    evaluate_longitudinal_admission,
+    load_reliable_universe_policy,
+)
+
+
+ROOT = Path(__file__).resolve().parents[2]
+POLICY = load_reliable_universe_policy(
+    ROOT / "configs/operations/reliable_altcoin_discovery_v1.json"
+)
+
+
+def _snapshot(day: int, volume: str = "12000000") -> dict:
+    observed = datetime(2026, 9, 1, tzinfo=timezone.utc) + timedelta(days=day)
+    return {
+        "schema_version": 1,
+        "policy_version": POLICY.policy_version,
+        "mode": "POINT_IN_TIME_DISCOVERY_CENSUS",
+        "observed_at": observed.isoformat(),
+        "symbols": [
+            {
+                "symbol": "BTCUSDT",
+                "bucket": "CORE_100_FIXED",
+                "listing_age_days": 2000,
+                "quote_volume_24h_usdt": "1000000000",
+            },
+            {
+                "symbol": "ALTUSDT",
+                "bucket": "PROVISIONAL_EXTENSION",
+                "listing_age_days": 300 + day,
+                "quote_volume_24h_usdt": volume,
+            },
+        ],
+    }
+
+
+def _quality(**changes) -> dict:
+    result = {
+        "observed_days": 14,
+        "h1_completeness": 0.999,
+        "quote_capture_rate": 0.95,
+        "l1_capture_rate": 0.95,
+        "depth_capture_rate": 0.95,
+        "median_spread_bps": 5.0,
+        "p90_spread_bps": 10.0,
+        "depth_notional_usdt": "10000",
+        "p90_depth_slippage_bps": 12.0,
+    }
+    result.update(changes)
+    return result
+
+
+def test_longitudinal_window_collects_without_fabricating_days() -> None:
+    report = evaluate_longitudinal_admission(
+        [_snapshot(0)], policy=POLICY
+    )
+    assert report["status"] == "COLLECTING_LONGITUDINAL_CENSUS"
+    assert report["window"]["observed_distinct_utc_days"] == 1
+    assert report["window"]["missing_days_are_backfilled"] is False
+    assert report["counts"]["admission_ready"] == 0
+
+
+def test_liquidity_ready_still_waits_for_execution_quality() -> None:
+    report = evaluate_longitudinal_admission(
+        [_snapshot(day) for day in range(14)], policy=POLICY
+    )
+    assert report["status"] == "EXECUTION_QUALITY_PENDING"
+    assert report["counts"]["liquidity_ready"] == 1
+    assert report["symbols"][0]["reason_codes"] == ["EXECUTION_QUALITY_MISSING"]
+
+
+def test_complete_quality_can_only_request_fixed_epoch_review() -> None:
+    report = evaluate_longitudinal_admission(
+        [_snapshot(day) for day in range(14)],
+        policy=POLICY,
+        execution_quality={"ALTUSDT": _quality()},
+    )
+    assert report["status"] == "READY_FOR_FIXED_EPOCH_REVIEW"
+    assert report["counts"]["admission_ready"] == 1
+    assert report["authority"]["deploy_collector"] is False
+
+
+def test_execution_failure_is_attributed_without_partial_acceptance() -> None:
+    report = evaluate_longitudinal_admission(
+        [_snapshot(day) for day in range(14)],
+        policy=POLICY,
+        execution_quality={"ALTUSDT": _quality(p90_spread_bps=50.0)},
+    )
+    row = report["symbols"][0]
+    assert report["status"] == "EXECUTION_QUALITY_PENDING"
+    assert row["admission_ready"] is False
+    assert row["reason_codes"] == ["P90_SPREAD_EXCESSIVE"]
+
+
+def test_duplicate_utc_day_is_rejected() -> None:
+    duplicate = deepcopy(_snapshot(0))
+    duplicate["observed_at"] = "2026-09-01T20:00:00+00:00"
+    with pytest.raises(ValueError, match="one immutable census"):
+        evaluate_longitudinal_admission(
+            [_snapshot(0), duplicate], policy=POLICY
+        )

@@ -13,6 +13,7 @@ if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
 from run_reliable_altcoin_census import main as run_census
+from run_reliable_altcoin_longitudinal import main as run_longitudinal
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,6 +31,8 @@ def main() -> int:
     started_at = datetime.now(timezone.utc)
     try:
         result = run_census([])
+        if result == 0:
+            result = run_longitudinal([])
     except Exception as exc:
         _write_status({
             "schema_version": 1,

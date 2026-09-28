@@ -1224,8 +1224,8 @@ without mismatch. No test failure is open.
   2,832 conservative bridge weight. The 600-weight/minute policy therefore
   requires staged recovery across at least two nominal or five conservative
   budget windows. A single combined stream and burst deployment are forbidden.
-- Focused discovery/automation tests pass 24/24 and the full suite passes
-  788/788. The real census
+- Focused discovery/automation tests pass and the full suite passes 794/794.
+  The real census
   created the first immutable daily local snapshot. The active Shadow Motor was
   not restarted and remains FRESH at 100/100 market plus strategy coverage,
   one genuine confirmation, zero unresolved gaps, and real orders false.
@@ -1251,8 +1251,14 @@ without mismatch. No test failure is open.
   zero, atomic status `COMPLETE`, observation-only authority, and real orders
   false. Missing computer-off dates remain missing evidence; they are not
   synthesized on resume.
-- **Exact next gate:** implement the 14-snapshot longitudinal evaluator and an
-  extended isolated shard soak that measures per-symbol message continuity,
+- The 14-snapshot longitudinal evaluator is implemented and runs after every
+  successful scheduled census. It rejects duplicate UTC days, does not fill
+  missing dates, separately requires the frozen liquidity and execution-quality
+  thresholds, and exposes per-symbol reason codes. The first real report is
+  `COLLECTING_LONGITUDINAL_CENSUS` at 1/14 distinct UTC days, 426 non-core
+  symbols observed, zero admissions, and no deployment/order authority.
+- **Exact next gate:** implement an extended isolated shard soak that measures
+  per-symbol message continuity,
   reconnect/24-hour boundary behavior, full process RSS/handles, database
   growth, and rate-budget recovery. Do not attach provisional shards to the
   strategy collector before both gates pass and their fixed epoch is reviewed.

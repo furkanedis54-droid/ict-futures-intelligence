@@ -1072,6 +1072,10 @@ The first two-shard read-only connection smoke passed with 100/36 configured
 symbols, sub-1.2-second connects, 933 total messages, and no unexpected symbol;
 it is explicitly insufficient for 24-hour continuity. Daily census automation
 is installed for 03:10 Europe/Istanbul and its first atomic observation-only run
-completed successfully. The next breadth gate is a 14-snapshot longitudinal
-admission evaluator plus an extended isolated soak covering per-symbol silence,
-24-hour reconnect, full-process resources, storage growth, and recovery budget.
+completed successfully. The 14-snapshot longitudinal evaluator is now chained
+to that task. It rejects duplicate UTC dates, never fabricates missing days,
+keeps liquidity and execution-quality admission separate, and can only produce
+a fixed-epoch review candidate. Its first real state is 1/14 days with zero
+admissions. The next breadth gate is an extended isolated soak covering per-
+symbol silence, 24-hour reconnect, full-process resources, storage growth, and
+recovery budget.
