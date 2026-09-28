@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "policy_version": "htf-public-request-resilience-v1",
+  "status": "FROZEN_NOT_DEPLOYED",
+  "scope": "BINANCE_USDM_PUBLIC_MARKET_DATA_GET_ONLY",
+  "request_weight_capacity": 600,
+  "request_weight_window_seconds": 60,
+  "ip_wide_published_limit_reference": 2400,
+  "reserved_headroom_reason": "HTF and derivatives collectors share one public IP and external usage is not centrally observable",
+  "max_attempts": 3,
+  "base_backoff_seconds": 1.0,
+  "max_local_backoff_seconds": 8.0,
+  "max_jitter_seconds": 0.25,
+  "default_418_circuit_seconds": 120,
+  "max_retry_after_seconds": 259200,
+  "recovery_queue": {
+    "mode": "SERIAL_FIFO_DEDUPLICATED",
+    "max_pending_symbols": 100,
+    "batch_size": 1,
+    "overflow": "FAIL_VISIBLE_NO_DROP"
+  },
+  "deployment_enabled": false,
+  "changes_current_request_behavior": false,
+  "changes_strategy_decisions": false,
+  "changes_restart_decisions": false,
+  "account_or_order_budget": false,
+  "real_order_submission": false
+}

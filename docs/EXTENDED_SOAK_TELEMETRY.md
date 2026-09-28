@@ -149,3 +149,13 @@ This is deliberately not a deployment. Endpoint, key ID, and secret reference
 remain null, no network request is made, and local telemetry must continue to
 say `LOCAL_ONLY` until an independently hosted receiver and the registered
 failure drills are explicitly approved and pass.
+
+## Frozen HTF request-resilience checkpoint
+
+The next `OPS-03` checkpoint is now frozen and synthetically tested in
+`HTF_PUBLIC_REQUEST_RESILIENCE.md`. It defines a 600-weight/minute HTF share,
+three-attempt bounded public-GET retry policy, `Retry-After` floor, 418 circuit,
+and deduplicated serial 100-symbol recovery queue. It remains explicitly
+`FROZEN_NOT_DEPLOYED`; therefore the running heartbeat must still report
+`NONE`/`NOT_CONFIGURED` until adapter integration, fault tests, and a controlled
+supervisor deployment pass.

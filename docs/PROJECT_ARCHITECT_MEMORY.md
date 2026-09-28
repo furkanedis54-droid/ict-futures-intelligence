@@ -762,6 +762,18 @@ or materially revising strategies.
   `FRESH`, zero-gap, observation-only, with real orders false. No weighted HTF
   rate budget or retry behavior has been fabricated; that is the next bounded
   operations design gate.
+- That bounded design gate is now complete but deliberately not deployed.
+  `htf-public-request-resilience-v1` freezes a conservative 600-weight/minute
+  HTF public-data share (beside the derivatives collector's independent 600),
+  three-attempt idempotent-GET retry with bounded injected jitter, 429
+  `Retry-After` as a floor, non-retrying 418 circuit breaking, documented kline
+  weights, and a bounded/deduplicated serial 100-symbol recovery FIFO. Seventeen
+  deterministic tests cover normal warm-up weight, budget boundary, 429, 418,
+  network storms, excessive Retry-After, deduplication, overflow, and config
+  authority. The checked-in config remains `FROZEN_NOT_DEPLOYED`, so the live
+  HTF snapshot must still say `NONE`/`NOT_CONFIGURED`. Next is adapter plus
+  atomic-telemetry integration, adapter-level fault injection, and one
+  controlled supervisor deployment; account/order budgets remain a later gate.
 
 ## Continuous architectural oversight mandate
 

@@ -1134,7 +1134,7 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **756 passed** after closed-backup causal
+The last full suite completed with **773 passed** after closed-backup causal
 cutoff provenance, backup/readiness reconciliation, launch-gate coverage, and
 periodic metadata-only launch-status automation, unified read-only launch/
 derivatives-readiness observability, extended-soak telemetry, and the read-only
@@ -1149,3 +1149,46 @@ The suite has
 four existing FastAPI deprecation warnings and no failures.
 The blind validator additionally compared **83** real BTC prefix-terminal facts
 without mismatch. No test failure is open.
+
+## Latest checkpoint — HTF public-request resilience freeze
+
+- The user's earlier “future failure” concern about API bans and reconnect
+  storms is `OPS-03`; this checkpoint directly implements its next design gate.
+- `htf-public-request-resilience-v1` is frozen and synthetically tested, but is
+  explicitly **not deployed**. It covers only idempotent Binance USD-M public
+  market-data GETs and has no strategy, restart, account, order, or Telegram
+  authority.
+- The HTF share is 600 request weight per rolling minute. Together with the
+  derivatives sidecar's independent 600 ceiling, configured project traffic
+  retains 50% headroom against the documented 2,400 IP-wide reference because
+  unrelated same-IP use cannot be observed centrally.
+- The retry contract permits at most three attempts, uses 1s/2s bounded local
+  exponential backoff plus at most 250ms injected jitter, treats a valid 429
+  `Retry-After` as a floor, and never immediately retries 418. A 418 opens a
+  fail-closed circuit for the venue duration or a two-minute default.
+- The recovery contract is a bounded, deduplicated, one-at-a-time FIFO for all
+  100 symbols. Duplicate reconnect submissions do not multiply work; overflow
+  is an explicit failure and never a silent symbol drop.
+- The focused suite is **17 passed** and the full suite is **773 passed** with
+  the four pre-existing FastAPI deprecation warnings and no failures.
+- **Exact next gate:** integrate the frozen policy into
+  `adapters.binance_client` and its atomic telemetry, add adapter-level
+  429/418/network/circuit tests, then perform one controlled supervisor restart
+  and prove the 100-symbol panel remains complete. Until that deployment,
+  runtime `retry_policy=NONE` and `rate_budget.status=NOT_CONFIGURED` are the
+  truthful expected facts. Account/order budgets remain separate and mandatory
+  before demo/live orders.
+- **Runtime revalidation (`2026-09-28T20:05Z`):** HTF supervisor and collector
+  are `FRESH`; the latest market and strategy panels are complete for 100/100
+  symbols through `19:00Z`, all 974 recorded HTF gaps are fully recovered, the
+  one genuine LIVE confirmation retains 100% quote/L1/depth capture, public
+  REST telemetry remains 200/200 with zero 418/429/network/terminal failures,
+  and real orders are false. The derivatives supervisor/worker are also fresh,
+  the latest `19:55Z` panel completed 99/99 with zero failures, request
+  telemetry is 11,810/11,810 with zero rejection/retry/failure counts, SQLite
+  is `ok`, and orders are false. Its readiness remains `DEGRADED` because 61
+  panels from the prior computer-off outage are still outside complete
+  continuity and historical attestation gaps remain; the current run recovered
+  exactly one oldest target (198 kline/OI facts) under the frozen one-target-
+  per-cycle contract. This is an active bounded recovery backlog, not a current
+  worker or venue-request failure.

@@ -1037,3 +1037,14 @@ deployability constraint. The system must not converge to a one-or-two-trade-
 per-year primary strategy or to duplicate trade spam. Blind reports include
 stage counts, interarrival/drought, and concentration; breadth and independent
 playbooks provide frequency without weakening setup identity.
+
+The subsequent outcome-free `OPS-03` checkpoint freezes
+`htf-public-request-resilience-v1` without altering the deployed collector. A
+600-weight/minute HTF public-data share leaves IP-wide headroom beside the
+derivatives collector; public GET retries are capped at three with bounded
+jitter, 429 `Retry-After` is honored, 418 opens a fail-closed circuit, and a
+deduplicated serial FIFO preserves all 100 recovery symbols. Synthetic
+budget-boundary, 429, 418, network-storm, reconnect-deduplication, and visible-
+overflow tests pass. The next gate is adapter/telemetry integration followed by
+a controlled supervisor deployment; account/order throttling remains deferred
+to the demo/live execution gate.
