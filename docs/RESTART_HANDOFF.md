@@ -792,11 +792,20 @@ process tree and log before acting. Do not start a duplicate collector.
   trading decisions. `LOCAL_ONLY` truthfully preserves the absent off-host
   dead-man gap. The affected launch-manifest operational sources were re-hash-
   sealed without changing research semantics or opening annotation/outcomes.
-- **Exact next gate:** commit/push the verified telemetry package, perform one
-  scoped restart of each existing supervisor, then prove the new heartbeat and
-  unified checkpoint fields on natural runtime data. Do not start an extra
-  watchdog or collector. After proof, accumulate soak history and separately
-  plan an off-host receiver only with explicit infrastructure authority.
+- **Extended-soak deployment proof (`2026-09-28T14:34Z`):** scoped restarts of
+  the two existing supervisors loaded the committed telemetry without an extra
+  watchdog or collector. HTF market/strategy streams were fresh; its child used
+  about 6.2 MB RSS and 61 handles. The derivatives child also used about 6.2 MB
+  RSS/61 handles; its first natural cycle reported 397/397 successful requests,
+  zero 418/429/network retries/terminal failures, fresh venue flow, and a coarse
+  -1.74 second clock offset within the 2-second boundary. Both real-order flags
+  remained false. `LOCAL_ONLY` is the only derivatives soak limitation; HTF
+  additionally keeps request/clock sources explicitly unavailable.
+- **Exact next gate:** accumulate append-only six-hour soak attestations and
+  review resource/request/clock trends after at least 24 hours and across the
+  next natural restart. Off-host monitoring remains a separately authorized
+  infrastructure task. Continue natural recovery/warm-up meanwhile; do not
+  synthesize telemetry history or make these observations strategy gates.
 - **OI-policy deployment verified:** at `2026-09-27T07:59Z`, only the
   derivatives task was restarted so its persistent process loaded the corrected
   8,653-panel policy. The worker returned `FRESH`, `OBSERVATION_ONLY`, and real

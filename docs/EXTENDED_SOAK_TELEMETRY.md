@@ -11,6 +11,9 @@ annotation, or order decisions.
 
 The telemetry is embedded in the existing supervisor heartbeat. It does not
 create a third watchdog, scheduled task, external dependency, or trading path.
+The current sample is refreshed with the normal heartbeat, while a compact full
+sample is also preserved in the existing six-hour append-only health
+attestation so RSS/handle/clock/request trends survive process restarts.
 
 ## Contract
 

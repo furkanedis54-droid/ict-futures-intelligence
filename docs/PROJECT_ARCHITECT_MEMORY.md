@@ -727,6 +727,9 @@ or materially revising strategies.
   explicit gaps; local heartbeats cannot claim host-wide outage coverage. The
   three affected sealed-launch operational sources were re-hashed after the
   full test run without changing research semantics or opening annotation.
+  Current samples live in the atomic heartbeat and full compact samples are
+  retained in the existing six-hour append-only health attestation, allowing
+  long-run resource/request trends to survive restarts.
 
 ## Continuous architectural oversight mandate
 

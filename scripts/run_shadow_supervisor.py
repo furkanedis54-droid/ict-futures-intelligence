@@ -737,6 +737,7 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
                         "extended_soak_reason_codes": soak_telemetry[
                             "reason_codes"
                         ],
+                        "extended_soak_telemetry": soak_telemetry,
                     },
                 )
                 last_health_attestation_at = now

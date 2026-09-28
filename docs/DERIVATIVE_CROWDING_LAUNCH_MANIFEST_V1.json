@@ -65,7 +65,7 @@
     },
     "readiness_supervisor": {
       "path": "scripts/run_derivatives_sidecar_supervisor.py",
-      "sha256": "94825a7bfcf214719b81dacc5e20b7a6a277bff7c7835fb4fd017a2c2b73210f"
+      "sha256": "c73be02d3d40ca7e0fe3d54d0a2c8dbc45ebd9b61b30fe84b0c540831aa7bded"
     }
   },
   "resource_headroom": {
