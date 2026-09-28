@@ -592,6 +592,7 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
             clock_offset_seconds = None
             clock_source = None
             clock_observed_at = None
+            clock_uncertainty_seconds = None
             if request_snapshot["status"] in {"AVAILABLE", "STALE"}:
                 request_metrics = dict(request_snapshot["requests"])
                 request_metrics["telemetry_status"] = request_snapshot["status"]
@@ -604,6 +605,9 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
                     clock_source = request_clock.get("source")
                     clock_observed_at = _optional_utc(
                         request_clock.get("observed_at")
+                    )
+                    clock_uncertainty_seconds = float(
+                        request_clock["uncertainty_seconds"]
                     )
             soak_telemetry = build_extended_soak_telemetry(
                 now=now,
@@ -621,6 +625,7 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
                 clock_offset_seconds=clock_offset_seconds,
                 clock_source=clock_source,
                 clock_observed_at=clock_observed_at,
+                clock_uncertainty_seconds=clock_uncertainty_seconds,
             )
             soak_telemetry["request_telemetry_source"] = {
                 "status": request_snapshot["status"],

@@ -74,6 +74,8 @@ class PublicRequestTelemetryRecorder:
             "source": None,
             "server_date_at": None,
             "observed_at": None,
+            "uncertainty_seconds": None,
+            "round_trip_seconds": None,
         }
         with self._lock:
             self._persist(datetime.now(timezone.utc))
@@ -103,7 +105,12 @@ class PublicRequestTelemetryRecorder:
         )
         os.replace(temporary, self.path)
 
-    def _observe_clock(self, date_header: str | None, observed_at: datetime) -> None:
+    def _observe_clock(
+        self,
+        date_header: str | None,
+        observed_at: datetime,
+        request_started_at: datetime | None,
+    ) -> None:
         if not date_header:
             return
         try:
@@ -114,12 +121,19 @@ class PublicRequestTelemetryRecorder:
         except (TypeError, ValueError, OverflowError):
             return
         observed_at = _utc(observed_at)
+        started_at = _utc(request_started_at or observed_at)
+        round_trip_seconds = max(0.0, (observed_at - started_at).total_seconds())
+        local_midpoint = started_at + (observed_at - started_at) / 2
         self._clock = {
             "status": "AVAILABLE",
-            "offset_seconds": (server_at - observed_at).total_seconds(),
+            "offset_seconds": (server_at - local_midpoint).total_seconds(),
             "source": CLOCK_SOURCE,
             "server_date_at": server_at.isoformat(),
             "observed_at": observed_at.isoformat(),
+            # HTTP Date is quantized to whole seconds. Half the observed RTT
+            # adds a conservative transport bound around the local midpoint.
+            "uncertainty_seconds": 1.0 + round_trip_seconds / 2.0,
+            "round_trip_seconds": round_trip_seconds,
         }
 
     def begin_attempt(self, *, observed_at: datetime | None = None) -> None:
@@ -134,12 +148,13 @@ class PublicRequestTelemetryRecorder:
         *,
         date_header: str | None,
         observed_at: datetime | None = None,
+        request_started_at: datetime | None = None,
     ) -> None:
         now = _utc(observed_at or datetime.now(timezone.utc))
         with self._lock:
             self._requests["success_count"] += 1
             self._requests["last_success_at"] = now.isoformat()
-            self._observe_clock(date_header, now)
+            self._observe_clock(date_header, now, request_started_at)
             self._persist(now)
 
     def record_failure(
@@ -149,6 +164,7 @@ class PublicRequestTelemetryRecorder:
         http_status: int | None = None,
         date_header: str | None = None,
         observed_at: datetime | None = None,
+        request_started_at: datetime | None = None,
     ) -> None:
         now = _utc(observed_at or datetime.now(timezone.utc))
         with self._lock:
@@ -164,7 +180,7 @@ class PublicRequestTelemetryRecorder:
                 self._requests["response_parse_failure_count"] += 1
             self._requests["terminal_failure_count"] += 1
             self._requests["last_failure_at"] = now.isoformat()
-            self._observe_clock(date_header, now)
+            self._observe_clock(date_header, now, request_started_at)
             self._persist(now)
 
     def snapshot(self, *, now: datetime | None = None) -> dict[str, Any]:
@@ -233,6 +249,12 @@ def read_public_request_telemetry(
             offset = float(clock["offset_seconds"])
             if not isfinite(offset):
                 raise ValueError("clock offset must be finite")
+            uncertainty = float(clock["uncertainty_seconds"])
+            round_trip = float(clock["round_trip_seconds"])
+            if not isfinite(uncertainty) or uncertainty < 1.0:
+                raise ValueError("clock uncertainty must be finite and at least one")
+            if not isfinite(round_trip) or round_trip < 0:
+                raise ValueError("round trip must be finite and non-negative")
             if clock.get("source") != CLOCK_SOURCE:
                 raise ValueError("unsupported clock source")
             observed_at = datetime.fromisoformat(

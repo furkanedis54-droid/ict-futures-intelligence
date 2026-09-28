@@ -54,8 +54,11 @@ zero or healthy.
   closed without changing restart decisions.
 - A response `Date` header supplies coarse venue-minus-local clock evidence.
   Its observation time and age are explicit; an old measurement becomes
-  `STALE`, never silently current. This remains coarse REST evidence rather
-  than execution-latency or precise venue-time reconciliation.
+  `STALE`, never silently current. Raw offset, request round trip, and a
+  conservative whole-second-Date plus half-RTT uncertainty are retained; the
+  warning threshold applies only to offset remaining outside that uncertainty.
+  This remains coarse REST evidence rather than execution-latency or precise
+  venue-time reconciliation.
 
 ### Derivatives sidecar
 

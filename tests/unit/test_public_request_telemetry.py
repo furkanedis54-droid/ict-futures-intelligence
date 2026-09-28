@@ -63,6 +63,8 @@ def test_successful_public_request_persists_counters_clock_and_no_authority(
     assert payload["requests"]["retry_policy"] == "NONE"
     assert payload["requests"]["rate_budget"]["status"] == "NOT_CONFIGURED"
     assert payload["clock"]["source"] == "HTTP_DATE_HEADER_COARSE"
+    assert payload["clock"]["uncertainty_seconds"] >= 1.0
+    assert payload["clock"]["round_trip_seconds"] >= 0.0
     assert payload["changes_request_behavior"] is False
     assert payload["changes_restart_decisions"] is False
     assert payload["real_order_submission"] is False
@@ -161,9 +163,45 @@ def test_clock_age_is_reported_as_stale_without_restart_authority() -> None:
         clock_offset_seconds=0.5,
         clock_source="HTTP_DATE_HEADER_COARSE",
         clock_observed_at=now - timedelta(seconds=121),
+        clock_uncertainty_seconds=1.0,
     )
     assert result["clock"]["status"] == "STALE"
     assert result["clock"]["age_seconds"] == 121
+    assert result["clock"]["effective_absolute_offset_seconds"] == 0.0
     assert "CLOCK_OFFSET_STALE" in result["reason_codes"]
     assert result["changes_restart_decisions"] is False
     assert result["real_order_submission"] is False
+
+
+def test_coarse_clock_uncertainty_prevents_quantization_false_warning() -> None:
+    from adapters.operational_telemetry import (
+        ExtendedSoakPolicy,
+        build_extended_soak_telemetry,
+    )
+
+    now = datetime(2026, 9, 28, 18, tzinfo=UTC)
+    common = {
+        "now": now,
+        "policy": ExtendedSoakPolicy(1000, 100, 120, 2.0, True),
+        "process_metrics": {
+            "status": "AVAILABLE", "pid": 1, "rss_bytes": 10, "handle_count": 2
+        },
+        "stream_observed_at": {"market": now},
+        "request_metrics": {
+            "http_418_count": 0, "http_429_count": 0, "terminal_failure_count": 0
+        },
+        "clock_source": "HTTP_DATE_HEADER_COARSE",
+        "clock_observed_at": now,
+        "clock_uncertainty_seconds": 1.0,
+    }
+    within = build_extended_soak_telemetry(
+        **common, clock_offset_seconds=-2.5
+    )
+    assert within["clock"]["status"] == "WITHIN_LIMIT"
+    assert within["clock"]["effective_absolute_offset_seconds"] == 1.5
+
+    outside = build_extended_soak_telemetry(
+        **common, clock_offset_seconds=-3.1
+    )
+    assert outside["clock"]["status"] == "OUT_OF_BOUNDS"
+    assert outside["clock"]["effective_absolute_offset_seconds"] == pytest.approx(2.1)

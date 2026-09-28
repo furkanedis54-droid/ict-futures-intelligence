@@ -143,7 +143,8 @@ def fetch_depth_execution_snapshot(
 
 def _read_json(url: str, *, timeout: float) -> object:
     request = Request(url, headers={"User-Agent": "ict-futures-intelligence/1.0"})
-    _REQUEST_TELEMETRY.begin_attempt()
+    request_started_at = datetime.now(timezone.utc)
+    _REQUEST_TELEMETRY.begin_attempt(observed_at=request_started_at)
     try:
         with urlopen(request, timeout=timeout) as response:
             date_header = response.headers.get("Date") if response.headers else None
@@ -154,18 +155,27 @@ def _read_json(url: str, *, timeout: float) -> object:
             category="HTTP",
             http_status=int(exc.code),
             date_header=exc.headers.get("Date") if exc.headers else None,
+            request_started_at=request_started_at,
         )
         raise
     except URLError:
-        _REQUEST_TELEMETRY.record_failure(category="NETWORK")
+        _REQUEST_TELEMETRY.record_failure(
+            category="NETWORK", request_started_at=request_started_at
+        )
         raise
     except (UnicodeDecodeError, json.JSONDecodeError):
-        _REQUEST_TELEMETRY.record_failure(category="PARSE")
+        _REQUEST_TELEMETRY.record_failure(
+            category="PARSE", request_started_at=request_started_at
+        )
         raise
     except Exception:
-        _REQUEST_TELEMETRY.record_failure(category="OTHER")
+        _REQUEST_TELEMETRY.record_failure(
+            category="OTHER", request_started_at=request_started_at
+        )
         raise
-    _REQUEST_TELEMETRY.record_success(date_header=date_header)
+    _REQUEST_TELEMETRY.record_success(
+        date_header=date_header, request_started_at=request_started_at
+    )
     return payload
 
 
