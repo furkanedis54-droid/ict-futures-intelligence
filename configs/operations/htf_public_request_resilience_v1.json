@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "policy_version": "htf-public-request-resilience-v1",
-  "status": "FROZEN_NOT_DEPLOYED",
+  "status": "ACTIVE",
   "scope": "BINANCE_USDM_PUBLIC_MARKET_DATA_GET_ONLY",
   "request_weight_capacity": 600,
   "request_weight_window_seconds": 60,
@@ -19,8 +19,8 @@
     "batch_size": 1,
     "overflow": "FAIL_VISIBLE_NO_DROP"
   },
-  "deployment_enabled": false,
-  "changes_current_request_behavior": false,
+  "deployment_enabled": true,
+  "changes_current_request_behavior": true,
   "changes_strategy_decisions": false,
   "changes_restart_decisions": false,
   "account_or_order_budget": false,

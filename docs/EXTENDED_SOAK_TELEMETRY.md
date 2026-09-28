@@ -150,12 +150,15 @@ remain null, no network request is made, and local telemetry must continue to
 say `LOCAL_ONLY` until an independently hosted receiver and the registered
 failure drills are explicitly approved and pass.
 
-## Frozen HTF request-resilience checkpoint
+## Deployed HTF request-resilience checkpoint
 
-The next `OPS-03` checkpoint is now frozen and synthetically tested in
+The `OPS-03` public-data checkpoint is active and tested in
 `HTF_PUBLIC_REQUEST_RESILIENCE.md`. It defines a 600-weight/minute HTF share,
 three-attempt bounded public-GET retry policy, `Retry-After` floor, 418 circuit,
-and deduplicated serial 100-symbol recovery queue. It remains explicitly
-`FROZEN_NOT_DEPLOYED`; therefore the running heartbeat must still report
-`NONE`/`NOT_CONFIGURED` until adapter integration, fault tests, and a controlled
-supervisor deployment pass.
+and deduplicated serial 100-symbol recovery queue. Schema-v2 telemetry now
+reports the active policy, budget utilization/waits, HTTP/network retries,
+terminal failures, circuit opens, and circuit rejections. The first controlled
+deployment completed 200/200 startup requests and 100/100 warm-up with no
+rejection, retry, wait, or failure. The first natural post-deployment H1 panel
+also completed with 100/100 market and strategy coverage. This adds no restart
+or trading authority.

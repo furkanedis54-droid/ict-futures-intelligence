@@ -38,6 +38,7 @@ def _policy_tree(tmp_path: Path) -> tuple[Path, object]:
         "collector_stderr_path": "stderr.log",
         "supervisor_lock_path": "supervisor.lock",
         "request_telemetry_path": "request-telemetry.json",
+        "request_resilience_config": "request-resilience.json",
         "heartbeat_interval_seconds": 60,
         "collector_startup_grace_seconds": 1800,
         "strategy_pipeline_startup_grace_seconds": 4500,
@@ -105,9 +106,13 @@ def test_command_uses_frozen_universe_and_shadow_only(tmp_path: Path) -> None:
     ]
     assert "ETHUSDT" in command
     assert command[-1] == "--htf-shadow-only"
-    assert command[-3:-1] == [
+    assert command[-5:-3] == [
         "--request-telemetry-path",
         str(policy.request_telemetry_path.relative_to(tmp_path)),
+    ]
+    assert command[-3:-1] == [
+        "--request-resilience-config",
+        str(policy.request_resilience_config.relative_to(tmp_path)),
     ]
     assert "--top-volume" not in command
 

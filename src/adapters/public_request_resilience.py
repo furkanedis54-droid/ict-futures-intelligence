@@ -1,15 +1,17 @@
-"""Pure public-market request resilience primitives.
+"""Public-market request resilience primitives and validated policy loading.
 
-This module freezes the HTF rate-budget, retry, circuit-breaker, and recovery-
-queue semantics before they are connected to the running collector.  It has no
-strategy, restart, notification, account, order, or execution authority.
+This module owns the HTF rate-budget, retry, circuit-breaker, and recovery-queue
+semantics. It has no strategy, restart, notification, account, order, or
+execution authority.
 """
 
 from __future__ import annotations
 
 from collections import deque
 from dataclasses import dataclass
+import json
 from math import isfinite
+from pathlib import Path
 from threading import Lock
 import time
 from typing import Callable, Iterable
@@ -29,6 +31,16 @@ class RetryDecision:
     delay_seconds: float
     circuit_open_seconds: float
     reason: str
+
+
+@dataclass(frozen=True, slots=True)
+class PublicRequestResilienceConfig:
+    policy_version: str
+    request_weight_capacity: int
+    request_weight_window_seconds: float
+    retry_policy: "PublicRequestPolicy"
+    recovery_max_pending_symbols: int
+    recovery_batch_size: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -189,7 +201,7 @@ class WeightedRequestBudget:
     def snapshot(self) -> dict[str, int | float | str]:
         with self._state_lock:
             return {
-                "status": "CONFIGURED_NOT_DEPLOYED",
+                "status": "CONFIGURED",
                 "capacity": self.capacity,
                 "window_seconds": self.window_seconds,
                 "used_weight": self._used,
@@ -286,3 +298,62 @@ def usdm_kline_request_weight(limit: int) -> int:
     if limit <= 1000:
         return 5
     return 10
+
+
+def load_public_request_resilience_config(
+    path: Path,
+) -> PublicRequestResilienceConfig:
+    """Load the exact public-data policy and reject any added authority."""
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if payload.get("schema_version") != 1:
+        raise ValueError("unsupported public request resilience schema")
+    if payload.get("policy_version") != "htf-public-request-resilience-v1":
+        raise ValueError("unsupported public request resilience policy_version")
+    if payload.get("status") != "ACTIVE":
+        raise ValueError("public request resilience policy must be ACTIVE")
+    if payload.get("scope") != "BINANCE_USDM_PUBLIC_MARKET_DATA_GET_ONLY":
+        raise ValueError("public request resilience scope is unsafe")
+    if payload.get("deployment_enabled") is not True:
+        raise ValueError("public request resilience deployment is disabled")
+    closed_flags = (
+        "changes_strategy_decisions",
+        "changes_restart_decisions",
+        "account_or_order_budget",
+        "real_order_submission",
+    )
+    if any(payload.get(name) is not False for name in closed_flags):
+        raise ValueError("public request resilience gained forbidden authority")
+
+    capacity = int(payload["request_weight_capacity"])
+    window = float(payload["request_weight_window_seconds"])
+    if capacity <= 0 or window <= 0:
+        raise ValueError("request weight budget must be positive")
+    recovery = payload.get("recovery_queue")
+    if not isinstance(recovery, dict):
+        raise ValueError("recovery_queue must be an object")
+    if recovery.get("mode") != "SERIAL_FIFO_DEDUPLICATED":
+        raise ValueError("unsupported recovery queue mode")
+    if recovery.get("overflow") != "FAIL_VISIBLE_NO_DROP":
+        raise ValueError("recovery queue must fail visibly on overflow")
+    max_pending = int(recovery["max_pending_symbols"])
+    batch_size = int(recovery["batch_size"])
+    if max_pending <= 0 or batch_size != 1:
+        raise ValueError("recovery must be positive and one-at-a-time")
+
+    return PublicRequestResilienceConfig(
+        policy_version=str(payload["policy_version"]),
+        request_weight_capacity=capacity,
+        request_weight_window_seconds=window,
+        retry_policy=PublicRequestPolicy(
+            max_attempts=int(payload["max_attempts"]),
+            base_backoff_seconds=float(payload["base_backoff_seconds"]),
+            max_local_backoff_seconds=float(payload["max_local_backoff_seconds"]),
+            max_jitter_seconds=float(payload["max_jitter_seconds"]),
+            default_418_circuit_seconds=float(
+                payload["default_418_circuit_seconds"]
+            ),
+            max_retry_after_seconds=float(payload["max_retry_after_seconds"]),
+        ),
+        recovery_max_pending_symbols=max_pending,
+        recovery_batch_size=batch_size,
+    )

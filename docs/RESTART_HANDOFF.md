@@ -1134,7 +1134,7 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **773 passed** after closed-backup causal
+The last full suite completed with **776 passed** after closed-backup causal
 cutoff provenance, backup/readiness reconciliation, launch-gate coverage, and
 periodic metadata-only launch-status automation, unified read-only launch/
 derivatives-readiness observability, extended-soak telemetry, and the read-only
@@ -1154,8 +1154,8 @@ without mismatch. No test failure is open.
 
 - The user's earlier “future failure” concern about API bans and reconnect
   storms is `OPS-03`; this checkpoint directly implements its next design gate.
-- `htf-public-request-resilience-v1` is frozen and synthetically tested, but is
-  explicitly **not deployed**. It covers only idempotent Binance USD-M public
+- `htf-public-request-resilience-v1` is frozen, tested, and now **deployed**. It
+  covers only idempotent Binance USD-M public
   market-data GETs and has no strategy, restart, account, order, or Telegram
   authority.
 - The HTF share is 600 request weight per rolling minute. Together with the
@@ -1169,15 +1169,27 @@ without mismatch. No test failure is open.
 - The recovery contract is a bounded, deduplicated, one-at-a-time FIFO for all
   100 symbols. Duplicate reconnect submissions do not multiply work; overflow
   is an explicit failure and never a silent symbol drop.
-- The focused suite is **17 passed** and the full suite is **773 passed** with
+- The focused integration suite is **45 passed** and the full suite is **776 passed** with
   the four pre-existing FastAPI deprecation warnings and no failures.
-- **Exact next gate:** integrate the frozen policy into
-  `adapters.binance_client` and its atomic telemetry, add adapter-level
-  429/418/network/circuit tests, then perform one controlled supervisor restart
-  and prove the 100-symbol panel remains complete. Until that deployment,
-  runtime `retry_policy=NONE` and `rate_budget.status=NOT_CONFIGURED` are the
-  truthful expected facts. Account/order budgets remain separate and mandatory
-  before demo/live orders.
+- **Deployment proof (`2026-09-28T20:50Z`):** adapter-level 429, 418,
+  network-exhaustion, circuit-rejection, route-weight, queue, config, and
+  supervisor tests pass. The controlled supervisor restart completed 100/100
+  warm-up with 10,000 recent candles and zero failures, repaired all 100 HTF
+  history bridges in serial order, and connected the 100-symbol WebSocket.
+  Schema-v2 runtime telemetry is `AVAILABLE` and records 200/200 successful
+  requests, active bounded retry policy, configured 600-weight/minute budget,
+  and zero wait/retry/418/429/network/parse/circuit/terminal counts. Real orders
+  remain false.
+- **Natural continuity proof (`2026-09-28T21:00Z` observation):** the first
+  post-deployment H1 close produced a complete `20:00Z` event panel with 100/100
+  market rows and 100/100 strategy evaluations, no missing symbols, no bad
+  strategy status, fresh request telemetry, and real orders false. Recovered
+  history remained recovery evidence rather than being relabelled `LIVE`.
+- **Exact next gate:** continue natural derivatives recovery, six-hour soak
+  attestations, and forward evidence without changing the strategy. Public-data
+  `OPS-03` is operationally accepted. Authenticated account/order budgets,
+  reconnect deduplication, and staged account recovery remain a mandatory
+  demo-venue reconciliation gate and must not be pulled into the current phase.
 - **Runtime revalidation (`2026-09-28T20:05Z`):** HTF supervisor and collector
   are `FRESH`; the latest market and strategy panels are complete for 100/100
   symbols through `19:00Z`, all 974 recorded HTF gaps are fully recovered, the

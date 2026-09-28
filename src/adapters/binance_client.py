@@ -7,10 +7,13 @@ contract without involving strategy code.
 from __future__ import annotations
 
 import json
+import random
 from decimal import Decimal, InvalidOperation
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from urllib.error import HTTPError, URLError
+import time
+from typing import Callable
+from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
@@ -21,6 +24,15 @@ from core.domain import (
     L1ExecutionSnapshot,
 )
 from adapters.public_request_telemetry import PublicRequestTelemetryRecorder
+from adapters.public_request_resilience import (
+    PublicRequestCircuitBreaker,
+    PublicRequestCircuitOpen,
+    PublicRequestPolicy,
+    PublicRequestResilienceConfig,
+    WeightedRequestBudget,
+    load_public_request_resilience_config,
+    usdm_kline_request_weight,
+)
 
 
 _INTERVALS = {"15m", "1h", "4h", "1d"}
@@ -31,12 +43,48 @@ _INTERVAL_DURATIONS = {
     "1d": timedelta(days=1),
 }
 _REQUEST_TELEMETRY = PublicRequestTelemetryRecorder(None)
+_REQUEST_POLICY: PublicRequestPolicy | None = None
+_REQUEST_BUDGET: WeightedRequestBudget | None = None
+_REQUEST_CIRCUIT: PublicRequestCircuitBreaker | None = None
+_REQUEST_SLEEP: Callable[[float], None] = time.sleep
+_REQUEST_JITTER: Callable[[], float] = random.random
 
 
-def configure_public_request_telemetry(path: Path | None) -> None:
-    """Start a fresh process-local observation stream at collector startup."""
-    global _REQUEST_TELEMETRY
-    _REQUEST_TELEMETRY = PublicRequestTelemetryRecorder(path)
+def configure_public_request_telemetry(
+    path: Path | None,
+    resilience_config_path: Path | None = None,
+    *,
+    sleeper: Callable[[float], None] = time.sleep,
+    jitter: Callable[[], float] = random.random,
+    monotonic: Callable[[], float] = time.monotonic,
+) -> PublicRequestResilienceConfig | None:
+    """Configure one public-data request boundary at collector startup."""
+    global _REQUEST_TELEMETRY, _REQUEST_POLICY, _REQUEST_BUDGET
+    global _REQUEST_CIRCUIT, _REQUEST_SLEEP, _REQUEST_JITTER
+    _REQUEST_SLEEP = sleeper
+    _REQUEST_JITTER = jitter
+    if resilience_config_path is None:
+        _REQUEST_POLICY = None
+        _REQUEST_BUDGET = None
+        _REQUEST_CIRCUIT = None
+        _REQUEST_TELEMETRY = PublicRequestTelemetryRecorder(path)
+        return None
+    config = load_public_request_resilience_config(resilience_config_path)
+    _REQUEST_POLICY = config.retry_policy
+    _REQUEST_BUDGET = WeightedRequestBudget(
+        config.request_weight_capacity,
+        config.request_weight_window_seconds,
+        monotonic=monotonic,
+        sleeper=sleeper,
+    )
+    _REQUEST_CIRCUIT = PublicRequestCircuitBreaker(monotonic=monotonic)
+    _REQUEST_TELEMETRY = PublicRequestTelemetryRecorder(
+        path,
+        retry_policy=config.policy_version,
+        rate_budget=_REQUEST_BUDGET.snapshot(),
+        changes_request_behavior=True,
+    )
+    return config
 
 
 def public_request_telemetry_snapshot() -> dict:
@@ -52,6 +100,7 @@ def fetch_current_price(symbol: str, *, timeout: float = 5.0) -> float:
     payload = _read_json(
         f"https://fapi.binance.com/fapi/v1/ticker/price?{query}",
         timeout=timeout,
+        weight=1,
     )
     try:
         price = float(payload["price"])
@@ -77,10 +126,12 @@ def fetch_l1_execution_snapshot(
     book = _read_json(
         f"https://fapi.binance.com/fapi/v1/ticker/bookTicker?{query}",
         timeout=timeout,
+        weight=2,
     )
     premium = _read_json(
         f"https://fapi.binance.com/fapi/v1/premiumIndex?{query}",
         timeout=timeout,
+        weight=1,
     )
     try:
         if book["symbol"] != symbol or premium["symbol"] != symbol:
@@ -121,7 +172,7 @@ def fetch_depth_execution_snapshot(
         raise ValueError("depth limit must be 5, 10, or 20")
     query = urlencode({"symbol": symbol, "limit": limit})
     payload = _read_json(
-        f"https://fapi.binance.com/fapi/v1/depth?{query}", timeout=timeout
+        f"https://fapi.binance.com/fapi/v1/depth?{query}", timeout=timeout, weight=2
     )
     try:
         return DepthExecutionSnapshot(
@@ -141,47 +192,100 @@ def fetch_depth_execution_snapshot(
         raise ValueError("invalid depth execution snapshot response") from exc
 
 
-def _read_json(url: str, *, timeout: float) -> object:
+def _read_json(url: str, *, timeout: float, weight: int) -> object:
     request = Request(url, headers={"User-Agent": "ict-futures-intelligence/1.0"})
-    request_started_at = datetime.now(timezone.utc)
-    _REQUEST_TELEMETRY.begin_attempt(observed_at=request_started_at)
-    try:
-        with urlopen(request, timeout=timeout) as response:
-            date_header = response.headers.get("Date") if response.headers else None
-            raw = response.read().decode("utf-8")
-        payload = json.loads(raw)
-    except HTTPError as exc:
-        _REQUEST_TELEMETRY.record_failure(
-            category="HTTP",
-            http_status=int(exc.code),
-            date_header=exc.headers.get("Date") if exc.headers else None,
-            request_started_at=request_started_at,
+    max_attempts = _REQUEST_POLICY.max_attempts if _REQUEST_POLICY else 1
+    for attempt_number in range(1, max_attempts + 1):
+        if _REQUEST_CIRCUIT is not None:
+            try:
+                _REQUEST_CIRCUIT.require_closed()
+            except PublicRequestCircuitOpen:
+                _REQUEST_TELEMETRY.record_circuit_rejection()
+                raise
+        if _REQUEST_BUDGET is not None:
+            _REQUEST_BUDGET.acquire(weight)
+            _REQUEST_TELEMETRY.record_budget(_REQUEST_BUDGET.snapshot())
+        request_started_at = datetime.now(timezone.utc)
+        _REQUEST_TELEMETRY.begin_attempt(observed_at=request_started_at)
+        try:
+            with urlopen(request, timeout=timeout) as response:
+                date_header = response.headers.get("Date") if response.headers else None
+                raw = response.read().decode("utf-8")
+            payload = json.loads(raw)
+        except HTTPError as exc:
+            decision = (
+                _REQUEST_POLICY.decide(
+                    attempt_number=attempt_number,
+                    http_status=int(exc.code),
+                    retry_after=(
+                        exc.headers.get("Retry-After") if exc.headers else None
+                    ),
+                    jitter_unit=_REQUEST_JITTER(),
+                )
+                if _REQUEST_POLICY
+                else None
+            )
+            retry = bool(decision and decision.retry)
+            circuit_seconds = decision.circuit_open_seconds if decision else 0.0
+            _REQUEST_TELEMETRY.record_failure(
+                category="HTTP",
+                http_status=int(exc.code),
+                date_header=exc.headers.get("Date") if exc.headers else None,
+                request_started_at=request_started_at,
+                retry_scheduled=retry,
+                terminal=not retry,
+                circuit_opened=circuit_seconds > 0,
+            )
+            if circuit_seconds > 0 and _REQUEST_CIRCUIT is not None:
+                _REQUEST_CIRCUIT.open_for(circuit_seconds)
+                raise PublicRequestCircuitOpen(
+                    f"public request circuit opened after HTTP {exc.code}"
+                ) from exc
+            if retry and decision is not None:
+                _REQUEST_SLEEP(decision.delay_seconds)
+                continue
+            raise
+        except OSError:
+            decision = (
+                _REQUEST_POLICY.decide(
+                    attempt_number=attempt_number,
+                    network_error=True,
+                    jitter_unit=_REQUEST_JITTER(),
+                )
+                if _REQUEST_POLICY
+                else None
+            )
+            retry = bool(decision and decision.retry)
+            _REQUEST_TELEMETRY.record_failure(
+                category="NETWORK",
+                request_started_at=request_started_at,
+                retry_scheduled=retry,
+                terminal=not retry,
+            )
+            if retry and decision is not None:
+                _REQUEST_SLEEP(decision.delay_seconds)
+                continue
+            raise
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            _REQUEST_TELEMETRY.record_failure(
+                category="PARSE", request_started_at=request_started_at
+            )
+            raise
+        except Exception:
+            _REQUEST_TELEMETRY.record_failure(
+                category="OTHER", request_started_at=request_started_at
+            )
+            raise
+        _REQUEST_TELEMETRY.record_success(
+            date_header=date_header, request_started_at=request_started_at
         )
-        raise
-    except URLError:
-        _REQUEST_TELEMETRY.record_failure(
-            category="NETWORK", request_started_at=request_started_at
-        )
-        raise
-    except (UnicodeDecodeError, json.JSONDecodeError):
-        _REQUEST_TELEMETRY.record_failure(
-            category="PARSE", request_started_at=request_started_at
-        )
-        raise
-    except Exception:
-        _REQUEST_TELEMETRY.record_failure(
-            category="OTHER", request_started_at=request_started_at
-        )
-        raise
-    _REQUEST_TELEMETRY.record_success(
-        date_header=date_header, request_started_at=request_started_at
-    )
-    return payload
+        return payload
+    raise AssertionError("unreachable public request loop")
 
 
 def fetch_active_usdt_symbols(*, timeout: float = 10.0) -> list[str]:
     info = _read_json(
-        "https://fapi.binance.com/fapi/v1/exchangeInfo", timeout=timeout
+        "https://fapi.binance.com/fapi/v1/exchangeInfo", timeout=timeout, weight=1
     )
     return [
         item["symbol"]
@@ -193,7 +297,7 @@ def fetch_active_usdt_symbols(*, timeout: float = 10.0) -> list[str]:
 def fetch_24h_tickers(*, timeout: float = 10.0) -> list[dict]:
     """Return the public USD-M 24-hour ticker array through the shared boundary."""
     payload = _read_json(
-        "https://fapi.binance.com/fapi/v1/ticker/24hr", timeout=timeout
+        "https://fapi.binance.com/fapi/v1/ticker/24hr", timeout=timeout, weight=40
     )
     if not isinstance(payload, list) or any(
         not isinstance(item, dict) for item in payload
@@ -210,7 +314,7 @@ def fetch_price_steps(
     """Return Binance PRICE_FILTER tick sizes for active USD-M symbols."""
     requested = {item.strip().upper() for item in symbols or () if item.strip()}
     info = _read_json(
-        "https://fapi.binance.com/fapi/v1/exchangeInfo", timeout=timeout
+        "https://fapi.binance.com/fapi/v1/exchangeInfo", timeout=timeout, weight=1
     )
     steps: dict[str, Decimal] = {}
     for item in info.get("symbols", []):
@@ -257,7 +361,9 @@ def fetch_historical_candles(
         {"symbol": symbol, "interval": interval, "limit": min(limit + 1, 1500)}
     )
     rows = _read_json(
-        f"https://fapi.binance.com/fapi/v1/klines?{query}", timeout=timeout
+        f"https://fapi.binance.com/fapi/v1/klines?{query}",
+        timeout=timeout,
+        weight=usdm_kline_request_weight(min(limit + 1, 1500)),
     )
     cutoff = now or datetime.now(timezone.utc)
     if cutoff.tzinfo is None or cutoff.utcoffset() is None:
@@ -333,7 +439,9 @@ def fetch_historical_candles_between(
             "limit": page_limit,
         })
         rows = _read_json(
-            f"https://fapi.binance.com/fapi/v1/klines?{query}", timeout=timeout
+            f"https://fapi.binance.com/fapi/v1/klines?{query}",
+            timeout=timeout,
+            weight=usdm_kline_request_weight(page_limit),
         )
         page: list[Candlestick] = []
         for row in rows:

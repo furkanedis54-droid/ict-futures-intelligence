@@ -33,6 +33,7 @@ from adapters.binance_client import (
     fetch_price_steps,
 )
 from adapters.telegram_notifier import TelegramNotifier
+from adapters.public_request_resilience import SerializedRecoveryQueue
 from data.aggregation import TimeframeAggregator
 from engine.imbalance import FVGDetector, OrderBlockDetector
 from engine.liquidity import LiquiditySweepDetector
@@ -122,6 +123,7 @@ class LiveRunner:
         htf_shadow_config: dict | None = None,
         market_delivery_config: dict | None = None,
         htf_shadow_only: bool = False,
+        recovery_queue_max_pending: int | None = None,
     ) -> None:
         if not isfinite(min_rr) or min_rr < 1.5:
             raise ValueError("min_rr must be at least 1.5")
@@ -148,6 +150,11 @@ class LiveRunner:
         if not isinstance(htf_shadow_only, bool):
             raise TypeError("htf_shadow_only must be a bool")
         self.htf_shadow_only = htf_shadow_only
+        self.recovery_queue = (
+            SerializedRecoveryQueue(recovery_queue_max_pending)
+            if recovery_queue_max_pending is not None
+            else None
+        )
         self.quote_fetcher = quote_fetcher
         self.l1_snapshot_fetcher = l1_snapshot_fetcher
         self.depth_snapshot_fetcher = depth_snapshot_fetcher
@@ -471,7 +478,7 @@ class LiveRunner:
                         self.streamer.interval,
                         limit=limit,
                     )
-                    if candles:
+                    if candles and self.recovery_queue is None:
                         await self._bridge_htf_shadow_history(symbol, candles[0])
                 return symbol, candles, None
             except Exception as exc:  # one failed market must not block all others
@@ -482,7 +489,25 @@ class LiveRunner:
             len(self.symbols),
             limit,
         )
-        results = await asyncio.gather(*(load(symbol) for symbol in self.symbols))
+        results = list(await asyncio.gather(*(load(symbol) for symbol in self.symbols)))
+        if self.recovery_queue is not None:
+            by_symbol = {symbol: index for index, (symbol, _, _) in enumerate(results)}
+            self.recovery_queue.enqueue(
+                symbol for symbol, candles, error in results if candles and error is None
+            )
+            while (symbol := self.recovery_queue.pop()) is not None:
+                index = by_symbol[symbol]
+                _, candles, error = results[index]
+                if error is not None or not candles:
+                    continue
+                try:
+                    await self._bridge_htf_shadow_history(symbol, candles[0])
+                except Exception as exc:
+                    results[index] = (
+                        symbol,
+                        [],
+                        f"{type(exc).__name__}: {exc}",
+                    )
         failures = 0
         for symbol, candles, error in results:
             if error:
@@ -2315,9 +2340,18 @@ def main() -> None:
         "--request-telemetry-path",
         help="Observation-only atomic public REST telemetry path",
     )
+    parser.add_argument(
+        "--request-resilience-config",
+        help="Validated public GET budget/retry/circuit policy",
+    )
     args = parser.parse_args()
-    configure_public_request_telemetry(
-        Path(args.request_telemetry_path) if args.request_telemetry_path else None
+    request_resilience = configure_public_request_telemetry(
+        Path(args.request_telemetry_path) if args.request_telemetry_path else None,
+        (
+            Path(args.request_resilience_config)
+            if args.request_resilience_config
+            else None
+        ),
     )
     if args.top_volume is not None:
         if args.top_volume < 0:
@@ -2473,6 +2507,11 @@ def main() -> None:
         strategy_metadata_config=strategy_metadata_config,
         strategy_evaluation_config=strategy_evaluation_config,
         htf_shadow_only=args.htf_shadow_only,
+        recovery_queue_max_pending=(
+            request_resilience.recovery_max_pending_symbols
+            if request_resilience is not None and args.htf_shadow_only
+            else None
+        ),
     )
     history_manifest = Path(shadow_config["htf_history_manifest"])
     try:

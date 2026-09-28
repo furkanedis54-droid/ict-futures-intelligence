@@ -50,6 +50,7 @@ class SupervisorPolicy:
     collector_stderr_path: Path
     supervisor_lock_path: Path
     request_telemetry_path: Path
+    request_resilience_config: Path
     heartbeat_interval_seconds: int
     collector_startup_grace_seconds: int
     strategy_pipeline_startup_grace_seconds: int
@@ -110,6 +111,9 @@ def load_policy(root: Path, config_path: Path) -> SupervisorPolicy:
         collector_stderr_path=_resolve(root, payload["collector_stderr_path"]),
         supervisor_lock_path=_resolve(root, payload["supervisor_lock_path"]),
         request_telemetry_path=_resolve(root, payload["request_telemetry_path"]),
+        request_resilience_config=_resolve(
+            root, payload["request_resilience_config"]
+        ),
         heartbeat_interval_seconds=int(payload["heartbeat_interval_seconds"]),
         collector_startup_grace_seconds=int(payload["collector_startup_grace_seconds"]),
         strategy_pipeline_startup_grace_seconds=int(
@@ -154,6 +158,8 @@ def collector_command(
         str(policy.collector_config.relative_to(root)),
         "--request-telemetry-path",
         str(policy.request_telemetry_path.relative_to(root)),
+        "--request-resilience-config",
+        str(policy.request_resilience_config.relative_to(root)),
         "--htf-shadow-only",
     ]
 

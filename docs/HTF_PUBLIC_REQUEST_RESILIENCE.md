@@ -1,6 +1,6 @@
 # HTF Public-Request Resilience Contract
 
-Status: **FROZEN, TESTED, NOT DEPLOYED**
+Status: **ACTIVE, TESTED, DEPLOYED**
 Policy: `htf-public-request-resilience-v1`
 
 ## Why this checkpoint exists
@@ -21,7 +21,7 @@ Primary references (checked 2026-09-28):
 - <https://developers.binance.com/en/docs/products/derivatives-trading-usds-futures/general-info>
 - <https://developers.binance.com/en/docs/products/derivatives-trading-usds-futures/market-data/rest-api/Kline-Candlestick-Data>
 
-## Frozen public-data contract
+## Active public-data contract
 
 - Scope is idempotent Binance USD-M public market-data `GET` traffic only.
 - HTF receives a process-local budget of 600 request weight per rolling minute.
@@ -58,15 +58,27 @@ Primary references (checked 2026-09-28):
   order; and
 - queue overflow is observable rather than a silent loss of opportunity supply.
 
-## Authority and remaining gate
+## Deployment evidence and authority
 
-The checked-in config says `FROZEN_NOT_DEPLOYED`. The module is not imported by
-the running HTF client, so runtime telemetry must continue to report retry
-policy `NONE` and rate budget `NOT_CONFIGURED`. No strategy, portfolio,
-execution, Telegram, restart, account, or order behavior changes here.
+The adapter now assigns explicit route weights, acquires the shared HTF budget
+before every venue attempt, applies the bounded retry/circuit policy, and emits
+schema-v2 atomic telemetry that separates attempts, retries, terminal failures,
+circuit opens/rejections, and budget waits. Startup history bridges use the
+bounded deduplicated FIFO one symbol at a time.
 
-The next gate is adapter integration: bind route weights, budget, circuit, and
-retry outcomes to the existing atomic telemetry; exercise adapter-level fault
-tests; then perform one controlled supervisor deployment and verify that the
-100-symbol panel remains complete. Account/order rate limits remain a separate
-mandatory demo/live gate.
+The focused adapter/policy/supervisor/warm-up suite passes 45 tests and the full
+suite passes 776 tests. The controlled deployment on 2026-09-28 completed
+100/100 warm-up with 10,000 recent candles and zero failures, recovered every
+one of the 100 history bridges in serial order, then connected the 100-symbol
+WebSocket. Runtime telemetry recorded 200/200 successful requests, configured
+600-weight/minute policy, zero budget waits, zero 418/429/other HTTP/network/
+parse/terminal failures, and no retry or circuit event.
+
+This changes only public market-data request behavior. Strategy, portfolio,
+execution, Telegram, restart, account, and order authority remain unchanged;
+real-order submission is false. Account/order limits and staged account-state
+recovery remain a separate mandatory demo/live gate. A natural post-deployment
+H1 panel then completed at `2026-09-28T20:00:00Z` with 100/100 market rows,
+100/100 strategy evaluations, no missing or bad status, fresh telemetry, and
+real orders false. This closes the public-data deployment proof; it is not
+permission to weaken any evidence gate.

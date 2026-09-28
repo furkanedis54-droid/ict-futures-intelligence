@@ -1,7 +1,8 @@
 """Process-local public REST request telemetry with atomic persistence.
 
-The recorder is observation-only. It never retries, throttles, changes a
-request, or carries URLs/query values that could expose strategy activity.
+The recorder observes the configured public-data resilience boundary. It never
+contains URLs/query values and has no strategy, restart, account, or order
+authority.
 """
 
 from __future__ import annotations
@@ -16,8 +17,9 @@ from threading import Lock
 from typing import Any
 
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 CLOCK_SOURCE = "HTTP_DATE_HEADER_COARSE"
+DEPLOYED_RETRY_POLICY = "htf-public-request-resilience-v1"
 
 
 def _utc(value: datetime) -> datetime:
@@ -35,6 +37,9 @@ class PublicRequestTelemetryRecorder:
         *,
         process_id: int | None = None,
         launch_id: str | None = None,
+        retry_policy: str = "NONE",
+        rate_budget: dict[str, Any] | None = None,
+        changes_request_behavior: bool = False,
     ) -> None:
         self.path = path
         self.process_id = int(process_id if process_id is not None else os.getpid())
@@ -47,6 +52,14 @@ class PublicRequestTelemetryRecorder:
         )
         if not self.launch_id or len(self.launch_id) > 128:
             raise ValueError("launch_id must contain 1-128 characters")
+        if changes_request_behavior:
+            if retry_policy != DEPLOYED_RETRY_POLICY:
+                raise ValueError("deployed request behavior requires known policy")
+            if not isinstance(rate_budget, dict) or rate_budget.get("status") != "CONFIGURED":
+                raise ValueError("deployed request behavior requires configured budget")
+        elif retry_policy != "NONE" or rate_budget is not None:
+            raise ValueError("inactive request behavior cannot advertise a policy")
+        self.changes_request_behavior = changes_request_behavior
         self._lock = Lock()
         self._requests: dict[str, Any] = {
             "attempt_count": 0,
@@ -56,13 +69,16 @@ class PublicRequestTelemetryRecorder:
             "other_http_error_count": 0,
             "network_error_count": 0,
             "network_retry_count": 0,
+            "http_retry_count": 0,
+            "circuit_open_count": 0,
+            "circuit_rejection_count": 0,
             "terminal_failure_count": 0,
             "response_parse_failure_count": 0,
             "last_attempt_at": None,
             "last_success_at": None,
             "last_failure_at": None,
-            "retry_policy": "NONE",
-            "rate_budget": {
+            "retry_policy": retry_policy,
+            "rate_budget": dict(rate_budget) if rate_budget is not None else {
                 "status": "NOT_CONFIGURED",
                 "budget_wait_count": 0,
                 "budget_wait_seconds": 0.0,
@@ -89,7 +105,8 @@ class PublicRequestTelemetryRecorder:
             "requests": dict(self._requests),
             "clock": dict(self._clock),
             "authority": "OBSERVATION_ONLY",
-            "changes_request_behavior": False,
+            "request_scope": "BINANCE_USDM_PUBLIC_MARKET_DATA_GET_ONLY",
+            "changes_request_behavior": self.changes_request_behavior,
             "changes_restart_decisions": False,
             "real_order_submission": False,
         }
@@ -143,6 +160,29 @@ class PublicRequestTelemetryRecorder:
             self._requests["last_attempt_at"] = now.isoformat()
             self._persist(now)
 
+    def record_budget(
+        self,
+        snapshot: dict[str, Any],
+        *,
+        observed_at: datetime | None = None,
+    ) -> None:
+        now = _utc(observed_at or datetime.now(timezone.utc))
+        if snapshot.get("status") != "CONFIGURED":
+            raise ValueError("rate budget snapshot must be CONFIGURED")
+        with self._lock:
+            self._requests["rate_budget"] = dict(snapshot)
+            self._persist(now)
+
+    def record_circuit_rejection(
+        self, *, observed_at: datetime | None = None
+    ) -> None:
+        now = _utc(observed_at or datetime.now(timezone.utc))
+        with self._lock:
+            self._requests["circuit_rejection_count"] += 1
+            self._requests["terminal_failure_count"] += 1
+            self._requests["last_failure_at"] = now.isoformat()
+            self._persist(now)
+
     def record_success(
         self,
         *,
@@ -165,6 +205,9 @@ class PublicRequestTelemetryRecorder:
         date_header: str | None = None,
         observed_at: datetime | None = None,
         request_started_at: datetime | None = None,
+        retry_scheduled: bool = False,
+        terminal: bool = True,
+        circuit_opened: bool = False,
     ) -> None:
         now = _utc(observed_at or datetime.now(timezone.utc))
         with self._lock:
@@ -176,9 +219,16 @@ class PublicRequestTelemetryRecorder:
                 self._requests["other_http_error_count"] += 1
             if category == "NETWORK":
                 self._requests["network_error_count"] += 1
+                if retry_scheduled:
+                    self._requests["network_retry_count"] += 1
             elif category == "PARSE":
                 self._requests["response_parse_failure_count"] += 1
-            self._requests["terminal_failure_count"] += 1
+            if retry_scheduled and category != "NETWORK":
+                self._requests["http_retry_count"] += 1
+            if circuit_opened:
+                self._requests["circuit_open_count"] += 1
+            if terminal:
+                self._requests["terminal_failure_count"] += 1
             self._requests["last_failure_at"] = now.isoformat()
             self._observe_clock(date_header, now, request_started_at)
             self._persist(now)
@@ -216,8 +266,9 @@ def read_public_request_telemetry(
             raise ValueError("unsupported schema")
         if payload.get("authority") != "OBSERVATION_ONLY":
             raise ValueError("unsafe authority")
-        if payload.get("changes_request_behavior") is not False:
-            raise ValueError("request behavior authority present")
+        changes_request_behavior = payload.get("changes_request_behavior")
+        if not isinstance(changes_request_behavior, bool):
+            raise ValueError("changes_request_behavior must be boolean")
         if payload.get("changes_restart_decisions") is not False:
             raise ValueError("restart authority present")
         if payload.get("real_order_submission") is not False:
@@ -226,6 +277,19 @@ def read_public_request_telemetry(
             raise ValueError("requests must be an object")
         if not isinstance(payload.get("clock"), dict):
             raise ValueError("clock must be an object")
+        if payload.get("request_scope") != "BINANCE_USDM_PUBLIC_MARKET_DATA_GET_ONLY":
+            raise ValueError("unsafe request scope")
+        requests = payload["requests"]
+        rate_budget = requests.get("rate_budget")
+        if not isinstance(rate_budget, dict):
+            raise ValueError("rate_budget must be an object")
+        if changes_request_behavior:
+            if requests.get("retry_policy") != DEPLOYED_RETRY_POLICY:
+                raise ValueError("unsupported deployed retry policy")
+            if rate_budget.get("status") != "CONFIGURED":
+                raise ValueError("deployed request budget is not configured")
+        elif requests.get("retry_policy") != "NONE" or rate_budget.get("status") != "NOT_CONFIGURED":
+            raise ValueError("inactive request behavior is inconsistent")
         counters = (
             "attempt_count",
             "success_count",
@@ -234,6 +298,9 @@ def read_public_request_telemetry(
             "other_http_error_count",
             "network_error_count",
             "network_retry_count",
+            "http_retry_count",
+            "circuit_open_count",
+            "circuit_rejection_count",
             "terminal_failure_count",
             "response_parse_failure_count",
         )

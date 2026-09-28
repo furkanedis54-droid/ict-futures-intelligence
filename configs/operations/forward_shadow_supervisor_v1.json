@@ -15,6 +15,7 @@
   "collector_stderr_path": "data/htf_shadow_collector_100_supervised.stderr.log",
   "supervisor_lock_path": "data/forward_shadow_supervisor.lock",
   "request_telemetry_path": "artifacts/shadow-supervisor/public-request-telemetry.json",
+  "request_resilience_config": "configs/operations/htf_public_request_resilience_v1.json",
   "heartbeat_interval_seconds": 60,
   "collector_startup_grace_seconds": 1800,
   "strategy_pipeline_startup_grace_seconds": 4500,

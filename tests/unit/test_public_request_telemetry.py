@@ -13,6 +13,7 @@ from adapters.public_request_telemetry import (
     PublicRequestTelemetryRecorder,
     read_public_request_telemetry,
 )
+from adapters.public_request_resilience import PublicRequestCircuitOpen
 
 
 UTC = timezone.utc
@@ -95,6 +96,114 @@ def test_http_429_and_network_failure_are_terminal_observations_without_retry(
     assert requests["http_429_count"] == 1
     assert requests["network_error_count"] == 1
     assert requests["network_retry_count"] == 0
+    assert requests["terminal_failure_count"] == 2
+
+
+def test_deployed_429_retry_is_bounded_weighted_and_truthfully_counted(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "request.json"
+    sleeps: list[float] = []
+    binance_client.configure_public_request_telemetry(
+        path,
+        Path("configs/operations/htf_public_request_resilience_v1.json"),
+        sleeper=sleeps.append,
+        jitter=lambda: 0.0,
+    )
+    responses = [
+        HTTPError(
+            "https://example.invalid",
+            429,
+            "rate",
+            {"Retry-After": "2"},
+            None,
+        ),
+        _Response({"price": "123.45"}),
+    ]
+    def respond(*_args, **_kwargs):
+        item = responses.pop(0)
+        if isinstance(item, Exception):
+            raise item
+        return item
+
+    monkeypatch.setattr(binance_client, "urlopen", respond)
+
+    assert binance_client.fetch_current_price("BTCUSDT") == 123.45
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    requests = payload["requests"]
+    assert payload["changes_request_behavior"] is True
+    assert requests["retry_policy"] == "htf-public-request-resilience-v1"
+    assert requests["attempt_count"] == 2
+    assert requests["success_count"] == 1
+    assert requests["http_429_count"] == 1
+    assert requests["http_retry_count"] == 1
+    assert requests["terminal_failure_count"] == 0
+    assert requests["rate_budget"]["status"] == "CONFIGURED"
+    assert requests["rate_budget"]["used_weight"] == 2
+    assert sleeps == [2.0]
+
+
+def test_deployed_network_retry_exhaustion_is_terminal_only_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "request.json"
+    sleeps: list[float] = []
+    binance_client.configure_public_request_telemetry(
+        path,
+        Path("configs/operations/htf_public_request_resilience_v1.json"),
+        sleeper=sleeps.append,
+        jitter=lambda: 0.0,
+    )
+    monkeypatch.setattr(
+        binance_client, "urlopen", lambda *_a, **_k: (_ for _ in ()).throw(URLError("offline"))
+    )
+
+    with pytest.raises(URLError):
+        binance_client.fetch_current_price("BTCUSDT")
+    requests = json.loads(path.read_text(encoding="utf-8"))["requests"]
+    assert requests["attempt_count"] == 3
+    assert requests["network_error_count"] == 3
+    assert requests["network_retry_count"] == 2
+    assert requests["terminal_failure_count"] == 1
+    assert sleeps == [1.0, 2.0]
+
+
+def test_deployed_418_opens_circuit_and_blocks_followup_without_venue_attempt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "request.json"
+    clock = [0.0]
+    calls = 0
+    binance_client.configure_public_request_telemetry(
+        path,
+        Path("configs/operations/htf_public_request_resilience_v1.json"),
+        monotonic=lambda: clock[0],
+        jitter=lambda: 0.0,
+    )
+
+    def banned(*_args, **_kwargs):
+        nonlocal calls
+        calls += 1
+        raise HTTPError(
+            "https://example.invalid",
+            418,
+            "banned",
+            {"Retry-After": "120"},
+            None,
+        )
+
+    monkeypatch.setattr(binance_client, "urlopen", banned)
+    with pytest.raises(PublicRequestCircuitOpen):
+        binance_client.fetch_current_price("BTCUSDT")
+    with pytest.raises(PublicRequestCircuitOpen):
+        binance_client.fetch_current_price("ETHUSDT")
+
+    requests = json.loads(path.read_text(encoding="utf-8"))["requests"]
+    assert calls == 1
+    assert requests["attempt_count"] == 1
+    assert requests["http_418_count"] == 1
+    assert requests["circuit_open_count"] == 1
+    assert requests["circuit_rejection_count"] == 1
     assert requests["terminal_failure_count"] == 2
 
 

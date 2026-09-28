@@ -12,6 +12,7 @@ from adapters.public_request_resilience import (
     RecoveryQueueFull,
     SerializedRecoveryQueue,
     WeightedRequestBudget,
+    load_public_request_resilience_config,
     usdm_kline_request_weight,
 )
 
@@ -179,7 +180,7 @@ def test_frozen_config_matches_tested_policy_and_has_no_deployment_authority() -
         max_retry_after_seconds=config["max_retry_after_seconds"],
     )
 
-    assert config["status"] == "FROZEN_NOT_DEPLOYED"
+    assert config["status"] == "ACTIVE"
     assert config["request_weight_capacity"] == 600
     assert config["recovery_queue"] == {
         "mode": "SERIAL_FIFO_DEDUPLICATED",
@@ -188,9 +189,14 @@ def test_frozen_config_matches_tested_policy_and_has_no_deployment_authority() -
         "overflow": "FAIL_VISIBLE_NO_DROP",
     }
     assert policy.max_attempts == 3
-    assert config["deployment_enabled"] is False
-    assert config["changes_current_request_behavior"] is False
+    assert config["deployment_enabled"] is True
+    assert config["changes_current_request_behavior"] is True
     assert config["changes_strategy_decisions"] is False
     assert config["changes_restart_decisions"] is False
     assert config["account_or_order_budget"] is False
     assert config["real_order_submission"] is False
+    loaded = load_public_request_resilience_config(
+        Path("configs/operations/htf_public_request_resilience_v1.json")
+    )
+    assert loaded.policy_version == "htf-public-request-resilience-v1"
+    assert loaded.recovery_max_pending_symbols == 100

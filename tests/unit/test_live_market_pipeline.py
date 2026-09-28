@@ -131,8 +131,9 @@ def test_historical_fetch_keeps_only_closed_bars(monkeypatch) -> None:
     ]
     captured = {}
 
-    def fake_read(url: str, *, timeout: float):
+    def fake_read(url: str, *, timeout: float, weight: int):
         captured["url"] = url
+        captured["weight"] = weight
         return rows
 
     monkeypatch.setattr(binance_client, "_read_json", fake_read)
@@ -142,6 +143,7 @@ def test_historical_fetch_keeps_only_closed_bars(monkeypatch) -> None:
 
     assert candles == [closed]
     assert "limit=101" in captured["url"]
+    assert captured["weight"] == 2
 
 
 def test_historical_range_fetch_paginates_without_future_or_duplicate_bars(
@@ -156,9 +158,11 @@ def test_historical_range_fetch_paginates_without_future_or_duplicate_bars(
             int((event + timedelta(hours=1) - timedelta(milliseconds=1)).timestamp() * 1000),
         ])
     calls = []
+    weights = []
 
-    def fake_read(url: str, *, timeout: float):
+    def fake_read(url: str, *, timeout: float, weight: int):
         calls.append(url)
+        weights.append(weight)
         return items[:1500] if len(calls) == 1 else items[1500:]
 
     monkeypatch.setattr(binance_client, "_read_json", fake_read)
@@ -173,6 +177,7 @@ def test_historical_range_fetch_paginates_without_future_or_duplicate_bars(
     assert result[0].event_time == start
     assert result[-1].event_time == start + timedelta(hours=1500)
     assert len(calls) == 2
+    assert weights == [10, 1]
     assert "startTime=" in calls[0]
     assert "endTime=" in calls[0]
 
@@ -201,9 +206,10 @@ def test_exchange_price_steps_are_loaded_from_price_filter(monkeypatch) -> None:
 def test_current_futures_price_uses_symbol_specific_endpoint(monkeypatch) -> None:
     captured = {}
 
-    def fake_read(url: str, *, timeout: float):
+    def fake_read(url: str, *, timeout: float, weight: int):
         captured["url"] = url
         captured["timeout"] = timeout
+        captured["weight"] = weight
         return {"symbol": "BTCUSDT", "price": "123.45"}
 
     monkeypatch.setattr(binance_client, "_read_json", fake_read)
@@ -211,6 +217,7 @@ def test_current_futures_price_uses_symbol_specific_endpoint(monkeypatch) -> Non
     assert binance_client.fetch_current_price("btcusdt", timeout=2.5) == 123.45
     assert captured["url"].endswith("ticker/price?symbol=BTCUSDT")
     assert captured["timeout"] == 2.5
+    assert captured["weight"] == 1
 
 
 def test_live_runner_warmup_hydrates_each_symbol_without_signals(monkeypatch) -> None:
@@ -260,6 +267,7 @@ def test_live_runner_warmup_bridges_pinned_htf_history_before_merge(
         BinanceKlineStreamer("BTCUSDT", "1h"),
         _Notifier(),
         htf_shadow_only=True,
+        recovery_queue_max_pending=1,
     )
     runner.htf_shadow_hourly_by_symbol["BTCUSDT"] = [hourly(0), hourly(1)]
 
@@ -273,6 +281,8 @@ def test_live_runner_warmup_bridges_pinned_htf_history_before_merge(
         "end_at": hourly(5).event_time,
     }]
     assert "quality=RECOVERED" in runner.scan_logs[0]["message"]
+    assert runner.recovery_queue is not None
+    assert runner.recovery_queue.snapshot()["pending_count"] == 0
 
 
 def test_live_runner_warmup_fails_symbol_when_htf_bridge_is_incomplete(
@@ -299,6 +309,7 @@ def test_live_runner_warmup_fails_symbol_when_htf_bridge_is_incomplete(
         BinanceKlineStreamer("BTCUSDT", "1h"),
         _Notifier(),
         htf_shadow_only=True,
+        recovery_queue_max_pending=1,
     )
     runner.htf_shadow_hourly_by_symbol["BTCUSDT"] = [hourly(0), hourly(1)]
 

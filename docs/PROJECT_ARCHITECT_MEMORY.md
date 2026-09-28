@@ -762,7 +762,7 @@ or materially revising strategies.
   `FRESH`, zero-gap, observation-only, with real orders false. No weighted HTF
   rate budget or retry behavior has been fabricated; that is the next bounded
   operations design gate.
-- That bounded design gate is now complete but deliberately not deployed.
+- That bounded design gate is now complete and deployed.
   `htf-public-request-resilience-v1` freezes a conservative 600-weight/minute
   HTF public-data share (beside the derivatives collector's independent 600),
   three-attempt idempotent-GET retry with bounded injected jitter, 429
@@ -770,10 +770,19 @@ or materially revising strategies.
   weights, and a bounded/deduplicated serial 100-symbol recovery FIFO. Seventeen
   deterministic tests cover normal warm-up weight, budget boundary, 429, 418,
   network storms, excessive Retry-After, deduplication, overflow, and config
-  authority. The checked-in config remains `FROZEN_NOT_DEPLOYED`, so the live
-  HTF snapshot must still say `NONE`/`NOT_CONFIGURED`. Next is adapter plus
-  atomic-telemetry integration, adapter-level fault injection, and one
-  controlled supervisor deployment; account/order budgets remain a later gate.
+  authority. Adapter integration now assigns route weights, keeps retry and
+  terminal counts separate, and emits schema-v2 budget/circuit telemetry.
+  Startup recovery is a serial deduplicated FIFO. Forty-five focused and 776
+  full-suite tests pass. Controlled deployment completed every one of 200
+  startup requests, all 100 serial history bridges, 100/100 warm-up with 10,000
+  recent candles, and the 100-symbol WebSocket connection with zero rejection,
+  retry, wait, circuit, or terminal failure. Runtime now truthfully reports the
+  active policy and `CONFIGURED` budget. The first natural post-deployment H1
+  close then produced complete 100/100 market and 100/100 strategy panels with
+  no missing or bad status. Public-data behavior changed; strategy, restart,
+  account/order, Telegram, and real-order authority did not. Public-data
+  `OPS-03` is operationally accepted; account/order budgets remain a later
+  mandatory demo/live gate.
 
 ## Continuous architectural oversight mandate
 
