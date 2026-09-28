@@ -1,0 +1,94 @@
+# Extended-Soak Operations Telemetry
+
+Status: **OBSERVATION-ONLY V1**
+
+## Purpose
+
+Long-running collectors can remain present while memory, handles, data flow,
+clock alignment, or request behavior degrades. This contract makes those facts
+observable without changing strategy, portfolio, execution, restart, Telegram,
+annotation, or order decisions.
+
+The telemetry is embedded in the existing supervisor heartbeat. It does not
+create a third watchdog, scheduled task, external dependency, or trading path.
+
+## Contract
+
+`extended_soak_telemetry` has schema version 1 and contains:
+
+- `process`: child PID, RSS, private/virtual bytes where available, handle/file-
+  descriptor count, source, and threshold evaluation;
+- `streams`: named timestamps, ages, and `FRESH`, `STALE`, or `UNAVAILABLE`
+  state based on data availability rather than socket-open state;
+- `clock`: signed venue-minus-local offset and provenance when a measurement is
+  available;
+- `requests`: cumulative attempts, successes, HTTP 418/429, other HTTP errors,
+  network retries, terminal failures, and weighted-budget waits where the
+  adapter exposes them;
+- `dead_man`: whether an independent off-host observer exists;
+- explicit authority fields proving that the observation cannot alter restart
+  decisions or submit an order.
+
+Missing measurements are `UNAVAILABLE`; they are never silently converted to
+zero or healthy.
+
+## Current sources and limits
+
+### HTF forward collector
+
+- Process RSS and handle/file-descriptor counts come from the operating-system
+  process API.
+- Market-panel and strategy-pipeline ages use their latest complete
+  `available_at` facts. An open WebSocket is never treated as proof of flow.
+- Exchange request and clock-offset telemetry are currently unavailable in the
+  HTF adapter and remain explicit evidence gaps.
+
+### Derivatives sidecar
+
+- Process metrics use the same operating-system adapter.
+- Sidecar-heartbeat age and last successful venue-request age are separate
+  streams.
+- The shared REST client counts attempts, successes, 418/429 responses, other
+  HTTP errors, network retries, terminal failures, and rate-budget waits.
+- Clock offset uses the HTTP `Date` response header and is labeled
+  `HTTP_DATE_HEADER_COARSE`. It is a drift alarm, not millisecond execution-
+  latency evidence and not a substitute for later venue timestamp
+  reconciliation.
+
+## Thresholds
+
+Each existing supervisor config declares explicit thresholds. V1 warns at:
+
+- child RSS at or above 2 GiB;
+- child handle/file-descriptor count at or above 4,096;
+- stream age beyond the supervisor's existing stale-data boundary;
+- absolute coarse clock offset above 2 seconds;
+- any observed HTTP 418, HTTP 429, or terminal request failure.
+
+These are operational warning thresholds, not trading parameters. A warning is
+persisted in the heartbeat and compact health attestation but cannot restart a
+healthy process by itself. Existing stale/exit policy remains authoritative.
+
+## Dead-man boundary
+
+A heartbeat written by the monitored host cannot report that the entire host,
+power supply, network, or filesystem has disappeared. Therefore V1 reports
+`LOCAL_ONLY` and `OFF_HOST_DEAD_MAN_ABSENT`. `can_detect_host_wide_outage` stays
+false until the user deliberately provisions an independent receiver.
+
+This gap keeps `OPS-01` and `OPS-02` partial. Adding an external service will be
+a separate infrastructure decision with explicit ownership, credentials,
+delivery testing, and user approval; it is not fabricated merely to mark this
+document complete.
+
+## Evidence and safety
+
+- Pure threshold tests cover healthy, warning, missing-source, and local-only
+  cases.
+- The process sampler is best-effort and typed; collection failure becomes an
+  observable `UNAVAILABLE` fact.
+- REST tests cover successful clock/request telemetry and a 429 retry followed
+  by success.
+- Supervisor policy tests retain observation-only authority.
+- Forward and derivatives checkpoints expose the supervisor-produced telemetry
+  without rebuilding it or using it as an edge gate.

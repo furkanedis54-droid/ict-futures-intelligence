@@ -976,6 +976,16 @@ implemented/monitored, 4 are partially active, 12 are intentionally deferred,
 and none are unowned. Deferred execution, capital, regime, and external-risk
 controls remain blocked from production until their named evidence gates.
 
+Extended-soak operations telemetry now augments both existing supervisors with
+observation-only process RSS/handle sampling and availability-based stream-age
+facts. The derivatives REST adapter also exposes cumulative attempts,
+successes, 418/429 responses, network retries, terminal failures, weighted-
+budget waits, and a coarse HTTP-Date clock-offset sample. These facts are
+visible through the read-only checkpoints but cannot alter restart or trading
+decisions. The local heartbeat explicitly reports that no off-host dead-man
+observer exists; host-wide outage coverage therefore remains an open operations
+gate rather than a false healthy claim.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio

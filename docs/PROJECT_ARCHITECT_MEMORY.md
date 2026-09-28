@@ -718,6 +718,16 @@ or materially revising strategies.
   backlog intentionally keeps the derivatives readiness state `DEGRADED` while
   it drains; this is operational attention, not an order or strategy failure.
 
+- Extended-soak operations telemetry V1 is implemented outcome-free. Both
+  supervisors now evaluate child RSS/handle counts and availability-based
+  stream age without changing restart decisions. The derivatives client also
+  exposes attempts, successes, HTTP 418/429, other HTTP errors, network retries,
+  terminal failures, weighted-budget waits, and a coarse HTTP-Date clock
+  offset. Missing HTF request/clock sources and the absent off-host observer are
+  explicit gaps; local heartbeats cannot claim host-wide outage coverage. The
+  three affected sealed-launch operational sources were re-hashed after the
+  full test run without changing research semantics or opening annotation.
+
 ## Continuous architectural oversight mandate
 
 For every queued change, explicitly ask: what new question does it answer, what

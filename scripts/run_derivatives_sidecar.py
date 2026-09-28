@@ -634,6 +634,7 @@ def write_heartbeat(
     eligible_size: int,
     run: dict[str, Any],
     backup: dict[str, Any] | None,
+    request_telemetry: dict[str, object] | None = None,
 ) -> dict[str, Any]:
     health = store.health(cohort_size=cohort_size, eligible_size=eligible_size)
     payload = {
@@ -645,6 +646,7 @@ def write_heartbeat(
         "last_run": run,
         "storage": health,
         "backup": backup or {"status": "NOT_DUE"},
+        "request_telemetry": request_telemetry or {"status": "UNAVAILABLE"},
         "authority": "OBSERVATION_ONLY",
         "strategy_decisions": False,
         "telegram_mutation": False,
@@ -752,6 +754,7 @@ def run(root: Path, policy: SidecarPolicy, *, once: bool) -> int:
                         policy, store=store, cohort_id=cohort_id,
                         cohort_size=len(cohort), eligible_size=result["eligible_size"],
                         run=result, backup=last_backup,
+                        request_telemetry=client.telemetry_snapshot(),
                     )
                 except VenueCircuitOpen as exc:
                     _atomic_json(policy.heartbeat_path, {

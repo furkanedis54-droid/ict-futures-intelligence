@@ -49,6 +49,14 @@ def _policy_tree(tmp_path: Path) -> tuple[Path, object]:
         "stale_checks_before_restart": 3,
         "collector_stop_grace_seconds": 30,
         "restart_backoff_seconds": 15,
+        "extended_soak_telemetry": {
+            "enabled": True,
+            "process_rss_warning_bytes": 2147483648,
+            "process_handle_warning_count": 4096,
+            "stream_stale_after_seconds": 9000,
+            "clock_offset_warning_seconds": 2.0,
+            "off_host_dead_man_configured": False,
+        },
         "real_order_submission": False,
         "telegram_mutation": False,
     }), encoding="utf-8")

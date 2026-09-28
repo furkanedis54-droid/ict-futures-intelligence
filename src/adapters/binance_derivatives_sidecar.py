@@ -6,6 +6,7 @@ from collections import deque
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
+from email.utils import parsedate_to_datetime
 import json
 import random
 import time
@@ -39,6 +40,7 @@ class PublicPayload:
     received_at: datetime
     content_type: str
     body: bytes
+    server_date_at: datetime | None = None
 
     @property
     def sha256(self) -> str:
@@ -70,10 +72,13 @@ class WeightedRateBudget:
         self._sleep = sleeper
         self._events: deque[tuple[float, int]] = deque()
         self._used = 0
+        self.wait_count = 0
+        self.total_wait_seconds = 0.0
 
-    def acquire(self, weight: int) -> None:
+    def acquire(self, weight: int) -> float:
         if weight <= 0 or weight > self.capacity:
             raise ValueError("request weight must fit inside the rate budget")
+        waited = 0.0
         while True:
             now = self._monotonic()
             while self._events and now - self._events[0][0] >= self.window_seconds:
@@ -82,9 +87,22 @@ class WeightedRateBudget:
             if self._used + weight <= self.capacity:
                 self._events.append((now, weight))
                 self._used += weight
-                return
+                return waited
             wait = self.window_seconds - (now - self._events[0][0])
-            self._sleep(max(wait, 0.001))
+            delay = max(wait, 0.001)
+            self.wait_count += 1
+            self.total_wait_seconds += delay
+            waited += delay
+            self._sleep(delay)
+
+    def telemetry_snapshot(self) -> dict[str, int | float]:
+        return {
+            "capacity": self.capacity,
+            "window_seconds": self.window_seconds,
+            "used_weight": self._used,
+            "budget_wait_count": self.wait_count,
+            "budget_wait_seconds": self.total_wait_seconds,
+        }
 
 
 class BinanceDerivativesPublicClient:
@@ -104,12 +122,65 @@ class BinanceDerivativesPublicClient:
         self.max_attempts = max_attempts
         self._opener = opener
         self._sleep = sleeper
+        self._attempt_count = 0
+        self._success_count = 0
+        self._http_418_count = 0
+        self._http_429_count = 0
+        self._other_http_error_count = 0
+        self._network_retry_count = 0
+        self._terminal_failure_count = 0
+        self._last_success_at: datetime | None = None
+        self._last_server_date_at: datetime | None = None
+        self._last_clock_offset_seconds: float | None = None
+
+    @staticmethod
+    def _server_date(headers: object) -> datetime | None:
+        getter = getattr(headers, "get", None)
+        if getter is None:
+            return None
+        raw = getter("Date")
+        if not raw:
+            return None
+        try:
+            parsed = parsedate_to_datetime(str(raw))
+            if parsed.tzinfo is None or parsed.utcoffset() is None:
+                return None
+            return parsed.astimezone(timezone.utc)
+        except (TypeError, ValueError, OverflowError):
+            return None
+
+    def telemetry_snapshot(self, *, now: datetime | None = None) -> dict[str, object]:
+        observed_at = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+        return {
+            "attempt_count": self._attempt_count,
+            "success_count": self._success_count,
+            "http_418_count": self._http_418_count,
+            "http_429_count": self._http_429_count,
+            "other_http_error_count": self._other_http_error_count,
+            "network_retry_count": self._network_retry_count,
+            "terminal_failure_count": self._terminal_failure_count,
+            "last_success_at": (
+                self._last_success_at.isoformat() if self._last_success_at else None
+            ),
+            "last_server_date_at": (
+                self._last_server_date_at.isoformat()
+                if self._last_server_date_at else None
+            ),
+            "clock_offset_seconds": self._last_clock_offset_seconds,
+            "clock_source": (
+                "HTTP_DATE_HEADER_COARSE"
+                if self._last_clock_offset_seconds is not None else None
+            ),
+            "observed_at": observed_at.isoformat(),
+            "rate_budget": self.budget.telemetry_snapshot(),
+        }
 
     def get(self, path: str, params: dict[str, object], *, weight: int) -> PublicPayload:
         query = urlencode(params)
         url = f"{BASE_URL}{path}" + (f"?{query}" if query else "")
         for attempt in range(self.max_attempts):
             self.budget.acquire(weight)
+            self._attempt_count += 1
             requested_at = datetime.now(timezone.utc)
             request = Request(url, headers={"User-Agent": "ict-derivatives-sidecar/1.0"})
             try:
@@ -117,6 +188,7 @@ class BinanceDerivativesPublicClient:
                     body = response.read()
                     received_at = datetime.now(timezone.utc)
                     content_type = str(response.headers.get("Content-Type", ""))
+                    server_date_at = self._server_date(response.headers)
                     payload = PublicPayload(
                         path=path,
                         query=query,
@@ -124,22 +196,41 @@ class BinanceDerivativesPublicClient:
                         received_at=received_at,
                         content_type=content_type,
                         body=body,
+                        server_date_at=server_date_at,
                     )
                     parsed = payload.json()
                     if isinstance(parsed, dict) and int(parsed.get("code", 0)) < 0:
+                        self._terminal_failure_count += 1
                         raise ValueError(f"venue error payload: {parsed.get('code')}")
+                    self._success_count += 1
+                    self._last_success_at = received_at
+                    if server_date_at is not None:
+                        midpoint = requested_at + (received_at - requested_at) / 2
+                        self._last_server_date_at = server_date_at
+                        self._last_clock_offset_seconds = (
+                            server_date_at - midpoint
+                        ).total_seconds()
                     return payload
             except HTTPError as exc:
                 if exc.code == 418:
+                    self._http_418_count += 1
+                    self._terminal_failure_count += 1
                     raise VenueCircuitOpen("Binance IP ban response (HTTP 418)") from exc
+                if exc.code == 429:
+                    self._http_429_count += 1
+                else:
+                    self._other_http_error_count += 1
                 if exc.code != 429 or attempt + 1 == self.max_attempts:
+                    self._terminal_failure_count += 1
                     raise
                 retry_after = exc.headers.get("Retry-After") if exc.headers else None
                 delay = float(retry_after) if retry_after else min(60.0, 2.0 ** attempt)
                 self._sleep(delay + random.uniform(0, 0.25))
             except (TimeoutError, OSError):
                 if attempt + 1 == self.max_attempts:
+                    self._terminal_failure_count += 1
                     raise
+                self._network_retry_count += 1
                 self._sleep(min(30.0, 2.0 ** attempt) + random.uniform(0, 0.25))
         raise AssertionError("unreachable request loop")
 

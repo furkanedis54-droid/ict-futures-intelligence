@@ -18,6 +18,12 @@ from uuid import uuid4
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from adapters.process_lock import SingleInstanceLock
+from adapters.operational_telemetry import (
+    ExtendedSoakPolicy,
+    build_extended_soak_telemetry,
+    collect_process_metrics,
+    load_extended_soak_policy,
+)
 from scripts.prepare_derivative_crowding_launch_manifest import (
     latest_report_path as launch_latest_report_path,
     refresh_launch_manifest,
@@ -53,6 +59,7 @@ class SupervisorPolicy:
     stale_checks_before_restart: int
     child_stop_grace_seconds: int
     restart_backoff_seconds: int
+    extended_soak_policy: ExtendedSoakPolicy
     real_order_submission: bool
     telegram_mutation: bool
     strategy_decisions: bool
@@ -93,6 +100,9 @@ def load_policy(root: Path, path: Path) -> SupervisorPolicy:
         stale_checks_before_restart=int(payload["stale_checks_before_restart"]),
         child_stop_grace_seconds=int(payload["child_stop_grace_seconds"]),
         restart_backoff_seconds=int(payload["restart_backoff_seconds"]),
+        extended_soak_policy=load_extended_soak_policy(
+            payload["extended_soak_telemetry"]
+        ),
         real_order_submission=payload["real_order_submission"],
         telegram_mutation=payload["telegram_mutation"],
         strategy_decisions=payload["strategy_decisions"],
@@ -155,6 +165,18 @@ def _atomic_json(path: Path, payload: dict[str, Any]) -> None:
     temporary = path.with_suffix(path.suffix + ".tmp")
     temporary.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     os.replace(temporary, path)
+
+
+def _optional_utc(value: object) -> datetime | None:
+    if not value:
+        return None
+    try:
+        parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        return None
+    return parsed.astimezone(timezone.utc)
 
 
 def sidecar_health(path: Path, *, now: datetime, stale_after_seconds: int) -> dict[str, Any]:
@@ -220,6 +242,7 @@ def sidecar_health(path: Path, *, now: datetime, stale_after_seconds: int) -> di
             "backup_status": backup_status,
             "database_quick_check": database_quick_check,
             "database_schema_version": database_schema_version,
+            "request_telemetry": payload.get("request_telemetry"),
         }
     except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
         return {
@@ -459,6 +482,31 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
                 now=now,
                 stale_after_seconds=policy.sidecar_stale_after_seconds,
             )
+            request_metrics = health.get("request_telemetry")
+            request_metrics = (
+                request_metrics if isinstance(request_metrics, dict) else None
+            )
+            soak_telemetry = build_extended_soak_telemetry(
+                now=now,
+                policy=policy.extended_soak_policy,
+                process_metrics=collect_process_metrics(child.pid),
+                stream_observed_at={
+                    "sidecar_heartbeat": _optional_utc(health.get("generated_at")),
+                    "venue_request": _optional_utc(
+                        request_metrics.get("last_success_at")
+                        if request_metrics else None
+                    ),
+                },
+                request_metrics=request_metrics,
+                clock_offset_seconds=(
+                    request_metrics.get("clock_offset_seconds")
+                    if request_metrics else None
+                ),
+                clock_source=(
+                    request_metrics.get("clock_source")
+                    if request_metrics else None
+                ),
+            )
             if health["status"] != previous_health_status:
                 append_event(
                     policy.event_journal_path,
@@ -502,6 +550,10 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
                         "target_event_at": health.get("target_event_at"),
                         "unresolved_gap_count": health.get("unresolved_gap_count"),
                         "backup_status": health.get("backup_status"),
+                        "extended_soak_status": soak_telemetry["status"],
+                        "extended_soak_reason_codes": soak_telemetry[
+                            "reason_codes"
+                        ],
                     },
                 )
                 last_attestation_at = now
@@ -518,6 +570,7 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
                 "within_startup_grace": within_grace,
                 "action": action,
                 "sidecar_health": health,
+                "extended_soak_telemetry": soak_telemetry,
                 "authority": "OBSERVATION_ONLY",
                 "strategy_decisions": False,
                 "telegram_mutation": False,

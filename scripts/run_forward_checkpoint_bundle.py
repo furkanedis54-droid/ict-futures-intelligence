@@ -426,6 +426,15 @@ def supervisor_heartbeat(root: Path, *, now: datetime) -> dict:
                 ),
             },
             "journal_backup": backup_health,
+            "extended_soak_telemetry": heartbeat.get(
+                "extended_soak_telemetry",
+                {
+                    "status": "UNAVAILABLE",
+                    "reason_codes": ["SUPERVISOR_NOT_YET_DEPLOYED_WITH_TELEMETRY"],
+                    "changes_restart_decisions": False,
+                    "real_order_submission": False,
+                },
+            ),
             "event_history": event_history,
         }
     except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:

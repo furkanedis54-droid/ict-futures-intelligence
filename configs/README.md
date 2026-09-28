@@ -16,6 +16,13 @@ It also runs the read-only readiness checkpoint every 15 minutes and appends a
 bounded summary to its existing durable event journal; readiness failure never
 grants authority or directly restarts a healthy collector.
 
+Both supervisor configs also freeze observation-only extended-soak thresholds
+for child RSS, handles/file descriptors, data-flow age, and coarse clock drift.
+The derivatives supervisor additionally projects request/rejection telemetry
+from its public REST child. These warnings are visible facts and do not alter
+the existing restart policy. `off_host_dead_man_configured` remains false until
+an independently hosted observer is explicitly provisioned and tested.
+
 `operations/derivatives_sidecar_readiness_v1.json` freezes the read-only
 operational epoch and the 24-hour, 8,653-panel OI, 91-raw-funding, heartbeat, backup, and
 disk-safety thresholds used by `scripts/run_derivatives_sidecar_checkpoint.py`.

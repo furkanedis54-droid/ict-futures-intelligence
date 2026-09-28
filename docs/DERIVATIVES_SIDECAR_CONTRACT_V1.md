@@ -184,3 +184,11 @@ the contiguous LIVE suffix, unresolved gaps, failed runs, SQLite health, disk
 safety, and observation-only authority. Evaluation exceptions append
 `READINESS_ATTESTATION_FAILED` rather than crashing or restarting the collector.
 These events are operational evidence only and cannot change trading decisions.
+
+The same heartbeat now carries the V1 extended-soak telemetry defined in
+`EXTENDED_SOAK_TELEMETRY.md`: child RSS/handle counts, sidecar and successful-
+request ages, cumulative REST attempts/successes/418/429/network retry/terminal
+failure counts, rate-budget waits, and a coarse HTTP-Date clock-offset sample.
+Threshold warnings remain observation-only and do not change the existing
+restart decision. The local process explicitly reports `LOCAL_ONLY` until an
+independent off-host dead-man observer is separately authorized and verified.

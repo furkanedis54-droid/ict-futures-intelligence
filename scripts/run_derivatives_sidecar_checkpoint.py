@@ -263,6 +263,15 @@ def _load_json_health(path: Path, *, now: datetime, maximum_age: int) -> dict[st
             "generated_at": generated.isoformat(),
             "age_seconds": age,
             "authority_safe": authority_safe,
+            "extended_soak_telemetry": payload.get(
+                "extended_soak_telemetry",
+                {
+                    "status": "UNAVAILABLE",
+                    "reason_codes": ["SUPERVISOR_NOT_YET_DEPLOYED_WITH_TELEMETRY"],
+                    "changes_restart_decisions": False,
+                    "real_order_submission": False,
+                },
+            ),
         }
     except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
         return {"status": "INVALID", "fresh": False, "error": f"{type(exc).__name__}: {exc}"}

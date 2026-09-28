@@ -22,6 +22,12 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 
 from adapters.process_lock import SingleInstanceLock
+from adapters.operational_telemetry import (
+    ExtendedSoakPolicy,
+    build_extended_soak_telemetry,
+    collect_process_metrics,
+    load_extended_soak_policy,
+)
 from scripts.shadow_journal_backup import create_verified_backup
 
 
@@ -54,6 +60,7 @@ class SupervisorPolicy:
     stale_checks_before_restart: int
     collector_stop_grace_seconds: int
     restart_backoff_seconds: int
+    extended_soak_policy: ExtendedSoakPolicy
 
 
 def _resolve(root: Path, value: str) -> Path:
@@ -116,6 +123,9 @@ def load_policy(root: Path, config_path: Path) -> SupervisorPolicy:
         stale_checks_before_restart=int(payload["stale_checks_before_restart"]),
         collector_stop_grace_seconds=int(payload["collector_stop_grace_seconds"]),
         restart_backoff_seconds=int(payload["restart_backoff_seconds"]),
+        extended_soak_policy=load_extended_soak_policy(
+            payload["extended_soak_telemetry"]
+        ),
     )
 
 
@@ -406,6 +416,18 @@ def _atomic_heartbeat(path: Path, payload: dict[str, Any]) -> None:
     os.replace(temporary, path)
 
 
+def _optional_utc(value: object) -> datetime | None:
+    if not value:
+        return None
+    try:
+        parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        return None
+    return parsed.astimezone(timezone.utc)
+
+
 def append_supervisor_event(
     path: Path,
     *,
@@ -546,6 +568,22 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
                     "error": f"{type(exc).__name__}: {exc}",
                 }
             child_running = child.poll() is None
+            soak_telemetry = build_extended_soak_telemetry(
+                now=now,
+                policy=policy.extended_soak_policy,
+                process_metrics=collect_process_metrics(child.pid),
+                stream_observed_at={
+                    "market_panel": _optional_utc(
+                        health.get("latest_complete_available_at")
+                    ),
+                    "strategy_pipeline": _optional_utc(
+                        strategy_health.get("latest_complete_available_at")
+                    ),
+                },
+                request_metrics=None,
+                clock_offset_seconds=None,
+                clock_source=None,
+            )
             health_status = str(health["status"])
             if health_status != previous_health_status:
                 append_supervisor_event(
@@ -695,6 +733,10 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
                         "journal_backup_generated_at": backup_status.get(
                             "generated_at"
                         ),
+                        "extended_soak_status": soak_telemetry["status"],
+                        "extended_soak_reason_codes": soak_telemetry[
+                            "reason_codes"
+                        ],
                     },
                 )
                 last_health_attestation_at = now
@@ -733,6 +775,7 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
                     strategy_within_startup_grace
                 ),
                 "journal_backup": backup_status,
+                "extended_soak_telemetry": soak_telemetry,
                 "authority": "OBSERVATION_ONLY",
                 "real_order_submission": False,
                 "telegram_mutation": False,

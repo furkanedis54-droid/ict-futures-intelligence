@@ -784,11 +784,19 @@ process tree and log before acting. Do not start a duplicate collector.
   zero unresolved gaps, and all order/annotation authority false. Aggregate
   derivatives status remains `DEGRADED` because historical attestation gaps
   and natural warm-up gates are incomplete, not because the collector is down.
-- **Next parallel outcome-free task:** specify and test the extended-soak
-  operations telemetry contract for process RSS/handles, clock offset, ghost-
-  socket/stream age, request rejection counts, and local/off-host dead-man
-  boundaries. Do not add an external service or live-order path merely to close
-  the document gap; natural collection remains the controlling evidence gate.
+- **Extended-soak telemetry implemented and tested:** both supervisors now add
+  observation-only child RSS/handle and availability-based stream-age facts to
+  their existing heartbeat. The derivatives REST client also records attempts,
+  successes, 418/429, other HTTP errors, retries, terminal failures, budget
+  waits, and a coarse HTTP-Date clock offset. Telemetry cannot alter restart or
+  trading decisions. `LOCAL_ONLY` truthfully preserves the absent off-host
+  dead-man gap. The affected launch-manifest operational sources were re-hash-
+  sealed without changing research semantics or opening annotation/outcomes.
+- **Exact next gate:** commit/push the verified telemetry package, perform one
+  scoped restart of each existing supervisor, then prove the new heartbeat and
+  unified checkpoint fields on natural runtime data. Do not start an extra
+  watchdog or collector. After proof, accumulate soak history and separately
+  plan an off-host receiver only with explicit infrastructure authority.
 - **OI-policy deployment verified:** at `2026-09-27T07:59Z`, only the
   derivatives task was restarted so its persistent process loaded the corrected
   8,653-panel policy. The worker returned `FRESH`, `OBSERVATION_ONLY`, and real
@@ -1038,10 +1046,10 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **728 passed** after closed-backup causal
+The last full suite completed with **735 passed** after closed-backup causal
 cutoff provenance, backup/readiness reconciliation, launch-gate coverage, and
-periodic metadata-only launch-status automation plus unified read-only launch
-and derivatives-readiness observability were added.
+periodic metadata-only launch-status automation, unified read-only launch/
+derivatives-readiness observability, and extended-soak telemetry were added.
 Funding-tail, funding-episode, contract-OI,
 volume, raid, MSS, FVG ownership, first-retrace, next-open, stop, target, payoff,
 cost-stress, episode-lifecycle, and snapshot-orchestration primitives plus

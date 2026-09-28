@@ -86,7 +86,10 @@ task instances.
   `CONFIRMATION_WITHOUT_QUOTE` reconciliation issue.
 - `artifacts/shadow-supervisor/heartbeat.json` reports supervisor/collector PIDs,
   restart count, current action, return-panel health, and strategy-pipeline
-  health.
+  health. It also includes the observation-only extended-soak contract: child
+  RSS, handles/file descriptors, and availability-based market/strategy stream
+  age. Missing request/clock sources and the absent off-host dead-man observer
+  remain explicit rather than being reported as healthy.
 - `data/forward_shadow_supervisor.log` records restarts.
 - the JSONL operational audit provides cumulative session and restart history;
   the checkpoint bundle reports restart requests over 24 hours, seven days,
