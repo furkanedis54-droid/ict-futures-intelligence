@@ -139,3 +139,5 @@ natural reconnect, a closed-H1 storage cycle, or stable long-run resources.
 [`DISCOVERY_SHADOW.md`](DISCOVERY_SHADOW.md) now names the later lane explicitly.
 It may begin only after longitudinal admission, soak review, and a fixed epoch;
 it will be isolated, canary-staged, separately journaled, and non-actionable.
+The soak is installed as the limited-user `ICT Reliable Altcoin Shard Soak`
+task and is collecting prospectively across restarts/logons.

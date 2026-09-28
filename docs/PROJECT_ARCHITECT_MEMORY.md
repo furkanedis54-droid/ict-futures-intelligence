@@ -816,6 +816,10 @@ or materially revising strategies.
   Shadow is now explicitly registered for after both admission and soak gates:
   separate journal, fixed epoch, 10/25/full canary, churn quarantine, clustered
   evidence, and no actionable alert/order authority.
+  The limited-user `ICT Reliable Altcoin Shard Soak` task is installed and
+  running with at-logon/start-when-available, ignore-new, and bounded restart
+  semantics. Its Python launcher/child pair is expected venv behavior, not two
+  independent soak instances.
 
 ## Continuous architectural oversight mandate
 

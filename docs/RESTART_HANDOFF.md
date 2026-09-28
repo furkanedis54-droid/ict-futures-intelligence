@@ -1275,3 +1275,7 @@ without mismatch. No test failure is open.
 - **Exact next gate:** keep the scheduled isolated soak running to its real
   24-hour/reconnect checkpoint while the daily 14-day census accumulates. Then
   review the evidence; do not deploy Discovery Shadow early.
+- The limited-user Windows task `ICT Reliable Altcoin Shard Soak` is installed
+  and currently running. It starts at logon, starts when available, ignores a
+  duplicate launch, and restarts after failure. The visible venv launcher/child
+  process pair is one scheduled workload; do not start a direct second runner.
