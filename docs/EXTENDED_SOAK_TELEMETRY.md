@@ -47,9 +47,11 @@ zero or healthy.
   An atomic process-local snapshot records attempts, successes, HTTP 418/429,
   other HTTP errors, network and parse failures, terminal failures, the actual
   zero-retry policy, and the fact that no rate budget is configured.
-- The supervisor accepts that snapshot only when its process ID matches the
-  current child. Missing, malformed, stale, authority-unsafe, or prior-process
-  evidence fails closed without changing restart decisions.
+- The supervisor gives each spawn a unique non-secret launch identity and
+  accepts only a snapshot that inherits it, while retaining the actual worker
+  PID. This remains correct across Windows venv launcher/worker PID chains.
+  Missing, malformed, stale, authority-unsafe, or prior-spawn evidence fails
+  closed without changing restart decisions.
 - A response `Date` header supplies coarse venue-minus-local clock evidence.
   Its observation time and age are explicit; an old measurement becomes
   `STALE`, never silently current. This remains coarse REST evidence rather
@@ -103,7 +105,7 @@ document complete.
   by success.
 - Supervisor policy tests retain observation-only authority.
 - HTF public-request tests cover successful persistence, 429/network failure,
-  zero retry, absent rate budget, PID mismatch, staleness, malformed evidence,
+  zero retry, absent rate budget, launch mismatch, staleness, malformed evidence,
   unsafe authority, and clock-age classification.
 - Forward and derivatives checkpoints expose the supervisor-produced telemetry
   without rebuilding it or using it as an edge gate.

@@ -29,9 +29,24 @@ def _utc(value: datetime) -> datetime:
 class PublicRequestTelemetryRecorder:
     """Thread-safe cumulative counters for one collector process."""
 
-    def __init__(self, path: Path | None, *, process_id: int | None = None) -> None:
+    def __init__(
+        self,
+        path: Path | None,
+        *,
+        process_id: int | None = None,
+        launch_id: str | None = None,
+    ) -> None:
         self.path = path
         self.process_id = int(process_id if process_id is not None else os.getpid())
+        self.launch_id = str(
+            launch_id
+            if launch_id is not None
+            else os.environ.get(
+                "ICT_HTF_REQUEST_TELEMETRY_LAUNCH_ID", "UNSCOPED"
+            )
+        )
+        if not self.launch_id or len(self.launch_id) > 128:
+            raise ValueError("launch_id must contain 1-128 characters")
         self._lock = Lock()
         self._requests: dict[str, Any] = {
             "attempt_count": 0,
@@ -68,6 +83,7 @@ class PublicRequestTelemetryRecorder:
             "schema_version": SCHEMA_VERSION,
             "generated_at": _utc(now).isoformat(),
             "process_id": self.process_id,
+            "launch_id": self.launch_id,
             "requests": dict(self._requests),
             "clock": dict(self._clock),
             "authority": "OBSERVATION_ONLY",
@@ -159,7 +175,7 @@ class PublicRequestTelemetryRecorder:
 def read_public_request_telemetry(
     path: Path,
     *,
-    expected_process_id: int,
+    expected_launch_id: str,
     now: datetime,
     stale_after_seconds: int,
 ) -> dict[str, Any]:
@@ -226,10 +242,13 @@ def read_public_request_telemetry(
         process_id = int(payload["process_id"])
         if process_id <= 0:
             raise ValueError("process_id must be positive")
+        launch_id = str(payload["launch_id"])
+        if not launch_id or len(launch_id) > 128:
+            raise ValueError("invalid launch_id")
         age = max(0.0, (_utc(now) - generated_at).total_seconds())
         status = (
-            "PID_MISMATCH"
-            if process_id != expected_process_id
+            "LAUNCH_MISMATCH"
+            if launch_id != expected_launch_id
             else "STALE"
             if age > stale_after_seconds
             else "AVAILABLE"
@@ -238,7 +257,7 @@ def read_public_request_telemetry(
             **payload,
             "status": status,
             "age_seconds": age,
-            "expected_process_id": expected_process_id,
+            "expected_launch_id": expected_launch_id,
         }
     except (KeyError, OSError, TypeError, ValueError, json.JSONDecodeError) as exc:
         return {

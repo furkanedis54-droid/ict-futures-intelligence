@@ -1008,8 +1008,9 @@ HTF public REST observability now closes its prior unknown-counter gap without
 changing request behavior. The shared adapter persists atomic per-process
 attempt/success, HTTP 418/429, other HTTP, network, parse, terminal-failure,
 retry-policy, and rate-budget-state facts plus aged coarse HTTP-Date clock
-evidence. The supervisor validates current-child PID and closed authority before
-projection. No retry, throttler, restart rule, strategy decision, or order path
+evidence. The supervisor validates a unique inherited spawn identity, actual
+worker PID, and closed authority before projection, including Windows launcher/
+worker chains. No retry, throttler, restart rule, strategy decision, or order path
 was introduced; the absent HTF weighted budget remains an explicit later
 operations gate.
 

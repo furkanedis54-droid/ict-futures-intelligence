@@ -492,6 +492,7 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
     restart_count = 0
     consecutive_stale = 0
     child_started = 0.0
+    child_launch_id: str | None = None
     previous_health_status: str | None = None
     previous_strategy_health_status: str | None = None
     previous_missing_symbols: tuple[str, ...] | None = None
@@ -515,12 +516,18 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
                 creationflags = (
                     subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
                 )
+                child_launch_id = str(uuid4())
+                child_environment = os.environ.copy()
+                child_environment[
+                    "ICT_HTF_REQUEST_TELEMETRY_LAUNCH_ID"
+                ] = child_launch_id
                 child = subprocess.Popen(
                     command,
                     cwd=root,
                     stdout=stdout_handle,
                     stderr=stderr_handle,
                     creationflags=creationflags,
+                    env=child_environment,
                 )
                 child_started = time.monotonic()
                 consecutive_stale = 0
@@ -575,7 +582,7 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
             child_running = child.poll() is None
             request_snapshot = read_public_request_telemetry(
                 policy.request_telemetry_path,
-                expected_process_id=child.pid,
+                expected_launch_id=child_launch_id or "MISSING_LAUNCH_ID",
                 now=now,
                 stale_after_seconds=(
                     policy.extended_soak_policy.stream_stale_after_seconds
@@ -619,7 +626,9 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
                 "status": request_snapshot["status"],
                 "path": str(policy.request_telemetry_path),
                 "age_seconds": request_snapshot.get("age_seconds"),
-                "expected_process_id": child.pid,
+                "launcher_process_id": child.pid,
+                "expected_launch_id": child_launch_id,
+                "observed_launch_id": request_snapshot.get("launch_id"),
                 "observed_process_id": request_snapshot.get("process_id"),
             }
             health_status = str(health["status"])
@@ -842,6 +851,7 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
                 if stderr_handle is not None:
                     stderr_handle.close()
                 child = None
+                child_launch_id = None
                 stdout_handle = stderr_handle = None
                 restart_count += 1
                 time.sleep(policy.restart_backoff_seconds)

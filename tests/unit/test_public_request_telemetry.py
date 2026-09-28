@@ -98,20 +98,22 @@ def test_http_429_and_network_failure_are_terminal_observations_without_retry(
 
 def test_reader_checks_pid_freshness_and_authority(tmp_path: Path) -> None:
     path = tmp_path / "request.json"
-    recorder = PublicRequestTelemetryRecorder(path, process_id=42)
+    recorder = PublicRequestTelemetryRecorder(
+        path, process_id=42, launch_id="launch-1"
+    )
     now = datetime.now(UTC)
     available = read_public_request_telemetry(
-        path, expected_process_id=42, now=now, stale_after_seconds=120
+        path, expected_launch_id="launch-1", now=now, stale_after_seconds=120
     )
     assert available["status"] == "AVAILABLE"
 
     mismatch = read_public_request_telemetry(
-        path, expected_process_id=43, now=now, stale_after_seconds=120
+        path, expected_launch_id="launch-2", now=now, stale_after_seconds=120
     )
-    assert mismatch["status"] == "PID_MISMATCH"
+    assert mismatch["status"] == "LAUNCH_MISMATCH"
     stale = read_public_request_telemetry(
         path,
-        expected_process_id=42,
+        expected_launch_id="launch-1",
         now=now + timedelta(seconds=121),
         stale_after_seconds=120,
     )
@@ -121,7 +123,7 @@ def test_reader_checks_pid_freshness_and_authority(tmp_path: Path) -> None:
     payload["real_order_submission"] = True
     path.write_text(json.dumps(payload), encoding="utf-8")
     unsafe = read_public_request_telemetry(
-        path, expected_process_id=42, now=now, stale_after_seconds=120
+        path, expected_launch_id="launch-1", now=now, stale_after_seconds=120
     )
     assert unsafe["status"] == "INVALID"
 
@@ -129,7 +131,7 @@ def test_reader_checks_pid_freshness_and_authority(tmp_path: Path) -> None:
     payload["requests"]["attempt_count"] = "one"
     path.write_text(json.dumps(payload), encoding="utf-8")
     malformed = read_public_request_telemetry(
-        path, expected_process_id=42, now=now, stale_after_seconds=120
+        path, expected_launch_id="launch-1", now=now, stale_after_seconds=120
     )
     assert malformed["status"] == "INVALID"
 

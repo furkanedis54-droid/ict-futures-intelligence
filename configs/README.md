@@ -25,7 +25,8 @@ an independently hosted observer is explicitly provisioned and tested.
 The HTF supervisor additionally pins an ignored atomic public-request telemetry
 snapshot path. The collector records cumulative public REST success/failure
 counters and coarse HTTP-Date clock evidence there; the supervisor accepts it
-only from the current child PID. This observation does not add retries,
+only from the current spawn's inherited launch identity while retaining the
+actual worker PID. This observation does not add retries,
 throttling, restart authority, or order authority.
 
 `operations/operational_soak_trend_v1.json` freezes the read-only 24-hour trend
