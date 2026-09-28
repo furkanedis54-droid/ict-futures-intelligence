@@ -920,6 +920,12 @@ Read these authoritative documents rather than reconstructing plans from chat:
   perp-dislocation question. Current data lack synchronized spot flow, so even
   a 10-symbol observation-only pilot remains gated. OI integrity and flow
   toxicity are safeguards, not rescue signals.
+- `docs/EXTERNAL_IDEA_TRIAGE_CVD_BASIS_EXECUTION.md` — saved external ideas
+  with corrected semantics and no code: falling CVD plus a price floor is the
+  buyer-absorption proxy (rising CVD plus a ceiling is seller absorption), and
+  neither proves an iceberg; spot–perp carry is a separate non-zero-risk sleeve;
+  bounded post-only repricing is a later execution ablation that cannot promise
+  maker fills or zero slippage. Preserve the documented order.
   The first sustained discovery-soak attestation reached 135/135 current symbol
   coverage after 1,775 seconds with 14,279 messages, two live shard
   connections, zero connection errors/unexpected symbols/REST calls, and

@@ -1289,6 +1289,12 @@ without mismatch. No test failure is open.
   a later 10-symbol observation-only feasibility pilot is required before
   semantics or outcomes. OI integrity, variable funding clocks, and post-fill
   flow toxicity are safeguards, not directional features.
+- The user's three additional external ideas are saved, with corrections, in
+  `EXTERNAL_IDEA_TRIAGE_CVD_BASIS_EXECUTION.md`. Do not code them on restart.
+  Absorption is a future proxy/ablation and never iceberg proof; basis carry is
+  a separate non-zero-risk sleeve; adaptive post-only repricing is a later
+  total-cost execution experiment. Resume the exact soak/census and active
+  derivative-crowding order before any of these conditional gates.
 - Latest discovery-soak evidence at this checkpoint: 1,775-second contiguous
   span, 135/135 current coverage, 14,279 messages, two shard connections, zero
   errors/unexpected symbols/REST calls, and orders false. `closed_h1_rows=0`

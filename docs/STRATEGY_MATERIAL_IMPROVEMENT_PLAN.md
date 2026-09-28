@@ -213,6 +213,14 @@ expansion, book depletion, and realized adverse excursion are required before
 passive limit or TWAP routing can be promoted. Price touch alone remains
 insufficient evidence of either entry or exit fill.
 
+`EXTERNAL_IDEA_TRIAGE_CVD_BASIS_EXECUTION.md` now preserves three further ideas
+without promoting them: CVD absorption becomes an unproven flow proxy rather
+than an iceberg/smart-money claim; spot–perp funding carry becomes a separate,
+non-zero-risk future sleeve; and chasing-limit execution becomes a bounded
+post-only/IOC ablation measured by total implementation shortfall. Their order
+is fixed behind the active strategy, required data, positive edge, and demo
+reconciliation gates.
+
 Execution evidence must keep strategy observation price, last trade, bid/ask,
 mark price, index price, and the venue-configured stop/trigger source distinct.
 The demo reconciliation gate must verify the configured trigger basis and

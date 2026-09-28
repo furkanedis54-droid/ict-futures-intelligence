@@ -120,3 +120,10 @@ allowed before each works independently and MI-20 interaction safety passes.
 
 These sources support asking the question, not an edge, win-rate, or
 profitability claim.
+
+The later external-idea triage in
+`EXTERNAL_IDEA_TRIAGE_CVD_BASIS_EXECUTION.md` adds an absorption proxy as a
+possible bounded metadata/ablation question, explicitly refuses to call it an
+iceberg detector, separates funding/basis carry into an independent future
+capital sleeve, and places bounded post-only repricing behind positive edge and
+demo reconciliation. None changes this candidate's priority or authority.

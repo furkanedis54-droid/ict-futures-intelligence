@@ -1095,3 +1095,10 @@ exhaustion candidate remains first. The cross-market idea is queue-only and
 requires a separate 10-symbol spot/perp data-feasibility pilot before it can
 receive an experiment identifier; no result, baseline, Shadow, or order state
 changes.
+
+External CVD/iceberg, basis-carry, and chasing-limit suggestions are preserved
+in `EXTERNAL_IDEA_TRIAGE_CVD_BASIS_EXECUTION.md` without implementation. CVD
+absorption is treated as a proxy requiring trade/book provenance, not hidden-
+order proof; funding carry is a separate non-zero-risk sleeve; bounded post-
+only repricing is deferred to execution ablation after positive edge and demo
+reconciliation. The active sequence is unchanged.
