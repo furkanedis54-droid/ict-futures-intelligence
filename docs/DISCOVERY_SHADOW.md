@@ -18,7 +18,9 @@ a reviewed, fixed extension epoch.
    liquidity days plus H1, quote, L1, depth, spread, and $10k slippage quality.
 3. **Isolated shard soak — collecting.** Prove at least 24 hours of symbol
    continuity, reconnect behavior, resource stability, closed-H1 storage
-   growth, and zero REST/order authority on a hash-frozen plan.
+   growth, and zero REST/order authority on a hash-frozen plan. A computer-off
+   gap is retained historically; readiness uses a new clean contiguous suffix
+   rather than fabricating the gap or making recovery impossible forever.
 4. **Fixed-epoch review — future explicit review.** Freeze eligible membership
    for at least 30 prospective days. No same-day rank chasing or silent symbol
    replacement.

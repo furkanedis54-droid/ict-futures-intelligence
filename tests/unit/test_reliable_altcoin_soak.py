@@ -44,3 +44,12 @@ def test_silent_symbols_fail_visible():
     report = evaluate_shard_soak(samples, configured_symbols=135, policy=POLICY)
     assert report["ready"] is False
     assert "SYMBOL_COVERAGE_INCOMPLETE" in report["reason_codes"]
+
+
+def test_old_outage_does_not_poison_new_contiguous_day():
+    old = [_sample(0), _sample(5)]
+    fresh = [_sample(2000 + minute) for minute in range(0, 1441, 5)]
+    report = evaluate_shard_soak(old + fresh, configured_symbols=135, policy=POLICY)
+    assert report["ready"] is True
+    assert report["historical_attestation_gap_count"] == 1
+    assert report["sample_count"] == len(fresh)

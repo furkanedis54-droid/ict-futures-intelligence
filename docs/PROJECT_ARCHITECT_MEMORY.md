@@ -807,7 +807,7 @@ or materially revising strategies.
   and can only request a fixed-epoch review. Its first real state is
   `COLLECTING_LONGITUDINAL_CENSUS` at 1/14 days across 426 non-core symbols with
   zero admissions and all order/deployment authority false. The full suite
-  passes 797 tests. Next is the extended isolated shard soak, not active-
+  passes 798 tests. Next is the extended isolated shard soak, not active-
   strategy expansion.
   That soak is now implemented as a hash-frozen, two-shard, no-REST/no-order
   harness with per-symbol silence, reconnect, RSS/handle, and closed-H1 SQLite

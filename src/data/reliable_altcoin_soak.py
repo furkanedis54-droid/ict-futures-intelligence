@@ -59,48 +59,58 @@ def _time(value: object) -> datetime:
 def evaluate_shard_soak(samples: Sequence[Mapping[str, Any]], *, configured_symbols: int, policy: ShardSoakPolicy) -> dict[str, Any]:
     ordered = sorted(samples, key=lambda item: _time(item["observed_at"]))
     reasons: list[str] = []
-    if not ordered:
+    historical_gap_count = 0
+    suffix_start = 0
+    for index, (previous, current) in enumerate(zip(ordered, ordered[1:]), start=1):
+        gap = (_time(current["observed_at"]) - _time(previous["observed_at"])).total_seconds()
+        if gap > policy.maximum_attestation_gap_seconds:
+            historical_gap_count += 1
+            suffix_start = index
+    active = ordered[suffix_start:]
+    if not active:
         reasons.append("NO_ATTESTATIONS")
         span = max_gap = 0.0
     else:
-        times = [_time(item["observed_at"]) for item in ordered]
+        times = [_time(item["observed_at"]) for item in active]
         span = (times[-1] - times[0]).total_seconds()
         max_gap = max(((b - a).total_seconds() for a, b in zip(times, times[1:])), default=0.0)
     coverage_samples = []
-    if ordered:
-        first_at = _time(ordered[0]["observed_at"])
+    if active:
+        first_at = _time(active[0]["observed_at"])
         coverage_samples = [
-            item for item in ordered
+            item for item in active
             if (_time(item["observed_at"]) - first_at).total_seconds()
             >= policy.symbol_stale_after_seconds
         ]
     coverage = min((float(item.get("symbol_coverage", 0)) for item in coverage_samples), default=0.0)
-    unexpected = sum(int(item.get("unexpected_symbol_count", 0)) for item in ordered)
-    errors = sum(int(item.get("connection_error_count", 0)) for item in ordered[-1:])
+    unexpected = sum(int(item.get("unexpected_symbol_count", 0)) for item in active)
+    errors = sum(int(item.get("connection_error_count", 0)) for item in active[-1:])
     rss_rate = handle_rate = 0.0
-    if len(ordered) >= 2 and span > 0:
-        first, last = ordered[0], ordered[-1]
+    if len(active) >= 2 and span > 0:
+        first, last = active[0], active[-1]
         rss_rate = max(0, int(last.get("rss_bytes", 0)) - int(first.get("rss_bytes", 0))) * 86400 / span
         handle_rate = max(0, int(last.get("handle_count", 0)) - int(first.get("handle_count", 0))) * 86400 / span
     gates = {
         "minimum_span": span >= policy.minimum_span_seconds,
         "attestation_continuity": max_gap <= policy.maximum_attestation_gap_seconds,
         "symbol_coverage": coverage >= policy.minimum_symbol_coverage,
-        "reconnect_observed": max((int(item.get("reconnect_count", 0)) for item in ordered), default=0) >= 1,
+        "reconnect_observed": max((int(item.get("reconnect_count", 0)) for item in active), default=0) >= 1,
         "no_unexpected_symbols": unexpected == 0,
         "resource_growth": rss_rate <= policy.maximum_rss_growth_bytes_per_day and handle_rate <= policy.maximum_handle_growth_per_day,
-        "closed_h1_storage_observed": any(int(item.get("closed_h1_rows", 0)) > 0 for item in ordered),
-        "rest_request_budget_preserved": all(int(item.get("rest_request_count", -1)) == 0 for item in ordered),
+        "closed_h1_storage_observed": any(int(item.get("closed_h1_rows", 0)) > 0 for item in active),
+        "rest_request_budget_preserved": bool(active) and all(int(item.get("rest_request_count", -1)) == 0 for item in active),
     }
     reasons.extend(f"{name.upper()}_INCOMPLETE" for name, passed in gates.items() if not passed)
-    ready = bool(ordered) and all(gates.values())
+    ready = bool(active) and all(gates.values())
     return {
         "schema_version": 1,
         "policy_version": "reliable-altcoin-shard-soak-v1",
         "status": "LOCAL_SOAK_READY_FOR_REVIEW" if ready else "COLLECTING" if not unexpected else "WARNING",
         "ready": ready,
         "configured_symbols": configured_symbols,
-        "sample_count": len(ordered),
+        "sample_count": len(active),
+        "total_sample_count": len(ordered),
+        "historical_attestation_gap_count": historical_gap_count,
         "span_seconds": span,
         "maximum_attestation_gap_seconds": max_gap,
         "minimum_symbol_coverage": coverage,

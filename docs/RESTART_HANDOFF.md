@@ -1224,7 +1224,7 @@ without mismatch. No test failure is open.
   2,832 conservative bridge weight. The 600-weight/minute policy therefore
   requires staged recovery across at least two nominal or five conservative
   budget windows. A single combined stream and burst deployment are forbidden.
-- Focused discovery/automation tests pass and the full suite passes 797/797.
+- Focused discovery/automation tests pass and the full suite passes 798/798.
   The real census
   created the first immutable daily local snapshot. The active Shadow Motor was
   not restarted and remains FRESH at 100/100 market plus strategy coverage,
@@ -1279,3 +1279,5 @@ without mismatch. No test failure is open.
   and currently running. It starts at logon, starts when available, ignores a
   duplicate launch, and restarts after failure. The visible venv launcher/child
   process pair is one scheduled workload; do not start a direct second runner.
+  Readiness uses the latest uninterrupted attestation suffix: an old outage is
+  counted but does not permanently poison a later genuine 24-hour window.
