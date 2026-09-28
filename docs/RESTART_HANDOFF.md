@@ -1224,7 +1224,7 @@ without mismatch. No test failure is open.
   2,832 conservative bridge weight. The 600-weight/minute policy therefore
   requires staged recovery across at least two nominal or five conservative
   budget windows. A single combined stream and burst deployment are forbidden.
-- Focused discovery/automation tests pass and the full suite passes 794/794.
+- Focused discovery/automation tests pass and the full suite passes 797/797.
   The real census
   created the first immutable daily local snapshot. The active Shadow Motor was
   not restarted and remains FRESH at 100/100 market plus strategy coverage,
@@ -1262,3 +1262,16 @@ without mismatch. No test failure is open.
   reconnect/24-hour boundary behavior, full process RSS/handles, database
   growth, and rate-budget recovery. Do not attach provisional shards to the
   strategy collector before both gates pass and their fixed epoch is reviewed.
+- The isolated soak implementation is complete. Its hash-frozen first plan has
+  135 provisional symbols in two shards. A 20-second live smoke connected both,
+  received 639 messages from 133 symbols, observed zero unexpected symbols and
+  zero connection errors, made zero REST calls, and kept orders false. Status
+  is correctly `COLLECTING`; 24-hour span, natural reconnect, closed-H1 storage,
+  and long-run resource gates remain open.
+- Discovery Shadow is explicitly registered in `docs/DISCOVERY_SHADOW.md` as a
+  later separate observation-only lane. It requires longitudinal admission,
+  soak review, fixed membership, and 10/25/full canaries. It cannot affect the
+  Core-100 collector, strategy, actionable alerts, or orders.
+- **Exact next gate:** keep the scheduled isolated soak running to its real
+  24-hour/reconnect checkpoint while the daily 14-day census accumulates. Then
+  review the evidence; do not deploy Discovery Shadow early.

@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "policy_version": "reliable-altcoin-shard-soak-v1",
+  "status": "ACTIVE_OBSERVATION_ONLY",
+  "minimum_span_seconds": 86400,
+  "attestation_interval_seconds": 300,
+  "symbol_stale_after_seconds": 900,
+  "minimum_symbol_coverage": 0.995,
+  "maximum_attestation_gap_seconds": 900,
+  "maximum_rss_growth_bytes_per_day": 536870912,
+  "maximum_handle_growth_per_day": 512,
+  "reconnect_backoff_seconds": 5,
+  "maximum_reconnect_backoff_seconds": 60,
+  "plan_lock_path": "data/reliable_altcoin_soak/frozen-plan.json",
+  "events_path": "data/reliable_altcoin_soak/attestations.jsonl",
+  "database_path": "data/reliable_altcoin_soak/closed-h1.sqlite3",
+  "report_path": "artifacts/universe/reliable-altcoin-shard-soak-latest.json",
+  "changes_strategy_decisions": false,
+  "changes_core_100_membership": false,
+  "paper_orders": false,
+  "real_order_submission": false
+}

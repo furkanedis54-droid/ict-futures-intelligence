@@ -807,8 +807,15 @@ or materially revising strategies.
   and can only request a fixed-epoch review. Its first real state is
   `COLLECTING_LONGITUDINAL_CENSUS` at 1/14 days across 426 non-core symbols with
   zero admissions and all order/deployment authority false. The full suite
-  passes 794 tests. Next is the extended isolated shard soak, not active-
+  passes 797 tests. Next is the extended isolated shard soak, not active-
   strategy expansion.
+  That soak is now implemented as a hash-frozen, two-shard, no-REST/no-order
+  harness with per-symbol silence, reconnect, RSS/handle, and closed-H1 SQLite
+  growth evidence. The first 20-second smoke saw 639 messages, 133/135 symbols,
+  zero unexpected symbols/errors, and correctly stayed `COLLECTING`. Discovery
+  Shadow is now explicitly registered for after both admission and soak gates:
+  separate journal, fixed epoch, 10/25/full canary, churn quarantine, clustered
+  evidence, and no actionable alert/order authority.
 
 ## Continuous architectural oversight mandate
 

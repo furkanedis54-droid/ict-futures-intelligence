@@ -1079,3 +1079,11 @@ a fixed-epoch review candidate. Its first real state is 1/14 days with zero
 admissions. The next breadth gate is an extended isolated soak covering per-
 symbol silence, 24-hour reconnect, full-process resources, storage growth, and
 recovery budget.
+
+The isolated `reliable-altcoin-shard-soak-v1` harness is now implemented and
+short-smoke validated on the current hash-frozen 135-symbol/two-shard plan.
+Natural 24-hour evidence is collecting; the smoke itself grants no readiness.
+The post-gate architecture is explicitly named Discovery Shadow: a separate,
+fixed-epoch, canary-staged, observation-only lane with churn quarantine and
+timestamp-clustered independence reporting. It cannot mutate Core-100 or emit
+orders/actionable alerts.

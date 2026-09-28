@@ -1,0 +1,113 @@
+"""Pure validation and evaluation for the discovery-shard soak."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+from typing import Any, Mapping, Sequence
+
+
+@dataclass(frozen=True, slots=True)
+class ShardSoakPolicy:
+    minimum_span_seconds: int
+    attestation_interval_seconds: int
+    symbol_stale_after_seconds: int
+    minimum_symbol_coverage: float
+    maximum_attestation_gap_seconds: int
+    maximum_rss_growth_bytes_per_day: float
+    maximum_handle_growth_per_day: float
+    reconnect_backoff_seconds: int
+    maximum_reconnect_backoff_seconds: int
+
+
+def load_shard_soak_policy(path: Path) -> tuple[ShardSoakPolicy, dict[str, Any]]:
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if payload.get("schema_version") != 1 or payload.get("policy_version") != "reliable-altcoin-shard-soak-v1":
+        raise ValueError("unsupported shard-soak policy")
+    if payload.get("status") != "ACTIVE_OBSERVATION_ONLY":
+        raise ValueError("shard soak must be observation-only")
+    for field in ("changes_strategy_decisions", "changes_core_100_membership", "paper_orders", "real_order_submission"):
+        if payload.get(field) is not False:
+            raise ValueError("shard-soak policy gained forbidden authority")
+    policy = ShardSoakPolicy(
+        minimum_span_seconds=int(payload["minimum_span_seconds"]),
+        attestation_interval_seconds=int(payload["attestation_interval_seconds"]),
+        symbol_stale_after_seconds=int(payload["symbol_stale_after_seconds"]),
+        minimum_symbol_coverage=float(payload["minimum_symbol_coverage"]),
+        maximum_attestation_gap_seconds=int(payload["maximum_attestation_gap_seconds"]),
+        maximum_rss_growth_bytes_per_day=float(payload["maximum_rss_growth_bytes_per_day"]),
+        maximum_handle_growth_per_day=float(payload["maximum_handle_growth_per_day"]),
+        reconnect_backoff_seconds=int(payload["reconnect_backoff_seconds"]),
+        maximum_reconnect_backoff_seconds=int(payload["maximum_reconnect_backoff_seconds"]),
+    )
+    if min(policy.minimum_span_seconds, policy.attestation_interval_seconds, policy.symbol_stale_after_seconds, policy.maximum_attestation_gap_seconds, policy.reconnect_backoff_seconds) <= 0:
+        raise ValueError("shard-soak thresholds must be positive")
+    if not 0 < policy.minimum_symbol_coverage <= 1 or policy.maximum_reconnect_backoff_seconds < policy.reconnect_backoff_seconds:
+        raise ValueError("invalid shard-soak coverage/backoff")
+    return policy, payload
+
+
+def _time(value: object) -> datetime:
+    parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        raise ValueError("attestation timestamp must be aware")
+    return parsed.astimezone(timezone.utc)
+
+
+def evaluate_shard_soak(samples: Sequence[Mapping[str, Any]], *, configured_symbols: int, policy: ShardSoakPolicy) -> dict[str, Any]:
+    ordered = sorted(samples, key=lambda item: _time(item["observed_at"]))
+    reasons: list[str] = []
+    if not ordered:
+        reasons.append("NO_ATTESTATIONS")
+        span = max_gap = 0.0
+    else:
+        times = [_time(item["observed_at"]) for item in ordered]
+        span = (times[-1] - times[0]).total_seconds()
+        max_gap = max(((b - a).total_seconds() for a, b in zip(times, times[1:])), default=0.0)
+    coverage_samples = []
+    if ordered:
+        first_at = _time(ordered[0]["observed_at"])
+        coverage_samples = [
+            item for item in ordered
+            if (_time(item["observed_at"]) - first_at).total_seconds()
+            >= policy.symbol_stale_after_seconds
+        ]
+    coverage = min((float(item.get("symbol_coverage", 0)) for item in coverage_samples), default=0.0)
+    unexpected = sum(int(item.get("unexpected_symbol_count", 0)) for item in ordered)
+    errors = sum(int(item.get("connection_error_count", 0)) for item in ordered[-1:])
+    rss_rate = handle_rate = 0.0
+    if len(ordered) >= 2 and span > 0:
+        first, last = ordered[0], ordered[-1]
+        rss_rate = max(0, int(last.get("rss_bytes", 0)) - int(first.get("rss_bytes", 0))) * 86400 / span
+        handle_rate = max(0, int(last.get("handle_count", 0)) - int(first.get("handle_count", 0))) * 86400 / span
+    gates = {
+        "minimum_span": span >= policy.minimum_span_seconds,
+        "attestation_continuity": max_gap <= policy.maximum_attestation_gap_seconds,
+        "symbol_coverage": coverage >= policy.minimum_symbol_coverage,
+        "reconnect_observed": max((int(item.get("reconnect_count", 0)) for item in ordered), default=0) >= 1,
+        "no_unexpected_symbols": unexpected == 0,
+        "resource_growth": rss_rate <= policy.maximum_rss_growth_bytes_per_day and handle_rate <= policy.maximum_handle_growth_per_day,
+        "closed_h1_storage_observed": any(int(item.get("closed_h1_rows", 0)) > 0 for item in ordered),
+        "rest_request_budget_preserved": all(int(item.get("rest_request_count", -1)) == 0 for item in ordered),
+    }
+    reasons.extend(f"{name.upper()}_INCOMPLETE" for name, passed in gates.items() if not passed)
+    ready = bool(ordered) and all(gates.values())
+    return {
+        "schema_version": 1,
+        "policy_version": "reliable-altcoin-shard-soak-v1",
+        "status": "LOCAL_SOAK_READY_FOR_REVIEW" if ready else "COLLECTING" if not unexpected else "WARNING",
+        "ready": ready,
+        "configured_symbols": configured_symbols,
+        "sample_count": len(ordered),
+        "span_seconds": span,
+        "maximum_attestation_gap_seconds": max_gap,
+        "minimum_symbol_coverage": coverage,
+        "connection_error_count": errors,
+        "rss_growth_bytes_per_day": rss_rate,
+        "handle_growth_per_day": handle_rate,
+        "gates": gates,
+        "reason_codes": reasons,
+        "authority": {"deploy_discovery_shadow": False, "change_strategy": False, "paper_orders": False, "real_order_submission": False},
+    }

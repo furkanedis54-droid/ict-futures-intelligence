@@ -128,3 +128,14 @@ The next breadth gate is the extended isolated shard soak: per-symbol silence,
 reconnect and 24-hour boundary behavior, full-process RSS/handles, storage
 growth, and bounded rate-budget recovery. The active Core-100 collector remains
 untouched while natural daily evidence accumulates.
+
+That soak is now implemented under `reliable-altcoin-shard-soak-v1`. Its first
+20-second real smoke froze 135 provisional symbols into two shards, connected
+both without error, received 639 messages from 133/135 symbols, observed no
+unexpected symbol, used zero REST calls, and retained order authority as false.
+It correctly remains `COLLECTING`: a smoke cannot prove 24-hour continuity,
+natural reconnect, a closed-H1 storage cycle, or stable long-run resources.
+
+[`DISCOVERY_SHADOW.md`](DISCOVERY_SHADOW.md) now names the later lane explicitly.
+It may begin only after longitudinal admission, soak review, and a fixed epoch;
+it will be isolated, canary-staged, separately journaled, and non-actionable.
