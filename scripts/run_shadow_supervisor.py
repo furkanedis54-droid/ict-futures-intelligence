@@ -22,6 +22,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 
 from adapters.process_lock import SingleInstanceLock
+from adapters.public_request_telemetry import read_public_request_telemetry
 from adapters.operational_telemetry import (
     ExtendedSoakPolicy,
     build_extended_soak_telemetry,
@@ -48,6 +49,7 @@ class SupervisorPolicy:
     collector_stdout_path: Path
     collector_stderr_path: Path
     supervisor_lock_path: Path
+    request_telemetry_path: Path
     heartbeat_interval_seconds: int
     collector_startup_grace_seconds: int
     strategy_pipeline_startup_grace_seconds: int
@@ -107,6 +109,7 @@ def load_policy(root: Path, config_path: Path) -> SupervisorPolicy:
         collector_stdout_path=_resolve(root, payload["collector_stdout_path"]),
         collector_stderr_path=_resolve(root, payload["collector_stderr_path"]),
         supervisor_lock_path=_resolve(root, payload["supervisor_lock_path"]),
+        request_telemetry_path=_resolve(root, payload["request_telemetry_path"]),
         heartbeat_interval_seconds=int(payload["heartbeat_interval_seconds"]),
         collector_startup_grace_seconds=int(payload["collector_startup_grace_seconds"]),
         strategy_pipeline_startup_grace_seconds=int(
@@ -149,6 +152,8 @@ def collector_command(
         policy.interval,
         "--htf-shadow-config",
         str(policy.collector_config.relative_to(root)),
+        "--request-telemetry-path",
+        str(policy.request_telemetry_path.relative_to(root)),
         "--htf-shadow-only",
     ]
 
@@ -568,6 +573,31 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
                     "error": f"{type(exc).__name__}: {exc}",
                 }
             child_running = child.poll() is None
+            request_snapshot = read_public_request_telemetry(
+                policy.request_telemetry_path,
+                expected_process_id=child.pid,
+                now=now,
+                stale_after_seconds=(
+                    policy.extended_soak_policy.stream_stale_after_seconds
+                ),
+            )
+            request_metrics = None
+            clock_offset_seconds = None
+            clock_source = None
+            clock_observed_at = None
+            if request_snapshot["status"] in {"AVAILABLE", "STALE"}:
+                request_metrics = dict(request_snapshot["requests"])
+                request_metrics["telemetry_status"] = request_snapshot["status"]
+                request_metrics["telemetry_age_seconds"] = request_snapshot[
+                    "age_seconds"
+                ]
+                request_clock = request_snapshot["clock"]
+                if request_clock.get("offset_seconds") is not None:
+                    clock_offset_seconds = float(request_clock["offset_seconds"])
+                    clock_source = request_clock.get("source")
+                    clock_observed_at = _optional_utc(
+                        request_clock.get("observed_at")
+                    )
             soak_telemetry = build_extended_soak_telemetry(
                 now=now,
                 policy=policy.extended_soak_policy,
@@ -580,10 +610,18 @@ def run(root: Path, policy: SupervisorPolicy) -> int:
                         strategy_health.get("latest_complete_available_at")
                     ),
                 },
-                request_metrics=None,
-                clock_offset_seconds=None,
-                clock_source=None,
+                request_metrics=request_metrics,
+                clock_offset_seconds=clock_offset_seconds,
+                clock_source=clock_source,
+                clock_observed_at=clock_observed_at,
             )
+            soak_telemetry["request_telemetry_source"] = {
+                "status": request_snapshot["status"],
+                "path": str(policy.request_telemetry_path),
+                "age_seconds": request_snapshot.get("age_seconds"),
+                "expected_process_id": child.pid,
+                "observed_process_id": request_snapshot.get("process_id"),
+            }
             health_status = str(health["status"])
             if health_status != previous_health_status:
                 append_supervisor_event(

@@ -9,6 +9,8 @@ from __future__ import annotations
 import json
 from decimal import Decimal, InvalidOperation
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
@@ -18,6 +20,7 @@ from core.domain import (
     DepthLevel,
     L1ExecutionSnapshot,
 )
+from adapters.public_request_telemetry import PublicRequestTelemetryRecorder
 
 
 _INTERVALS = {"15m", "1h", "4h", "1d"}
@@ -27,6 +30,17 @@ _INTERVAL_DURATIONS = {
     "4h": timedelta(hours=4),
     "1d": timedelta(days=1),
 }
+_REQUEST_TELEMETRY = PublicRequestTelemetryRecorder(None)
+
+
+def configure_public_request_telemetry(path: Path | None) -> None:
+    """Start a fresh process-local observation stream at collector startup."""
+    global _REQUEST_TELEMETRY
+    _REQUEST_TELEMETRY = PublicRequestTelemetryRecorder(path)
+
+
+def public_request_telemetry_snapshot() -> dict:
+    return _REQUEST_TELEMETRY.snapshot()
 
 
 def fetch_current_price(symbol: str, *, timeout: float = 5.0) -> float:
@@ -129,8 +143,30 @@ def fetch_depth_execution_snapshot(
 
 def _read_json(url: str, *, timeout: float) -> object:
     request = Request(url, headers={"User-Agent": "ict-futures-intelligence/1.0"})
-    with urlopen(request, timeout=timeout) as response:
-        return json.loads(response.read().decode("utf-8"))
+    _REQUEST_TELEMETRY.begin_attempt()
+    try:
+        with urlopen(request, timeout=timeout) as response:
+            date_header = response.headers.get("Date") if response.headers else None
+            raw = response.read().decode("utf-8")
+        payload = json.loads(raw)
+    except HTTPError as exc:
+        _REQUEST_TELEMETRY.record_failure(
+            category="HTTP",
+            http_status=int(exc.code),
+            date_header=exc.headers.get("Date") if exc.headers else None,
+        )
+        raise
+    except URLError:
+        _REQUEST_TELEMETRY.record_failure(category="NETWORK")
+        raise
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        _REQUEST_TELEMETRY.record_failure(category="PARSE")
+        raise
+    except Exception:
+        _REQUEST_TELEMETRY.record_failure(category="OTHER")
+        raise
+    _REQUEST_TELEMETRY.record_success(date_header=date_header)
+    return payload
 
 
 def fetch_active_usdt_symbols(*, timeout: float = 10.0) -> list[str]:
@@ -142,6 +178,18 @@ def fetch_active_usdt_symbols(*, timeout: float = 10.0) -> list[str]:
         for item in info.get("symbols", [])
         if item.get("status") == "TRADING" and item.get("quoteAsset") == "USDT"
     ]
+
+
+def fetch_24h_tickers(*, timeout: float = 10.0) -> list[dict]:
+    """Return the public USD-M 24-hour ticker array through the shared boundary."""
+    payload = _read_json(
+        "https://fapi.binance.com/fapi/v1/ticker/24hr", timeout=timeout
+    )
+    if not isinstance(payload, list) or any(
+        not isinstance(item, dict) for item in payload
+    ):
+        raise ValueError("invalid 24-hour ticker response")
+    return payload
 
 
 def fetch_price_steps(

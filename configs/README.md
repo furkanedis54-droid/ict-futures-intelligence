@@ -22,6 +22,11 @@ The derivatives supervisor additionally projects request/rejection telemetry
 from its public REST child. These warnings are visible facts and do not alter
 the existing restart policy. `off_host_dead_man_configured` remains false until
 an independently hosted observer is explicitly provisioned and tested.
+The HTF supervisor additionally pins an ignored atomic public-request telemetry
+snapshot path. The collector records cumulative public REST success/failure
+counters and coarse HTTP-Date clock evidence there; the supervisor accepts it
+only from the current child PID. This observation does not add retries,
+throttling, restart authority, or order authority.
 
 `operations/operational_soak_trend_v1.json` freezes the read-only 24-hour trend
 gate over those append-only samples: minimum count/span, maximum attestation

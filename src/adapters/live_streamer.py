@@ -11,8 +11,6 @@ import json
 import logging
 import os
 import sys
-from urllib.parse import urlencode
-from urllib.request import urlopen
 from datetime import datetime, timedelta, timezone
 from typing import AsyncIterator, Optional
 
@@ -21,7 +19,7 @@ if _SRC_ROOT not in sys.path:
     sys.path.insert(0, _SRC_ROOT)
 
 from core.domain import Candlestick
-from adapters.binance_client import fetch_active_usdt_symbols
+from adapters.binance_client import fetch_24h_tickers, fetch_active_usdt_symbols
 
 logger = logging.getLogger(__name__)
 
@@ -68,8 +66,7 @@ class BinanceKlineStreamer:
         if not isinstance(limit, int) or limit < 0:
             raise ValueError("limit must be a non-negative integer")
         allowed = set(fetch_active_usdt_symbols(timeout=timeout))
-        with urlopen("https://fapi.binance.com/fapi/v1/ticker/24hr", timeout=timeout) as response:
-            tickers = json.loads(response.read().decode("utf-8"))
+        tickers = fetch_24h_tickers(timeout=timeout)
         ranked = sorted(
             (item for item in tickers if item.get("symbol") in allowed),
             key=lambda item: float(item.get("quoteVolume", 0.0)), reverse=True,

@@ -169,6 +169,7 @@ def build_extended_soak_telemetry(
     request_metrics: Mapping[str, Any] | None = None,
     clock_offset_seconds: float | None = None,
     clock_source: str | None = None,
+    clock_observed_at: datetime | None = None,
 ) -> dict[str, Any]:
     """Evaluate telemetry without changing child, strategy, or order state."""
     now = _utc(now)
@@ -220,21 +221,39 @@ def build_extended_soak_telemetry(
             "status": "UNAVAILABLE",
             "offset_seconds": None,
             "source": clock_source,
+            "observed_at": None,
+            "age_seconds": None,
         }
         reason_codes.append("CLOCK_OFFSET_UNAVAILABLE")
     else:
         offset = float(clock_offset_seconds)
+        clock_age = (
+            max(0.0, (now - _utc(clock_observed_at)).total_seconds())
+            if clock_observed_at is not None
+            else None
+        )
         clock_status = (
             "OUT_OF_BOUNDS"
             if abs(offset) > policy.clock_offset_warning_seconds
+            else "STALE"
+            if clock_age is not None
+            and clock_age > policy.stream_stale_after_seconds
             else "WITHIN_LIMIT"
         )
         if clock_status == "OUT_OF_BOUNDS":
             reason_codes.append("CLOCK_OFFSET_OUT_OF_BOUNDS")
+        elif clock_status == "STALE":
+            reason_codes.append("CLOCK_OFFSET_STALE")
         clock = {
             "status": clock_status,
             "offset_seconds": offset,
             "source": clock_source,
+            "observed_at": (
+                _utc(clock_observed_at).isoformat()
+                if clock_observed_at is not None
+                else None
+            ),
+            "age_seconds": clock_age,
         }
 
     requests = dict(request_metrics or {})

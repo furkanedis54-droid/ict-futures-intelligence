@@ -24,6 +24,7 @@ if _SRC_ROOT not in sys.path:
 
 from adapters.live_streamer import BinanceKlineStreamer
 from adapters.binance_client import (
+    configure_public_request_telemetry,
     fetch_current_price,
     fetch_historical_candles,
     fetch_historical_candles_between,
@@ -2310,7 +2311,14 @@ def main() -> None:
         action="store_true",
         help="Run only the frozen HTF research collector; disable legacy signals and Telegram",
     )
+    parser.add_argument(
+        "--request-telemetry-path",
+        help="Observation-only atomic public REST telemetry path",
+    )
     args = parser.parse_args()
+    configure_public_request_telemetry(
+        Path(args.request_telemetry_path) if args.request_telemetry_path else None
+    )
     if args.top_volume is not None:
         if args.top_volume < 0:
             parser.error("--top-volume must be non-negative")

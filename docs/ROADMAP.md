@@ -1004,6 +1004,15 @@ endpoint and secret remain absent and runtime truth remains `LOCAL_ONLY` until
 the user approves an independent receiver and the registered failure drills
 pass.
 
+HTF public REST observability now closes its prior unknown-counter gap without
+changing request behavior. The shared adapter persists atomic per-process
+attempt/success, HTTP 418/429, other HTTP, network, parse, terminal-failure,
+retry-policy, and rate-budget-state facts plus aged coarse HTTP-Date clock
+evidence. The supervisor validates current-child PID and closed authority before
+projection. No retry, throttler, restart rule, strategy decision, or order path
+was introduced; the absent HTF weighted budget remains an explicit later
+operations gate.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio
