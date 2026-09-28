@@ -1087,3 +1087,11 @@ The post-gate architecture is explicitly named Discovery Shadow: a separate,
 fixed-epoch, canary-staged, observation-only lane with churn quarantine and
 timestamp-clustered independence reporting. It cannot mutate Core-100 or emit
 orders/actionable alerts.
+
+Parallel strategy scouting now records one non-duplicative future question in
+`STRATEGY_SCOUTING_CROSS_MARKET_V1.md`: whether an ICT liquidity raid is broad
+price discovery or a temporary perp-only dislocation. The active FR/OI
+exhaustion candidate remains first. The cross-market idea is queue-only and
+requires a separate 10-symbol spot/perp data-feasibility pilot before it can
+receive an experiment identifier; no result, baseline, Shadow, or order state
+changes.

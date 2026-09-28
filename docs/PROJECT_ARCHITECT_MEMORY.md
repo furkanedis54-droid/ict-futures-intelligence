@@ -915,6 +915,16 @@ Read these authoritative documents rather than reconstructing plans from chat:
 - `docs/STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md` — MI-01 through MI-20 material
   mechanisms, anti-cosmetic gate, falsification, robustness, execution, and
   sequential evidence.
+- `docs/STRATEGY_SCOUTING_CROSS_MARKET_V1.md` — keep the active FR/OI
+  exhaustion candidate first; queue only the distinct broad-discovery versus
+  perp-dislocation question. Current data lack synchronized spot flow, so even
+  a 10-symbol observation-only pilot remains gated. OI integrity and flow
+  toxicity are safeguards, not rescue signals.
+  The first sustained discovery-soak attestation reached 135/135 current symbol
+  coverage after 1,775 seconds with 14,279 messages, two live shard
+  connections, zero connection errors/unexpected symbols/REST calls, and
+  orders false. It remains `COLLECTING` because closed-H1, natural reconnect,
+  and 24-hour gates are not complete.
 - `docs/TARGET_AND_EXIT_RESEARCH.md` — structural target hierarchy and
   anti-trivial-trade exit research.
 - `docs/THESIS_INTEGRITY_AND_ABSTENTION.md` — causal thesis graph, explicit

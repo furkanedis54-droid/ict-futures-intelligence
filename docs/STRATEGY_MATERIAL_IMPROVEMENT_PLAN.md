@@ -138,6 +138,14 @@ strength answer distinct leverage-crowding or leadership questions. Start as
 separate metadata families. They require coverage, timestamp, redundancy, and
 ablation evidence before they may rank or veto anything.
 
+The 2026-09-29 scouting review keeps the active user-nominated
+`ICT_DERIVATIVE_CROWDING_EXHAUSTION_REVERSAL` first and queues exactly one
+materially different future question: `ICT_CROSS_MARKET_DISLOCATION_RECLAIM`.
+It asks whether a causal ICT raid is broad price discovery or a perp-only
+leverage dislocation by synchronizing spot/perp flow, basis, OI, and reclaim
+state. `STRATEGY_SCOUTING_CROSS_MARKET_V1.md` defines the queue item; it has no
+EXP identifier, data-collection authority, union route, or outcome access.
+
 ### MI-14 — edge decay and change detection
 
 Define forward-only degradation monitoring for expectancy, capture quality,

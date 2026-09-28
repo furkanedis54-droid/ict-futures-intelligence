@@ -1281,3 +1281,16 @@ without mismatch. No test failure is open.
   process pair is one scheduled workload; do not start a direct second runner.
   Readiness uses the latest uninterrupted attestation suffix: an old outage is
   counted but does not permanently poison a later genuine 24-hour window.
+- Strategy scouting is saved in `STRATEGY_SCOUTING_CROSS_MARKET_V1.md`. Keep
+  the Scalper Tolga/Visivero-inspired FR/OI exhaustion candidate first; do not
+  create a redundant FR/OI strategy or assign another EXP. The only queued
+  complementary question is whether an ICT raid is broad price discovery or a
+  perp-only dislocation. Current sidecar data lack synchronized spot flow, so
+  a later 10-symbol observation-only feasibility pilot is required before
+  semantics or outcomes. OI integrity, variable funding clocks, and post-fill
+  flow toxicity are safeguards, not directional features.
+- Latest discovery-soak evidence at this checkpoint: 1,775-second contiguous
+  span, 135/135 current coverage, 14,279 messages, two shard connections, zero
+  errors/unexpected symbols/REST calls, and orders false. `closed_h1_rows=0`
+  and reconnect/24-hour gates remain naturally incomplete, so status is
+  correctly `COLLECTING`.
