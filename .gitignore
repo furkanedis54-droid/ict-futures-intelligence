@@ -32,6 +32,7 @@ data/curated/
 data/manifests/local/
 data/backups/
 data/quarantine/
+data/reliable_universe_census/
 artifacts/
 *.parquet
 *.duckdb

@@ -1,0 +1,90 @@
+# Universe Breadth and Evidence Acceleration
+
+Status: **FROZEN DISCOVERY CONTRACT; NOT CONNECTED TO STRATEGY**
+
+Policy: `reliable-altcoin-discovery-v1`
+
+## Architectural decision
+
+The immutable EXP-0022C Core-100 remains the primary forward cohort. Changing
+its membership would invalidate panel continuity, concentration comparisons,
+and the registered 30-confirmation/50-closed-trade evidence clocks. Opportunity
+breadth therefore expands beside it, never by rewriting it.
+
+The discovery census observes every currently trading Binance USD-M USDT
+perpetual except stablecoin-base contracts. A single snapshot can only label a
+non-core symbol `PROVISIONAL_EXTENSION`; it cannot call the symbol reliable.
+Longitudinal admission requires listing age, repeated daily liquidity, H1
+continuity, quote/L1/depth capture, spread, and $10k depth-slippage evidence.
+Membership is then frozen for a minimum 30-day prospective epoch. Recovered
+history never counts as LIVE.
+
+## How this shortens research without lowering quality
+
+1. Keep natural forward collection running while discovery, history validation,
+   causal annotation, and capacity tests execute in parallel.
+2. Reuse the frozen strategy and shared domain logic across symbols; do not run
+   a new parameter search per coin.
+3. Use cheap causal prefilters before expensive structure scans, cache immutable
+   higher-timeframe features, and batch I/O without changing event order.
+4. Count distinct opportunity timestamps and cluster-correlated exposure. More
+   altcoins do not create independent evidence when the same BTC shock drives
+   them all.
+5. Maintain separate Core-100 and discovery-epoch reports. Discovery data can
+   improve supply measurement immediately, but it cannot retroactively satisfy
+   an existing confirmatory gate.
+6. Fail weak symbols on data/execution quality before strategy evaluation. This
+   reduces compute and prevents illiquid tails from manufacturing apparent R.
+
+Historical replay, cached computation, and wider symbol coverage can accelerate
+engineering and falsification. They cannot compress real elapsed-time gates such
+as genuine LIVE continuity, funding settlements, or forward confirmations.
+
+## Deployment sequence
+
+1. Run the point-in-time census and record the full active population.
+2. Accumulate 14 daily census/execution-quality snapshots prospectively.
+3. Benchmark CPU, memory, startup REST weight, WebSocket length, database growth,
+   and H1 panel completion for the provisional extension without touching the
+   Core-100 collector.
+4. Freeze the first eligible extension epoch and its exact membership.
+5. Start a separate observation-only collector or safely partition streams only
+   after the capacity and rate-budget proof passes.
+6. Report Core-100, extension, combined raw count, and timestamp-clustered
+   effective evidence separately. No profitability or live authority follows.
+
+## Current non-authority
+
+This contract does not change the active strategy, Core-100 membership,
+portfolio limits, 30/50 forward gates, Telegram, paper orders, or real orders.
+The next implementation gate is a real census plus resource/request projection;
+it is not immediate deployment of every listed token.
+
+## First real census
+
+The first snapshot at `2026-09-28T21:17:07Z` found 525 active non-stable USDT
+perpetuals. The fixed Core-100 contributed 99 currently active contracts because
+`STGUSDT` is no longer present in the active exchange inventory; it is recorded
+as missing and is not silently replaced. Another 137 contracts passed the
+single-snapshot 180-day and $5m quote-volume screen, while 289 remain observe-
+only. None of the 137 is called reliable until the 14-snapshot and execution-
+quality gates pass.
+
+The resulting 236-symbol provisional scan is not safe as one untested stream.
+Using the already proven 100-symbol boundary requires at least three stream
+shards. Startup projects to 472 public GETs and 944 nominal request weight; a
+large bridge case can reach 2,832 weight. The existing 600-weight/minute budget
+therefore requires at least two nominal or five conservative windows. This is
+why the extension must be sharded and staged instead of simply replacing
+`100` with `236` in the running config.
+
+The official Binance market-stream documentation currently states that one
+connection may carry up to 1,024 streams and is expected to disconnect at the
+24-hour boundary. That venue ceiling is not treated as our safe operating
+capacity: the project keeps the already proven 100-symbol shard boundary until
+its own load, reconnect, and completion evidence supports a larger one.
+
+References checked 2026-09-29:
+
+- <https://developers.binance.com/en/docs/products/derivatives-trading-coin-futures/websocket-market-streams/Connect>
+- <https://developers.binance.com/en/docs/products/derivatives-trading-usds-futures/websocket-market-streams/Live-Subscribing-Unsubscribing-to-streams>

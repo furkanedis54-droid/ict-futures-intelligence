@@ -284,14 +284,22 @@ def _read_json(url: str, *, timeout: float, weight: int) -> object:
 
 
 def fetch_active_usdt_symbols(*, timeout: float = 10.0) -> list[str]:
-    info = _read_json(
-        "https://fapi.binance.com/fapi/v1/exchangeInfo", timeout=timeout, weight=1
-    )
+    info = fetch_usdm_exchange_info(timeout=timeout)
     return [
         item["symbol"]
         for item in info.get("symbols", [])
         if item.get("status") == "TRADING" and item.get("quoteAsset") == "USDT"
     ]
+
+
+def fetch_usdm_exchange_info(*, timeout: float = 10.0) -> dict:
+    """Return the public USD-M exchange metadata through the shared boundary."""
+    payload = _read_json(
+        "https://fapi.binance.com/fapi/v1/exchangeInfo", timeout=timeout, weight=1
+    )
+    if not isinstance(payload, dict) or not isinstance(payload.get("symbols"), list):
+        raise ValueError("invalid USD-M exchangeInfo response")
+    return payload
 
 
 def fetch_24h_tickers(*, timeout: float = 10.0) -> list[dict]:

@@ -1134,7 +1134,7 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **776 passed** after closed-backup causal
+The last full suite completed with **783 passed** after closed-backup causal
 cutoff provenance, backup/readiness reconciliation, launch-gate coverage, and
 periodic metadata-only launch-status automation, unified read-only launch/
 derivatives-readiness observability, extended-soak telemetry, and the read-only
@@ -1204,3 +1204,37 @@ without mismatch. No test failure is open.
   exactly one oldest target (198 kline/OI facts) under the frozen one-target-
   per-cycle contract. This is an active bounded recovery backlog, not a current
   worker or venue-request failure.
+
+## Latest checkpoint — reliable-altcoin breadth acceleration
+
+- Core-100 remains immutable. The new `reliable-altcoin-discovery-v1` policy
+  observes all active Binance USD-M USDT perpetuals without changing strategy,
+  portfolio, forward gates, Telegram, or order authority.
+- The first real point-in-time census at `2026-09-28T21:18:28Z` found 525
+  active non-stable contracts: 99 active Core-100 members, 137 non-core
+  provisional extensions, and 289 observe-only contracts. `STGUSDT` is the one
+  fixed core member absent from active inventory; it was not silently replaced.
+- Provisional means only listed at least 180 days and current 24-hour quote
+  volume at least $5m. Reliability still requires 12 of 14 daily observations,
+  median/daily liquidity floors, 99.5% H1 continuity, at least 90% quote/L1/
+  depth capture, bounded spread, and bounded $10k depth slippage. New membership
+  is prospective and frozen for a minimum 30-day epoch; recovery is never LIVE.
+- Capacity projection for 99+137 symbols is 236 symbols, at least three
+  100-symbol shards, 472 nominal startup GETs, 944 nominal request weight, and
+  2,832 conservative bridge weight. The 600-weight/minute policy therefore
+  requires staged recovery across at least two nominal or five conservative
+  budget windows. A single combined stream and burst deployment are forbidden.
+- Focused tests pass 21/21 and the full suite passes 783/783. The real census
+  created the first immutable daily local snapshot. The active Shadow Motor was
+  not restarted and remains FRESH at 100/100 market plus strategy coverage,
+  one genuine confirmation, zero unresolved gaps, and real orders false.
+- **Exact next gate:** accumulate the longitudinal discovery census while an
+  isolated no-order capacity harness proves three-shard WebSocket continuity,
+  startup recovery time, CPU/RSS, database growth, and rate-budget behavior.
+  Only then may a fixed prospective extension epoch be proposed for explicit
+  review. Continue Core-100 forward and derivatives warm-up in parallel.
+- A second same-day reading moved the provisional count from 137 to 136 and was
+  retained only as the latest artifact; it could not overwrite the first daily
+  snapshot. This observed rank-boundary churn is direct evidence for the 12-of-
+  14 longitudinal gate. The latest deterministic plan contains two additional
+  non-core shards of 100 and 36 symbols; both remain explicitly not deployed.

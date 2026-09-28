@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "policy_version": "reliable-altcoin-discovery-v1",
+  "status": "ACTIVE_OBSERVATION_ONLY",
+  "venue": "BINANCE_USD_M_FUTURES",
+  "scope": "ALL_TRADING_USDT_PERPETUALS",
+  "minimum_listing_age_days": 180,
+  "provisional_minimum_24h_quote_volume_usdt": "5000000",
+  "longitudinal_admission": {
+    "required_daily_snapshots": 14,
+    "minimum_passing_snapshots": 12,
+    "minimum_median_24h_quote_volume_usdt": "10000000",
+    "minimum_daily_24h_quote_volume_usdt": "2000000",
+    "minimum_h1_completeness": 0.995,
+    "minimum_quote_capture_rate": 0.9,
+    "minimum_l1_capture_rate": 0.9,
+    "minimum_depth_capture_rate": 0.9,
+    "maximum_median_spread_bps": 20.0,
+    "maximum_p90_spread_bps": 40.0,
+    "depth_notional_usdt": "10000",
+    "maximum_p90_depth_slippage_bps": 35.0
+  },
+  "cohort_epoch": {
+    "membership_is_fixed_within_epoch": true,
+    "minimum_epoch_days": 30,
+    "new_members_are_prospective_only": true,
+    "recovered_history_counts_as_live": false
+  },
+  "stable_base_assets": [
+    "BUSD",
+    "DAI",
+    "FDUSD",
+    "PAX",
+    "PYUSD",
+    "TUSD",
+    "USDC",
+    "USDD",
+    "USDE",
+    "USDP",
+    "USDS",
+    "USD1",
+    "UST",
+    "USTC"
+  ],
+  "changes_core_100_membership": false,
+  "changes_strategy_decisions": false,
+  "changes_portfolio_decisions": false,
+  "changes_forward_gates": false,
+  "real_order_submission": false
+}

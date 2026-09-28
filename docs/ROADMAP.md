@@ -1052,3 +1052,18 @@ first natural post-deployment H1 close then completed with 100/100 market and
 strategy coverage and no missing/bad status. Public-data `OPS-03` is therefore
 operationally accepted; account/order throttling stays deferred to the demo/live
 execution gate.
+
+The next parallel breadth checkpoint answers the user's request to search every
+reliable altcoin without weakening evidence. Core-100 remains immutable while
+`reliable-altcoin-discovery-v1` inventories every active non-stable Binance
+USD-M USDT perpetual. The first census found 525 contracts, of which 137 new
+symbols passed only the provisional 180-day/$5m snapshot screen; 289 remain
+observe-only and one fixed core symbol (`STGUSDT`) is absent from active venue
+inventory. Reliability requires longitudinal liquidity, H1 continuity, quote/
+L1/depth capture, spread, and $10k slippage gates before a prospective fixed
+epoch may be proposed. The provisional 236-symbol scan projects to three stream
+shards and 944 nominal/2,832 conservative startup weight, so capacity and
+sharding must be proven in isolation before deployment. This can accelerate
+opportunity discovery, but correlated same-time signals still count as clustered
+evidence and no recovered or post-hoc symbol can satisfy an existing forward
+gate retroactively.

@@ -4,7 +4,7 @@ This file is the durable continuity source for a new Codex/agent session. Read
 it together with `AGENTS.md` and `RESTART_HANDOFF.md` before acting. Conversation
 memory may disappear; repository evidence must not.
 
-Last updated: **2026-09-28**
+Last updated: **2026-09-29**
 
 ## Role and mandate
 
@@ -783,6 +783,19 @@ or materially revising strategies.
   account/order, Telegram, and real-order authority did not. Public-data
   `OPS-03` is operationally accepted; account/order budgets remain a later
   mandatory demo/live gate.
+- The breadth-acceleration checkpoint now preserves Core-100 and adds a pure,
+  observation-only `reliable-altcoin-discovery-v1` census instead of rewriting
+  the active cohort. The first real snapshot found 525 active non-stable USDT
+  perpetuals: 99 currently active Core-100 members, 137 non-core contracts that
+  pass only the provisional 180-day/$5m screen, and 289 observe-only contracts.
+  `STGUSDT` is absent from current active inventory and remains visible rather
+  than being silently replaced. No provisional symbol is called reliable until
+  12 of 14 daily snapshots plus H1 continuity, quote/L1/depth, spread, and $10k
+  depth gates pass. A 236-symbol provisional population requires at least three
+  proven-size stream shards and 944 nominal/2,832 conservative startup weight,
+  so deployment is blocked on an isolated capacity/sharding proof. Core-100,
+  strategy decisions, forward gates, portfolio limits, and orders are unchanged.
+  The full suite passes 783 tests.
 
 ## Continuous architectural oversight mandate
 
