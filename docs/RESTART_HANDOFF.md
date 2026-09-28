@@ -801,6 +801,13 @@ process tree and log before acting. Do not start a duplicate collector.
   -1.74 second clock offset within the 2-second boundary. Both real-order flags
   remained false. `LOCAL_ONLY` is the only derivatives soak limitation; HTF
   additionally keeps request/clock sources explicitly unavailable.
+- **Append-only soak proof (`2026-09-28T17:41Z`):** after the final committed
+  reload, both supervisors wrote a full telemetry sample into their existing
+  durable `HEALTH_ATTESTATION`. HTF and derivatives children were near 6.24 MB
+  RSS/61 handles. Derivatives recorded 15,383/15,383 successful requests with
+  zero 418/429/other HTTP errors, network retries, terminal failures, or budget
+  waits; coarse clock offset was -1.56 seconds. Both tasks remained running,
+  observation-only, and real-order submission false.
 - **Exact next gate:** accumulate append-only six-hour soak attestations and
   review resource/request/clock trends after at least 24 hours and across the
   next natural restart. Off-host monitoring remains a separately authorized
