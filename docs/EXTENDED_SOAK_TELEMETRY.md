@@ -117,3 +117,18 @@ The local ready state is deliberately named
 `COLLECTING` does not become an edge or operational failure, while `WARNING`
 requests operational attention without gaining restart or order authority.
 The unified forward checkpoint exposes this report as `operational_soak`.
+
+## Off-host contract checkpoint
+
+`docs/OFF_HOST_DEAD_MAN_CONTRACT.md` and the pure reference primitives in
+`src/adapters/off_host_dead_man.py` now freeze the provider-neutral delivery
+boundary: an exact-field HMAC-signed freshness envelope, strict timestamp and
+sequence replay checks, independent receiver state, stable incident
+deduplication, two-message recovery proof, and explicit recovery
+acknowledgment. The non-secret policy is recorded in
+`configs/operations/off_host_dead_man_v1.json`.
+
+This is deliberately not a deployment. Endpoint, key ID, and secret reference
+remain null, no network request is made, and local telemetry must continue to
+say `LOCAL_ONLY` until an independently hosted receiver and the registered
+failure drills are explicitly approved and pass.

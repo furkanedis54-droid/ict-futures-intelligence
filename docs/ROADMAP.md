@@ -995,6 +995,15 @@ and request-error increments. `COLLECTING` is informational; only real
 `WARNING` evidence requests operational attention, and neither state can alter
 strategy, restart, or order authority.
 
+The next outcome-free operations checkpoint freezes a provider-neutral off-host
+dead-man contract without provisioning infrastructure. Its exact-field signed
+payload excludes trading/private data, the independent receiver rejects stale,
+future, tampered, or replayed delivery, silence incidents deduplicate, and
+recovery requires two healthy deliveries plus explicit acknowledgment. The
+endpoint and secret remain absent and runtime truth remains `LOCAL_ONLY` until
+the user approves an independent receiver and the registered failure drills
+pass.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio

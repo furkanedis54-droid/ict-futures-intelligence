@@ -827,6 +827,31 @@ process tree and log before acting. Do not start a duplicate collector.
   and failure drills). Do not provision a service, transmit data, or add
   credentials without explicit user infrastructure approval. Natural soak,
   forward, recovery, and derivatives warm-up remain controlling evidence.
+- **Off-host dead-man contract complete:** the frozen reference implementation
+  now validates an exact-field HMAC-SHA256 freshness envelope, UTC freshness,
+  emitter/collector identity, and strictly increasing sequence. Receiver state
+  deduplicates repeated silence into one stable incident; recovery needs two
+  consecutive healthy deliveries and explicit matching acknowledgment. The
+  checked-in policy is deliberately `UNPROVISIONED` with null endpoint, key ID,
+  and secret reference. No service was selected, no credential or data was
+  transmitted, local telemetry remains `LOCAL_ONLY`, and every strategy,
+  restart, paper-order, and real-order authority flag remains false.
+- **Post-contract runtime check (`2026-09-28T18:05Z`):** both Windows scheduled
+  supervisor tasks were `Running` and their process trees matched the expected
+  supervised launcher/child shape without a second directly launched
+  collector. HTF was `FRESH` at 100/100 with one genuine confirmation, complete
+  quote/L1/depth capture on that one-event denominator, and zero unresolved
+  gaps. Derivatives worker/supervisor were `FRESH`, SQLite was `ok`, unresolved
+  gaps were zero, and all order authority was false. Its 24-hour LIVE suffix
+  was 52/288, 30-day warm-up 486/8,653, and minimum funding 12/91. Aggregate
+  operational attention still reflects historical attestation continuity and
+  unfinished natural warm-up, not an active crash.
+- **Next parallel outcome-free task:** audit and instrument the HTF public-data
+  request boundary so HTTP rejection/retry/budget and coarse venue-clock facts
+  are no longer `UNAVAILABLE`. Preserve current collection behavior and add no
+  automatic restart, external service, strategy, annotation, or order
+  authority. Off-host deployment remains blocked on explicit user
+  infrastructure approval; natural soak and forward/warm-up collection continue.
 - **OI-policy deployment verified:** at `2026-09-27T07:59Z`, only the
   derivatives task was restarted so its persistent process loaded the corrected
   8,653-panel policy. The worker returned `FRESH`, `OBSERVATION_ONLY`, and real
@@ -1076,11 +1101,12 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **744 passed** after closed-backup causal
+The last full suite completed with **751 passed** after closed-backup causal
 cutoff provenance, backup/readiness reconciliation, launch-gate coverage, and
 periodic metadata-only launch-status automation, unified read-only launch/
 derivatives-readiness observability, extended-soak telemetry, and the read-only
-24-hour soak-trend checkpoint were added.
+24-hour soak-trend checkpoint plus the provider-neutral off-host dead-man
+contract were added.
 Funding-tail, funding-episode, contract-OI,
 volume, raid, MSS, FVG ownership, first-retrace, next-open, stop, target, payoff,
 cost-stress, episode-lifecycle, and snapshot-orchestration primitives plus

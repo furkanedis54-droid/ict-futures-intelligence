@@ -29,6 +29,13 @@ gap, same-process deltas, restart evidence, RSS/handle growth, request-counter
 increments, and clock-offset limits. Collection is not an edge gate and a
 warning cannot restart a process or submit an order.
 
+`operations/off_host_dead_man_v1.json` freezes the provider-neutral off-host
+delivery policy without provisioning it. Endpoint, key ID, and secret reference
+remain null; the checked-in contract has no credentials, network side effects,
+restart authority, or order authority. `docs/OFF_HOST_DEAD_MAN_CONTRACT.md`
+defines the independent-receiver, signing, replay, incident-deduplication,
+recovery-acknowledgment, and failure-drill requirements.
+
 `operations/derivatives_sidecar_readiness_v1.json` freezes the read-only
 operational epoch and the 24-hour, 8,653-panel OI, 91-raw-funding, heartbeat, backup, and
 disk-safety thresholds used by `scripts/run_derivatives_sidecar_checkpoint.py`.

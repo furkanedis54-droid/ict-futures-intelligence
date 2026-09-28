@@ -738,6 +738,16 @@ or materially revising strategies.
   The first real report is honestly `COLLECTING` with 1/5 samples and zero span
   for each collector. It is attached to the unified checkpoint, but does not
   become an edge gate or acquire restart/order authority.
+- The provider-neutral off-host dead-man V1 contract is now frozen without
+  infrastructure deployment. Its pure reference implementation uses an exact-
+  field HMAC-SHA256 payload, strict UTC age/future-skew checks, durable monotonic
+  sequence/replay rejection, stable incident deduplication, two consecutive
+  healthy recovery deliveries, and explicit matching acknowledgment. The
+  checked-in policy is `UNPROVISIONED`: endpoint, key ID, and secret reference
+  are null, runtime remains truthfully `LOCAL_ONLY`, and no strategy, restart,
+  paper-order, or real-order authority exists. Deployment requires explicit
+  user approval of an independent receiver, secret store, notification owner,
+  cost, and real failure drills.
 
 ## Continuous architectural oversight mandate
 
