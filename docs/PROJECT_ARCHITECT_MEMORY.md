@@ -748,6 +748,20 @@ or materially revising strategies.
   paper-order, or real-order authority exists. Deployment requires explicit
   user approval of an independent receiver, secret store, notification owner,
   cost, and real failure drills.
+- HTF public REST request/clock telemetry is implemented and deployed without
+  changing request behavior. Every active REST route shares an atomic
+  process-local recorder for attempts, successes, 418/429/other HTTP errors,
+  network/parse/terminal failures, and explicit `NONE` retry plus
+  `NOT_CONFIGURED` rate-budget facts. Each supervisor spawn carries a unique
+  non-secret identity so Windows venv launcher/worker PID chains validate
+  fail-closed while retaining the actual worker PID. HTTP-Date offset keeps raw
+  value, RTT, whole-second/half-RTT uncertainty, age, and effective guaranteed
+  deviation. The deployed proof recorded 200/200 successful requests, zero
+  errors/retries, raw -1.508-second offset, 1.203-second uncertainty, and only
+  0.305-second effective deviation (`WITHIN_LIMIT`). HTF remained 100/100
+  `FRESH`, zero-gap, observation-only, with real orders false. No weighted HTF
+  rate budget or retry behavior has been fabricated; that is the next bounded
+  operations design gate.
 
 ## Continuous architectural oversight mandate
 

@@ -852,6 +852,39 @@ process tree and log before acting. Do not start a duplicate collector.
   automatic restart, external service, strategy, annotation, or order
   authority. Off-host deployment remains blocked on explicit user
   infrastructure approval; natural soak and forward/warm-up collection continue.
+- **HTF request/clock telemetry complete and deployed:** all active public REST
+  routes now emit one atomic process-local snapshot with attempts, successes,
+  418/429/other HTTP errors, network/parse/terminal failures, actual retry
+  policy, and rate-budget state. The supervisor validates closed authority and
+  a unique inherited spawn identity while retaining the real worker PID, so
+  Windows venv launcher/worker PID chains cannot create false acceptance.
+  HTTP-Date telemetry stores raw offset, RTT, conservative whole-second plus
+  half-RTT uncertainty, observation age, and the effective deviation used for
+  warnings. It cannot alter requests, restart decisions, strategy, or orders.
+- **Deployment finding and correction:** the first real reload exposed the
+  Windows launcher/worker PID split and correctly failed `PID_MISMATCH`; a
+  unique spawn-identity contract replaced the invalid direct-PID assumption.
+  The next real sample exposed HTTP-Date quantization at the two-second warning
+  edge; raw evidence was preserved and an explicit uncertainty bound replaced
+  the false-precision comparison. Both corrections were separately tested,
+  committed, pushed, and reloaded rather than bypassed.
+- **Post-HTF-telemetry runtime proof (`2026-09-28T19:31Z`):** the current spawn
+  identity matched, request source was `AVAILABLE`, and the warm-up/bridge made
+  200/200 successful public REST requests with zero 418, 429, other HTTP,
+  network, parse, terminal failure, or retry events. Retry policy is truthfully
+  `NONE`; rate budget is truthfully `NOT_CONFIGURED`. Raw clock offset was
+  -1.508 seconds with 1.203 seconds uncertainty and 0.305 seconds effective
+  deviation, therefore `WITHIN_LIMIT`. HTF remained `FRESH` at 100/100 with
+  zero unresolved gaps; derivatives worker/supervisor were `FRESH`, SQLite was
+  `ok`, gaps were zero, LIVE was 69/288, OI 504/8,653, and funding 12/91. Both
+  real-order authorities remained false. Aggregate attention still reflects
+  natural warm-up/history, not an active crash.
+- **Next parallel outcome-free task:** freeze an HTF weighted public-request
+  budget and bounded `Retry-After`/jittered-backoff contract, then exercise
+  synthetic 429/418/network/reconnect storms before changing deployed request
+  behavior. Preserve the 100-symbol opportunity supply, serialize recovery
+  pressure, and do not add account/order budgets, strategy authority, or live
+  orders. Natural soak, forward, and derivative warm-up remain controlling.
 - **OI-policy deployment verified:** at `2026-09-27T07:59Z`, only the
   derivatives task was restarted so its persistent process loaded the corrected
   8,653-panel policy. The worker returned `FRESH`, `OBSERVATION_ONLY`, and real
@@ -1101,12 +1134,12 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **751 passed** after closed-backup causal
+The last full suite completed with **756 passed** after closed-backup causal
 cutoff provenance, backup/readiness reconciliation, launch-gate coverage, and
 periodic metadata-only launch-status automation, unified read-only launch/
 derivatives-readiness observability, extended-soak telemetry, and the read-only
-24-hour soak-trend checkpoint plus the provider-neutral off-host dead-man
-contract were added.
+24-hour soak-trend checkpoint, provider-neutral off-host dead-man contract, and
+spawn-bound HTF public-request/coarse-clock telemetry were added.
 Funding-tail, funding-episode, contract-OI,
 volume, raid, MSS, FVG ownership, first-retrace, next-open, stop, target, payoff,
 cost-stress, episode-lifecycle, and snapshot-orchestration primitives plus
