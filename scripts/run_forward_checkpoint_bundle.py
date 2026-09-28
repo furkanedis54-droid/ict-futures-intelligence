@@ -13,6 +13,9 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts.run_forward_edge_readiness import evaluate as evaluate_edge
+from scripts.run_operational_soak_checkpoint import (
+    build_checkpoint as build_operational_soak_checkpoint,
+)
 from scripts.run_derivatives_sidecar_checkpoint import (
     build_checkpoint as build_derivatives_checkpoint,
     load_policy as load_derivatives_policy,
@@ -45,6 +48,7 @@ SUPERVISOR_CONFIG = "configs/operations/forward_shadow_supervisor_v1.json"
 DERIVATIVES_READINESS_CONFIG = (
     "configs/operations/derivatives_sidecar_readiness_v1.json"
 )
+OPERATIONAL_SOAK_CONFIG = "configs/operations/operational_soak_trend_v1.json"
 
 
 def _json(path: Path) -> dict:
@@ -626,9 +630,15 @@ def collect(root: Path, *, generated_at: str | None = None) -> dict:
         derivatives_policy, now=evaluated_at
     )
     launch_status = sealed_launch_status(root, now=evaluated_at)
-    return attach_parallel_collectors(
+    report = attach_parallel_collectors(
         report, derivatives_checkpoint, launch_status=launch_status
     )
+    soak_checkpoint = build_operational_soak_checkpoint(
+        root,
+        root / OPERATIONAL_SOAK_CONFIG,
+        now=evaluated_at,
+    )
+    return attach_operational_soak(report, soak_checkpoint)
 
 
 def attach_parallel_collectors(
@@ -651,6 +661,14 @@ def attach_parallel_collectors(
         not derivatives_checkpoint.get("health_ok", False)
         or not launch_observability_healthy
     ):
+        report["overall_status"] = "OPERATIONAL_ATTENTION_REQUIRED"
+    return report
+
+
+def attach_operational_soak(report: dict, soak_checkpoint: dict) -> dict:
+    """Expose local soak evidence without making collection an edge gate."""
+    report["operational_soak"] = soak_checkpoint
+    if soak_checkpoint.get("status") == "WARNING":
         report["overall_status"] = "OPERATIONAL_ATTENTION_REQUIRED"
     return report
 

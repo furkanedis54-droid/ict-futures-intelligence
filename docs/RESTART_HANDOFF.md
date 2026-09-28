@@ -813,6 +813,20 @@ process tree and log before acting. Do not start a duplicate collector.
   next natural restart. Off-host monitoring remains a separately authorized
   infrastructure task. Continue natural recovery/warm-up meanwhile; do not
   synthesize telemetry history or make these observations strategy gates.
+- **Soak trend checkpoint complete:** the frozen read-only evaluator now
+  automates that 24-hour review. Per collector it requires five samples, three
+  same-process deltas, bounded attestation gaps, and a restart transition; it
+  checks RSS/handle growth, clock drift, request-error increments, malformed
+  evidence, and counter regression. Process changes permit legitimate counter
+  resets. The first real report is `COLLECTING`: HTF and derivatives each have
+  1/5 full samples, zero elapsed span, no warning, and all authority false. The
+  unified forward bundle exposes it without treating collection as edge failure.
+- **Next parallel outcome-free task:** define a provider-neutral off-host
+  dead-man delivery and incident contract (signed freshness payload, receiver
+  independence, alert deduplication, recovery acknowledgment, secret boundary,
+  and failure drills). Do not provision a service, transmit data, or add
+  credentials without explicit user infrastructure approval. Natural soak,
+  forward, recovery, and derivatives warm-up remain controlling evidence.
 - **OI-policy deployment verified:** at `2026-09-27T07:59Z`, only the
   derivatives task was restarted so its persistent process loaded the corrected
   8,653-panel policy. The worker returned `FRESH`, `OBSERVATION_ONLY`, and real
@@ -1062,10 +1076,11 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **735 passed** after closed-backup causal
+The last full suite completed with **744 passed** after closed-backup causal
 cutoff provenance, backup/readiness reconciliation, launch-gate coverage, and
 periodic metadata-only launch-status automation, unified read-only launch/
-derivatives-readiness observability, and extended-soak telemetry were added.
+derivatives-readiness observability, extended-soak telemetry, and the read-only
+24-hour soak-trend checkpoint were added.
 Funding-tail, funding-episode, contract-OI,
 volume, raid, MSS, FVG ownership, first-retrace, next-open, stop, target, payoff,
 cost-stress, episode-lifecycle, and snapshot-orchestration primitives plus

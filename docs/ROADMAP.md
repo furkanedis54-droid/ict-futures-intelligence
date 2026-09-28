@@ -986,6 +986,15 @@ decisions. The local heartbeat explicitly reports that no off-host dead-man
 observer exists; host-wide outage coverage therefore remains an open operations
 gate rather than a false healthy claim.
 
+A versioned read-only soak-trend checkpoint now evaluates the append-only
+samples without waiting passively or inventing elapsed history. It requires 24
+real hours, five samples per collector, bounded attestation gaps, three same-
+process deltas, and a process/session transition. It distinguishes process
+resets from counter regressions and checks daily RSS/handle growth, clock drift,
+and request-error increments. `COLLECTING` is informational; only real
+`WARNING` evidence requests operational attention, and neither state can alter
+strategy, restart, or order authority.
+
 After that blind checkpoint, strategy work follows the mechanism-level queue in
 `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md`: playbook separation, location hierarchy,
 entry timing, structural payoff geometry, executable net edge, portfolio

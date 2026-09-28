@@ -730,6 +730,14 @@ or materially revising strategies.
   Current samples live in the atomic heartbeat and full compact samples are
   retained in the existing six-hour append-only health attestation, allowing
   long-run resource/request trends to survive restarts.
+- Operational-soak trend V1 is now frozen and executable. It requires 24 real
+  hours, five samples per collector, bounded six-hour cadence, three same-PID/
+  session deltas, and restart evidence before local readiness. It distinguishes
+  legitimate counter resets across process changes from same-process regression
+  and checks RSS/handle daily growth, clock offset, and request error increments.
+  The first real report is honestly `COLLECTING` with 1/5 samples and zero span
+  for each collector. It is attached to the unified checkpoint, but does not
+  become an edge gate or acquire restart/order authority.
 
 ## Continuous architectural oversight mandate
 

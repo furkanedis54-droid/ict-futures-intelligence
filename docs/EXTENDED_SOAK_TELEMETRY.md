@@ -95,3 +95,25 @@ document complete.
 - Supervisor policy tests retain observation-only authority.
 - Forward and derivatives checkpoints expose the supervisor-produced telemetry
   without rebuilding it or using it as an edge gate.
+
+## Trend checkpoint
+
+`scripts/run_operational_soak_checkpoint.py` reads only the append-only health
+attestations under the frozen
+`configs/operations/operational_soak_trend_v1.json` policy. It requires, per
+collector:
+
+- at least 24 real elapsed hours and five persisted samples;
+- no attestation gap beyond six hours plus three heartbeat intervals;
+- at least three deltas from the same supervisor session and child PID;
+- evidence spanning a supervisor/process transition;
+- no invalid/regressed counters, telemetry warnings, excessive clock offset,
+  request rejection/failure increments, or excessive RSS/handle growth.
+
+Cumulative request counters are differenced only within the same session and
+PID. A reset caused by a real restart is not misclassified as lost evidence.
+The local ready state is deliberately named
+`LOCAL_SOAK_READY_OFF_HOST_GAP`; it cannot close the off-host dead-man risk.
+`COLLECTING` does not become an edge or operational failure, while `WARNING`
+requests operational attention without gaining restart or order authority.
+The unified forward checkpoint exposes this report as `operational_soak`.

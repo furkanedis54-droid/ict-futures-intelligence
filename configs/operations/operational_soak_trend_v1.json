@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "policy_version": "operational-soak-trend-v1",
+  "authority": "READ_ONLY_OBSERVATION_AUDIT",
+  "sources": {
+    "HTF_FORWARD": "data/forward_shadow_supervisor_events.jsonl",
+    "DERIVATIVES_SIDECAR": "data/derivatives_sidecar_supervisor_events.jsonl"
+  },
+  "report_path": "artifacts/operations/operational_soak_trend_latest.json",
+  "minimum_span_seconds": 86400,
+  "minimum_samples_per_collector": 5,
+  "minimum_same_process_deltas": 3,
+  "maximum_attestation_gap_seconds": 21960,
+  "rss_growth_warning_bytes_per_day": 536870912,
+  "handle_growth_warning_per_day": 512,
+  "clock_offset_warning_seconds": 2.0,
+  "off_host_dead_man_configured": false,
+  "changes_strategy_decisions": false,
+  "changes_restart_decisions": false,
+  "real_order_submission": false
+}

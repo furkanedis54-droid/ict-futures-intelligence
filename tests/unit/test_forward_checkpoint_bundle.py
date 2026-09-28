@@ -6,6 +6,7 @@ import json
 
 from scripts.run_forward_checkpoint_bundle import (
     MANIFESTS,
+    attach_operational_soak,
     attach_parallel_collectors,
     sealed_launch_status,
     summarize,
@@ -144,6 +145,30 @@ def test_unhealthy_parallel_sidecar_requests_operational_attention() -> None:
     )
 
     assert attached["overall_status"] == "OPERATIONAL_ATTENTION_REQUIRED"
+
+
+def test_soak_collection_is_visible_without_becoming_an_edge_gate() -> None:
+    report = summarize(_reports(), generated_at="2026-09-21T01:00:00+00:00")
+    attached = attach_operational_soak(report, {
+        "status": "COLLECTING",
+        "authority": "READ_ONLY_OBSERVATION_AUDIT",
+        "real_order_submission": False,
+    })
+    assert attached["operational_soak"]["status"] == "COLLECTING"
+    assert attached["overall_status"] == "COLLECTING_FORWARD_EVIDENCE"
+    assert attached["authority"]["live_order_authorized"] is False
+
+
+def test_soak_warning_requests_attention_without_restart_or_order_authority() -> None:
+    report = summarize(_reports(), generated_at="2026-09-21T01:00:00+00:00")
+    attached = attach_operational_soak(report, {
+        "status": "WARNING",
+        "changes_restart_decisions": False,
+        "real_order_submission": False,
+    })
+    assert attached["overall_status"] == "OPERATIONAL_ATTENTION_REQUIRED"
+    assert attached["operational_soak"]["changes_restart_decisions"] is False
+    assert attached["operational_soak"]["real_order_submission"] is False
 
 
 def test_sealed_launch_status_is_visible_without_becoming_an_edge_gate(

@@ -23,6 +23,12 @@ from its public REST child. These warnings are visible facts and do not alter
 the existing restart policy. `off_host_dead_man_configured` remains false until
 an independently hosted observer is explicitly provisioned and tested.
 
+`operations/operational_soak_trend_v1.json` freezes the read-only 24-hour trend
+gate over those append-only samples: minimum count/span, maximum attestation
+gap, same-process deltas, restart evidence, RSS/handle growth, request-counter
+increments, and clock-offset limits. Collection is not an edge gate and a
+warning cannot restart a process or submit an order.
+
 `operations/derivatives_sidecar_readiness_v1.json` freezes the read-only
 operational epoch and the 24-hour, 8,653-panel OI, 91-raw-funding, heartbeat, backup, and
 disk-safety thresholds used by `scripts/run_derivatives_sidecar_checkpoint.py`.
