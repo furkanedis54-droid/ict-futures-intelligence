@@ -1134,7 +1134,7 @@ authority.
 
 ## Verified test state
 
-The last full suite completed with **783 passed** after closed-backup causal
+The last full suite completed with **788 passed** after closed-backup causal
 cutoff provenance, backup/readiness reconciliation, launch-gate coverage, and
 periodic metadata-only launch-status automation, unified read-only launch/
 derivatives-readiness observability, extended-soak telemetry, and the read-only
@@ -1224,7 +1224,8 @@ without mismatch. No test failure is open.
   2,832 conservative bridge weight. The 600-weight/minute policy therefore
   requires staged recovery across at least two nominal or five conservative
   budget windows. A single combined stream and burst deployment are forbidden.
-- Focused tests pass 21/21 and the full suite passes 783/783. The real census
+- Focused discovery/automation tests pass 24/24 and the full suite passes
+  788/788. The real census
   created the first immutable daily local snapshot. The active Shadow Motor was
   not restarted and remains FRESH at 100/100 market plus strategy coverage,
   one genuine confirmation, zero unresolved gaps, and real orders false.
@@ -1238,3 +1239,20 @@ without mismatch. No test failure is open.
   snapshot. This observed rank-boundary churn is direct evidence for the 12-of-
   14 longitudinal gate. The latest deterministic plan contains two additional
   non-core shards of 100 and 36 symbols; both remain explicitly not deployed.
+- The first isolated concurrent WebSocket probe passed. Shard 01 connected in
+  0.92 seconds and received 820 messages from 97/100 configured symbols; shard
+  02 connected in 1.14 seconds and received 113 messages from 27/36 symbols.
+  No unexpected symbol appeared. CPU time was 0.77 seconds and traced peak
+  allocation 2.36 MB over the approximately 30-second process. This validates
+  connection identity and short load only, not silent-symbol or 24-hour health.
+- The limited-user Windows task `ICT Reliable Altcoin Daily Census` is installed
+  for 03:10 Europe/Istanbul with start-when-available and ignore-new semantics.
+  Its first explicit run completed at `2026-09-28T21:37:06Z` with task result
+  zero, atomic status `COMPLETE`, observation-only authority, and real orders
+  false. Missing computer-off dates remain missing evidence; they are not
+  synthesized on resume.
+- **Exact next gate:** implement the 14-snapshot longitudinal evaluator and an
+  extended isolated shard soak that measures per-symbol message continuity,
+  reconnect/24-hour boundary behavior, full process RSS/handles, database
+  growth, and rate-budget recovery. Do not attach provisional shards to the
+  strategy collector before both gates pass and their fixed epoch is reviewed.

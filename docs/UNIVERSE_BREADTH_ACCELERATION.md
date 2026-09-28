@@ -88,3 +88,22 @@ References checked 2026-09-29:
 
 - <https://developers.binance.com/en/docs/products/derivatives-trading-coin-futures/websocket-market-streams/Connect>
 - <https://developers.binance.com/en/docs/products/derivatives-trading-usds-futures/websocket-market-streams/Live-Subscribing-Unsubscribing-to-streams>
+
+## First isolated shard probe
+
+At `2026-09-28T21:35:36Z`, both latest provisional shards connected concurrently
+without touching the active Core-100 collector. The 100-symbol shard connected
+in 0.92 seconds and received 820 messages from 97 distinct configured symbols;
+the 36-symbol shard connected in 1.14 seconds and received 113 messages from 27
+symbols. No unexpected symbol appeared. Over the approximately 30-second probe,
+Python CPU time was 0.77 seconds and traced peak allocations were 2.36 MB. The
+short sample cannot certify silent symbols or 24-hour stability, but it passes
+the connection/identity/load smoke and authorizes the longer observation-only
+capacity harness—not strategy deployment.
+
+The daily census is now scheduled at 03:10 Europe/Istanbul under the limited
+interactive user. `StartWhenAvailable` permits a missed trigger to run when the
+computer returns, while immutable UTC-day filenames prevent repeated runs from
+rewriting that day's first observation. The first scheduled execution completed
+successfully in 2.39 seconds. A powered-off day is still missing longitudinal
+evidence and is never fabricated or backfilled.

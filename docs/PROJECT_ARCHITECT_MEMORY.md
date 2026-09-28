@@ -795,7 +795,14 @@ or materially revising strategies.
   proven-size stream shards and 944 nominal/2,832 conservative startup weight,
   so deployment is blocked on an isolated capacity/sharding proof. Core-100,
   strategy decisions, forward gates, portfolio limits, and orders are unchanged.
-  The full suite passes 783 tests.
+  The first concurrent read-only probe passed: the 100/36-symbol provisional
+  shards connected in 0.92/1.14 seconds, received 820/113 messages from 97/27
+  distinct configured symbols in 20 seconds, and saw no unexpected symbol.
+  This is a smoke, not a 24-hour stability proof. The observation-only daily
+  census task is installed for 03:10 Europe/Istanbul with start-when-available;
+  its first run completed in 2.39 seconds with result zero and orders false.
+  The full suite passes 788 tests. Next is longitudinal admission plus an
+  extended isolated shard soak, not active-strategy expansion.
 
 ## Continuous architectural oversight mandate
 
