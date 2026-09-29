@@ -1507,3 +1507,20 @@ without mismatch. No test failure is open.
   census while monitoring position exposure. Do not interpret the first-bucket
   cohort spread as venue edge, admission evidence, or a reason to alter the
   frozen sampler.
+
+## Latest handoff — scan-position diagnostic is dashboard-visible
+
+- The read-only Reliable Altcoin projection and `/forward` dashboard now expose
+  the execution scan diagnostic instead of leaving it only in the aggregate
+  artifact. The panel shows observed/required rotation buckets and
+  `EARLY`/`MIDDLE`/`LATE` full-$10k-fill rates.
+- `COLLECTING` is informational and does not create an operational alarm or an
+  admission decision. The nested diagnostic must retain explicit false
+  admission/order authority; malformed or authority-unsafe content fails the
+  unified report closed.
+- Real projection proof is fresh `COLLECTING`, execution coverage 1/1 with zero
+  missing, scan rotation 1/56, and real orders false. Full verification is
+  **829 passed**, with four existing FastAPI deprecation warnings and no
+  failures.
+- Continue the natural sampler, soak, census, and derivative warm-up. The next
+  scan comparison is descriptive until the complete rotation window exists.

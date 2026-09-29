@@ -89,3 +89,49 @@ def test_recovered_historical_reconnect_does_not_poison_current_health(tmp_path)
     assert report["status"] == "COLLECTING"
     assert report["fresh"] is True
     assert report["soak"]["connection_error_count"] == 1
+
+
+def test_scan_position_diagnostic_is_visible_without_becoming_an_alarm(tmp_path):
+    _artifacts(tmp_path)
+    _write(tmp_path, "artifacts/universe/reliable-altcoin-execution-quality-latest.json", {
+        "authority": "OBSERVATION_ONLY",
+        "real_order_submission": False,
+        "latest_bucket": {"status": "HEALTHY"},
+        "scan_position_diagnostics": {
+            "status": "COLLECTING",
+            "observed_bucket_count": 1,
+            "required_bucket_count": 56,
+            "symbols_seen_in_all_position_cohorts": 0,
+            "configured_symbol_count": 135,
+            "cohorts": {
+                "EARLY": {"depth_full_fill_rate": 0.58},
+                "MIDDLE": {"depth_full_fill_rate": 0.62},
+                "LATE": {"depth_full_fill_rate": 0.69},
+            },
+            "changes_admission_decisions": False,
+            "real_order_submission": False,
+        },
+    })
+
+    report = read_reliable_altcoin_status(tmp_path, now=NOW)
+    diagnostic = report["execution_quality"]["scan_position_diagnostics"]
+    assert report["status"] == "COLLECTING"
+    assert diagnostic["observed_bucket_count"] == 1
+    assert diagnostic["cohorts"]["LATE"]["depth_full_fill_rate"] == 0.69
+
+
+def test_scan_position_diagnostic_fails_closed_if_it_gains_authority(tmp_path):
+    _artifacts(tmp_path)
+    _write(tmp_path, "artifacts/universe/reliable-altcoin-execution-quality-latest.json", {
+        "authority": "OBSERVATION_ONLY",
+        "real_order_submission": False,
+        "latest_bucket": {"status": "HEALTHY"},
+        "scan_position_diagnostics": {
+            "changes_admission_decisions": True,
+            "real_order_submission": False,
+        },
+    })
+
+    report = read_reliable_altcoin_status(tmp_path, now=NOW)
+    assert report["status"] == "REPORT_MISSING_OR_INVALID"
+    assert report["real_order_submission"] is False

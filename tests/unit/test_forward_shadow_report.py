@@ -286,6 +286,8 @@ def test_forward_dashboard_contains_all_observational_sections() -> None:
     assert "Annotation / emir" in script
     assert "derivatives_readiness" in script
     assert "reliable_altcoins" in script
+    assert "scan_position_diagnostics" in script
+    assert "Execution scan rotation" in script
     assert "RECOVERED paneller LIVE" in html
     assert "Gap geçmişi" in script
     assert "çözülmemiş" in script

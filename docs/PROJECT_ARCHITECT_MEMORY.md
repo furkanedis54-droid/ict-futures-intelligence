@@ -1206,3 +1206,14 @@ later backtest is attractive.
 - Verification is **827 passed**, four existing FastAPI warnings, no failures.
   Continue natural collection; do not tune the sampler or infer execution edge
   from the initial cross-section.
+
+## Latest handoff — scan-position diagnostic is dashboard-visible
+
+- Reliable Altcoin unified status and the `/forward` dashboard now show scan
+  rotation progress plus early/middle/late full-$10k-fill rates. `COLLECTING`
+  remains informational and cannot become an alarm or admission decision.
+- Nested diagnostic authority is validated fail-closed. Real proof is fresh
+  `COLLECTING`, coverage 1/1 with zero missing, rotation 1/56, and orders false.
+- Verification is **829 passed**, four existing FastAPI warnings, no failures.
+  Continue natural execution buckets, 24-hour soak, 14-day census, and
+  derivative warm-up in parallel.
