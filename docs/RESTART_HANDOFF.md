@@ -1434,3 +1434,20 @@ without mismatch. No test failure is open.
 - Exact next action remains the natural first bucket: inspect the raw sample and
   aggregate after completion, then confirm coverage recognizes it after the
   `12:45Z` close boundary.
+
+## Latest handoff — Reliable Altcoin visible in the main monitor
+
+- `read_reliable_altcoin_status` now combines soak, 14-day census, task status,
+  closed-bucket coverage, and optional aggregate into a compact fail-closed
+  observation-only report.
+- The forward bundle includes it under
+  `parallel_collectors.reliable_altcoins`; `/api/forward-shadow` and the
+  `/forward` page show the same operational lane. Unhealthy observability may
+  request attention but cannot change trading or admission decisions.
+- Real proof is fresh at 135/135 soak coverage, 2/14 census days, zero due/
+  missing operational buckets before epoch, no aggregate yet due, and orders
+  false. Overall bundle attention still comes from the separately attributable
+  derivatives continuity backlog.
+- Verification is `819 passed`, four existing FastAPI warnings, no failures.
+- Continue with the first natural execution-quality bucket; no strategy,
+  Core-100, Discovery Shadow deployment, or order authority was changed.

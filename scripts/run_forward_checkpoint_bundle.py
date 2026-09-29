@@ -31,6 +31,7 @@ from adapters.derivatives_launch_status import (
     read_sealed_launch_status as sealed_launch_status,
 )
 from adapters.forward_shadow_report import build_forward_shadow_report
+from adapters.reliable_altcoin_status import read_reliable_altcoin_status
 
 
 MANIFESTS = {
@@ -631,7 +632,10 @@ def collect(root: Path, *, generated_at: str | None = None) -> dict:
     )
     launch_status = sealed_launch_status(root, now=evaluated_at)
     report = attach_parallel_collectors(
-        report, derivatives_checkpoint, launch_status=launch_status
+        report,
+        derivatives_checkpoint,
+        launch_status=launch_status,
+        reliable_altcoins=read_reliable_altcoin_status(root, now=evaluated_at),
     )
     soak_checkpoint = build_operational_soak_checkpoint(
         root,
@@ -646,6 +650,7 @@ def attach_parallel_collectors(
     derivatives_checkpoint: dict,
     *,
     launch_status: dict | None = None,
+    reliable_altcoins: dict | None = None,
 ) -> dict:
     """Attach independent collectors without turning warm-up into an edge gate."""
     derivatives = dict(derivatives_checkpoint)
@@ -654,12 +659,18 @@ def attach_parallel_collectors(
     report["parallel_collectors"] = {
         "derivatives_sidecar": derivatives,
     }
+    if reliable_altcoins is not None:
+        report["parallel_collectors"]["reliable_altcoins"] = reliable_altcoins
     launch_observability_healthy = bool(
         launch_status is None or launch_status.get("fresh", False)
     )
     if (
         not derivatives_checkpoint.get("health_ok", False)
         or not launch_observability_healthy
+        or (
+            reliable_altcoins is not None
+            and not reliable_altcoins.get("fresh", False)
+        )
     ):
         report["overall_status"] = "OPERATIONAL_ATTENTION_REQUIRED"
     return report
@@ -685,6 +696,7 @@ def markdown(report: dict) -> str:
     derivatives = report.get("parallel_collectors", {}).get(
         "derivatives_sidecar", {}
     )
+    reliable = report.get("parallel_collectors", {}).get("reliable_altcoins", {})
     attestation = derivatives.get("attestation_24h", {})
     warmup = derivatives.get("warmup_30d", {})
     funding = derivatives.get("funding_warmup", {})
@@ -702,6 +714,22 @@ def markdown(report: dict) -> str:
 - Sealed launch dry run: {sealed_launch.get('status', 'NOT_ATTACHED')} ({'FRESH' if sealed_launch.get('fresh') else 'ATTENTION REQUIRED'})
 - Launch blockers: {', '.join(sealed_launch.get('blocker_codes', [])) or 'none'}
 - Authority: {derivatives.get('authority', {}).get('mode')}
+"""
+    reliable_lines = ""
+    if reliable:
+        soak = reliable.get("soak", {})
+        census = reliable.get("census", {})
+        quality = reliable.get("execution_quality", {})
+        reliable_lines = f"""
+## Reliable altcoin discovery
+
+- Status: {reliable.get('status')} ({'FRESH' if reliable.get('fresh') else 'ATTENTION REQUIRED'})
+- Soak coverage: {soak.get('configured_symbols')} symbols / {soak.get('symbol_coverage', 0):.1%}
+- Soak messages / closed H1: {soak.get('message_count')} / {soak.get('closed_h1_rows')}
+- Longitudinal census: {census.get('observed_days')} / {census.get('required_days')} days
+- Execution buckets captured / closed / missing: {quality.get('captured_closed_buckets')} / {quality.get('closed_buckets')} / {quality.get('missing_closed_buckets')}
+- Latest execution aggregate present: {quality.get('aggregate_present')}
+- Authority: {reliable.get('authority')}; real orders: {reliable.get('real_order_submission')}
 """
     return f"""# Forward Checkpoint Bundle
 
@@ -725,6 +753,7 @@ Status: **{report['overall_status']}**
 | --- | --- | --- |
 {gate_rows}
 {derivatives_lines}
+{reliable_lines}
 
 This bundle is read-only. It does not combine the gates into an edge claim and
 cannot change strategy, risk, portfolio, execution, Telegram, or order state.

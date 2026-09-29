@@ -1122,3 +1122,22 @@ later backtest is attractive.
 - Full regression verification is **816 passed**, with four existing FastAPI
   warnings and no failures. At/after `12:45Z`, the coverage report must show the
   `12:30Z` bucket captured or explicitly missing.
+
+## Latest checkpoint — Reliable Altcoin unified observability
+
+- Discovery soak, longitudinal census, execution-quality coverage/task state,
+  and the optional latest bucket aggregate now have one fail-closed read-only
+  projection shared by the Forward checkpoint bundle and `/forward` dashboard.
+- Stale/missing/malformed/authority-unsafe artifacts, incomplete symbol
+  coverage, connection errors, missed buckets, task failure, overdue first
+  aggregate, or degraded latest-bucket health request operational attention.
+  `COLLECTING` remains healthy evidence accumulation and cannot become an edge
+  or admission claim.
+- Real integrated proof: Reliable Altcoin is `COLLECTING`, `fresh=true`, soak is
+  135/135 with 336,751 messages, census is 2/14, operational execution buckets
+  are 0 closed / 0 captured / 0 missing before epoch, aggregate is not yet due,
+  authority is read-only, and orders are false.
+- Full regression verification is **819 passed**, with four existing FastAPI
+  warnings and no failures. Exact next natural gate is unchanged: inspect the
+  `12:30Z` bucket after collection and the closed-window coverage after
+  `12:45Z`.

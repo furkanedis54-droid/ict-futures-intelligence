@@ -80,6 +80,11 @@ task instances.
   symbols independently of process IDs. EXP-0037 separately proves that the
   strategy pipeline itself visited all 100 symbols, distinguishing full scans,
   intentional FVG-prefilter skips, missing sources, and pipeline errors.
+- The same bundle and `/forward` dashboard expose the independent Reliable
+  Altcoin lane: 135-symbol soak coverage, message/H1 progress, 14-day census,
+  closed/captured/missing execution-quality buckets, and latest bucket health.
+  Missing, stale, malformed, or authority-unsafe artifacts request operational
+  attention but cannot change Core-100, strategy, admission, or order state.
 - Forward capture rates and the 30-confirmation operational gate use only
   confirmations observed `LIVE`. Replayed `RECOVERED` confirmations remain
   visible as a separate funnel-quality count and never produce a false

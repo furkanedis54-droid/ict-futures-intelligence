@@ -1,0 +1,78 @@
+from datetime import datetime, timezone
+import json
+
+from adapters.reliable_altcoin_status import read_reliable_altcoin_status
+
+
+NOW = datetime(2026, 9, 29, 11, 20, tzinfo=timezone.utc)
+
+
+def _write(root, relative, payload):
+    path = root / relative
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+
+def _artifacts(root):
+    _write(root, "artifacts/universe/reliable-altcoin-shard-soak-latest.json", {
+        "status": "COLLECTING",
+        "generated_at": "2026-09-29T11:18:00+00:00",
+        "configured_symbols": 135,
+        "connection_error_count": 0,
+        "silence_reconnect_count": 0,
+        "gates": {"minimum_span": False},
+        "latest": {"symbol_coverage": 1.0, "message_count": 1000, "closed_h1_rows": 135},
+        "authority": {"real_order_submission": False},
+    })
+    _write(root, "artifacts/universe/reliable-altcoin-longitudinal-latest.json", {
+        "status": "COLLECTING_LONGITUDINAL_CENSUS",
+        "window": {"days": ["2026-09-28", "2026-09-29"], "observed_distinct_utc_days": 2, "required_distinct_utc_days": 14},
+        "counts": {"non_core_symbols_observed": 426, "admission_ready": 0},
+        "authority": {"real_order_submission": False},
+    })
+    _write(root, "artifacts/universe/reliable-altcoin-execution-quality-coverage-status.json", {
+        "status": "COMPLETE_TO_CLOSED_WINDOW",
+        "observed_at": "2026-09-29T11:15:00+00:00",
+        "closed_bucket_count": 0,
+        "captured_closed_bucket_count": 0,
+        "missing_closed_bucket_count": 0,
+        "authority": "OBSERVATION_ONLY",
+        "real_order_submission": False,
+    })
+    _write(root, "artifacts/universe/reliable-altcoin-execution-quality-task-status.json", {
+        "status": "SMOKE_COMPLETE",
+        "observed_at": "2026-09-29T10:50:00+00:00",
+        "authority": "OBSERVATION_ONLY",
+        "real_order_submission": False,
+    })
+    _write(root, "configs/operations/reliable_altcoin_execution_quality_v1.json", {
+        "collection_epoch_at": "2026-09-29T12:30:00+00:00",
+        "maximum_collection_duration_seconds": 1200,
+    })
+
+
+def test_projection_is_fresh_before_first_bucket_without_edge_authority(tmp_path):
+    _artifacts(tmp_path)
+    report = read_reliable_altcoin_status(tmp_path, now=NOW)
+    assert report["status"] == "COLLECTING"
+    assert report["fresh"] is True
+    assert report["soak"]["symbol_coverage"] == 1.0
+    assert report["census"]["observed_days"] == 2
+    assert report["execution_quality"]["aggregate_present"] is False
+    assert report["changes_strategy_decisions"] is False
+    assert report["real_order_submission"] is False
+
+
+def test_missing_bucket_or_unsafe_authority_fails_visible(tmp_path):
+    _artifacts(tmp_path)
+    coverage_path = tmp_path / "artifacts/universe/reliable-altcoin-execution-quality-coverage-status.json"
+    coverage = json.loads(coverage_path.read_text(encoding="utf-8"))
+    coverage.update({"status": "MISSING_BUCKETS_DETECTED", "missing_closed_bucket_count": 1})
+    coverage_path.write_text(json.dumps(coverage), encoding="utf-8")
+    assert read_reliable_altcoin_status(tmp_path, now=NOW)["status"] == "OPERATIONAL_ATTENTION_REQUIRED"
+
+    coverage["real_order_submission"] = True
+    coverage_path.write_text(json.dumps(coverage), encoding="utf-8")
+    unsafe = read_reliable_altcoin_status(tmp_path, now=NOW)
+    assert unsafe["status"] == "REPORT_MISSING_OR_INVALID"
+    assert unsafe["real_order_submission"] is False

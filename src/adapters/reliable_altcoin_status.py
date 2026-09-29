@@ -1,0 +1,150 @@
+"""Read-only projection of reliable-altcoin discovery operations."""
+
+from __future__ import annotations
+
+from datetime import datetime, timedelta, timezone
+import json
+from pathlib import Path
+from typing import Any
+
+
+SOAK_PATH = "artifacts/universe/reliable-altcoin-shard-soak-latest.json"
+CENSUS_PATH = "artifacts/universe/reliable-altcoin-longitudinal-latest.json"
+COVERAGE_PATH = "artifacts/universe/reliable-altcoin-execution-quality-coverage-status.json"
+TASK_PATH = "artifacts/universe/reliable-altcoin-execution-quality-task-status.json"
+QUALITY_PATH = "artifacts/universe/reliable-altcoin-execution-quality-latest.json"
+POLICY_PATH = "configs/operations/reliable_altcoin_execution_quality_v1.json"
+
+
+def _read(root: Path, relative: str) -> dict[str, Any]:
+    payload = json.loads((root / relative).read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        raise ValueError(f"{relative} must contain an object")
+    return payload
+
+
+def _utc(value: object) -> datetime:
+    parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise ValueError("status timestamp must be timezone-aware")
+    return parsed.astimezone(timezone.utc)
+
+
+def _fresh(value: object, *, now: datetime, maximum_age_seconds: int) -> tuple[bool, float]:
+    age = max(0.0, (now - _utc(value)).total_seconds())
+    return age <= maximum_age_seconds, age
+
+
+def read_reliable_altcoin_status(root: Path, *, now: datetime) -> dict[str, Any]:
+    """Combine independent artifacts without changing any trading decision."""
+    current = now.astimezone(timezone.utc)
+    try:
+        soak = _read(root, SOAK_PATH)
+        census = _read(root, CENSUS_PATH)
+        coverage = _read(root, COVERAGE_PATH)
+        task = _read(root, TASK_PATH)
+        policy = _read(root, POLICY_PATH)
+        quality_path = root / QUALITY_PATH
+        quality = _read(root, QUALITY_PATH) if quality_path.exists() else None
+
+        if soak.get("authority", {}).get("real_order_submission") is not False:
+            raise ValueError("soak authority is unsafe")
+        if census.get("authority", {}).get("real_order_submission") is not False:
+            raise ValueError("census authority is unsafe")
+        for payload in (coverage, task):
+            if payload.get("authority") != "OBSERVATION_ONLY" or payload.get("real_order_submission") is not False:
+                raise ValueError("execution-quality authority is unsafe")
+        if quality is not None and (
+            quality.get("authority") != "OBSERVATION_ONLY"
+            or quality.get("real_order_submission") is not False
+        ):
+            raise ValueError("execution-quality aggregate authority is unsafe")
+
+        soak_fresh, soak_age = _fresh(
+            soak["generated_at"], now=current, maximum_age_seconds=900
+        )
+        coverage_fresh, coverage_age = _fresh(
+            coverage["observed_at"], now=current, maximum_age_seconds=1800
+        )
+        task_fresh, task_age = _fresh(
+            task["observed_at"], now=current, maximum_age_seconds=86400
+        )
+        census_day = max(census["window"]["days"])
+        census_age_days = (
+            current.date() - datetime.fromisoformat(census_day).date()
+        ).days
+        census_fresh = census_age_days <= 1
+        epoch = _utc(policy["collection_epoch_at"])
+        quality_due_at = epoch + timedelta(
+            seconds=int(policy["maximum_collection_duration_seconds"]) + 300
+        )
+        quality_overdue = quality is None and current >= quality_due_at
+        latest = quality.get("latest_bucket") if quality else None
+        latest_degraded = isinstance(latest, dict) and latest.get("status") != "HEALTHY"
+        latest_soak = soak.get("latest", {})
+        attention = any((
+            not soak_fresh,
+            not coverage_fresh,
+            not census_fresh,
+            float(latest_soak.get("symbol_coverage", 0.0)) < 1.0,
+            int(soak.get("connection_error_count", 0)) > 0,
+            coverage.get("status") == "MISSING_BUCKETS_DETECTED",
+            task.get("status") == "FAILED",
+            quality_overdue,
+            latest_degraded,
+        ))
+        return {
+            "schema_version": 1,
+            "status": "OPERATIONAL_ATTENTION_REQUIRED" if attention else "COLLECTING",
+            "fresh": not attention,
+            "soak": {
+                "status": soak.get("status"),
+                "fresh": soak_fresh,
+                "age_seconds": soak_age,
+                "configured_symbols": soak.get("configured_symbols"),
+                "symbol_coverage": latest_soak.get("symbol_coverage"),
+                "message_count": latest_soak.get("message_count"),
+                "closed_h1_rows": latest_soak.get("closed_h1_rows"),
+                "connection_error_count": soak.get("connection_error_count"),
+                "silence_reconnect_count": soak.get("silence_reconnect_count"),
+                "gates": soak.get("gates", {}),
+            },
+            "census": {
+                "status": census.get("status"),
+                "fresh": census_fresh,
+                "age_days": census_age_days,
+                "observed_days": census["window"].get("observed_distinct_utc_days"),
+                "required_days": census["window"].get("required_distinct_utc_days"),
+                "non_core_symbols_observed": census["counts"].get("non_core_symbols_observed"),
+                "admission_ready": census["counts"].get("admission_ready"),
+            },
+            "execution_quality": {
+                "task_status": task.get("status"),
+                "task_fresh": task_fresh,
+                "task_age_seconds": task_age,
+                "coverage_status": coverage.get("status"),
+                "coverage_fresh": coverage_fresh,
+                "coverage_age_seconds": coverage_age,
+                "closed_buckets": coverage.get("closed_bucket_count"),
+                "captured_closed_buckets": coverage.get("captured_closed_bucket_count"),
+                "missing_closed_buckets": coverage.get("missing_closed_bucket_count"),
+                "quality_due_at": quality_due_at.isoformat(),
+                "aggregate_present": quality is not None,
+                "latest_bucket": latest,
+            },
+            "authority": "READ_ONLY_OBSERVATION_AUDIT",
+            "changes_strategy_decisions": False,
+            "changes_admission_decisions": False,
+            "real_order_submission": False,
+        }
+    except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
+        return {
+            "schema_version": 1,
+            "status": "REPORT_MISSING_OR_INVALID",
+            "fresh": False,
+            "reason": type(exc).__name__,
+            "authority": "READ_ONLY_OBSERVATION_AUDIT",
+            "changes_strategy_decisions": False,
+            "changes_admission_decisions": False,
+            "real_order_submission": False,
+        }

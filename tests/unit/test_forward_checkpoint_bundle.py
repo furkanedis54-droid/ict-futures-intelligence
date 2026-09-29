@@ -127,6 +127,11 @@ def test_parallel_sidecar_warmup_is_visible_without_becoming_an_edge_gate() -> N
             "health_ok": True,
             "authority": {"mode": "READ_ONLY_OBSERVATION_AUDIT"},
         },
+        reliable_altcoins={
+            "status": "COLLECTING",
+            "fresh": True,
+            "real_order_submission": False,
+        },
     )
 
     assert attached["overall_status"] == "COLLECTING_FORWARD_EVIDENCE"
@@ -134,6 +139,17 @@ def test_parallel_sidecar_warmup_is_visible_without_becoming_an_edge_gate() -> N
         attached["parallel_collectors"]["derivatives_sidecar"]["status"]
         == "COLLECTING_24H_ATTESTATION"
     )
+    assert attached["parallel_collectors"]["reliable_altcoins"]["fresh"] is True
+
+
+def test_unhealthy_altcoin_discovery_requests_operational_attention() -> None:
+    report = summarize(_reports(), generated_at="2026-09-21T01:00:00+00:00")
+    attached = attach_parallel_collectors(
+        report,
+        {"status": "COLLECTING", "health_ok": True},
+        reliable_altcoins={"status": "OPERATIONAL_ATTENTION_REQUIRED", "fresh": False},
+    )
+    assert attached["overall_status"] == "OPERATIONAL_ATTENTION_REQUIRED"
 
 
 def test_unhealthy_parallel_sidecar_requests_operational_attention() -> None:
