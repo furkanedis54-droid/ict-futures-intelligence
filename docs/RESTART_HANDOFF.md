@@ -1633,3 +1633,24 @@ without mismatch. No test failure is open.
 - Exact next natural gate: allow at least one 15-minute attestation interval,
   then inspect whether backlog is shrinking, flat, or growing. Do not promise
   an ETA from the pre-deployment 102-to-80 anecdote or from sub-interval data.
+
+## Latest handoff — first natural derivatives trend interval audited
+
+- Three trend rows now span 15.46 minutes. Missing/invalid panels decreased
+  80 -> 78 while complete panels increased 801/881 -> 806/884 and the
+  contiguous prefix increased 725 -> 728. The observed net burn is about 7.76
+  panels/hour; the displayed 10.05-hour linear ETA remains explicitly
+  non-guaranteed and must not be used as a readiness commitment.
+- Live contiguous suffix changed 76 -> 1 after the controlled restart. This was
+  traced to the single 15:30 UTC target intersecting the restart; the 15:30
+  kline and matching OI target are absent. Direct database inspection confirms
+  all 99 eligible symbols returned to `LIVE` quality at subsequent complete
+  targets, so this is a bounded restart gap awaiting backfill, not evidence of
+  a silent collector failure.
+- Current status remains `DEGRADED` by design because 24-hour continuity,
+  30-day OI, and 91-funding gates are incomplete. The checkpoint is fresh,
+  supervisor and sidecar are fresh, the verified backup is fresh, database
+  quick-check is `ok`, no HTTP 418/429 rejection is observed, and real-order
+  plus annotation authority remain false.
+- Next natural observation: verify the restart gap is backfilled and require
+  multiple trend intervals before treating the burn rate as stable.

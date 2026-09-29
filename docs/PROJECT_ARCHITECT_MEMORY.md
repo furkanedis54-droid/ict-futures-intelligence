@@ -1292,3 +1292,20 @@ later backtest is attractive.
 - Verification is **839 passed**, four existing FastAPI warnings, no failures.
   Inspect trend only after a natural 15-minute interval; do not infer ETA from
   anecdotal or sub-interval deltas.
+
+## Latest handoff — first natural derivatives trend interval audited
+
+- The first valid natural interval spans 15.46 minutes and shows the historical
+  continuity backlog shrinking from 80 to 78 panels (about 7.76 panels/hour).
+  Its linear 10.05-hour zero-backlog estimate is descriptive only, not a
+  readiness date or guarantee.
+- Complete panels advanced from 801/881 to 806/884; contiguous prefix advanced
+  from 725 to 728. Funding remains 14/91, so no evidence gate changed.
+- The live suffix reset from 76 to 1 because the controlled supervisor restart
+  intersected the 15:30 UTC target: that kline and corresponding OI target are
+  absent. Direct database inspection shows all 99 symbols are `LIVE` again at
+  the subsequent complete targets. Treat this as a bounded restart gap pending
+  normal backfill, not as a silent-engine failure.
+- Current checkpoint, supervisor, sidecar, and verified backup are fresh;
+  database quick-check is `ok`, HTTP 418/429 counts are zero, and order and
+  annotation authority remain false.
