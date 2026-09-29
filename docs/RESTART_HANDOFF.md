@@ -1610,3 +1610,26 @@ without mismatch. No test failure is open.
   time; derivative recovery, outcome-blind research preparation, and operations
   hardening consume engineering time without borrowing evidence or weakening
   a gate.
+
+## Latest handoff — derivatives recovery trend collection deployed
+
+- Every supervisor readiness attestation now appends one compact, idempotent,
+  fsynced, observation-only row containing expected/complete/missing panels,
+  contiguous prefix, live suffix, and minimum funding count. Runtime history is
+  ignored by Git and never rewrites prior evidence.
+- The Forward dashboard reads the most recent 24-hour trend and may report net
+  backlog burn plus a linear zero-backlog ETA. The estimate is explicitly not a
+  readiness guarantee and cannot change strategy, annotation, or order state.
+- A rate/ETA requires at least two samples spanning one full 15-minute readiness
+  interval. The controlled deployment produced two valid rows only 26.88
+  seconds apart, so status correctly remains `INSUFFICIENT_HISTORY` instead of
+  publishing a misleading flat or high-speed estimate.
+- First deployed observation: 881 expected, 801 complete, 80 missing/invalid,
+  contiguous prefix 725, live suffix 76, and minimum funding count 14. The
+  derivatives supervisor was intentionally restarted once; it returned
+  `Running`, child health `FRESH`, observation-only authority, and orders false.
+- Full verification after the minimum-span correction is **839 passed**, with
+  four existing FastAPI warnings and no failures.
+- Exact next natural gate: allow at least one 15-minute attestation interval,
+  then inspect whether backlog is shrinking, flat, or growing. Do not promise
+  an ETA from the pre-deployment 102-to-80 anecdote or from sub-interval data.

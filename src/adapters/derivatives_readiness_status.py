@@ -70,6 +70,15 @@ def _backlog_trend(path: Path) -> dict[str, Any]:
             "estimate_is_not_readiness_guarantee": True,
         }
     elapsed_hours = (recent[-1][0] - recent[0][0]).total_seconds() / 3600.0
+    if elapsed_hours < 0.25:
+        return {
+            "status": "INSUFFICIENT_HISTORY",
+            "sample_count": len(recent),
+            "window_hours": elapsed_hours,
+            "latest_missing_panel_count": recent[-1][1],
+            "minimum_window_hours": 0.25,
+            "estimate_is_not_readiness_guarantee": True,
+        }
     net_change = recent[-1][1] - recent[0][1]
     burn_rate = -net_change / elapsed_hours
     eta_hours = recent[-1][1] / burn_rate if burn_rate > 0 else None

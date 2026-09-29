@@ -24,6 +24,7 @@ archive-IDJA9u/
 *.log
 data/forward_shadow_supervisor_events.jsonl
 data/derivatives_sidecar_supervisor_events.jsonl
+data/derivatives_sidecar_readiness_history.jsonl
 *.tmp
 *.lock
 data/raw/

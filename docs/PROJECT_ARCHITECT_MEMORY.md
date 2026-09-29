@@ -1276,3 +1276,19 @@ later backtest is attractive.
 - Verification is **836 passed**, four existing FastAPI warnings, no failures.
   Keep all four bounded parallel lanes running without borrowing evidence or
   weakening gates.
+
+## Latest handoff — derivatives recovery trend collection deployed
+
+- Readiness attestations now append compact fsynced trend rows for expected,
+  complete, missing, prefix, live-suffix, and minimum-funding counters. The
+  runtime JSONL is Git-ignored; rows are observation-only and idempotent.
+- Dashboard trend/linear ETA requires at least two samples spanning 15 minutes
+  and is never a readiness guarantee. The first two deployed rows are only
+  26.88 seconds apart, so the real status is correctly
+  `INSUFFICIENT_HISTORY`.
+- Current checkpoint is 881 expected, 801 complete, 80 missing, prefix 725,
+  live suffix 76, and funding minimum 14. A controlled supervisor restart
+  returned Running/FRESH with observation-only authority and orders false.
+- Verification is **839 passed**, four existing FastAPI warnings, no failures.
+  Inspect trend only after a natural 15-minute interval; do not infer ETA from
+  anecdotal or sub-interval deltas.
