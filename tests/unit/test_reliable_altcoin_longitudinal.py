@@ -89,6 +89,38 @@ def test_provisional_pass_day_impossibility_does_not_become_early_rejection() ->
     assert projection["status"] == "PROVISIONAL"
 
 
+def test_universe_stability_attributes_bucket_churn_without_changing_admission() -> None:
+    first = _snapshot(0)
+    second = _snapshot(1)
+    second["symbols"][1]["bucket"] = "OBSERVE_ONLY"
+    second["symbols"].append({
+        "symbol": "NEWUSDT",
+        "bucket": "PROVISIONAL_EXTENSION",
+        "listing_age_days": 200,
+        "quote_volume_24h_usdt": "9000000",
+    })
+
+    report = evaluate_longitudinal_admission([first, second], policy=POLICY)
+    stability = report["universe_stability"]
+    transition = stability["transitions"][0]
+
+    assert stability["status"] == "PROVISIONAL"
+    assert stability["distinct_non_core_symbols"] == 2
+    assert stability["present_every_observed_day"] == 1
+    assert stability["intermittently_observed"] == 1
+    assert stability["total_appeared"] == 1
+    assert stability["total_disappeared"] == 0
+    assert stability["total_bucket_changes"] == 1
+    assert transition["appeared_symbols"] == ["NEWUSDT"]
+    assert transition["bucket_changes"] == [{
+        "symbol": "ALTUSDT",
+        "from_bucket": "PROVISIONAL_EXTENSION",
+        "to_bucket": "OBSERVE_ONLY",
+    }]
+    assert stability["changes_membership_decisions"] is False
+    assert report["counts"]["admission_ready"] == 0
+
+
 def test_liquidity_ready_still_waits_for_execution_quality() -> None:
     report = evaluate_longitudinal_admission(
         [_snapshot(day) for day in range(14)], policy=POLICY

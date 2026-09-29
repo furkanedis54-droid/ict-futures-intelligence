@@ -1566,3 +1566,26 @@ without mismatch. No test failure is open.
 - Continue the natural census. A future mathematically-impossible count is an
   early health warning for the current window only, never permanent delisting
   or permission to modify the frozen threshold.
+
+## Latest handoff — non-core universe churn is observable
+
+- The longitudinal artifact now records daily non-core populations and exact
+  consecutive-day appearances, disappearances, and
+  `PROVISIONAL_EXTENSION`/`OBSERVE_ONLY` bucket transitions. Unified status and
+  `/forward` show the reconciled stability totals.
+- Real two-day evidence contains 426 distinct non-core symbols, all 426 present
+  on both days, zero appearances, zero disappearances, and 39 bucket changes.
+  This is boundary/liquidity-rank churn, not survivorship attrition and not an
+  instruction to change membership.
+- Stability output is `PROVISIONAL`, observation-only, and fails closed if its
+  counts or authority do not reconcile. It cannot admit, reject, deploy, or
+  submit orders. The production longitudinal artifact was regenerated.
+- Full verification is **834 passed**, with four existing FastAPI warnings and
+  no failures; orders remain false.
+- Parallel operating model remains four bounded lanes: (1) natural forward,
+  execution, soak, and census evidence; (2) FR/OI/volume derivatives warm-up
+  and continuity recovery; (3) outcome-blind research contracts/ablations only;
+  and (4) operational reliability, observability, and reconciliation. No lane
+  may bypass another lane's frozen gate or change the active strategy.
+- Continue natural data collection. Use churn evidence at the 14-day review to
+  freeze a prospective epoch; do not chase daily rank changes.

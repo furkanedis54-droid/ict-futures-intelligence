@@ -1243,3 +1243,21 @@ later backtest is attractive.
 - The production artifact was regenerated and reconciled. Verification is
   **832 passed**, four existing FastAPI warnings, no failures; orders are false.
   Continue the natural census without early exclusion.
+
+## Latest handoff — non-core universe churn is observable
+
+- Longitudinal output, unified status, and `/forward` now expose daily non-core
+  population plus exact appearance, disappearance, and provisional/observe-only
+  bucket changes. The stability contract is observation-only and reconciles
+  fail-closed.
+- Real two-day evidence: 426 distinct non-core symbols, 426 present on every
+  observed day, zero intermittent, zero appeared, zero disappeared, and 39
+  bucket changes. Treat this as boundary churn, not membership authority or
+  survivorship attrition.
+- Verification is **834 passed**, four existing FastAPI warnings, no failures;
+  orders remain false.
+- Work proceeds in four bounded parallel lanes: natural evidence; derivative
+  warm-up/recovery; outcome-blind research preparation; and operational
+  reliability/observability. None may bypass frozen gates or alter the active
+  strategy. Continue toward the 14-day fixed-epoch review without chasing daily
+  ranks.

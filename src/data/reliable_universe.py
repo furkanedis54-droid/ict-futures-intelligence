@@ -397,11 +397,13 @@ def evaluate_longitudinal_admission(
 
     core: set[str] = set()
     observations: dict[str, list[Mapping[str, Any]]] = {}
-    for snapshot in window:
+    non_core_by_day: dict[str, dict[str, str]] = {}
+    for day, snapshot in zip(window_days, window, strict=True):
         rows = snapshot.get("symbols")
         if not isinstance(rows, list):
             raise ValueError("census snapshot symbols must be a list")
         seen: set[str] = set()
+        daily_non_core: dict[str, str] = {}
         for row in rows:
             if not isinstance(row, Mapping):
                 raise ValueError("census snapshot symbol rows must be objects")
@@ -414,8 +416,46 @@ def evaluate_longitudinal_admission(
                 core.add(symbol)
             elif bucket in {"PROVISIONAL_EXTENSION", "OBSERVE_ONLY"}:
                 observations.setdefault(symbol, []).append(row)
+                daily_non_core[symbol] = str(bucket)
             else:
                 raise ValueError(f"unsupported census bucket: {bucket!r}")
+        non_core_by_day[day] = daily_non_core
+
+    daily_populations = [
+        {
+            "utc_day": day,
+            "non_core_symbol_count": len(non_core_by_day[day]),
+            "provisional_extension_count": sum(
+                bucket == "PROVISIONAL_EXTENSION"
+                for bucket in non_core_by_day[day].values()
+            ),
+            "observe_only_count": sum(
+                bucket == "OBSERVE_ONLY"
+                for bucket in non_core_by_day[day].values()
+            ),
+        }
+        for day in window_days
+    ]
+    transitions = []
+    for previous_day, current_day in zip(window_days, window_days[1:]):
+        previous = non_core_by_day[previous_day]
+        current = non_core_by_day[current_day]
+        shared = set(previous) & set(current)
+        transitions.append({
+            "from_utc_day": previous_day,
+            "to_utc_day": current_day,
+            "appeared_symbols": sorted(set(current) - set(previous)),
+            "disappeared_symbols": sorted(set(previous) - set(current)),
+            "bucket_changes": [
+                {
+                    "symbol": symbol,
+                    "from_bucket": previous[symbol],
+                    "to_bucket": current[symbol],
+                }
+                for symbol in sorted(shared)
+                if previous[symbol] != current[symbol]
+            ],
+        })
 
     quality = execution_quality or {}
     results = []
@@ -496,6 +536,9 @@ def evaluate_longitudinal_admission(
     pass_day_possible = sum(
         item["liquidity_pass_day_gate_still_possible"] for item in results
     )
+    present_every_day = sum(
+        len(rows) == len(window) for rows in observations.values()
+    ) if window else 0
     if not window_complete:
         status = "COLLECTING_LONGITUDINAL_CENSUS"
     elif pending_execution:
@@ -531,6 +574,24 @@ def evaluate_longitudinal_admission(
             "current_window_gate_mathematically_impossible": len(results) - pass_day_possible,
             "does_not_predict_median_volume_or_execution_quality": True,
             "changes_admission_decisions": False,
+            "real_order_submission": False,
+        },
+        "universe_stability": {
+            "status": (
+                "NO_TRANSITION_YET"
+                if len(window_days) < 2
+                else "COMPLETE_WINDOW" if window_complete else "PROVISIONAL"
+            ),
+            "observed_window_days": len(window_days),
+            "distinct_non_core_symbols": len(observations),
+            "present_every_observed_day": present_every_day,
+            "intermittently_observed": len(observations) - present_every_day,
+            "daily_populations": daily_populations,
+            "transitions": transitions,
+            "total_appeared": sum(len(item["appeared_symbols"]) for item in transitions),
+            "total_disappeared": sum(len(item["disappeared_symbols"]) for item in transitions),
+            "total_bucket_changes": sum(len(item["bucket_changes"]) for item in transitions),
+            "changes_membership_decisions": False,
             "real_order_submission": False,
         },
         "symbols": results,

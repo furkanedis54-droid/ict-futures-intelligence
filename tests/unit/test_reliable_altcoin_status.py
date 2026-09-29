@@ -48,6 +48,20 @@ def _artifacts(root):
             "changes_admission_decisions": False,
             "real_order_submission": False,
         },
+        "universe_stability": {
+            "status": "PROVISIONAL",
+            "observed_window_days": 2,
+            "distinct_non_core_symbols": 2,
+            "present_every_observed_day": 2,
+            "intermittently_observed": 0,
+            "daily_populations": [],
+            "transitions": [{}],
+            "total_appeared": 0,
+            "total_disappeared": 0,
+            "total_bucket_changes": 0,
+            "changes_membership_decisions": False,
+            "real_order_submission": False,
+        },
         "authority": {"real_order_submission": False},
     })
     _write(root, "artifacts/universe/reliable-altcoin-execution-quality-coverage-status.json", {
@@ -84,6 +98,9 @@ def test_projection_is_fresh_before_first_bucket_without_edge_authority(tmp_path
     projection = report["census"]["liquidity_pass_day_projection"]
     assert projection["current_window_gate_still_possible"] == 2
     assert projection["changes_admission_decisions"] is False
+    stability = report["census"]["universe_stability"]
+    assert stability["present_every_observed_day"] == 2
+    assert stability["changes_membership_decisions"] is False
     assert report["execution_quality"]["aggregate_present"] is False
     assert report["changes_strategy_decisions"] is False
     assert report["real_order_submission"] is False
@@ -182,6 +199,18 @@ def test_unreconciled_pass_day_projection_fails_closed(tmp_path):
     census["liquidity_pass_day_projection"][
         "current_window_gate_mathematically_impossible"
     ] = 1
+    census_path.write_text(json.dumps(census), encoding="utf-8")
+
+    report = read_reliable_altcoin_status(tmp_path, now=NOW)
+    assert report["status"] == "REPORT_MISSING_OR_INVALID"
+    assert report["real_order_submission"] is False
+
+
+def test_unreconciled_universe_stability_fails_closed(tmp_path):
+    _artifacts(tmp_path)
+    census_path = tmp_path / "artifacts/universe/reliable-altcoin-longitudinal-latest.json"
+    census = json.loads(census_path.read_text(encoding="utf-8"))
+    census["universe_stability"]["intermittently_observed"] = 1
     census_path.write_text(json.dumps(census), encoding="utf-8")
 
     report = read_reliable_altcoin_status(tmp_path, now=NOW)

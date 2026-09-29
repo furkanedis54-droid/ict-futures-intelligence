@@ -292,6 +292,8 @@ def test_forward_dashboard_contains_all_observational_sections() -> None:
     assert "Census blocker" in script
     assert "liquidity_pass_day_projection" in script
     assert "Pass-day possible / impossible" in script
+    assert "universe_stability" in script
+    assert "Appeared / disappeared / bucket churn" in script
     assert "RECOVERED paneller LIVE" in html
     assert "Gap geçmişi" in script
     assert "çözülmemiş" in script

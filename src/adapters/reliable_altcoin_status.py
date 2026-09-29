@@ -114,6 +114,24 @@ def read_reliable_altcoin_status(root: Path, *, now: datetime) -> dict[str, Any]
             census["counts"].get("non_core_symbols_observed", -1)
         ):
             raise ValueError("liquidity pass-day projection does not reconcile")
+        stability = census.get("universe_stability")
+        if not isinstance(stability, dict):
+            raise ValueError("universe stability report is missing")
+        if (
+            stability.get("changes_membership_decisions") is not False
+            or stability.get("real_order_submission") is not False
+        ):
+            raise ValueError("universe stability authority is unsafe")
+        distinct = int(stability.get("distinct_non_core_symbols", -1))
+        present_every_day = int(stability.get("present_every_observed_day", -1))
+        intermittent = int(stability.get("intermittently_observed", -1))
+        if (
+            min(distinct, present_every_day, intermittent) < 0
+            or distinct != int(census["counts"].get("non_core_symbols_observed", -1))
+            or present_every_day + intermittent != distinct
+            or not isinstance(stability.get("transitions"), list)
+        ):
+            raise ValueError("universe stability report does not reconcile")
         epoch = _utc(policy["collection_epoch_at"])
         quality_due_at = epoch + timedelta(
             seconds=int(policy["maximum_collection_duration_seconds"]) + 300
@@ -161,6 +179,7 @@ def read_reliable_altcoin_status(root: Path, *, now: datetime) -> dict[str, Any]
                 "admission_ready": census["counts"].get("admission_ready"),
                 "reason_counts": census_reason_counts,
                 "liquidity_pass_day_projection": pass_day_projection,
+                "universe_stability": stability,
             },
             "execution_quality": {
                 "task_status": task.get("status"),
