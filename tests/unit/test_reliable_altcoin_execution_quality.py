@@ -274,9 +274,29 @@ def test_bucket_stability_reports_latest_symbol_transitions_without_authority():
         "became_unfillable": 5,
         "persistently_unfillable": 5,
     }
+    assert diagnostic["provisional_symbol_persistence"] == {
+        "observed_in_every_bucket": 120,
+        "intermittently_observed": 10,
+        "never_observed": 5,
+    }
     assert diagnostic["does_not_establish_symbol_reliability"] is True
     assert diagnostic["changes_admission_decisions"] is False
     assert diagnostic["real_order_submission"] is False
+
+
+def test_bucket_stability_empty_history_reconciles_as_never_observed():
+    diagnostic = summarize_bucket_stability_diagnostics(
+        [], symbols=SYMBOLS, policy=POLICY
+    )
+
+    assert diagnostic["status"] == "COLLECTING"
+    assert diagnostic["observed_bucket_count"] == 0
+    assert diagnostic["latest_symbol_transitions"] is None
+    assert diagnostic["provisional_symbol_persistence"] == {
+        "observed_in_every_bucket": 0,
+        "intermittently_observed": 0,
+        "never_observed": 135,
+    }
 
 
 def test_bucket_health_is_degraded_by_capture_or_request_failure():

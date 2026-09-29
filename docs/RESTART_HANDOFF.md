@@ -1772,3 +1772,20 @@ without mismatch. No test failure is open.
   no public venue requests or new bucket occurred. Full verification is **843
   passed**, four existing FastAPI warnings, no failures. Next natural bucket is
   `2026-09-30T00:30:00Z`.
+
+## Latest handoff — cross-bucket symbol persistence is provisional and visible
+
+- The execution stability report and `/forward` now partition all 135 fixed
+  symbols across every observed bucket: fully fillable in every bucket,
+  intermittently fillable, or never fully fillable. The partition must
+  reconcile exactly or the unified projection fails closed.
+- Current 2/56-bucket evidence is 77 every-bucket, 18 intermittent, and 40
+  never fillable at the registered two-sided $10k notional. This remains
+  provisional: `every bucket` currently means two buckets, not proven symbol
+  reliability and not admission authority.
+- Existing latest-pair transitions remain separately visible, so accumulated
+  persistence cannot conceal recent deterioration or improvement. Discovery
+  Shadow and all order/decision authority remain closed.
+- Aggregate refresh was off-window from immutable files only and made no venue
+  requests. Full verification is **844 passed**, four existing FastAPI
+  warnings, no failures. Next natural bucket remains `2026-09-30T00:30:00Z`.

@@ -1432,3 +1432,20 @@ later backtest is attractive.
   the two existing immutable samples; no venue scan or synthetic bucket was
   created. Verification is **843 passed**, four existing FastAPI warnings, no
   failures.
+
+## Latest handoff — cross-bucket symbol persistence is provisional and visible
+
+- Bucket stability now classifies the full fixed 135-symbol cohort across all
+  observed immutable buckets as fillable in every bucket, intermittently
+  fillable, or never fillable. Counts must reconcile exactly to the cohort or
+  unified status fails closed.
+- At 2/56 buckets the real provisional distribution is 77 every-bucket, 18
+  intermittent, and 40 never observed fully fillable at two-sided $10k. This
+  agrees with the latest-pair transition accounting but answers a different
+  question: accumulated persistence rather than only the latest change.
+- `Every bucket` means only every bucket observed so far; it is explicitly not
+  a reliable-symbol label or admission decision before the frozen window.
+  Discovery Shadow, strategy, portfolio, and order authority remain unchanged.
+- The aggregate was rebuilt off-window from existing immutable evidence with
+  no venue requests or synthetic sample. Verification is **844 passed**, four
+  existing FastAPI warnings, no failures.

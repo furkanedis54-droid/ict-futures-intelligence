@@ -156,6 +156,23 @@ def read_reliable_altcoin_status(root: Path, *, now: datetime) -> dict[str, Any]
                 or bucket_stability.get("real_order_submission") is not False
             ):
                 raise ValueError("bucket-stability diagnostic authority is unsafe")
+            persistence = bucket_stability.get("provisional_symbol_persistence")
+            persistence_counts = (
+                tuple(
+                    int(persistence.get(name, -1))
+                    for name in (
+                        "observed_in_every_bucket",
+                        "intermittently_observed",
+                        "never_observed",
+                    )
+                )
+                if isinstance(persistence, dict)
+                else (-1,)
+            )
+            if min(persistence_counts) < 0 or sum(persistence_counts) != int(
+                policy["configured_symbol_count"]
+            ):
+                raise ValueError("bucket-stability persistence does not reconcile")
 
         soak_fresh, soak_age = _fresh(
             soak["generated_at"], now=current, maximum_age_seconds=900

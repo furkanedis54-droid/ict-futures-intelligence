@@ -300,6 +300,7 @@ def test_forward_dashboard_contains_all_observational_sections() -> None:
     assert "hard_completion_deadline_at" in script
     assert "bucket_stability_diagnostics" in script
     assert "Son fillability geçişi" in script
+    assert "Provisional fillability kalıcılığı" in script
     assert "census.reason_counts" in script
     assert "Census blocker" in script
     assert "liquidity_pass_day_projection" in script

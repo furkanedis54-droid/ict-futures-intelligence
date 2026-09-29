@@ -516,6 +516,27 @@ def summarize_bucket_stability_diagnostics(
     target = policy.required_window_days * len(policy.utc_buckets)
     transitions = None
     latest_change = None
+    fillable_observation_counts = {symbol: 0 for symbol in configured}
+    for sample in ordered:
+        for row in sample["symbols"]:
+            symbol = str(row["symbol"]).strip().upper()
+            if row.get("depth_fully_fillable") is True:
+                fillable_observation_counts[symbol] += 1
+    persistence = {
+        "observed_in_every_bucket": sum(
+            count == len(ordered) and bool(ordered)
+            for count in fillable_observation_counts.values()
+        ),
+        "intermittently_observed": sum(
+            0 < count < len(ordered)
+            for count in fillable_observation_counts.values()
+        ),
+        "never_observed": sum(
+            count == 0 for count in fillable_observation_counts.values()
+        ),
+    }
+    if sum(persistence.values()) != len(configured):
+        raise ValueError("bucket-stability persistence does not reconcile")
     if len(ordered) >= 2:
         previous = {
             str(row["symbol"]).strip().upper(): row.get("depth_fully_fillable") is True
@@ -548,6 +569,7 @@ def summarize_bucket_stability_diagnostics(
         "depth_full_fill_rate_range": max(rates) - min(rates) if rates else None,
         "latest_rate_change": latest_change,
         "latest_symbol_transitions": transitions,
+        "provisional_symbol_persistence": persistence,
         "does_not_establish_symbol_reliability": True,
         "changes_admission_decisions": False,
         "real_order_submission": False,
