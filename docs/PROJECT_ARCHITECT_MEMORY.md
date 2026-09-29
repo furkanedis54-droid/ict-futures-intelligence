@@ -1327,3 +1327,20 @@ later backtest is attractive.
 - Full verification is **839 passed**, with four existing FastAPI deprecation
   warnings and no failures. Continue natural recovery and require the new LIVE
   suffix to grow independently of historical backfill.
+
+## Latest handoff — post-reset LIVE continuity is independently visible
+
+- The derivatives trend projection now detects every decrease in the contiguous
+  LIVE suffix as a reset boundary and reports only the latest monotonic segment
+  as the current continuity run. The full-window delta remains visible for
+  audit, so restart damage is neither hidden nor confused with present health.
+- Real evidence contains one reset. Four post-reset attestations span about 46
+  minutes and show `GROWING`, from 1 to 11 contiguous LIVE panels (`+10`). In
+  the same full window, missing panels fell `80 -> 69`, prefix advanced `+12`,
+  and minimum funding advanced `14 -> 15`.
+- The genuine 24-hour requirement remains exactly 288 contiguous LIVE panels;
+  segmentation cannot waive, backfill, or accelerate it. Dashboard output is
+  observation-only and retains closed annotation/order authority.
+- Verification is **840 passed**, four existing FastAPI warnings, no failures.
+  Continue the post-reset suffix naturally; any later decrease starts a new
+  visible segment rather than being averaged away.

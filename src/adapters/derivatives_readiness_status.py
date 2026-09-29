@@ -101,6 +101,25 @@ def _backlog_trend(path: Path) -> dict[str, Any]:
             "estimate_is_not_readiness_guarantee": True,
         }
     first = recent[0][1]
+    live_reset_indexes = [
+        index
+        for index in range(1, len(recent))
+        if recent[index][1]["live_contiguous_suffix_panel_count"]
+        < recent[index - 1][1]["live_contiguous_suffix_panel_count"]
+    ]
+    live_segment_start = live_reset_indexes[-1] if live_reset_indexes else 0
+    live_segment = recent[live_segment_start:]
+    live_segment_first = live_segment[0][1]["live_contiguous_suffix_panel_count"]
+    live_segment_latest = live_segment[-1][1]["live_contiguous_suffix_panel_count"]
+    live_segment_delta = live_segment_latest - live_segment_first
+    if len(live_segment) < 2:
+        live_segment_status = "INSUFFICIENT_HISTORY"
+    elif live_segment_delta > 0:
+        live_segment_status = "GROWING"
+    elif live_segment_delta == 0:
+        live_segment_status = "FLAT"
+    else:
+        raise ValueError("derivatives live suffix segment regressed")
     net_change = (
         latest["missing_or_invalid_panel_count"]
         - first["missing_or_invalid_panel_count"]
@@ -130,6 +149,19 @@ def _backlog_trend(path: Path) -> dict[str, Any]:
                 "live_contiguous_suffix_panel_count",
                 "minimum_funding_count",
             )
+        },
+        "live_suffix_segment": {
+            "status": live_segment_status,
+            "reset_count": len(live_reset_indexes),
+            "sample_count": len(live_segment),
+            "started_at": live_segment[0][0].isoformat(),
+            "window_hours": (
+                live_segment[-1][0] - live_segment[0][0]
+            ).total_seconds() / 3600.0,
+            "first_panel_count": live_segment_first,
+            "latest_panel_count": live_segment_latest,
+            "panel_delta": live_segment_delta,
+            "genuine_24h_requirement_unchanged": True,
         },
         "estimate_is_not_readiness_guarantee": True,
     }

@@ -190,6 +190,17 @@ def test_backlog_trend_reports_net_burn_without_promising_readiness(tmp_path: Pa
         "live_contiguous_suffix_panel_count": 5,
         "minimum_funding_count": 1,
     }
+    assert trend["live_suffix_segment"] == {
+        "status": "GROWING",
+        "reset_count": 0,
+        "sample_count": 2,
+        "started_at": "2026-09-28T00:00:00+00:00",
+        "window_hours": 1.0,
+        "first_panel_count": 10,
+        "latest_panel_count": 15,
+        "panel_delta": 5,
+        "genuine_24h_requirement_unchanged": True,
+    }
     assert trend["estimate_is_not_readiness_guarantee"] is True
 
 
@@ -233,3 +244,49 @@ def test_backlog_trend_refuses_sub_interval_rate_estimate(tmp_path: Path) -> Non
     assert trend["status"] == "INSUFFICIENT_HISTORY"
     assert trend["minimum_window_hours"] == 0.25
     assert "linear_zero_backlog_eta_hours" not in trend
+
+
+def test_backlog_trend_segments_live_suffix_after_latest_reset(tmp_path: Path) -> None:
+    _write_fixture(tmp_path)
+    history = tmp_path / "data" / "readiness-trend.jsonl"
+    history.parent.mkdir(parents=True)
+    rows = []
+    for generated_at, expected, complete, missing, prefix, live in (
+        ("2026-09-28T00:00:00+00:00", 200, 100, 100, 50, 76),
+        ("2026-09-28T00:15:00+00:00", 203, 105, 98, 53, 1),
+        ("2026-09-28T00:30:00+00:00", 206, 110, 96, 56, 4),
+        ("2026-09-28T00:45:00+00:00", 209, 115, 94, 59, 7),
+    ):
+        rows.append({
+            "schema_version": 1,
+            "generated_at": generated_at,
+            "expected_panel_count": expected,
+            "complete_panel_count": complete,
+            "missing_or_invalid_panel_count": missing,
+            "contiguous_prefix_panel_count": prefix,
+            "live_contiguous_suffix_panel_count": live,
+            "minimum_funding_count": 10,
+            "authority": "READ_ONLY_OBSERVATION_AUDIT",
+            "changes_trading_decisions": False,
+            "real_order_submission": False,
+        })
+    history.write_text(
+        "\n".join(json.dumps(row) for row in rows) + "\n", encoding="utf-8"
+    )
+
+    trend = read_derivatives_readiness_status(
+        tmp_path, now=NOW
+    )["continuity_backlog_trend"]
+
+    assert trend["counter_deltas"]["live_contiguous_suffix_panel_count"] == -69
+    assert trend["live_suffix_segment"] == {
+        "status": "GROWING",
+        "reset_count": 1,
+        "sample_count": 3,
+        "started_at": "2026-09-28T00:15:00+00:00",
+        "window_hours": 0.5,
+        "first_panel_count": 1,
+        "latest_panel_count": 7,
+        "panel_delta": 6,
+        "genuine_24h_requirement_unchanged": True,
+    }

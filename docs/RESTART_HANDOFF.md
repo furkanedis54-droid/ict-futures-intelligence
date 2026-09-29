@@ -1673,3 +1673,19 @@ without mismatch. No test failure is open.
   warnings, no failures. The next natural gate is continued post-restart LIVE
   suffix growth plus eventual oldest-first recovery of the restart gap; do not
   use the current linear ETA as a commitment.
+
+## Latest handoff — post-reset LIVE continuity is independently visible
+
+- Read-only trend status now segments the contiguous LIVE suffix at every
+  observed decrease. It exposes reset count, latest-segment start, samples,
+  duration, first/latest panel counts, and delta while preserving the audited
+  full-window delta.
+- Current real state: one reset; latest segment `GROWING`; four samples over
+  about 46 minutes; LIVE suffix `1 -> 11` (`+10`). Full-window recovery also
+  moved missing panels `80 -> 69`, prefix `+12`, and minimum funding `14 -> 15`.
+- This does not reinterpret recovered panels as LIVE and does not change the
+  288-panel/24-hour gate. A future suffix decrease will visibly start another
+  segment rather than being hidden in an average.
+- Full verification is **840 passed**, four existing FastAPI warnings, no
+  failures. Current supervisor, worker, database, and verified backup remain
+  fresh/healthy; order and annotation authority remain false.
