@@ -1309,3 +1309,21 @@ later backtest is attractive.
 - Current checkpoint, supervisor, sidecar, and verified backup are fresh;
   database quick-check is `ok`, HTTP 418/429 counts are zero, and order and
   annotation authority remain false.
+
+## Latest handoff — derivatives recovery and live growth are separated
+
+- The 24-hour compact trend projection now validates and exposes deltas for
+  expected panels, complete panels, contiguous recovery prefix, contiguous
+  LIVE suffix, and minimum funding count. Dashboard users can no longer infer
+  continuous live collection from backlog burn alone.
+- Five real samples over 46 minutes show expected `+10`, complete `+18`, prefix
+  `+9`, and funding `+1`; missing panels fell `80 -> 72`. The total-window LIVE
+  suffix delta is `-68` because the controlled restart broke the prior 76-panel
+  suffix; the new post-restart suffix has since grown `1 -> 8`.
+- Trend rows now fail closed if panel arithmetic is inconsistent, a prefix or
+  suffix exceeds complete panels, counters are negative, authority changes, or
+  timestamps are unordered. This remains observation-only and cannot alter
+  collection, strategy, annotation, or orders.
+- Full verification is **839 passed**, with four existing FastAPI deprecation
+  warnings and no failures. Continue natural recovery and require the new LIVE
+  suffix to grow independently of historical backfill.

@@ -151,7 +151,12 @@ def test_backlog_trend_reports_net_burn_without_promising_readiness(tmp_path: Pa
         {
             "schema_version": 1,
             "generated_at": "2026-09-28T00:00:00+00:00",
+            "expected_panel_count": 200,
+            "complete_panel_count": 100,
             "missing_or_invalid_panel_count": 100,
+            "contiguous_prefix_panel_count": 50,
+            "live_contiguous_suffix_panel_count": 10,
+            "minimum_funding_count": 10,
             "authority": "READ_ONLY_OBSERVATION_AUDIT",
             "changes_trading_decisions": False,
             "real_order_submission": False,
@@ -159,7 +164,12 @@ def test_backlog_trend_reports_net_burn_without_promising_readiness(tmp_path: Pa
         {
             "schema_version": 1,
             "generated_at": "2026-09-28T01:00:00+00:00",
+            "expected_panel_count": 220,
+            "complete_panel_count": 140,
             "missing_or_invalid_panel_count": 80,
+            "contiguous_prefix_panel_count": 70,
+            "live_contiguous_suffix_panel_count": 15,
+            "minimum_funding_count": 11,
             "authority": "READ_ONLY_OBSERVATION_AUDIT",
             "changes_trading_decisions": False,
             "real_order_submission": False,
@@ -173,6 +183,13 @@ def test_backlog_trend_reports_net_burn_without_promising_readiness(tmp_path: Pa
     assert trend["net_missing_panel_change"] == -20
     assert trend["net_backlog_burn_panels_per_hour"] == 20.0
     assert trend["linear_zero_backlog_eta_hours"] == 4.0
+    assert trend["counter_deltas"] == {
+        "expected_panel_count": 20,
+        "complete_panel_count": 40,
+        "contiguous_prefix_panel_count": 20,
+        "live_contiguous_suffix_panel_count": 5,
+        "minimum_funding_count": 1,
+    }
     assert trend["estimate_is_not_readiness_guarantee"] is True
 
 
@@ -184,7 +201,12 @@ def test_backlog_trend_refuses_sub_interval_rate_estimate(tmp_path: Path) -> Non
         {
             "schema_version": 1,
             "generated_at": "2026-09-28T00:00:00+00:00",
+            "expected_panel_count": 200,
+            "complete_panel_count": 100,
             "missing_or_invalid_panel_count": 100,
+            "contiguous_prefix_panel_count": 50,
+            "live_contiguous_suffix_panel_count": 10,
+            "minimum_funding_count": 10,
             "authority": "READ_ONLY_OBSERVATION_AUDIT",
             "changes_trading_decisions": False,
             "real_order_submission": False,
@@ -192,7 +214,12 @@ def test_backlog_trend_refuses_sub_interval_rate_estimate(tmp_path: Path) -> Non
         {
             "schema_version": 1,
             "generated_at": "2026-09-28T00:00:30+00:00",
+            "expected_panel_count": 220,
+            "complete_panel_count": 140,
             "missing_or_invalid_panel_count": 80,
+            "contiguous_prefix_panel_count": 70,
+            "live_contiguous_suffix_panel_count": 15,
+            "minimum_funding_count": 11,
             "authority": "READ_ONLY_OBSERVATION_AUDIT",
             "changes_trading_decisions": False,
             "real_order_submission": False,

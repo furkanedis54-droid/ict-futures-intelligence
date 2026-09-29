@@ -1654,3 +1654,22 @@ without mismatch. No test failure is open.
   plus annotation authority remain false.
 - Next natural observation: verify the restart gap is backfilled and require
   multiple trend intervals before treating the burn rate as stable.
+
+## Latest handoff — derivatives recovery and live growth are separated
+
+- Read-only trend status and `/forward` now show counter deltas for expected,
+  complete, contiguous prefix, contiguous LIVE suffix, and minimum funding.
+  Backlog recovery can therefore no longer masquerade as uninterrupted new
+  LIVE evidence.
+- Current five-sample/46-minute evidence: expected `+10`, complete `+18`,
+  contiguous prefix `+9`, funding `+1`, and missing `80 -> 72`. The full-window
+  LIVE suffix delta is `-68` because the controlled restart reset the former
+  76-panel suffix; the new suffix has naturally grown `1 -> 8`.
+- Persisted trend rows fail closed on invalid authority, ordering, negative
+  counters, inconsistent `complete + missing = expected`, or prefix/suffix
+  counts exceeding complete panels. No readiness or trading decision consumes
+  these deltas.
+- Full regression verification is **839 passed**, four existing FastAPI
+  warnings, no failures. The next natural gate is continued post-restart LIVE
+  suffix growth plus eventual oldest-first recovery of the restart gap; do not
+  use the current linear ETA as a commitment.

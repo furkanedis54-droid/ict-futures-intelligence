@@ -33,7 +33,7 @@ def _backlog_trend(path: Path) -> dict[str, Any]:
             "sample_count": 0,
             "estimate_is_not_readiness_guarantee": True,
         }
-    rows = []
+    rows: list[tuple[datetime, dict[str, int]]] = []
     previous_at = None
     for line in path.read_text(encoding="utf-8").splitlines():
         if not line.strip():
@@ -49,10 +49,30 @@ def _backlog_trend(path: Path) -> dict[str, Any]:
         observed_at = datetime.fromisoformat(
             str(row["generated_at"]).replace("Z", "+00:00")
         ).astimezone(timezone.utc)
-        missing = int(row["missing_or_invalid_panel_count"])
-        if missing < 0 or (previous_at is not None and observed_at <= previous_at):
+        counters = {
+            name: int(row[name])
+            for name in (
+                "expected_panel_count",
+                "complete_panel_count",
+                "missing_or_invalid_panel_count",
+                "contiguous_prefix_panel_count",
+                "live_contiguous_suffix_panel_count",
+                "minimum_funding_count",
+            )
+        }
+        if (
+            any(value < 0 for value in counters.values())
+            or counters["complete_panel_count"]
+            + counters["missing_or_invalid_panel_count"]
+            != counters["expected_panel_count"]
+            or counters["contiguous_prefix_panel_count"]
+            > counters["complete_panel_count"]
+            or counters["live_contiguous_suffix_panel_count"]
+            > counters["complete_panel_count"]
+            or (previous_at is not None and observed_at <= previous_at)
+        ):
             raise ValueError("derivatives trend history is unordered or invalid")
-        rows.append((observed_at, missing))
+        rows.append((observed_at, counters))
         previous_at = observed_at
     if not rows:
         return {
@@ -62,11 +82,12 @@ def _backlog_trend(path: Path) -> dict[str, Any]:
         }
     cutoff = rows[-1][0] - timedelta(hours=24)
     recent = [row for row in rows if row[0] >= cutoff]
+    latest = recent[-1][1]
     if len(recent) < 2:
         return {
             "status": "INSUFFICIENT_HISTORY",
             "sample_count": len(recent),
-            "latest_missing_panel_count": recent[-1][1],
+            "latest_missing_panel_count": latest["missing_or_invalid_panel_count"],
             "estimate_is_not_readiness_guarantee": True,
         }
     elapsed_hours = (recent[-1][0] - recent[0][0]).total_seconds() / 3600.0
@@ -75,23 +96,41 @@ def _backlog_trend(path: Path) -> dict[str, Any]:
             "status": "INSUFFICIENT_HISTORY",
             "sample_count": len(recent),
             "window_hours": elapsed_hours,
-            "latest_missing_panel_count": recent[-1][1],
+            "latest_missing_panel_count": latest["missing_or_invalid_panel_count"],
             "minimum_window_hours": 0.25,
             "estimate_is_not_readiness_guarantee": True,
         }
-    net_change = recent[-1][1] - recent[0][1]
+    first = recent[0][1]
+    net_change = (
+        latest["missing_or_invalid_panel_count"]
+        - first["missing_or_invalid_panel_count"]
+    )
     burn_rate = -net_change / elapsed_hours
-    eta_hours = recent[-1][1] / burn_rate if burn_rate > 0 else None
+    eta_hours = (
+        latest["missing_or_invalid_panel_count"] / burn_rate
+        if burn_rate > 0
+        else None
+    )
     status = "SHRINKING" if net_change < 0 else "GROWING" if net_change > 0 else "FLAT"
     return {
         "status": status,
         "sample_count": len(recent),
         "window_hours": elapsed_hours,
-        "first_missing_panel_count": recent[0][1],
-        "latest_missing_panel_count": recent[-1][1],
+        "first_missing_panel_count": first["missing_or_invalid_panel_count"],
+        "latest_missing_panel_count": latest["missing_or_invalid_panel_count"],
         "net_missing_panel_change": net_change,
         "net_backlog_burn_panels_per_hour": burn_rate,
         "linear_zero_backlog_eta_hours": eta_hours,
+        "counter_deltas": {
+            name: latest[name] - first[name]
+            for name in (
+                "expected_panel_count",
+                "complete_panel_count",
+                "contiguous_prefix_panel_count",
+                "live_contiguous_suffix_panel_count",
+                "minimum_funding_count",
+            )
+        },
         "estimate_is_not_readiness_guarantee": True,
     }
 

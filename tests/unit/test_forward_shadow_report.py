@@ -287,6 +287,7 @@ def test_forward_dashboard_contains_all_observational_sections() -> None:
     assert "derivatives_readiness" in script
     assert "continuity_backlog_trend" in script
     assert "Continuity backlog trend" in script
+    assert "Prefix / LIVE / funding Δ" in script
     assert "reliable_altcoins" in script
     assert "scan_position_diagnostics" in script
     assert "Execution scan rotation" in script
