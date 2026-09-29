@@ -31,6 +31,13 @@ the next dispatcher tick cannot select the same bucket. An immutable bucket's
 path is checked before request configuration or any venue call; an existing
 file is an idempotent zero-exit no-op.
 
+Each aggregate also carries a read-only `latest_bucket` health attestation. It
+reports collection duration, exact quote/L1/depth and two-sided full-fill
+counts, attributed reason counts, and bounded request telemetry. Bucket health
+requires the capture floors and zero request failure events; shallow books stay
+visible but do not masquerade as transport failure. This attestation changes no
+admission, strategy, portfolio, or order decision.
+
 ## Measurement semantics
 
 - Quote capture is a valid public last-price response.

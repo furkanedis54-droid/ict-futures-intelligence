@@ -3,6 +3,7 @@ from pathlib import Path
 from data.reliable_altcoin_execution_quality import (
     aggregate_execution_quality,
     load_execution_quality_policy,
+    summarize_bucket_sample,
     validate_bucket_sample,
 )
 import pytest
@@ -105,3 +106,50 @@ def test_bucket_validation_fails_closed_on_authority_or_fill_inconsistency():
     sample["utc_day"] = "2026-09-02"
     with pytest.raises(ValueError, match="bucket timing is inconsistent"):
         validate_bucket_sample(sample, symbols=SYMBOLS, policy=POLICY)
+
+
+def test_latest_bucket_health_separates_capture_from_fillability():
+    sample = _sample(
+        "2026-09-01", POLICY.utc_buckets[0], unfilled_symbol=SYMBOLS[0]
+    )
+    sample["request_telemetry"].update({
+        "attempt_count": 540,
+        "success_count": 540,
+        "terminal_failure_count": 0,
+    })
+    summary = summarize_bucket_sample(sample, symbols=SYMBOLS, policy=POLICY)
+    assert summary["status"] == "HEALTHY"
+    assert summary["capture_counts"]["depth"] == 135
+    assert summary["capture_counts"]["depth_full_fill"] == 134
+    assert summary["reason_counts"] == {"DEPTH_NOT_FULLY_FILLABLE": 1}
+    assert summary["request_health"]["failure_event_count"] == 0
+    assert summary["changes_admission_decisions"] is False
+
+    report = aggregate_execution_quality(
+        [sample],
+        window_days=["2026-09-01"],
+        symbols=SYMBOLS,
+        h1_counts={symbol: (24, 24) for symbol in SYMBOLS},
+        policy=POLICY,
+    )
+    assert report["observed_bucket_count"] == 1
+    assert report["latest_bucket"] == summary
+
+
+def test_bucket_health_is_degraded_by_capture_or_request_failure():
+    sample = _sample("2026-09-01", POLICY.utc_buckets[0])
+    for row in sample["symbols"][:14]:
+        row.update({
+            "quote_captured": False,
+            "l1_captured": False,
+            "depth_captured": False,
+            "depth_fully_fillable": False,
+            "spread_bps": None,
+            "depth_slippage_bps": None,
+            "reason_codes": ["DEPTH_TIMEOUTERROR"],
+        })
+    assert summarize_bucket_sample(sample, symbols=SYMBOLS, policy=POLICY)["status"] == "DEGRADED"
+
+    sample = _sample("2026-09-01", POLICY.utc_buckets[0])
+    sample["request_telemetry"]["http_429_count"] = 1
+    assert summarize_bucket_sample(sample, symbols=SYMBOLS, policy=POLICY)["status"] == "DEGRADED"

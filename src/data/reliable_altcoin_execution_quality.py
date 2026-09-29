@@ -201,6 +201,67 @@ def validate_bucket_sample(
         raise ValueError("execution-quality request budget exceeded policy")
 
 
+def summarize_bucket_sample(
+    sample: Mapping[str, Any],
+    *,
+    symbols: Sequence[str],
+    policy: ExecutionQualityPolicy,
+) -> dict[str, Any]:
+    """Create a read-only health summary for one already validated bucket."""
+    validate_bucket_sample(sample, symbols=symbols, policy=policy)
+    rows = sample["symbols"]
+    total = len(rows)
+    counts = {
+        "quote": sum(row["quote_captured"] for row in rows),
+        "l1": sum(row["l1_captured"] for row in rows),
+        "depth": sum(row["depth_captured"] for row in rows),
+        "depth_full_fill": sum(row["depth_fully_fillable"] for row in rows),
+    }
+    rates = {name: count / total for name, count in counts.items()}
+    reason_counts: dict[str, int] = {}
+    for row in rows:
+        for reason in row["reason_codes"]:
+            reason_counts[str(reason)] = reason_counts.get(str(reason), 0) + 1
+    requests = sample["request_telemetry"]
+    started_at = datetime.fromisoformat(str(sample["started_at"]))
+    observed_at = datetime.fromisoformat(str(sample["observed_at"]))
+    request_failures = sum(
+        int(requests.get(field, 0))
+        for field in (
+            "http_418_count", "http_429_count", "other_http_error_count",
+            "network_error_count", "response_parse_failure_count",
+            "circuit_rejection_count", "terminal_failure_count",
+        )
+    )
+    capture_healthy = all(
+        rates[name] >= policy.minimum_capture_rate
+        for name in ("quote", "l1", "depth")
+    )
+    return {
+        "status": "HEALTHY" if capture_healthy and request_failures == 0 else "DEGRADED",
+        "utc_day": sample["utc_day"],
+        "utc_bucket": sample["utc_bucket"],
+        "started_at": sample["started_at"],
+        "observed_at": sample["observed_at"],
+        "duration_seconds": (observed_at - started_at).total_seconds(),
+        "configured_symbol_count": total,
+        "capture_counts": counts,
+        "capture_rates": rates,
+        "reason_counts": dict(sorted(reason_counts.items())),
+        "request_health": {
+            "attempt_count": int(requests.get("attempt_count", 0)),
+            "success_count": int(requests.get("success_count", 0)),
+            "failure_event_count": request_failures,
+            "budget_capacity": int(requests["rate_budget"]["capacity"]),
+            "budget_wait_count": int(requests["rate_budget"].get("budget_wait_count", 0)),
+            "budget_wait_seconds": float(requests["rate_budget"].get("budget_wait_seconds", 0.0)),
+        },
+        "authority": "OBSERVATION_ONLY",
+        "changes_admission_decisions": False,
+        "real_order_submission": False,
+    }
+
+
 def aggregate_execution_quality(
     samples: Sequence[Mapping[str, Any]],
     *,
@@ -269,12 +330,19 @@ def aggregate_execution_quality(
         if slippages:
             metrics["p90_depth_slippage_bps"] = nearest_rank(slippages, 0.9)
         result[symbol] = metrics
+    latest_bucket = None
+    if indexed:
+        latest_bucket = summarize_bucket_sample(
+            indexed[max(indexed)], symbols=configured, policy=policy
+        )
     return {
         "schema_version": 1,
         "policy_version": policy.policy_version,
         "authority": "OBSERVATION_ONLY",
         "window_days": list(days),
         "expected_bucket_samples_per_symbol": expected,
+        "observed_bucket_count": len(indexed),
+        "latest_bucket": latest_bucket,
         "symbols": result,
         "real_order_submission": False,
     }

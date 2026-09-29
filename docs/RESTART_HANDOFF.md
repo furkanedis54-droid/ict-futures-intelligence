@@ -1393,3 +1393,18 @@ without mismatch. No test failure is open.
 - Next: allow the task to collect its first natural full bucket, then inspect
   capture counts, shallow-book attribution, request telemetry, duration, H1
   accounting, aggregate status, and task result.
+
+## Latest handoff — first-bucket health is self-attributing
+
+- At `2026-09-29T11:04Z`, the `12:30Z` bucket was not yet due. No raw bucket or
+  aggregate existed, which is the correct state; the scheduled task was `Ready`
+  and its latest off-window result was zero.
+- The aggregate contract now includes a `latest_bucket` health attestation so
+  current capture failures are not confused with deliberately penalized missing
+  longitudinal buckets. It reports duration, capture/full-fill counts, reason
+  counts, request failures, and bounded rate-budget waits without gaining any
+  trading or admission authority.
+- Verification is `814 passed`, four existing FastAPI warnings, no failures.
+- Exact next action: after the natural `12:30Z` run finishes, validate the raw
+  135-symbol bucket, task status, aggregate `latest_bucket`, H1 completeness,
+  and request telemetry. Do not manually synthesize or backfill the bucket.

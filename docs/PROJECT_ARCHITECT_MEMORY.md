@@ -1067,3 +1067,24 @@ later backtest is attractive.
   same four pre-existing FastAPI deprecation warnings and no failures.
 - Exact next gate remains the first natural `135`-symbol registered bucket; do
   not force it off schedule.
+
+## Latest checkpoint — per-bucket health attestation
+
+- The first natural bucket is not due until `2026-09-29T12:30Z`; the scheduled
+  dispatcher remains `Ready` and its off-window runs exit successfully without
+  creating evidence.
+- The aggregate now separates longitudinal admission penalties from the health
+  of the latest actual collection. Its read-only `latest_bucket` attestation
+  records duration, exact quote/L1/depth/full-$10k-fill counts and rates,
+  attributed reason counts, request successes/failures, rate-budget waits, and
+  observation-only authority.
+- Quote/L1/depth capture and transport health determine bucket health. Shallow
+  books remain visible as execution constraints and cannot masquerade as API
+  failure; the attestation cannot change admission, strategy, portfolio, or
+  order decisions.
+- Full regression verification is **814 passed**, with the same four existing
+  FastAPI deprecation warnings and no failures.
+- Runtime recheck: Core-100 Shadow is fresh at 100/100; Discovery soak is
+  collecting at 135/135 with 211,031 messages, 135 closed-H1 rows, zero
+  connection errors, and orders false. Exact next gate remains inspection of
+  the first natural full bucket and its new health attestation.
