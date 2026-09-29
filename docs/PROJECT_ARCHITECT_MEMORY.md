@@ -1170,6 +1170,15 @@ later backtest is attractive.
   is one, not a current coverage failure.
 - The real aggregate exposed an impossible-denominator defect: six pre-epoch
   missing buckets in a 56-sample window cap maximum capture at 89.29%, below
-  the 90% gate. Do not lower the gate or erase the absences. Exact next task is
-  to bind execution admission to the first 56 registered buckets from the
-  frozen collection epoch and align H1 completeness to that causal interval.
+  the 90% gate. The gate was not lowered and no evidence was erased. Execution
+  admission now uses the first 56 registered buckets from the frozen collection
+  epoch; closed missing buckets enter on every dispatcher rebuild. H1
+  completeness uses unique hourly closes strictly after that same epoch through
+  the aggregate timestamp, not calendar-day padding.
+- Real post-repair proof is 1 expected / 1 observed bucket, minimum quote/L1/
+  depth capture 100%, minimum exact-interval H1 completeness 100%, latest
+  bucket `HEALTHY`, and orders false. Full regression verification is **823
+  passed**, with four existing FastAPI warnings and no failures.
+- Exact next gate is continued natural collection toward 56 samples while
+  monitoring the current 85/135 full-$10k-fill population; one bucket is not
+  sufficient for admission or liquidity conclusions.

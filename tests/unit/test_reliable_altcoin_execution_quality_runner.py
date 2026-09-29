@@ -5,6 +5,7 @@ import pytest
 
 from core.domain import DepthExecutionSnapshot, DepthLevel
 from scripts.run_reliable_altcoin_execution_quality import (
+    _h1_counts,
     bucket_path,
     collect_rows,
     rotated_symbols,
@@ -12,6 +13,7 @@ from scripts.run_reliable_altcoin_execution_quality import (
 )
 from data.reliable_altcoin_execution_quality import load_execution_quality_policy
 from pathlib import Path
+import sqlite3
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -80,3 +82,24 @@ def test_collection_deadline_fails_before_starting_another_symbol():
             monotonic_clock=lambda: 10.0,
         )
     assert calls == []
+
+
+def test_h1_completeness_uses_exact_epoch_interval(tmp_path):
+    database = tmp_path / "h1.sqlite3"
+    with sqlite3.connect(database) as connection:
+        connection.execute("CREATE TABLE closed_h1 (symbol TEXT, close_time_ms INTEGER)")
+        connection.executemany(
+            "INSERT INTO closed_h1 VALUES (?, ?)",
+            [
+                ("ALTUSDT", int(datetime(2026, 9, 29, 12, 59, 59, 999000, tzinfo=timezone.utc).timestamp() * 1000)),
+                ("ALTUSDT", int(datetime(2026, 9, 29, 13, 59, 59, 999000, tzinfo=timezone.utc).timestamp() * 1000)),
+                ("ALTUSDT", int(datetime(2026, 9, 29, 11, 59, 59, 999000, tzinfo=timezone.utc).timestamp() * 1000)),
+            ],
+        )
+    counts = _h1_counts(
+        database,
+        ["ALTUSDT"],
+        start_at=datetime(2026, 9, 29, 12, 30, tzinfo=timezone.utc),
+        end_at=datetime(2026, 9, 29, 14, 43, tzinfo=timezone.utc),
+    )
+    assert counts == {"ALTUSDT": (2, 2)}

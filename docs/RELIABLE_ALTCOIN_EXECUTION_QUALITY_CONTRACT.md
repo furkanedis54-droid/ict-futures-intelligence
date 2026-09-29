@@ -13,10 +13,12 @@ zero missing buckets and orders false.
 The first aggregate also exposed a preregistration defect: using census calendar
 days would include six buckets before sampler activation, capping the best
 possible 14-day capture rate at 50/56 = 89.29%, below the frozen 90% gate. This
-cannot be repaired by deleting evidence or lowering the threshold. Before the
-next admission evaluation, expected execution samples must be the first 56
-registered buckets beginning at the frozen collection epoch; pre-epoch absence
-remains historical context, not an impossible operational denominator.
+was repaired without deleting evidence or lowering the threshold. Expected
+execution samples are now the first 56 registered buckets beginning at the
+frozen collection epoch; pre-epoch absence remains historical context, not an
+impossible operational denominator. The aggregate is rebuilt on every normal
+dispatcher wake, so a closed missing bucket enters the denominator even when no
+new successful sample exists.
 
 ## Purpose
 
@@ -95,7 +97,9 @@ sampler activation and are not mislabeled as scheduler incidents.
   causally captured observations. Missing buckets remain in capture/full-fill
   denominators.
 - H1 completeness is measured from prospectively stored closed-H1 facts over
-  the declared window. Missing hours remain missing; recovered history is not
+  the exact epoch-bound interval. Expected bars are hourly closes strictly after
+  the epoch and no later than the aggregate time; duplicate rows cannot inflate
+  completeness. Missing hours remain missing; recovered history is not
   relabeled as live.
 
 Admission retains the existing minimum 90% quote/L1/depth capture and now also

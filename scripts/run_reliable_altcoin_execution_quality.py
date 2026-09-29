@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import argparse
-from datetime import date, datetime, time as day_time, timezone
+from datetime import date, datetime, time as day_time, timedelta, timezone
 import hashlib
 import json
 from pathlib import Path
@@ -32,6 +32,7 @@ from data.reliable_altcoin_execution_quality import (
     ExecutionQualityPolicy,
     aggregate_execution_quality,
     bucket_coverage_status,
+    expected_execution_bucket_keys,
     load_execution_quality_policy,
     validate_bucket_sample,
 )
@@ -148,18 +149,27 @@ def collect_rows(
     return rows
 
 
-def _h1_counts(path: Path, symbols: Sequence[str], days: Sequence[str]) -> dict[str, tuple[int, int]]:
-    result = {symbol: (0, 24 * len(days)) for symbol in symbols}
-    if not path.exists() or not days:
+def _h1_counts(
+    path: Path,
+    symbols: Sequence[str],
+    *,
+    start_at: datetime,
+    end_at: datetime,
+) -> dict[str, tuple[int, int]]:
+    first_close = start_at.astimezone(timezone.utc).replace(minute=0, second=0, microsecond=0)
+    first_close = first_close.replace(hour=first_close.hour) + timedelta(hours=1)
+    last_close = end_at.astimezone(timezone.utc).replace(minute=0, second=0, microsecond=0)
+    expected = max(0, int((last_close - first_close).total_seconds() // 3600) + 1)
+    result = {symbol: (0, expected) for symbol in symbols}
+    if not path.exists() or expected == 0:
         return result
-    allowed_days = set(days)
-    observed = {symbol: 0 for symbol in symbols}
+    observed = {symbol: set() for symbol in symbols}
     with sqlite3.connect(path) as db:
         for symbol, close_time_ms in db.execute("SELECT symbol, close_time_ms FROM closed_h1"):
-            closed_day = datetime.fromtimestamp(int(close_time_ms) / 1000, tz=timezone.utc).date().isoformat()
-            if symbol in observed and closed_day in allowed_days:
-                observed[symbol] += 1
-    return {symbol: (observed[symbol], 24 * len(days)) for symbol in symbols}
+            close_at = datetime.fromtimestamp((int(close_time_ms) + 1) / 1000, tz=timezone.utc)
+            if symbol in observed and first_close <= close_at <= last_close:
+                observed[symbol].add(close_at)
+    return {symbol: (len(observed[symbol]), expected) for symbol in symbols}
 
 
 def _raw_samples(path: Path) -> list[dict]:
@@ -185,6 +195,25 @@ def _write_coverage_status(
         policy=policy,
     )
     _atomic_write(ROOT / policy.coverage_status_path, report)
+    expected_keys = expected_execution_bucket_keys(
+        now=now, captured_keys=captured, policy=policy
+    )
+    if expected_keys:
+        aggregate = aggregate_execution_quality(
+            raw_samples,
+            window_days=tuple(day for day, _ in expected_keys),
+            symbols=symbols,
+            h1_counts=_h1_counts(
+                ROOT / policy.h1_database_path,
+                symbols,
+                start_at=policy.collection_epoch_at,
+                end_at=now,
+            ),
+            policy=policy,
+            expected_bucket_keys=expected_keys,
+        )
+        aggregate["generated_at"] = now.isoformat()
+        _atomic_write(ROOT / policy.report_path, aggregate)
 
 
 def _load_plan(policy: ExecutionQualityPolicy) -> tuple[str, ...]:
@@ -255,17 +284,7 @@ def run(args: argparse.Namespace) -> int:
             handle.write("\n")
     except FileExistsError:
         raise RuntimeError("BUCKET_ALREADY_CAPTURED")
-    longitudinal = json.loads((ROOT / policy.longitudinal_report_path).read_text(encoding="utf-8"))
-    days = longitudinal["window"]["days"]
-    aggregate = aggregate_execution_quality(
-        _raw_samples(ROOT / policy.raw_directory),
-        window_days=days,
-        symbols=symbols,
-        h1_counts=_h1_counts(ROOT / policy.h1_database_path, symbols, days),
-        policy=policy,
-    )
-    aggregate["generated_at"] = datetime.now(timezone.utc).isoformat()
-    _atomic_write(ROOT / policy.report_path, aggregate)
+    _write_coverage_status(policy, datetime.now(timezone.utc), symbols)
     return 0
 
 

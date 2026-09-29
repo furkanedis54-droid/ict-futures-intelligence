@@ -168,6 +168,37 @@ def bucket_coverage_status(
     }
 
 
+def expected_execution_bucket_keys(
+    *,
+    now: datetime,
+    captured_keys: set[tuple[str, str]],
+    policy: ExecutionQualityPolicy,
+) -> tuple[tuple[str, str], ...]:
+    """Return at most the first frozen 56 epoch-bound registered buckets."""
+    if now.tzinfo is None or now.utcoffset() is None:
+        raise ValueError("expected-bucket time must be timezone-aware")
+    current = now.astimezone(timezone.utc)
+    limit = policy.required_window_days * len(policy.utc_buckets)
+    keys: list[tuple[str, str]] = []
+    day = policy.collection_epoch_at.date()
+    while day <= current.date() and len(keys) < limit:
+        for bucket in policy.utc_buckets:
+            start = datetime.fromisoformat(f"{day.isoformat()}T{bucket}:00+00:00")
+            key = (day.isoformat(), bucket)
+            if start < policy.collection_epoch_at:
+                continue
+            closed = (
+                start.timestamp() + policy.maximum_task_start_lateness_seconds
+                <= current.timestamp()
+            )
+            if closed or key in captured_keys:
+                keys.append(key)
+                if len(keys) == limit:
+                    break
+        day = day.fromordinal(day.toordinal() + 1)
+    return tuple(keys)
+
+
 def nearest_rank(values: Sequence[float], fraction: float) -> float:
     if not values or not 0 < fraction <= 1:
         raise ValueError("nearest-rank inputs are invalid")
@@ -356,6 +387,7 @@ def aggregate_execution_quality(
     symbols: Sequence[str],
     h1_counts: Mapping[str, tuple[int, int]],
     policy: ExecutionQualityPolicy,
+    expected_bucket_keys: Sequence[tuple[str, str]] | None = None,
 ) -> dict[str, Any]:
     """Aggregate immutable bucket samples; absent buckets remain failed attempts."""
     days = tuple(sorted(set(str(day) for day in window_days)))
@@ -364,11 +396,21 @@ def aggregate_execution_quality(
     configured = tuple(str(symbol).strip().upper() for symbol in symbols)
     if len(configured) != policy.configured_symbol_count or len(set(configured)) != len(configured):
         raise ValueError("execution-quality symbols do not match the frozen count")
-    expected = len(days) * len(policy.utc_buckets)
+    expected_keys = (
+        tuple((str(day), str(bucket)) for day, bucket in expected_bucket_keys)
+        if expected_bucket_keys is not None
+        else tuple((day, bucket) for day in days for bucket in policy.utc_buckets)
+    )
+    if len(set(expected_keys)) != len(expected_keys):
+        raise ValueError("expected execution-quality buckets must be unique")
+    if any(bucket not in policy.utc_buckets for _, bucket in expected_keys):
+        raise ValueError("expected execution-quality bucket is unknown")
+    expected_key_set = set(expected_keys)
+    expected = len(expected_keys)
     indexed: dict[tuple[str, str], Mapping[str, Any]] = {}
     for sample in samples:
         day, bucket = str(sample.get("utc_day")), str(sample.get("utc_bucket"))
-        if day not in days or bucket not in policy.utc_buckets:
+        if (day, bucket) not in expected_key_set:
             continue
         validate_bucket_sample(sample, symbols=configured, policy=policy)
         key = (day, bucket)
@@ -426,7 +468,11 @@ def aggregate_execution_quality(
         "schema_version": 1,
         "policy_version": policy.policy_version,
         "authority": "OBSERVATION_ONLY",
-        "window_days": list(days),
+        "window_days": sorted({day for day, _ in expected_keys}),
+        "expected_bucket_keys": [
+            {"utc_day": day, "utc_bucket": bucket}
+            for day, bucket in expected_keys
+        ],
         "expected_bucket_samples_per_symbol": expected,
         "observed_bucket_count": len(indexed),
         "latest_bucket": latest_bucket,

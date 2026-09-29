@@ -4,6 +4,7 @@ from pathlib import Path
 from data.reliable_altcoin_execution_quality import (
     aggregate_execution_quality,
     bucket_coverage_status,
+    expected_execution_bucket_keys,
     load_execution_quality_policy,
     summarize_bucket_sample,
     validate_bucket_sample,
@@ -85,6 +86,40 @@ def test_closed_bucket_coverage_exposes_missing_without_backfill():
     )
     assert before_epoch["status"] == "COMPLETE_TO_CLOSED_WINDOW"
     assert before_epoch["closed_bucket_count"] == 0
+
+
+def test_epoch_bound_denominator_starts_at_first_real_bucket_and_caps_at_56():
+    first = expected_execution_bucket_keys(
+        now=datetime(2026, 9, 29, 12, 43, tzinfo=timezone.utc),
+        captured_keys={("2026-09-29", "12:30")},
+        policy=POLICY,
+    )
+    assert first == (("2026-09-29", "12:30"),)
+
+    complete = expected_execution_bucket_keys(
+        now=datetime(2026, 10, 30, tzinfo=timezone.utc),
+        captured_keys=set(),
+        policy=POLICY,
+    )
+    assert len(complete) == 56
+    assert complete[0] == ("2026-09-29", "12:30")
+    assert ("2026-09-29", "00:30") not in complete
+
+
+def test_explicit_epoch_bucket_keys_remove_impossible_pre_activation_penalty():
+    sample = _sample("2026-09-29", "12:30")
+    report = aggregate_execution_quality(
+        [sample],
+        window_days=["2026-09-28", "2026-09-29"],
+        symbols=SYMBOLS,
+        h1_counts={symbol: (0, 0) for symbol in SYMBOLS},
+        policy=POLICY,
+        expected_bucket_keys=(("2026-09-29", "12:30"),),
+    )
+    row = report["symbols"][SYMBOLS[0]]
+    assert row["expected_bucket_samples"] == 1
+    assert row["quote_capture_rate"] == 1.0
+    assert report["window_days"] == ["2026-09-29"]
 
 
 def test_missing_buckets_are_failed_capture_attempts():

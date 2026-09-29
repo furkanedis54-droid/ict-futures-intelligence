@@ -1470,7 +1470,12 @@ without mismatch. No test failure is open.
   85/135 full two-sided $10k fillability, 540/540 requests, no request errors or
   retries, 793.66-second serial span, and 1/1 coverage with zero missing.
 - One soak reconnect recovered to 135/135; orders remain false.
-- Do not use the current census-calendar denominator for admission. Its six
-  pre-activation missing buckets make the frozen 90% threshold mathematically
-  unreachable. Next implement an epoch-bound first-56-bucket denominator and
-  exact epoch-bound H1 completeness, preserving all raw evidence and thresholds.
+- The impossible census-calendar denominator is fixed. Admission now uses the
+  first 56 epoch-bound registered buckets and exact unique H1 closes in the same
+  interval; every dispatcher wake rebuilds the aggregate so missed closed
+  buckets cannot hide. No raw evidence or threshold changed.
+- Real proof after repair: 1/1 bucket, 100% minimum quote/L1/depth and H1
+  completeness, `HEALTHY`, orders false. Verification is `823 passed`, four
+  existing FastAPI warnings, no failures.
+- Continue natural four-bucket/day collection. Do not interpret 85/135 initial
+  full-$10k fillability as a final admission result before the frozen window.
