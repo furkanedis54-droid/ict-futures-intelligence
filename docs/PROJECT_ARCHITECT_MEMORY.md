@@ -1182,3 +1182,10 @@ later backtest is attractive.
 - Exact next gate is continued natural collection toward 56 samples while
   monitoring the current 85/135 full-$10k-fill population; one bucket is not
   sufficient for admission or liquidity conclusions.
+- Unified-status classification was corrected in the same checkpoint: a
+  cumulative, already-recovered soak reconnect remains visible but no longer
+  permanently poisons current health when the latest attestation is fresh,
+  `COLLECTING`, and 135/135. Active degraded status, stale artifacts, incomplete
+  current coverage, missed buckets, or unsafe authority still request attention.
+  Final full-suite verification after this correction is **824 passed**, with
+  four existing FastAPI warnings and no failures.

@@ -76,3 +76,16 @@ def test_missing_bucket_or_unsafe_authority_fails_visible(tmp_path):
     unsafe = read_reliable_altcoin_status(tmp_path, now=NOW)
     assert unsafe["status"] == "REPORT_MISSING_OR_INVALID"
     assert unsafe["real_order_submission"] is False
+
+
+def test_recovered_historical_reconnect_does_not_poison_current_health(tmp_path):
+    _artifacts(tmp_path)
+    soak_path = tmp_path / "artifacts/universe/reliable-altcoin-shard-soak-latest.json"
+    soak = json.loads(soak_path.read_text(encoding="utf-8"))
+    soak.update({"connection_error_count": 1, "silence_reconnect_count": 0})
+    soak["latest"].update({"symbol_coverage": 1.0, "reconnect_count": 1})
+    soak_path.write_text(json.dumps(soak), encoding="utf-8")
+    report = read_reliable_altcoin_status(tmp_path, now=NOW)
+    assert report["status"] == "COLLECTING"
+    assert report["fresh"] is True
+    assert report["soak"]["connection_error_count"] == 1

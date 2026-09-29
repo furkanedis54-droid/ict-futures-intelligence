@@ -1479,3 +1479,7 @@ without mismatch. No test failure is open.
   existing FastAPI warnings, no failures.
 - Continue natural four-bucket/day collection. Do not interpret 85/135 initial
   full-$10k fillability as a final admission result before the frozen window.
+- The one recovered soak reconnect remains auditable but does not make current
+  135/135 `COLLECTING` health permanently unhealthy. Only current degradation,
+  staleness, coverage loss, missing buckets, or authority failure does so. Final
+  verification is `824 passed`, four existing FastAPI warnings, no failures.

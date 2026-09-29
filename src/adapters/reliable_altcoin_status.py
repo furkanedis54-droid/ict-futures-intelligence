@@ -87,7 +87,7 @@ def read_reliable_altcoin_status(root: Path, *, now: datetime) -> dict[str, Any]
             not coverage_fresh,
             not census_fresh,
             float(latest_soak.get("symbol_coverage", 0.0)) < 1.0,
-            int(soak.get("connection_error_count", 0)) > 0,
+            soak.get("status") not in {"COLLECTING", "READY"},
             coverage.get("status") == "MISSING_BUCKETS_DETECTED",
             task.get("status") == "FAILED",
             quality_overdue,
