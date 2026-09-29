@@ -6,6 +6,7 @@ from data.reliable_altcoin_execution_quality import (
     bucket_coverage_status,
     expected_execution_bucket_keys,
     load_execution_quality_policy,
+    summarize_scan_position_diagnostics,
     summarize_bucket_sample,
     validate_bucket_sample,
 )
@@ -202,6 +203,47 @@ def test_latest_bucket_health_separates_capture_from_fillability():
     )
     assert report["observed_bucket_count"] == 1
     assert report["latest_bucket"] == summary
+
+
+def test_scan_position_diagnostics_are_observational_and_not_premature():
+    sample = _sample("2026-09-01", POLICY.utc_buckets[0])
+    for row in sample["symbols"][:45]:
+        row["depth_fully_fillable"] = False
+        row["depth_slippage_bps"] = None
+        row["reason_codes"] = ["DEPTH_NOT_FULLY_FILLABLE"]
+
+    diagnostic = summarize_scan_position_diagnostics(
+        [sample], symbols=SYMBOLS, policy=POLICY
+    )
+
+    assert diagnostic["status"] == "COLLECTING"
+    assert diagnostic["required_bucket_count"] == 56
+    assert diagnostic["cohorts"]["EARLY"]["row_count"] == 45
+    assert diagnostic["cohorts"]["MIDDLE"]["row_count"] == 45
+    assert diagnostic["cohorts"]["LATE"]["row_count"] == 45
+    assert diagnostic["cohorts"]["EARLY"]["depth_full_fill_rate"] == 0.0
+    assert diagnostic["cohorts"]["MIDDLE"]["depth_full_fill_rate"] == 1.0
+    assert diagnostic["depth_full_fill_rate_range"] == 1.0
+    assert diagnostic["symbols_seen_in_all_position_cohorts"] == 0
+    assert diagnostic["confounding_status"] == "SYMBOL_AND_SCAN_POSITION_NOT_YET_SEPARABLE"
+    assert diagnostic["changes_admission_decisions"] is False
+    assert diagnostic["real_order_submission"] is False
+
+
+def test_aggregate_exposes_scan_position_diagnostics():
+    sample = _sample("2026-09-01", POLICY.utc_buckets[0])
+    report = aggregate_execution_quality(
+        [sample],
+        window_days=["2026-09-01"],
+        symbols=SYMBOLS,
+        h1_counts={symbol: (24, 24) for symbol in SYMBOLS},
+        policy=POLICY,
+    )
+
+    diagnostic = report["scan_position_diagnostics"]
+    assert diagnostic["observed_bucket_count"] == 1
+    assert diagnostic["cohorts"]["EARLY"]["quote_capture_rate"] == 1.0
+    assert diagnostic["status"] == "COLLECTING"
 
 
 def test_bucket_health_is_degraded_by_capture_or_request_failure():

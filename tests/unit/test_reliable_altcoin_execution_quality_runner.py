@@ -1,4 +1,5 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+import json
 from types import SimpleNamespace
 
 import pytest
@@ -33,6 +34,37 @@ def test_rotation_is_deterministic_and_preserves_membership():
     first = rotated_symbols(symbols, utc_day="2026-09-29", utc_bucket="06:30")
     assert first == rotated_symbols(symbols, utc_day="2026-09-29", utc_bucket="06:30")
     assert set(first) == set(symbols)
+
+
+def test_frozen_56_bucket_rotation_exposes_every_symbol_to_all_position_thirds():
+    frozen = json.loads(
+        (ROOT / POLICY.plan_lock_path).read_text(encoding="utf-8")
+    )
+    symbols = tuple(
+        symbol
+        for shard in frozen["plan"]["shards"]
+        for symbol in shard["symbols"]
+    )
+    exposures = {symbol: set() for symbol in symbols}
+    keys = []
+    day = POLICY.collection_epoch_at.date()
+    target = POLICY.required_window_days * len(POLICY.utc_buckets)
+    while len(keys) < target:
+        for bucket in POLICY.utc_buckets:
+            start = datetime.fromisoformat(f"{day.isoformat()}T{bucket}:00+00:00")
+            if start >= POLICY.collection_epoch_at and len(keys) < target:
+                keys.append((day.isoformat(), bucket))
+        day += timedelta(days=1)
+
+    labels = ("EARLY", "MIDDLE", "LATE")
+    for utc_day, utc_bucket in keys:
+        for index, symbol in enumerate(
+            rotated_symbols(symbols, utc_day=utc_day, utc_bucket=utc_bucket)
+        ):
+            exposures[symbol].add(labels[min(2, index * 3 // len(symbols))])
+
+    assert len(keys) == 56
+    assert all(positions == set(labels) for positions in exposures.values())
 
 
 def test_bucket_path_is_immutable_and_bucket_specific(tmp_path):

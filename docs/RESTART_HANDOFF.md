@@ -1483,3 +1483,27 @@ without mismatch. No test failure is open.
   135/135 `COLLECTING` health permanently unhealthy. Only current degradation,
   staleness, coverage loss, missing buckets, or authority failure does so. Final
   verification is `824 passed`, four existing FastAPI warnings, no failures.
+
+## Latest handoff — serial-scan position diagnostic
+
+- The execution-quality aggregate now groups each immutable bucket into equal
+  `EARLY`/`MIDDLE`/`LATE` collection-index thirds and reports capture,
+  full-$10k-fill, spread, slippage, and per-symbol duration metrics. This is
+  observation-only and cannot change admission, strategy, portfolio, or order
+  decisions.
+- The first bucket has 45 rows per cohort and 100% quote/L1/depth capture.
+  Full-fill rates are 57.78%/62.22%/68.89%, a range of 11.11 percentage points.
+  This is explicitly `COLLECTING`: with one rotation, symbol identity and scan
+  position are confounded and no timing-bias conclusion is allowed.
+- The frozen 56-bucket schedule was checked prospectively: all 135 symbols are
+  exposed to all three position thirds by the end of the window. Only then can
+  the diagnostic become `READY_FOR_REVIEW`; missing natural buckets still count
+  against the separate capture denominator and are never backfilled.
+- Real state at `2026-09-29T13:40Z`: execution coverage remains 1/1 with zero
+  missing, census remains 2/14, Discovery Shadow remains undeployed, and real
+  orders remain false. Full verification is **827 passed**, with four existing
+  FastAPI deprecation warnings and no failures.
+- Exact next gate: continue natural collection toward 56 buckets and the 14-day
+  census while monitoring position exposure. Do not interpret the first-bucket
+  cohort spread as venue edge, admission evidence, or a reason to alter the
+  frozen sampler.

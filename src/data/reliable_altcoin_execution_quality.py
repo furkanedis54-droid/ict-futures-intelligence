@@ -380,6 +380,111 @@ def summarize_bucket_sample(
     }
 
 
+def summarize_scan_position_diagnostics(
+    samples: Sequence[Mapping[str, Any]],
+    *,
+    symbols: Sequence[str],
+    policy: ExecutionQualityPolicy,
+) -> dict[str, Any]:
+    """Describe serial-scan position exposure without making an admission decision."""
+    configured = tuple(str(symbol).strip().upper() for symbol in symbols)
+    if len(configured) != policy.configured_symbol_count or len(set(configured)) != len(configured):
+        raise ValueError("scan-position symbols do not match the frozen count")
+    labels = ("EARLY", "MIDDLE", "LATE")
+    cohorts: dict[str, list[Mapping[str, Any]]] = {label: [] for label in labels}
+    symbol_exposures: dict[str, set[str]] = {symbol: set() for symbol in configured}
+    sample_keys: set[tuple[str, str]] = set()
+    for sample in samples:
+        validate_bucket_sample(sample, symbols=configured, policy=policy)
+        key = (str(sample["utc_day"]), str(sample["utc_bucket"]))
+        if key in sample_keys:
+            raise ValueError("scan-position samples contain a duplicate UTC bucket")
+        sample_keys.add(key)
+        for row in sample["symbols"]:
+            index = int(row["collection_index"])
+            label = labels[min(2, index * len(labels) // len(configured))]
+            cohorts[label].append(row)
+            symbol_exposures[str(row["symbol"]).strip().upper()].add(label)
+
+    cohort_reports: dict[str, dict[str, Any]] = {}
+    full_fill_rates: list[float] = []
+    for label in labels:
+        rows = cohorts[label]
+        spreads = [
+            float(row["spread_bps"])
+            for row in rows
+            if row.get("l1_captured") is True and row.get("spread_bps") is not None
+        ]
+        slippages = [
+            float(row["depth_slippage_bps"])
+            for row in rows
+            if row.get("depth_fully_fillable") is True
+            and row.get("depth_slippage_bps") is not None
+        ]
+        durations = [
+            (
+                datetime.fromisoformat(str(row["capture_completed_at"]))
+                - datetime.fromisoformat(str(row["capture_started_at"]))
+            ).total_seconds()
+            for row in rows
+        ]
+        denominator = len(rows)
+        full_fill_rate = (
+            sum(row.get("depth_fully_fillable") is True for row in rows) / denominator
+            if denominator else 0.0
+        )
+        full_fill_rates.append(full_fill_rate)
+        report: dict[str, Any] = {
+            "row_count": denominator,
+            "quote_capture_rate": (
+                sum(row.get("quote_captured") is True for row in rows) / denominator
+                if denominator else 0.0
+            ),
+            "l1_capture_rate": (
+                sum(row.get("l1_captured") is True for row in rows) / denominator
+                if denominator else 0.0
+            ),
+            "depth_capture_rate": (
+                sum(row.get("depth_captured") is True for row in rows) / denominator
+                if denominator else 0.0
+            ),
+            "depth_full_fill_rate": full_fill_rate,
+        }
+        if spreads:
+            report["median_spread_bps"] = median(spreads)
+            report["p90_spread_bps"] = nearest_rank(spreads, 0.9)
+        if slippages:
+            report["median_depth_slippage_bps"] = median(slippages)
+            report["p90_depth_slippage_bps"] = nearest_rank(slippages, 0.9)
+        if durations:
+            report["median_capture_duration_seconds"] = median(durations)
+            report["maximum_capture_duration_seconds"] = max(durations)
+        cohort_reports[label] = report
+
+    target_bucket_count = policy.required_window_days * len(policy.utc_buckets)
+    all_positions_count = sum(
+        len(exposures) == len(labels) for exposures in symbol_exposures.values()
+    )
+    ready = len(samples) >= target_bucket_count and all_positions_count == len(configured)
+    return {
+        "status": "READY_FOR_REVIEW" if ready else "COLLECTING",
+        "method": "EQUAL_THIRDS_BY_COLLECTION_INDEX",
+        "observed_bucket_count": len(samples),
+        "required_bucket_count": target_bucket_count,
+        "cohorts": cohort_reports,
+        "depth_full_fill_rate_range": (
+            max(full_fill_rates) - min(full_fill_rates) if full_fill_rates else 0.0
+        ),
+        "symbols_seen_in_all_position_cohorts": all_positions_count,
+        "configured_symbol_count": len(configured),
+        "confounding_status": (
+            "ROTATION_EXPOSURE_COMPLETE" if ready else "SYMBOL_AND_SCAN_POSITION_NOT_YET_SEPARABLE"
+        ),
+        "changes_admission_decisions": False,
+        "real_order_submission": False,
+    }
+
+
 def aggregate_execution_quality(
     samples: Sequence[Mapping[str, Any]],
     *,
@@ -476,6 +581,11 @@ def aggregate_execution_quality(
         "expected_bucket_samples_per_symbol": expected,
         "observed_bucket_count": len(indexed),
         "latest_bucket": latest_bucket,
+        "scan_position_diagnostics": summarize_scan_position_diagnostics(
+            tuple(indexed[key] for key in sorted(indexed)),
+            symbols=configured,
+            policy=policy,
+        ),
         "symbols": result,
         "real_order_submission": False,
     }

@@ -1189,3 +1189,20 @@ later backtest is attractive.
   current coverage, missed buckets, or unsafe authority still request attention.
   Final full-suite verification after this correction is **824 passed**, with
   four existing FastAPI warnings and no failures.
+
+## Latest handoff — serial-scan position diagnostic
+
+- Execution-quality aggregation now exposes equal `EARLY`/`MIDDLE`/`LATE`
+  collection-index cohorts with capture, full-$10k-fill, spread, slippage, and
+  timing summaries. The diagnostic is observation-only and carries no
+  admission, strategy, portfolio, or order authority.
+- First-bucket full-fill rates are 57.78%/62.22%/68.89% across the three 45-row
+  cohorts, but status correctly remains `COLLECTING`: one bucket cannot separate
+  symbol identity from serial scan position.
+- Prospective verification of the frozen 56-bucket hash rotation shows all 135
+  symbols reach all three thirds. Review is withheld until the complete window
+  and full rotation exposure exist. Current execution coverage is 1/1 with zero
+  missing; census is 2/14; Discovery Shadow is undeployed; orders are false.
+- Verification is **827 passed**, four existing FastAPI warnings, no failures.
+  Continue natural collection; do not tune the sampler or infer execution edge
+  from the initial cross-section.
