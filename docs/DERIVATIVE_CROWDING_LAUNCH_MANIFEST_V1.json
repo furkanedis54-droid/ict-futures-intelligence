@@ -49,7 +49,7 @@
     },
     "readiness_policy": {
       "path": "configs/operations/derivatives_sidecar_readiness_v1.json",
-      "sha256": "07d52d7ddc6e3dfa1d84db05f1f95db7abb4c46f961655daadc2810c5718b411"
+      "sha256": "6aaa88e899262bbd18d213d23c2cb5e862fefa0384623385bd784d4d7f7a7d08"
     },
     "backup_producer": {
       "path": "scripts/run_derivatives_sidecar.py",
@@ -57,7 +57,7 @@
     },
     "readiness_checkpoint_builder": {
       "path": "scripts/run_derivatives_sidecar_checkpoint.py",
-      "sha256": "62e45ba36692ce694d7c4c0e3dfaa542e81e88f12860989dd2e9f87e91408aa9"
+      "sha256": "5993ea5df0ccbd596b49ed9942344a248ff0d8aeb88f031bcda99df6e62aab89"
     },
     "launch_manifest_builder": {
       "path": "scripts/prepare_derivative_crowding_launch_manifest.py",
@@ -65,7 +65,7 @@
     },
     "readiness_supervisor": {
       "path": "scripts/run_derivatives_sidecar_supervisor.py",
-      "sha256": "c73be02d3d40ca7e0fe3d54d0a2c8dbc45ebd9b61b30fe84b0c540831aa7bded"
+      "sha256": "c29166783ac437bcc947e089a1148ee7e88fe242135ecbf4fb4bdb01555800e0"
     }
   },
   "resource_headroom": {

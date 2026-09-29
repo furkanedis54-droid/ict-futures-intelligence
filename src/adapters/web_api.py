@@ -13,6 +13,7 @@ from typing import Any, Optional
 from adapters.binance_client import fetch_historical_candles
 from adapters.derivatives_launch_status import read_sealed_launch_status
 from adapters.derivatives_readiness_status import read_derivatives_readiness_status
+from adapters.live_readiness_path import build_live_readiness_path
 from adapters.reliable_altcoin_status import read_reliable_altcoin_status
 from adapters.symbol_display import display_symbol
 
@@ -76,16 +77,25 @@ def create_app(runner: Any = None):
             report = _empty_forward_shadow_report()
         else:
             report = journal.forward_shadow_report()
+        sealed_launch = read_sealed_launch_status(
+            project_root, now=datetime.now(timezone.utc)
+        )
+        derivatives_readiness = read_derivatives_readiness_status(
+            project_root, now=datetime.now(timezone.utc)
+        )
+        reliable_altcoins = read_reliable_altcoin_status(
+            project_root, now=datetime.now(timezone.utc)
+        )
         return {
             **report,
-            "sealed_launch": read_sealed_launch_status(
-                project_root, now=datetime.now(timezone.utc)
-            ),
-            "derivatives_readiness": read_derivatives_readiness_status(
-                project_root, now=datetime.now(timezone.utc)
-            ),
-            "reliable_altcoins": read_reliable_altcoin_status(
-                project_root, now=datetime.now(timezone.utc)
+            "sealed_launch": sealed_launch,
+            "derivatives_readiness": derivatives_readiness,
+            "reliable_altcoins": reliable_altcoins,
+            "live_readiness": build_live_readiness_path(
+                checkpoints=report["checkpoints"],
+                derivatives=derivatives_readiness,
+                sealed_launch=sealed_launch,
+                reliable_altcoins=reliable_altcoins,
             ),
         }
 

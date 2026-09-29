@@ -30,7 +30,9 @@ from scripts.run_twap_necessity_gate import evaluate as evaluate_twap
 from adapters.derivatives_launch_status import (
     read_sealed_launch_status as sealed_launch_status,
 )
+from adapters.derivatives_readiness_status import read_derivatives_readiness_status
 from adapters.forward_shadow_report import build_forward_shadow_report
+from adapters.live_readiness_path import build_live_readiness_path
 from adapters.reliable_altcoin_status import read_reliable_altcoin_status
 
 
@@ -631,11 +633,18 @@ def collect(root: Path, *, generated_at: str | None = None) -> dict:
         derivatives_policy, now=evaluated_at
     )
     launch_status = sealed_launch_status(root, now=evaluated_at)
+    reliable_altcoins = read_reliable_altcoin_status(root, now=evaluated_at)
     report = attach_parallel_collectors(
         report,
         derivatives_checkpoint,
         launch_status=launch_status,
-        reliable_altcoins=read_reliable_altcoin_status(root, now=evaluated_at),
+        reliable_altcoins=reliable_altcoins,
+    )
+    report["live_readiness"] = build_live_readiness_path(
+        checkpoints=report["operational"]["checkpoints"],
+        derivatives=read_derivatives_readiness_status(root, now=evaluated_at),
+        sealed_launch=launch_status,
+        reliable_altcoins=reliable_altcoins,
     )
     soak_checkpoint = build_operational_soak_checkpoint(
         root,

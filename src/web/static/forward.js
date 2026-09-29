@@ -12,6 +12,10 @@ const empty=(message)=>`<div class="empty">${esc(message)}</div>`;
 function checkpoint(label,value,target,progress,ready){return `<div class="checkpoint ${ready?'ready':''}"><div class="checkpoint-head"><b>${esc(label)}</b><span>${esc(value)} / ${esc(target)}${ready?' · GATE OK':''}</span></div><div class="progress"><i style="width:${Math.min(100,Number(progress||0)*100)}%"></i></div></div>`;}
 
 function render(report){
+  const livePath=report.live_readiness||{},pathLanes=livePath.lanes||{};
+  const laneNames={active_htf_baseline:"Aktif HTF forward",derivative_research_candidate:"Turev arastirma adayi",discovery_breadth:"Altcoin kesif/genislik",final_controls:"Son guvenlik kapilari"};
+  const laneHtml=Object.entries(pathLanes).map(([laneId,lane])=>{const steps=(lane.steps||[]).map((step)=>step.observed==null?`<div class="checkpoint"><div class="checkpoint-head"><b>${esc(step.label)}</b><span>${esc(step.status)}</span></div><small>${esc(step.reason||"")}</small></div>`:checkpoint(step.label,number(step.observed,step.observed<1?2:0),number(step.required,step.required<1?2:0),step.progress,step.ready)).join("");return `<div><p class="eyebrow">${esc(laneNames[laneId]||laneId)} Â· ${esc(lane.role||"")}</p><div class="readiness-progress">${steps}</div></div>`;}).join("");
+  byId("live-readiness-path").innerHTML=laneHtml||empty("Kritik yol raporu kullanilamiyor.");
   byId("mode").textContent=report.mode||"OBSERVATION_ONLY";
   byId("as-of").textContent=report.data_as_of?`Veri: ${date(report.data_as_of)}`:"Henüz forward veri yok";
   byId("sample-warning").textContent=report.sample_warning||"";

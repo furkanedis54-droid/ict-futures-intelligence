@@ -1823,3 +1823,32 @@ without mismatch. No test failure is open.
 - Aggregate refresh was off-window from immutable files only. Full verification
   remains **845 passed**, four existing FastAPI warnings, no failures; next
   natural bucket is still `2026-09-30T00:30:00Z`.
+
+## Latest handoff - limited-live critical path is explicit
+
+- The read-only Forward API, dashboard, and checkpoint bundle now expose a
+  fail-closed `live_readiness` projection. It keeps four independent lanes:
+  active HTF forward evidence, the derivative research candidate, reliable-
+  altcoin discovery breadth, and final demo/user-approval controls. Completion
+  in one lane cannot substitute for another.
+- Current HTF evidence is **2/30** genuine LIVE confirmations with 2/2 quote,
+  L1, and depth capture, and **0/50** closed prospective trades. No calendar ETA
+  is claimed for opportunity-driven 30/50 gates.
+- Current derivative evidence is LIVE 53/288, OI 779/8,653, volume 726/2,017,
+  and funding 15/91. A real audit found three launch-seal hash mismatches caused
+  by already-reviewed operational readiness/trend telemetry changes. The three
+  current source hashes were deliberately re-pinned without changing strategy
+  semantics or thresholds; the sealed dry run now has zero source-hash blocker
+  and remains blocked only by the four natural data gates.
+- Reliable-altcoin evidence is about 10.17/24 soak hours, 2/14 census days, and
+  2/56 execution buckets. The soak's earliest uninterrupted boundary remains
+  near `2026-09-30T09:58:00Z`; the full 56-bucket rotation is approximately
+  `2026-10-13` if uninterrupted. These are projections, not readiness promises.
+- `docs/LIMITED_LIVE_CRITICAL_PATH.md` records the ordered process through blind
+  preflight, cost-aware chronological OOS, isolated forward 30/50 evidence,
+  demo reconciliation, and explicit minimum-risk/kill-switch approval. There is
+  no automatic promotion and real-order authority remains false.
+- Full verification is **849 passed**, with four existing FastAPI deprecation
+  warnings and no failures. Exact next action is natural evidence collection
+  plus monitoring; when a frozen gate closes, review it exactly once rather
+  than weakening it or forcing trades.

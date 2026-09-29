@@ -1117,3 +1117,11 @@ quote/L1/depth, while one passed and one failed full two-sided $10k fillability,
 demonstrating the separation on real data. The next breadth gate is the first
 registered 135-symbol bucket; Core-100, strategy, alerts, and order authority
 remain unchanged.
+
+The current promotion sequence is consolidated in
+`LIMITED_LIVE_CRITICAL_PATH.md` and projected on the read-only Forward
+dashboard. It deliberately separates the active HTF 30/50 forward gates, the
+derivative candidate's natural-data -> blind preflight -> OOS -> isolated
+forward path, reliable-altcoin breadth evidence, and final demo/user-approval
+controls. No completed breadth or collector-health gate substitutes for
+strategy edge evidence, and no lane can grant automatic live-order authority.

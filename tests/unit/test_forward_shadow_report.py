@@ -275,6 +275,7 @@ def test_forward_dashboard_contains_all_observational_sections() -> None:
         "sealed-launch",
         "derivatives-readiness",
         "reliable-altcoins",
+        "live-readiness-path",
     ):
         assert f'id="{element_id}"' in html
     assert "/api/forward-shadow" in script
@@ -285,6 +286,7 @@ def test_forward_dashboard_contains_all_observational_sections() -> None:
     assert "blocker_codes" in script
     assert "Annotation / emir" in script
     assert "derivatives_readiness" in script
+    assert "live_readiness" in script
     assert "continuity_backlog_trend" in script
     assert "Continuity backlog trend" in script
     assert "Prefix / LIVE / funding Δ" in script
@@ -340,5 +342,7 @@ def test_forward_routes_serve_page_and_read_only_report_without_http_client() ->
         )
         assert report["reliable_altcoins"]["real_order_submission"] is False
         assert report["reliable_altcoins"]["changes_strategy_decisions"] is False
+        assert report["live_readiness"]["live_order_authorized"] is False
+        assert report["live_readiness"]["automatic_promotion"] is False
     finally:
         journal.close()
