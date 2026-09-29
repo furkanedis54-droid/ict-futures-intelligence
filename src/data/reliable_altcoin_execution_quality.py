@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 import json
-from math import ceil
+from math import ceil, isfinite
 from pathlib import Path
 from statistics import median
 from typing import Any, Mapping, Sequence
@@ -121,6 +122,85 @@ def nearest_rank(values: Sequence[float], fraction: float) -> float:
     return ordered[max(0, ceil(fraction * len(ordered)) - 1)]
 
 
+def validate_bucket_sample(
+    sample: Mapping[str, Any],
+    *,
+    symbols: Sequence[str],
+    policy: ExecutionQualityPolicy,
+) -> None:
+    """Reject malformed, authority-unsafe, or internally inconsistent buckets."""
+    if sample.get("schema_version") != 1 or sample.get("policy_version") != policy.policy_version:
+        raise ValueError("execution-quality sample contract mismatch")
+    if sample.get("source_plan_sha256") != policy.source_plan_sha256:
+        raise ValueError("execution-quality sample plan mismatch")
+    if sample.get("authority") != "OBSERVATION_ONLY" or sample.get("real_order_submission") is not False:
+        raise ValueError("execution-quality sample gained forbidden authority")
+    observed_at = datetime.fromisoformat(str(sample.get("observed_at")))
+    if observed_at.tzinfo is None or observed_at.utcoffset() is None:
+        raise ValueError("execution-quality observed_at must be aware")
+    started_at = datetime.fromisoformat(str(sample.get("started_at")))
+    if started_at.tzinfo is None or started_at.utcoffset() is None:
+        raise ValueError("execution-quality started_at must be aware")
+    if observed_at < started_at:
+        raise ValueError("execution-quality observed_at precedes started_at")
+    bucket = str(sample.get("utc_bucket"))
+    if bucket not in policy.utc_buckets:
+        raise ValueError("execution-quality sample uses an unknown bucket")
+    utc_day = str(sample.get("utc_day"))
+    bucket_start = datetime.fromisoformat(f"{utc_day}T{bucket}:00+00:00")
+    actual_lateness = (started_at.astimezone(timezone.utc) - bucket_start).total_seconds()
+    lateness = float(sample.get("task_start_lateness_seconds", -1))
+    if not isfinite(lateness) or not 0 <= lateness < policy.maximum_task_start_lateness_seconds:
+        raise ValueError("execution-quality sample started outside its bucket")
+    if abs(actual_lateness - lateness) > 0.001:
+        raise ValueError("execution-quality bucket timing is inconsistent")
+    expected = tuple(str(symbol).strip().upper() for symbol in symbols)
+    if int(sample.get("configured_symbol_count", -1)) != len(expected):
+        raise ValueError("execution-quality configured symbol count mismatch")
+    rows = sample.get("symbols")
+    if not isinstance(rows, list) or len(rows) != len(expected):
+        raise ValueError("execution-quality sample must attribute every symbol")
+    seen: set[str] = set()
+    for row in rows:
+        symbol = str(row.get("symbol", "")).strip().upper()
+        if symbol not in expected or symbol in seen:
+            raise ValueError("sample contains unexpected or duplicate symbol")
+        seen.add(symbol)
+        flags = tuple(
+            row.get(field)
+            for field in (
+                "quote_captured", "l1_captured", "depth_captured",
+                "depth_fully_fillable",
+            )
+        )
+        if any(type(value) is not bool for value in flags):
+            raise ValueError("capture flags must be booleans")
+        _, l1_captured, depth_captured, fully_fillable = flags
+        spread = row.get("spread_bps")
+        slippage = row.get("depth_slippage_bps")
+        if l1_captured != (spread is not None):
+            raise ValueError("spread presence must match L1 capture")
+        if spread is not None and (not isfinite(float(spread)) or float(spread) < 0):
+            raise ValueError("spread must be finite and non-negative")
+        if fully_fillable and not depth_captured:
+            raise ValueError("full fillability requires a depth capture")
+        if fully_fillable != (slippage is not None):
+            raise ValueError("slippage presence must match full fillability")
+        if slippage is not None and (not isfinite(float(slippage)) or float(slippage) < 0):
+            raise ValueError("slippage must be finite and non-negative")
+        if not isinstance(row.get("reason_codes"), list):
+            raise ValueError("reason_codes must be a list")
+    if seen != set(expected):
+        raise ValueError("execution-quality symbol set mismatch")
+    requests = sample.get("request_telemetry")
+    budget = requests.get("rate_budget") if isinstance(requests, Mapping) else None
+    if not isinstance(budget, Mapping) or budget.get("status") != "CONFIGURED":
+        raise ValueError("execution-quality request budget telemetry is missing")
+    capacity = int(budget.get("capacity", 0))
+    if not 0 < capacity <= policy.request_weight_capacity_per_minute:
+        raise ValueError("execution-quality request budget exceeded policy")
+
+
 def aggregate_execution_quality(
     samples: Sequence[Mapping[str, Any]],
     *,
@@ -139,13 +219,10 @@ def aggregate_execution_quality(
     expected = len(days) * len(policy.utc_buckets)
     indexed: dict[tuple[str, str], Mapping[str, Any]] = {}
     for sample in samples:
-        if sample.get("schema_version") != 1 or sample.get("policy_version") != policy.policy_version:
-            raise ValueError("execution-quality sample contract mismatch")
-        if sample.get("source_plan_sha256") != policy.source_plan_sha256:
-            raise ValueError("execution-quality sample plan mismatch")
         day, bucket = str(sample.get("utc_day")), str(sample.get("utc_bucket"))
         if day not in days or bucket not in policy.utc_buckets:
             continue
+        validate_bucket_sample(sample, symbols=configured, policy=policy)
         key = (day, bucket)
         if key in indexed:
             raise ValueError("duplicate execution-quality UTC bucket")

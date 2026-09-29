@@ -1375,3 +1375,21 @@ without mismatch. No test failure is open.
   remains undeployed.
 - Verification: `810 passed`, four existing FastAPI deprecation warnings, no
   failures.
+
+## Latest handoff — duplicate-bucket and integrity seam closed
+
+- Pre-first-bucket review found and fixed a dispatcher boundary seam: exactly
+  `+15m` is now outside the bucket, preventing the next 15-minute wake-up from
+  selecting the same interval.
+- The immutable output path is checked before any public request. Existing
+  evidence produces a zero-exit no-op rather than another 135-symbol scan or a
+  false task failure.
+- Raw buckets receive strict validation before exclusive-create and during
+  aggregate rebuild: timing, plan identity, complete symbol attribution,
+  authority, capture/value consistency, and the narrowed request budget are
+  mandatory.
+- Full regression verification is `812 passed`, with four existing FastAPI
+  deprecation warnings and no failures.
+- Next: allow the task to collect its first natural full bucket, then inspect
+  capture counts, shallow-book attribution, request telemetry, duration, H1
+  accounting, aggregate status, and task result.

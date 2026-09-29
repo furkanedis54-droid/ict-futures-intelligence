@@ -3,6 +3,7 @@ from types import SimpleNamespace
 
 from core.domain import DepthExecutionSnapshot, DepthLevel
 from scripts.run_reliable_altcoin_execution_quality import (
+    bucket_path,
     collect_rows,
     rotated_symbols,
     scheduled_bucket,
@@ -19,6 +20,7 @@ def test_bucket_selection_is_utc_and_lateness_bounded():
     assert scheduled_bucket(datetime(2026, 9, 29, 6, 40, tzinfo=timezone.utc), POLICY) == (
         "2026-09-29", "06:30", 600.0
     )
+    assert scheduled_bucket(datetime(2026, 9, 29, 6, 45, tzinfo=timezone.utc), POLICY) is None
     assert scheduled_bucket(datetime(2026, 9, 29, 6, 46, tzinfo=timezone.utc), POLICY) is None
 
 
@@ -27,6 +29,14 @@ def test_rotation_is_deterministic_and_preserves_membership():
     first = rotated_symbols(symbols, utc_day="2026-09-29", utc_bucket="06:30")
     assert first == rotated_symbols(symbols, utc_day="2026-09-29", utc_bucket="06:30")
     assert set(first) == set(symbols)
+
+
+def test_bucket_path_is_immutable_and_bucket_specific(tmp_path):
+    path = bucket_path(tmp_path, POLICY, "2026-09-29", "12:30")
+    assert path == tmp_path / POLICY.raw_directory / "2026-09-29" / "1230.json"
+    path.parent.mkdir(parents=True)
+    path.write_text("evidence", encoding="utf-8")
+    assert path.exists()
 
 
 def test_collection_separates_depth_receipt_from_full_fillability():

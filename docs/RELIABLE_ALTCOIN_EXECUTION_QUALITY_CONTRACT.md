@@ -26,7 +26,10 @@ Windows scheduling uses a 15-minute local dispatcher rather than fixed local
 translations of UTC. The runner evaluates the current aware UTC timestamp and
 is a no-op outside a registered window. This remains correct across host DST
 changes; `StartWhenAvailable` is intentionally disabled so a missed bucket is
-not replayed later.
+not replayed later. The 15-minute lateness ceiling is upper-bound exclusive, so
+the next dispatcher tick cannot select the same bucket. An immutable bucket's
+path is checked before request configuration or any venue call; an existing
+file is an idempotent zero-exit no-op.
 
 ## Measurement semantics
 

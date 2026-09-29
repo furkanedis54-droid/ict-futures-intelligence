@@ -3,7 +3,9 @@ from pathlib import Path
 from data.reliable_altcoin_execution_quality import (
     aggregate_execution_quality,
     load_execution_quality_policy,
+    validate_bucket_sample,
 )
+import pytest
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -26,6 +28,7 @@ def _sample(day: str, bucket: str, *, failed_symbol: str | None = None, unfilled
             "depth_fully_fillable": fillable,
             "spread_bps": 4.0 if captured else None,
             "depth_slippage_bps": 8.0 if fillable else None,
+            "reason_codes": [] if fillable else ["DEPTH_NOT_FULLY_FILLABLE"],
         })
     return {
         "schema_version": 1,
@@ -33,7 +36,16 @@ def _sample(day: str, bucket: str, *, failed_symbol: str | None = None, unfilled
         "source_plan_sha256": POLICY.source_plan_sha256,
         "utc_day": day,
         "utc_bucket": bucket,
+        "observed_at": f"{day}T{bucket}:10+00:00",
+        "started_at": f"{day}T{bucket}:10+00:00",
+        "task_start_lateness_seconds": 10,
+        "configured_symbol_count": len(SYMBOLS),
         "symbols": rows,
+        "request_telemetry": {
+            "rate_budget": {"status": "CONFIGURED", "capacity": 60}
+        },
+        "authority": "OBSERVATION_ONLY",
+        "real_order_submission": False,
     }
 
 
@@ -75,3 +87,21 @@ def test_depth_capture_and_full_fill_are_not_conflated():
     assert row["depth_full_fill_rate"] == 0.0
     assert "p90_depth_slippage_bps" not in row
     assert row["h1_completeness"] == 23 / 24
+
+
+def test_bucket_validation_fails_closed_on_authority_or_fill_inconsistency():
+    sample = _sample("2026-09-01", POLICY.utc_buckets[0])
+    sample["real_order_submission"] = True
+    with pytest.raises(ValueError, match="forbidden authority"):
+        validate_bucket_sample(sample, symbols=SYMBOLS, policy=POLICY)
+
+    sample = _sample("2026-09-01", POLICY.utc_buckets[0])
+    sample["symbols"][0]["depth_fully_fillable"] = True
+    sample["symbols"][0]["depth_slippage_bps"] = None
+    with pytest.raises(ValueError, match="slippage presence"):
+        validate_bucket_sample(sample, symbols=SYMBOLS, policy=POLICY)
+
+    sample = _sample("2026-09-01", POLICY.utc_buckets[0])
+    sample["utc_day"] = "2026-09-02"
+    with pytest.raises(ValueError, match="bucket timing is inconsistent"):
+        validate_bucket_sample(sample, symbols=SYMBOLS, policy=POLICY)

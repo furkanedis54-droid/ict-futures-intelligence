@@ -1048,3 +1048,22 @@ later backtest is attractive.
   quality report; do not manually force an off-schedule production bucket.
 - Full verification is **810 passed**, four pre-existing FastAPI warnings, no
   failures.
+
+## Latest checkpoint — first-bucket fail-closed preflight
+
+- Before the first natural full-cohort bucket, the 15-minute dispatcher boundary
+  was audited. An inclusive `+15m` edge could have selected the same registered
+  bucket twice and discovered the immutable-file collision only after repeating
+  all public requests.
+- The registered interval is now `[bucket_start, bucket_start + 15m)`. Existing
+  raw bucket paths are checked before request configuration or any venue call
+  and return an idempotent zero-exit no-op without overwriting meaningful task
+  status.
+- Every production bucket is now validated before persistence and again during
+  aggregation: exact plan/symbol set, aware timestamp, registered timing,
+  observation-only authority, capture/slippage consistency, and a positive
+  request budget no greater than 60 weight/minute all fail closed.
+- Full regression verification after the preflight is **812 passed**, with the
+  same four pre-existing FastAPI deprecation warnings and no failures.
+- Exact next gate remains the first natural `135`-symbol registered bucket; do
+  not force it off schedule.

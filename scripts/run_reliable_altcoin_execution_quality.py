@@ -31,12 +31,17 @@ from data.reliable_altcoin_execution_quality import (
     ExecutionQualityPolicy,
     aggregate_execution_quality,
     load_execution_quality_policy,
+    validate_bucket_sample,
 )
 from probe_reliable_altcoin_shards import validate_plan
 
 
 class NoRegisteredBucketDue(RuntimeError):
     """The lightweight dispatcher woke outside a registered UTC bucket."""
+
+
+class BucketAlreadyCaptured(RuntimeError):
+    """The immutable bucket already exists; no venue request is required."""
 
 
 def _atomic_write(path: Path, payload: dict) -> None:
@@ -55,7 +60,7 @@ def scheduled_bucket(now: datetime, policy: ExecutionQualityPolicy) -> tuple[str
         hour, minute = (int(part) for part in bucket.split(":"))
         start = datetime.combine(current.date(), day_time(hour, minute), tzinfo=timezone.utc)
         lateness = (current - start).total_seconds()
-        if 0 <= lateness <= policy.maximum_task_start_lateness_seconds:
+        if 0 <= lateness < policy.maximum_task_start_lateness_seconds:
             choices.append((current.date().isoformat(), bucket, lateness))
     return choices[-1] if choices else None
 
@@ -67,6 +72,10 @@ def rotated_symbols(symbols: Sequence[str], *, utc_day: str, utc_bucket: str) ->
     digest = hashlib.sha256(f"{utc_day}|{utc_bucket}".encode()).digest()
     offset = int.from_bytes(digest[:8], "big") % len(ordered)
     return ordered[offset:] + ordered[:offset]
+
+
+def bucket_path(root: Path, policy: ExecutionQualityPolicy, utc_day: str, utc_bucket: str) -> Path:
+    return root / policy.raw_directory / utc_day / f"{utc_bucket.replace(':', '')}.json"
 
 
 def collect_rows(
@@ -165,12 +174,15 @@ def run(args: argparse.Namespace) -> int:
             raise NoRegisteredBucketDue("OUTSIDE_REGISTERED_UTC_BUCKET")
         utc_day, utc_bucket, lateness = bucket
         selected = rotated_symbols(symbols, utc_day=utc_day, utc_bucket=utc_bucket)
+        raw_path = bucket_path(ROOT, policy, utc_day, utc_bucket)
+        if raw_path.exists():
+            raise BucketAlreadyCaptured("BUCKET_ALREADY_CAPTURED")
     configure_public_request_telemetry(
         ROOT / policy.request_telemetry_path,
         ROOT / policy.resilience_config_path,
         maximum_request_weight_capacity=policy.request_weight_capacity_per_minute,
     )
-    started_at = datetime.now(timezone.utc)
+    started_at = now
     rows = collect_rows(
         selected,
         depth_notional=float(policy.depth_notional_usdt),
@@ -195,7 +207,7 @@ def run(args: argparse.Namespace) -> int:
         output = ROOT / "artifacts/universe/reliable-altcoin-execution-quality-smoke-latest.json"
         _atomic_write(output, sample)
         return 0
-    raw_path = ROOT / policy.raw_directory / utc_day / f"{utc_bucket.replace(':', '')}.json"
+    validate_bucket_sample(sample, symbols=symbols, policy=policy)
     raw_path.parent.mkdir(parents=True, exist_ok=True)
     try:
         with raw_path.open("x", encoding="utf-8") as handle:
@@ -228,7 +240,7 @@ def main(argv: list[str] | None = None) -> int:
     status_path = ROOT / policy.status_path
     try:
         result = run(args)
-    except NoRegisteredBucketDue:
+    except (NoRegisteredBucketDue, BucketAlreadyCaptured):
         return 0
     except Exception as exc:
         _atomic_write(status_path, {
