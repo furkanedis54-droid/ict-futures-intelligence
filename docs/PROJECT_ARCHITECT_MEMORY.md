@@ -1449,3 +1449,20 @@ later backtest is attractive.
 - The aggregate was rebuilt off-window from existing immutable evidence with
   no venue requests or synthetic sample. Verification is **844 passed**, four
   existing FastAPI warnings, no failures.
+
+## Latest handoff — execution-gate feasibility prevents early exclusion
+
+- The bucket-stability report now computes prospective feasibility for the
+  frozen 56-bucket, 90% execution gate across quote, L1, depth, and full-fill.
+  Exactly 51 successful buckets are required; elapsed missing buckets count as
+  failures and are never assumed recoverable.
+- At 2/56 captured buckets, 54 remain. All 135 symbols are still
+  mathematically capable of reaching every required rate, zero are impossible,
+  and zero have already locked a pass. Thus the 40 symbols with no full-fill in
+  the first two buckets are not prematurely excluded.
+- This is a feasibility bound, not a fillability forecast or admission result.
+  It preserves exact impossible/locked symbol attribution and explicit false
+  admission/order authority; counts must reconcile to all 135 symbols.
+- The aggregate was refreshed off-window from immutable samples with no venue
+  requests. Verification is **845 passed**, four existing FastAPI warnings, no
+  failures.

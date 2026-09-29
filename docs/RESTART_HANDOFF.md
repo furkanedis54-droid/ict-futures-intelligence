@@ -1789,3 +1789,20 @@ without mismatch. No test failure is open.
 - Aggregate refresh was off-window from immutable files only and made no venue
   requests. Full verification is **844 passed**, four existing FastAPI
   warnings, no failures. Next natural bucket remains `2026-09-30T00:30:00Z`.
+
+## Latest handoff — execution-gate feasibility prevents early exclusion
+
+- Execution stability now includes a prospective mathematical bound for the
+  frozen 56-bucket/90% gate across quote, L1, depth, and two-sided $10k
+  fillability. Passing requires 51 successful buckets; any elapsed missing
+  bucket remains a failure and cannot be backfilled into success.
+- Current real state is 2 elapsed/captured, 54 remaining, 135 symbols still
+  mathematically possible, zero impossible, and zero already locked pass. The
+  40 currently never-fillable symbols therefore remain under observation
+  rather than being excluded from two samples.
+- This does not predict future fillability or change admission. Impossible and
+  locked symbol lists plus counts are observation-only and must reconcile to
+  the fixed 135-symbol cohort or unified status fails closed.
+- Aggregate refresh used existing immutable evidence off-window with no venue
+  requests. Full verification is **845 passed**, four existing FastAPI
+  warnings, no failures; next bucket remains `2026-09-30T00:30:00Z`.

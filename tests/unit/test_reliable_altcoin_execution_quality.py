@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -279,6 +280,21 @@ def test_bucket_stability_reports_latest_symbol_transitions_without_authority():
         "intermittently_observed": 10,
         "never_observed": 5,
     }
+    assert diagnostic["execution_gate_feasibility"] == {
+        "status": "PROVISIONAL",
+        "minimum_capture_rate": 0.9,
+        "required_passing_bucket_count": 51,
+        "elapsed_bucket_count": 2,
+        "remaining_bucket_count": 54,
+        "current_window_gate_still_possible": 135,
+        "current_window_gate_mathematically_impossible": 0,
+        "already_locked_pass": 0,
+        "mathematically_impossible_symbols": [],
+        "already_locked_pass_symbols": [],
+        "does_not_predict_future_fillability": True,
+        "changes_admission_decisions": False,
+        "real_order_submission": False,
+    }
     assert diagnostic["does_not_establish_symbol_reliability"] is True
     assert diagnostic["changes_admission_decisions"] is False
     assert diagnostic["real_order_submission"] is False
@@ -297,6 +313,30 @@ def test_bucket_stability_empty_history_reconciles_as_never_observed():
         "intermittently_observed": 0,
         "never_observed": 135,
     }
+
+
+def test_bucket_feasibility_counts_missing_elapsed_buckets_as_failures():
+    short_policy = replace(POLICY, required_window_days=1, minimum_capture_rate=0.75)
+    sample = _sample("2026-09-01", POLICY.utc_buckets[0])
+    for row in sample["symbols"][:2]:
+        row["depth_fully_fillable"] = False
+        row["depth_slippage_bps"] = None
+        row["reason_codes"] = ["DEPTH_NOT_FULLY_FILLABLE"]
+
+    diagnostic = summarize_bucket_stability_diagnostics(
+        [sample],
+        symbols=SYMBOLS,
+        policy=short_policy,
+        expected_bucket_count=2,
+    )
+    feasibility = diagnostic["execution_gate_feasibility"]
+
+    assert feasibility["required_passing_bucket_count"] == 3
+    assert feasibility["remaining_bucket_count"] == 2
+    assert feasibility["current_window_gate_still_possible"] == 133
+    assert feasibility["current_window_gate_mathematically_impossible"] == 2
+    assert feasibility["mathematically_impossible_symbols"] == list(SYMBOLS[:2])
+    assert feasibility["changes_admission_decisions"] is False
 
 
 def test_bucket_health_is_degraded_by_capture_or_request_failure():

@@ -490,6 +490,7 @@ def summarize_bucket_stability_diagnostics(
     *,
     symbols: Sequence[str],
     policy: ExecutionQualityPolicy,
+    expected_bucket_count: int | None = None,
 ) -> dict[str, Any]:
     """Describe bucket-to-bucket fillability changes without selecting symbols."""
     configured = tuple(str(symbol).strip().upper() for symbol in symbols)
@@ -514,6 +515,13 @@ def summarize_bucket_stability_diagnostics(
             "depth_full_fill_rate": fill_count / len(configured),
         })
     target = policy.required_window_days * len(policy.utc_buckets)
+    elapsed_bucket_count = (
+        len(ordered) if expected_bucket_count is None else int(expected_bucket_count)
+    )
+    if not len(ordered) <= elapsed_bucket_count <= target:
+        raise ValueError("bucket-stability elapsed bucket count is invalid")
+    remaining_bucket_count = target - elapsed_bucket_count
+    required_passing_bucket_count = ceil(policy.minimum_capture_rate * target)
     transitions = None
     latest_change = None
     fillable_observation_counts = {symbol: 0 for symbol in configured}
@@ -537,6 +545,38 @@ def summarize_bucket_stability_diagnostics(
     }
     if sum(persistence.values()) != len(configured):
         raise ValueError("bucket-stability persistence does not reconcile")
+    gate_fields = (
+        "quote_captured",
+        "l1_captured",
+        "depth_captured",
+        "depth_fully_fillable",
+    )
+    success_counts = {
+        symbol: {field: 0 for field in gate_fields} for symbol in configured
+    }
+    for sample in ordered:
+        for row in sample["symbols"]:
+            symbol = str(row["symbol"]).strip().upper()
+            for field in gate_fields:
+                if row.get(field) is True:
+                    success_counts[symbol][field] += 1
+    impossible_symbols = sorted(
+        symbol
+        for symbol in configured
+        if any(
+            success_counts[symbol][field] + remaining_bucket_count
+            < required_passing_bucket_count
+            for field in gate_fields
+        )
+    )
+    locked_pass_symbols = sorted(
+        symbol
+        for symbol in configured
+        if all(
+            success_counts[symbol][field] >= required_passing_bucket_count
+            for field in gate_fields
+        )
+    )
     if len(ordered) >= 2:
         previous = {
             str(row["symbol"]).strip().upper(): row.get("depth_fully_fillable") is True
@@ -570,6 +610,23 @@ def summarize_bucket_stability_diagnostics(
         "latest_rate_change": latest_change,
         "latest_symbol_transitions": transitions,
         "provisional_symbol_persistence": persistence,
+        "execution_gate_feasibility": {
+            "status": "COMPLETE" if elapsed_bucket_count == target else "PROVISIONAL",
+            "minimum_capture_rate": policy.minimum_capture_rate,
+            "required_passing_bucket_count": required_passing_bucket_count,
+            "elapsed_bucket_count": elapsed_bucket_count,
+            "remaining_bucket_count": remaining_bucket_count,
+            "current_window_gate_still_possible": (
+                len(configured) - len(impossible_symbols)
+            ),
+            "current_window_gate_mathematically_impossible": len(impossible_symbols),
+            "already_locked_pass": len(locked_pass_symbols),
+            "mathematically_impossible_symbols": impossible_symbols,
+            "already_locked_pass_symbols": locked_pass_symbols,
+            "does_not_predict_future_fillability": True,
+            "changes_admission_decisions": False,
+            "real_order_submission": False,
+        },
         "does_not_establish_symbol_reliability": True,
         "changes_admission_decisions": False,
         "real_order_submission": False,
@@ -681,6 +738,7 @@ def aggregate_execution_quality(
             tuple(indexed[key] for key in sorted(indexed)),
             symbols=configured,
             policy=policy,
+            expected_bucket_count=expected,
         ),
         "symbols": result,
         "real_order_submission": False,

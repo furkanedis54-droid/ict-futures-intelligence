@@ -173,6 +173,25 @@ def read_reliable_altcoin_status(root: Path, *, now: datetime) -> dict[str, Any]
                 policy["configured_symbol_count"]
             ):
                 raise ValueError("bucket-stability persistence does not reconcile")
+            feasibility = bucket_stability.get("execution_gate_feasibility")
+            possible = int(
+                feasibility.get("current_window_gate_still_possible", -1)
+            ) if isinstance(feasibility, dict) else -1
+            impossible = int(
+                feasibility.get(
+                    "current_window_gate_mathematically_impossible", -1
+                )
+            ) if isinstance(feasibility, dict) else -1
+            locked = int(feasibility.get("already_locked_pass", -1)) \
+                if isinstance(feasibility, dict) else -1
+            if (
+                min(possible, impossible, locked) < 0
+                or possible + impossible != int(policy["configured_symbol_count"])
+                or locked > possible
+                or feasibility.get("changes_admission_decisions") is not False
+                or feasibility.get("real_order_submission") is not False
+            ):
+                raise ValueError("execution-gate feasibility does not reconcile")
 
         soak_fresh, soak_age = _fresh(
             soak["generated_at"], now=current, maximum_age_seconds=900
