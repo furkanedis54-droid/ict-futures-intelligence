@@ -18,6 +18,10 @@ def _artifacts(root):
         "status": "COLLECTING",
         "generated_at": "2026-09-29T11:18:00+00:00",
         "configured_symbols": 135,
+        "sample_count": 24,
+        "historical_attestation_gap_count": 1,
+        "historical_process_restart_count": 1,
+        "span_seconds": 21600,
         "connection_error_count": 0,
         "silence_reconnect_count": 0,
         "gates": {"minimum_span": False},
@@ -96,6 +100,13 @@ def _artifacts(root):
         "collection_epoch_at": "2026-09-29T12:30:00+00:00",
         "maximum_collection_duration_seconds": 1200,
     })
+    _write(root, "configs/operations/reliable_altcoin_shard_soak_v1.json", {
+        "minimum_span_seconds": 86400,
+        "changes_strategy_decisions": False,
+        "changes_core_100_membership": False,
+        "paper_orders": False,
+        "real_order_submission": False,
+    })
 
 
 def test_projection_is_fresh_before_first_bucket_without_edge_authority(tmp_path):
@@ -104,6 +115,10 @@ def test_projection_is_fresh_before_first_bucket_without_edge_authority(tmp_path
     assert report["status"] == "COLLECTING"
     assert report["fresh"] is True
     assert report["soak"]["symbol_coverage"] == 1.0
+    assert report["soak"]["span_progress"] == 0.25
+    assert report["soak"]["remaining_span_seconds"] == 64800
+    assert report["soak"]["projected_minimum_span_at"] == "2026-09-30T05:18:00+00:00"
+    assert report["soak"]["projection_is_not_readiness_guarantee"] is True
     assert report["census"]["observed_days"] == 2
     assert report["census"]["reason_counts"] == {
         "LONGITUDINAL_WINDOW_INCOMPLETE": 2

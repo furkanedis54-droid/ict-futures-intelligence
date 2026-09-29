@@ -14,6 +14,7 @@ COVERAGE_PATH = "artifacts/universe/reliable-altcoin-execution-quality-coverage-
 TASK_PATH = "artifacts/universe/reliable-altcoin-execution-quality-task-status.json"
 QUALITY_PATH = "artifacts/universe/reliable-altcoin-execution-quality-latest.json"
 POLICY_PATH = "configs/operations/reliable_altcoin_execution_quality_v1.json"
+SOAK_POLICY_PATH = "configs/operations/reliable_altcoin_shard_soak_v1.json"
 
 
 def _read(root: Path, relative: str) -> dict[str, Any]:
@@ -58,11 +59,20 @@ def read_reliable_altcoin_status(root: Path, *, now: datetime) -> dict[str, Any]
         coverage = _read(root, COVERAGE_PATH)
         task = _read(root, TASK_PATH)
         policy = _read(root, POLICY_PATH)
+        soak_policy = _read(root, SOAK_POLICY_PATH)
         quality_path = root / QUALITY_PATH
         quality = _read(root, QUALITY_PATH) if quality_path.exists() else None
 
         if soak.get("authority", {}).get("real_order_submission") is not False:
             raise ValueError("soak authority is unsafe")
+        for field in (
+            "changes_strategy_decisions",
+            "changes_core_100_membership",
+            "paper_orders",
+            "real_order_submission",
+        ):
+            if soak_policy.get(field) is not False:
+                raise ValueError(f"soak policy authority is unsafe: {field}")
         if census.get("authority", {}).get("real_order_submission") is not False:
             raise ValueError("census authority is unsafe")
         for payload in (coverage, task):
@@ -85,6 +95,23 @@ def read_reliable_altcoin_status(root: Path, *, now: datetime) -> dict[str, Any]
 
         soak_fresh, soak_age = _fresh(
             soak["generated_at"], now=current, maximum_age_seconds=900
+        )
+        soak_span_seconds = float(soak["span_seconds"])
+        soak_required_seconds = int(soak_policy["minimum_span_seconds"])
+        soak_sample_count = int(soak["sample_count"])
+        soak_gap_count = int(soak["historical_attestation_gap_count"])
+        soak_restart_count = int(soak["historical_process_restart_count"])
+        if (
+            soak_span_seconds < 0
+            or soak_required_seconds <= 0
+            or min(soak_sample_count, soak_gap_count, soak_restart_count) < 0
+            or bool(soak.get("gates", {}).get("minimum_span"))
+            != (soak_span_seconds >= soak_required_seconds)
+        ):
+            raise ValueError("soak duration evidence does not reconcile")
+        soak_remaining_seconds = max(0.0, soak_required_seconds - soak_span_seconds)
+        soak_projected_gate_at = _utc(soak["generated_at"]) + timedelta(
+            seconds=soak_remaining_seconds
         )
         coverage_fresh, coverage_age = _fresh(
             coverage["observed_at"], now=current, maximum_age_seconds=1800
@@ -188,6 +215,17 @@ def read_reliable_altcoin_status(root: Path, *, now: datetime) -> dict[str, Any]
                 "closed_h1_rows": latest_soak.get("closed_h1_rows"),
                 "connection_error_count": soak.get("connection_error_count"),
                 "silence_reconnect_count": soak.get("silence_reconnect_count"),
+                "sample_count": soak_sample_count,
+                "historical_attestation_gap_count": soak_gap_count,
+                "historical_process_restart_count": soak_restart_count,
+                "span_seconds": soak_span_seconds,
+                "required_span_seconds": soak_required_seconds,
+                "span_progress": min(
+                    soak_span_seconds / soak_required_seconds, 1.0
+                ),
+                "remaining_span_seconds": soak_remaining_seconds,
+                "projected_minimum_span_at": soak_projected_gate_at.isoformat(),
+                "projection_is_not_readiness_guarantee": True,
                 "gates": soak.get("gates", {}),
             },
             "census": {

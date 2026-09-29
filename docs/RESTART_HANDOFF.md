@@ -1704,3 +1704,20 @@ without mismatch. No test failure is open.
 - Full regression verification is **841 passed**, four existing FastAPI
   warnings, no failures. Next natural monitoring condition is sustained
   `MATCHED` pace and monotonic post-reset suffix growth.
+
+## Latest handoff — reliable-altcoin soak duration is explicit
+
+- Read-only reliable-altcoin status and `/forward` now expose actual soak
+  span/requirement/progress, remaining seconds, historical restart/gap counts,
+  and an earliest uninterrupted 24-hour boundary. This is an observation-only
+  projection, not readiness or Discovery Shadow deployment authority.
+- Current state is fresh: 135/135 symbols, 1,755,007 messages, 945 closed-H1
+  rows, 84 samples, one historical restart/gap, and 24,901.51 / 86,400 seconds
+  (28.82%). With no new interruption, projected minimum span is
+  `2026-09-30T09:58:00Z` / 12:58 Europe/Istanbul.
+- All other soak gates pass. Census is still 2/14; execution quality has one
+  healthy natural bucket and its 56-bucket rotation diagnostic remains
+  collecting. No symbol was admitted and no strategy/order authority changed.
+- Invalid duration arithmetic, unsafe soak-policy authority, or a persisted
+  gate mismatch now fails the projection closed. Full verification is **841
+  passed**, four existing FastAPI warnings, no failures.

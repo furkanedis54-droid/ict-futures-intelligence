@@ -293,6 +293,8 @@ def test_forward_dashboard_contains_all_observational_sections() -> None:
     assert "reliable_altcoins" in script
     assert "scan_position_diagnostics" in script
     assert "Execution scan rotation" in script
+    assert "Tahmini 24h sınırı" in script
+    assert "soak.span_progress" in script
     assert "census.reason_counts" in script
     assert "Census blocker" in script
     assert "liquidity_pass_day_projection" in script

@@ -1361,3 +1361,23 @@ later backtest is attractive.
 - Verification is **841 passed**, four existing FastAPI warnings, no failures.
   Continue natural collection; a nonzero future pace deficit must remain
   visible and must not be averaged away by historical recovery.
+
+## Latest handoff — reliable-altcoin soak duration is explicit
+
+- Unified status and `/forward` now show actual uninterrupted soak span,
+  required span, progress, remaining seconds, historical restart/gap counts,
+  and the earliest projected 24-hour boundary. The projection is explicitly
+  not a readiness guarantee and cannot deploy Discovery Shadow.
+- Current real soak is fresh at 135/135 coverage, 1,755,007 messages, 945
+  closed-H1 rows, 84 current-run samples, one historical restart/gap, and
+  24,901.51 / 86,400 seconds (28.82%). If continuity holds, the minimum-span
+  boundary is projected at `2026-09-30T09:58:00Z` (12:58 Europe/Istanbul).
+- Every non-time soak gate currently passes, including attestation continuity,
+  symbol coverage, reconnect observation, resources, H1 storage, no unexpected
+  symbols, and zero REST-budget use. The 14-day census remains 2/14 and the
+  execution scan-position diagnostic remains one bucket, so no admission or
+  deployment gate changed.
+- Soak duration evidence now fails closed if span/sample/history counts are
+  invalid, policy authority is unsafe, or the persisted minimum-span gate does
+  not reconcile. Verification remains **841 passed**, with four existing
+  FastAPI warnings and no failures; orders remain false.
