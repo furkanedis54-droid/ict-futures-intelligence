@@ -1398,3 +1398,19 @@ later backtest is attractive.
 - Current soak independently advanced to 26,701.63/86,400 seconds (30.90%),
   1,875,358 messages, and 1,080 closed-H1 rows at 135/135 coverage. Verification
   is **842 passed**, four existing FastAPI warnings, no failures; orders false.
+
+## Latest handoff — derivatives 24h LIVE boundary is projected safely
+
+- The post-reset LIVE segment now reports remaining panels and an earliest
+  perfect-future-pace time for the unchanged 288-panel gate. The projection is
+  explicitly not readiness evidence and does not cover OI, volume, or funding.
+- Current segment remains `GROWING/MATCHED`: 26/288 LIVE panels, 262 remaining,
+  with expected `+25` exactly matching LIVE suffix `+25` and zero deficit. At
+  perfect future pace the earliest 24h boundary is approximately
+  `2026-09-30T15:39:11Z` (18:39 Europe/Istanbul).
+- Overall preflight remains blocked independently: OI prefix is 752/8,653,
+  volume is 726/2,017, and minimum funding is 15/91. Reaching the projected
+  LIVE time therefore cannot authorize annotation, outcomes, or orders.
+- Policy interval and required-panel values must be positive or the projection
+  fails closed. Verification remains **842 passed**, four existing FastAPI
+  warnings, no failures; supervisor/sidecar/database/backup are healthy.

@@ -23,6 +23,7 @@ def _write_fixture(root: Path) -> Path:
             "authority": "READ_ONLY_OBSERVATION_AUDIT",
             "report_path": "artifacts/readiness.json",
             "trend_history_path": "data/readiness-trend.jsonl",
+            "interval_seconds": 300,
             "attestation_24h_required_panels": 288,
             "warmup_30d_required_panels": 8653,
             "funding_required_per_symbol": 91,
@@ -205,6 +206,14 @@ def test_backlog_trend_reports_net_burn_without_promising_readiness(tmp_path: Pa
             "observed_live_suffix_growth": 5,
             "panel_deficit": 15,
         },
+        "minimum_span_projection": {
+            "required_panel_count": 288,
+            "remaining_panel_count": 273,
+            "interval_seconds": 300,
+            "projected_at_perfect_future_pace": "2026-09-28T23:45:00+00:00",
+            "projection_is_not_readiness_guarantee": True,
+            "does_not_cover_oi_volume_or_funding_gates": True,
+        },
         "genuine_24h_requirement_unchanged": True,
     }
     assert trend["estimate_is_not_readiness_guarantee"] is True
@@ -299,6 +308,14 @@ def test_backlog_trend_segments_live_suffix_after_latest_reset(tmp_path: Path) -
             "expected_new_panel_count": 6,
             "observed_live_suffix_growth": 6,
             "panel_deficit": 0,
+        },
+        "minimum_span_projection": {
+            "required_panel_count": 288,
+            "remaining_panel_count": 281,
+            "interval_seconds": 300,
+            "projected_at_perfect_future_pace": "2026-09-29T00:10:00+00:00",
+            "projection_is_not_readiness_guarantee": True,
+            "does_not_cover_oi_volume_or_funding_gates": True,
         },
         "genuine_24h_requirement_unchanged": True,
     }

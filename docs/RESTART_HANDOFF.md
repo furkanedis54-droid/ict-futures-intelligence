@@ -1738,3 +1738,20 @@ without mismatch. No test failure is open.
 - Soak meanwhile reached 26,701.63/86,400 seconds (30.90%), 1,875,358 messages,
   and 1,080 closed-H1 rows with 135/135 coverage. Full verification is **842
   passed**, four existing FastAPI warnings, no failures; orders remain false.
+
+## Latest handoff — derivatives 24h LIVE boundary is projected safely
+
+- Read-only derivatives trend status and `/forward` now show the remaining
+  panels and earliest perfect-future-pace time for the unchanged 288-panel
+  genuine LIVE gate. The projection is not a readiness guarantee and covers no
+  OI, volume, funding, annotation, or order decision.
+- Current real segment is `GROWING/MATCHED`: LIVE 26/288, 262 remaining,
+  expected growth `+25`, observed suffix growth `+25`, deficit zero. Perfect
+  uninterrupted pace projects the LIVE-only boundary near
+  `2026-09-30T15:39:11Z` / 18:39 Europe/Istanbul.
+- Overall sealed preflight remains naturally blocked at OI 752/8,653, volume
+  726/2,017, and minimum funding 15/91. Do not treat the LIVE projection as an
+  experiment launch date.
+- Invalid interval or required-panel policy values fail closed. Full regression
+  verification remains **842 passed**, four existing FastAPI warnings, no
+  failures; runtime health is fresh and orders remain false.

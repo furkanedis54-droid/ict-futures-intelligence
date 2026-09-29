@@ -290,6 +290,7 @@ def test_forward_dashboard_contains_all_observational_sections() -> None:
     assert "Prefix / LIVE / funding Δ" in script
     assert "Post-reset LIVE trend" in script
     assert "LIVE pace reconciliation" in script
+    assert "Tahmini 24h LIVE sınırı" in script
     assert "reliable_altcoins" in script
     assert "scan_position_diagnostics" in script
     assert "Execution scan rotation" in script

@@ -26,7 +26,11 @@ def _progress(observed: int | float, required: int | float) -> dict[str, Any]:
     }
 
 
-def _backlog_trend(path: Path) -> dict[str, Any]:
+def _backlog_trend(
+    path: Path, *, live_required_panels: int, interval_seconds: int
+) -> dict[str, Any]:
+    if live_required_panels <= 0 or interval_seconds <= 0:
+        raise ValueError("derivatives live projection policy is invalid")
     if not path.exists():
         return {
             "status": "INSUFFICIENT_HISTORY",
@@ -131,6 +135,10 @@ def _backlog_trend(path: Path) -> dict[str, Any]:
         - live_segment[0][1]["expected_panel_count"]
     )
     live_segment_pace_deficit = live_segment_expected_delta - live_segment_delta
+    remaining_live_panels = max(0, live_required_panels - live_segment_latest)
+    projected_live_gate_at = live_segment[-1][0] + timedelta(
+        seconds=remaining_live_panels * interval_seconds
+    )
     if len(live_segment) < 2:
         live_segment_status = "INSUFFICIENT_HISTORY"
         live_segment_pace_status = "INSUFFICIENT_HISTORY"
@@ -195,6 +203,16 @@ def _backlog_trend(path: Path) -> dict[str, Any]:
                 "expected_new_panel_count": live_segment_expected_delta,
                 "observed_live_suffix_growth": live_segment_delta,
                 "panel_deficit": live_segment_pace_deficit,
+            },
+            "minimum_span_projection": {
+                "required_panel_count": live_required_panels,
+                "remaining_panel_count": remaining_live_panels,
+                "interval_seconds": interval_seconds,
+                "projected_at_perfect_future_pace": (
+                    projected_live_gate_at.isoformat()
+                ),
+                "projection_is_not_readiness_guarantee": True,
+                "does_not_cover_oi_volume_or_funding_gates": True,
             },
             "genuine_24h_requirement_unchanged": True,
         },
@@ -268,7 +286,11 @@ def read_derivatives_readiness_status(
             contract["readiness_lock"]
             ["all_eligible_symbols_require_volume_bars_per_candidate"]
         )
-        trend = _backlog_trend(root / policy["trend_history_path"])
+        trend = _backlog_trend(
+            root / policy["trend_history_path"],
+            live_required_panels=int(policy["attestation_24h_required_panels"]),
+            interval_seconds=int(policy["interval_seconds"]),
+        )
         return {
             "status": report["status"],
             "health_ok": bool(report["health_ok"]),
