@@ -90,11 +90,15 @@ def collect_rows(
     depth_fetcher: Callable[..., object] = fetch_depth_execution_snapshot,
     deadline_monotonic: float | None = None,
     monotonic_clock: Callable[[], float] = monotonic,
+    utc_clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
 ) -> list[dict]:
     rows = []
-    for symbol in symbols:
+    for collection_index, symbol in enumerate(symbols):
         if deadline_monotonic is not None and monotonic_clock() >= deadline_monotonic:
             raise TimeoutError("EXECUTION_QUALITY_COLLECTION_DEADLINE_EXCEEDED")
+        capture_started_at = utc_clock()
+        if capture_started_at.tzinfo is None or capture_started_at.utcoffset() is None:
+            raise ValueError("execution-quality row clock must be timezone-aware")
         reasons = []
         quote_captured = l1_captured = depth_captured = False
         depth_fully_fillable = False
@@ -125,8 +129,14 @@ def collect_rows(
                 reasons.append("DEPTH_NOT_FULLY_FILLABLE")
         except Exception as exc:
             reasons.append(f"DEPTH_{type(exc).__name__.upper()}")
+        capture_completed_at = utc_clock()
+        if capture_completed_at.tzinfo is None or capture_completed_at.utcoffset() is None:
+            raise ValueError("execution-quality row clock must be timezone-aware")
         rows.append({
             "symbol": symbol,
+            "collection_index": collection_index,
+            "capture_started_at": capture_started_at.astimezone(timezone.utc).isoformat(),
+            "capture_completed_at": capture_completed_at.astimezone(timezone.utc).isoformat(),
             "quote_captured": quote_captured,
             "l1_captured": l1_captured,
             "depth_captured": depth_captured,

@@ -50,17 +50,22 @@ def test_collection_separates_depth_receipt_from_full_fillability():
         bids=(DepthLevel(99.0, 1.0),), asks=(DepthLevel(101.0, 1.0),),
         requested_limit=20,
     )
+    clock_values = iter((now, now.replace(second=1)))
     rows = collect_rows(
         ["ALTUSDT"], depth_notional=10_000, depth_limit=20,
         quote_fetcher=lambda _symbol: 100.0,
         l1_fetcher=lambda _symbol: l1,
         depth_fetcher=lambda _symbol, limit: depth,
+        utc_clock=lambda: next(clock_values),
     )
     assert rows[0]["quote_captured"] is True
     assert rows[0]["depth_captured"] is True
     assert rows[0]["depth_fully_fillable"] is False
     assert rows[0]["depth_slippage_bps"] is None
     assert rows[0]["reason_codes"] == ["DEPTH_NOT_FULLY_FILLABLE"]
+    assert rows[0]["collection_index"] == 0
+    assert rows[0]["capture_started_at"] == "2026-09-29T00:00:00+00:00"
+    assert rows[0]["capture_completed_at"] == "2026-09-29T00:00:01+00:00"
 
 
 def test_collection_deadline_fails_before_starting_another_symbol():

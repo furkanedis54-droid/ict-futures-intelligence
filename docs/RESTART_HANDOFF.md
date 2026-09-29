@@ -1451,3 +1451,15 @@ without mismatch. No test failure is open.
 - Verification is `819 passed`, four existing FastAPI warnings, no failures.
 - Continue with the first natural execution-quality bucket; no strategy,
   Core-100, Discovery Shadow deployment, or order authority was changed.
+
+## Latest handoff — serial scan cannot masquerade as simultaneous
+
+- Every execution-quality symbol row now records collection index and UTC
+  capture start/completion. The immutable bucket validator requires a complete
+  contiguous serial sequence inside the sample bounds with no overlap.
+- Latest-bucket health exposes the full 135-symbol capture span and maximum
+  single-symbol duration. Rotation remains deterministic per bucket, allowing
+  later position-bias analysis without rewriting evidence.
+- Verification is `820 passed`, four existing FastAPI warnings, no failures.
+- Let the scheduled task run naturally at `12:30Z`; then inspect row timing,
+  capture/fillability, request telemetry, aggregate, and coverage together.

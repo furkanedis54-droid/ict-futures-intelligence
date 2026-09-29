@@ -214,11 +214,27 @@ def validate_bucket_sample(
     if not isinstance(rows, list) or len(rows) != len(expected):
         raise ValueError("execution-quality sample must attribute every symbol")
     seen: set[str] = set()
+    collection_indexes: set[int] = set()
     for row in rows:
         symbol = str(row.get("symbol", "")).strip().upper()
         if symbol not in expected or symbol in seen:
             raise ValueError("sample contains unexpected or duplicate symbol")
         seen.add(symbol)
+        collection_index = int(row.get("collection_index", -1))
+        if collection_index < 0 or collection_index in collection_indexes:
+            raise ValueError("collection indexes must be unique and non-negative")
+        collection_indexes.add(collection_index)
+        row_started = datetime.fromisoformat(str(row.get("capture_started_at")))
+        row_completed = datetime.fromisoformat(str(row.get("capture_completed_at")))
+        if (
+            row_started.tzinfo is None
+            or row_started.utcoffset() is None
+            or row_completed.tzinfo is None
+            or row_completed.utcoffset() is None
+        ):
+            raise ValueError("row capture timestamps must be aware")
+        if not started_at <= row_started <= row_completed <= observed_at:
+            raise ValueError("row capture timestamps are outside sample bounds")
         flags = tuple(
             row.get(field)
             for field in (
@@ -245,6 +261,14 @@ def validate_bucket_sample(
             raise ValueError("reason_codes must be a list")
     if seen != set(expected):
         raise ValueError("execution-quality symbol set mismatch")
+    if collection_indexes != set(range(len(expected))):
+        raise ValueError("collection indexes must be contiguous")
+    ordered_rows = sorted(rows, key=lambda row: int(row["collection_index"]))
+    for previous, current_row in zip(ordered_rows, ordered_rows[1:]):
+        previous_end = datetime.fromisoformat(str(previous["capture_completed_at"]))
+        current_start = datetime.fromisoformat(str(current_row["capture_started_at"]))
+        if current_start < previous_end:
+            raise ValueError("serial row capture timestamps overlap")
     requests = sample.get("request_telemetry")
     budget = requests.get("rate_budget") if isinstance(requests, Mapping) else None
     if not isinstance(budget, Mapping) or budget.get("status") != "CONFIGURED":
@@ -278,6 +302,12 @@ def summarize_bucket_sample(
     requests = sample["request_telemetry"]
     started_at = datetime.fromisoformat(str(sample["started_at"]))
     observed_at = datetime.fromisoformat(str(sample["observed_at"]))
+    row_starts = [datetime.fromisoformat(str(row["capture_started_at"])) for row in rows]
+    row_ends = [datetime.fromisoformat(str(row["capture_completed_at"])) for row in rows]
+    row_durations = [
+        (completed - started).total_seconds()
+        for started, completed in zip(row_starts, row_ends, strict=True)
+    ]
     request_failures = sum(
         int(requests.get(field, 0))
         for field in (
@@ -297,6 +327,10 @@ def summarize_bucket_sample(
         "started_at": sample["started_at"],
         "observed_at": sample["observed_at"],
         "duration_seconds": (observed_at - started_at).total_seconds(),
+        "first_symbol_capture_at": min(row_starts).isoformat(),
+        "last_symbol_capture_at": max(row_ends).isoformat(),
+        "symbol_capture_span_seconds": (max(row_ends) - min(row_starts)).total_seconds(),
+        "maximum_symbol_capture_duration_seconds": max(row_durations),
         "configured_symbol_count": total,
         "capture_counts": counts,
         "capture_rates": rates,

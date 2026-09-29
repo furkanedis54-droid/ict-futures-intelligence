@@ -1141,3 +1141,17 @@ later backtest is attractive.
   warnings and no failures. Exact next natural gate is unchanged: inspect the
   `12:30Z` bucket after collection and the closed-window coverage after
   `12:45Z`.
+
+## Latest checkpoint — serial bucket timing provenance
+
+- A 135-symbol pass is deliberately serial under the 60-weight/minute budget
+  and therefore is not one simultaneous market snapshot. Each row now persists
+  its deterministic collection index plus aware UTC capture start/completion.
+- Validation fails closed on missing/duplicate/non-contiguous indexes, naive or
+  out-of-sample timestamps, and overlap between serial rows. Latest-bucket
+  health reports first/last symbol time, total symbol-capture span, and maximum
+  single-symbol duration. Frozen per-bucket rotation distributes scan position
+  rather than erasing the time difference.
+- Full regression verification is **820 passed**, with four existing FastAPI
+  warnings and no failures. No smoke or off-schedule collection was run; the
+  exact next gate remains the first natural `12:30Z` bucket.

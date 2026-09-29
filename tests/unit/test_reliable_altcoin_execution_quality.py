@@ -20,11 +20,14 @@ SYMBOLS = tuple(f"ALT{index:03d}USDT" for index in range(135))
 
 def _sample(day: str, bucket: str, *, failed_symbol: str | None = None, unfilled_symbol: str | None = None):
     rows = []
-    for symbol in SYMBOLS:
+    for collection_index, symbol in enumerate(SYMBOLS):
         captured = symbol != failed_symbol
         fillable = captured and symbol != unfilled_symbol
         rows.append({
             "symbol": symbol,
+            "collection_index": collection_index,
+            "capture_started_at": f"{day}T{bucket}:10+00:00",
+            "capture_completed_at": f"{day}T{bucket}:10+00:00",
             "quote_captured": captured,
             "l1_captured": captured,
             "depth_captured": captured,
@@ -150,6 +153,8 @@ def test_latest_bucket_health_separates_capture_from_fillability():
     assert summary["capture_counts"]["depth"] == 135
     assert summary["capture_counts"]["depth_full_fill"] == 134
     assert summary["reason_counts"] == {"DEPTH_NOT_FULLY_FILLABLE": 1}
+    assert summary["symbol_capture_span_seconds"] == 0
+    assert summary["maximum_symbol_capture_duration_seconds"] == 0
     assert summary["request_health"]["failure_event_count"] == 0
     assert summary["changes_admission_decisions"] is False
 
@@ -181,3 +186,16 @@ def test_bucket_health_is_degraded_by_capture_or_request_failure():
     sample = _sample("2026-09-01", POLICY.utc_buckets[0])
     sample["request_telemetry"]["http_429_count"] = 1
     assert summarize_bucket_sample(sample, symbols=SYMBOLS, policy=POLICY)["status"] == "DEGRADED"
+
+
+def test_bucket_validation_rejects_overlapping_or_out_of_bounds_row_times():
+    sample = _sample("2026-09-01", POLICY.utc_buckets[0])
+    sample["symbols"][1]["capture_started_at"] = "2026-09-01T00:30:09+00:00"
+    with pytest.raises(ValueError, match="outside sample bounds"):
+        validate_bucket_sample(sample, symbols=SYMBOLS, policy=POLICY)
+
+    sample = _sample("2026-09-01", POLICY.utc_buckets[0])
+    sample["symbols"][0]["capture_completed_at"] = "2026-09-01T00:30:11+00:00"
+    sample["observed_at"] = "2026-09-01T00:30:12+00:00"
+    with pytest.raises(ValueError, match="overlap"):
+        validate_bucket_sample(sample, symbols=SYMBOLS, policy=POLICY)

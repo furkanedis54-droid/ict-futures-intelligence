@@ -44,6 +44,14 @@ Windows task's 25-minute hard stop. Partial buckets are never persisted, so an
 outage cannot leave an old success status plus incomplete evidence disguised as
 a valid collection.
 
+Every symbol row records its deterministic collection index and aware UTC
+capture start/completion timestamps. Validation requires contiguous indexes,
+serial non-overlap, and containment within the sample bounds. Latest-bucket
+health exposes the complete symbol-capture span and maximum single-symbol
+duration, so the 135-symbol serial pass is never described as one simultaneous
+snapshot. Per-bucket rotation distributes early and late sampling positions
+over the longitudinal window.
+
 Every normal dispatcher wake also atomically refreshes a separate closed-bucket
 coverage report. Once a registered 15-minute window closes, an absent immutable
 file is listed explicitly as missing; the report never backfills it and never
