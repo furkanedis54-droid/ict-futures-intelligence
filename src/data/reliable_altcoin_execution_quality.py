@@ -1,0 +1,179 @@
+"""Pure contracts and aggregation for reliable-altcoin execution quality."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
+import json
+from math import ceil
+from pathlib import Path
+from statistics import median
+from typing import Any, Mapping, Sequence
+
+
+@dataclass(frozen=True, slots=True)
+class ExecutionQualityPolicy:
+    policy_version: str
+    source_plan_sha256: str
+    configured_symbol_count: int
+    utc_buckets: tuple[str, ...]
+    maximum_task_start_lateness_seconds: int
+    request_weight_capacity_per_minute: int
+    request_weight_per_symbol: int
+    depth_limit: int
+    depth_notional_usdt: Decimal
+    required_window_days: int
+    minimum_capture_rate: float
+
+
+def _decimal(value: object, field: str) -> Decimal:
+    try:
+        result = Decimal(str(value))
+    except (InvalidOperation, TypeError, ValueError) as exc:
+        raise ValueError(f"{field} must be decimal-compatible") from exc
+    if not result.is_finite() or result <= 0:
+        raise ValueError(f"{field} must be finite and positive")
+    return result
+
+
+def load_execution_quality_policy(path: Path) -> ExecutionQualityPolicy:
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if payload.get("schema_version") != 1:
+        raise ValueError("unsupported execution-quality schema")
+    if payload.get("policy_version") != "reliable-altcoin-execution-quality-v1":
+        raise ValueError("unsupported execution-quality policy")
+    if payload.get("status") != "FROZEN_BEFORE_COLLECTION":
+        raise ValueError("execution-quality collection must remain frozen")
+    forbidden = (
+        "changes_core_100_membership", "changes_strategy_decisions",
+        "changes_portfolio_decisions", "changes_forward_gates",
+        "paper_orders", "real_order_submission",
+    )
+    if any(payload.get(field) is not False for field in forbidden):
+        raise ValueError("execution-quality policy gained forbidden authority")
+    buckets = tuple(str(item) for item in payload.get("utc_buckets", ()))
+    policy = ExecutionQualityPolicy(
+        policy_version=str(payload["policy_version"]),
+        source_plan_sha256=str(payload["source_plan_sha256"]),
+        configured_symbol_count=int(payload["configured_symbol_count"]),
+        utc_buckets=buckets,
+        maximum_task_start_lateness_seconds=int(payload["maximum_task_start_lateness_seconds"]),
+        request_weight_capacity_per_minute=int(payload["request_weight_capacity_per_minute"]),
+        request_weight_per_symbol=int(payload["request_weight_per_symbol"]),
+        depth_limit=int(payload["depth_limit"]),
+        depth_notional_usdt=_decimal(payload["depth_notional_usdt"], "depth_notional_usdt"),
+        required_window_days=int(payload["required_window_days"]),
+        minimum_capture_rate=float(payload["minimum_capture_rate"]),
+    )
+    if not policy.source_plan_sha256 or len(policy.source_plan_sha256) != 64:
+        raise ValueError("source plan hash must be SHA-256")
+    if policy.configured_symbol_count <= 0 or policy.required_window_days <= 0:
+        raise ValueError("symbol and day counts must be positive")
+    if not buckets or len(set(buckets)) != len(buckets):
+        raise ValueError("UTC buckets must be non-empty and unique")
+    for bucket in buckets:
+        hour, minute = (int(part) for part in bucket.split(":"))
+        if not 0 <= hour <= 23 or not 0 <= minute <= 59:
+            raise ValueError("UTC bucket must be HH:MM")
+    if min(
+        policy.maximum_task_start_lateness_seconds,
+        policy.request_weight_capacity_per_minute,
+        policy.request_weight_per_symbol,
+    ) <= 0:
+        raise ValueError("execution-quality timing and budgets must be positive")
+    if policy.request_weight_per_symbol > policy.request_weight_capacity_per_minute:
+        raise ValueError("one symbol must fit inside the request budget")
+    if policy.depth_limit not in {5, 10, 20}:
+        raise ValueError("unsupported depth limit")
+    if not 0 < policy.minimum_capture_rate <= 1:
+        raise ValueError("minimum capture rate must be in (0, 1]")
+    return policy
+
+
+def nearest_rank(values: Sequence[float], fraction: float) -> float:
+    if not values or not 0 < fraction <= 1:
+        raise ValueError("nearest-rank inputs are invalid")
+    ordered = sorted(float(value) for value in values)
+    return ordered[max(0, ceil(fraction * len(ordered)) - 1)]
+
+
+def aggregate_execution_quality(
+    samples: Sequence[Mapping[str, Any]],
+    *,
+    window_days: Sequence[str],
+    symbols: Sequence[str],
+    h1_counts: Mapping[str, tuple[int, int]],
+    policy: ExecutionQualityPolicy,
+) -> dict[str, Any]:
+    """Aggregate immutable bucket samples; absent buckets remain failed attempts."""
+    days = tuple(sorted(set(str(day) for day in window_days)))
+    if len(days) > policy.required_window_days:
+        days = days[-policy.required_window_days:]
+    configured = tuple(str(symbol).strip().upper() for symbol in symbols)
+    if len(configured) != policy.configured_symbol_count or len(set(configured)) != len(configured):
+        raise ValueError("execution-quality symbols do not match the frozen count")
+    expected = len(days) * len(policy.utc_buckets)
+    indexed: dict[tuple[str, str], Mapping[str, Any]] = {}
+    for sample in samples:
+        if sample.get("schema_version") != 1 or sample.get("policy_version") != policy.policy_version:
+            raise ValueError("execution-quality sample contract mismatch")
+        if sample.get("source_plan_sha256") != policy.source_plan_sha256:
+            raise ValueError("execution-quality sample plan mismatch")
+        day, bucket = str(sample.get("utc_day")), str(sample.get("utc_bucket"))
+        if day not in days or bucket not in policy.utc_buckets:
+            continue
+        key = (day, bucket)
+        if key in indexed:
+            raise ValueError("duplicate execution-quality UTC bucket")
+        indexed[key] = sample
+
+    rows_by_symbol: dict[str, list[Mapping[str, Any]]] = {symbol: [] for symbol in configured}
+    observed_days: dict[str, set[str]] = {symbol: set() for symbol in configured}
+    for (day, _), sample in indexed.items():
+        rows = sample.get("symbols")
+        if not isinstance(rows, list):
+            raise ValueError("execution-quality sample symbols must be a list")
+        seen: set[str] = set()
+        for row in rows:
+            symbol = str(row.get("symbol", "")).strip().upper()
+            if symbol not in rows_by_symbol or symbol in seen:
+                raise ValueError("sample contains unexpected or duplicate symbol")
+            seen.add(symbol)
+            rows_by_symbol[symbol].append(row)
+            observed_days[symbol].add(day)
+        if seen != set(configured):
+            raise ValueError("every bucket must attribute every configured symbol")
+
+    result: dict[str, dict[str, Any]] = {}
+    for symbol in configured:
+        rows = rows_by_symbol[symbol]
+        denominator = expected or 1
+        spreads = [float(row["spread_bps"]) for row in rows if row.get("l1_captured") is True and row.get("spread_bps") is not None]
+        slippages = [float(row["depth_slippage_bps"]) for row in rows if row.get("depth_fully_fillable") is True and row.get("depth_slippage_bps") is not None]
+        observed_h1, expected_h1 = h1_counts.get(symbol, (0, 0))
+        metrics: dict[str, Any] = {
+            "observed_days": len(observed_days[symbol]),
+            "expected_bucket_samples": expected,
+            "observed_bucket_samples": len(rows),
+            "h1_completeness": observed_h1 / expected_h1 if expected_h1 > 0 else 0.0,
+            "quote_capture_rate": sum(row.get("quote_captured") is True for row in rows) / denominator,
+            "l1_capture_rate": sum(row.get("l1_captured") is True for row in rows) / denominator,
+            "depth_capture_rate": sum(row.get("depth_captured") is True for row in rows) / denominator,
+            "depth_full_fill_rate": sum(row.get("depth_fully_fillable") is True for row in rows) / denominator,
+            "depth_notional_usdt": format(policy.depth_notional_usdt, "f"),
+        }
+        if spreads:
+            metrics["median_spread_bps"] = median(spreads)
+            metrics["p90_spread_bps"] = nearest_rank(spreads, 0.9)
+        if slippages:
+            metrics["p90_depth_slippage_bps"] = nearest_rank(slippages, 0.9)
+        result[symbol] = metrics
+    return {
+        "schema_version": 1,
+        "policy_version": policy.policy_version,
+        "authority": "OBSERVATION_ONLY",
+        "window_days": list(days),
+        "expected_bucket_samples_per_symbol": expected,
+        "symbols": result,
+        "real_order_submission": False,
+    }

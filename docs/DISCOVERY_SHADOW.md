@@ -16,6 +16,11 @@ a reviewed, fixed extension epoch.
    perpetuals without changing Core-100.
 2. **Fourteen-day longitudinal admission — collecting.** Require 12/14
    liquidity days plus H1, quote, L1, depth, spread, and $10k slippage quality.
+   The missing execution-quality contract is now frozen in
+   `RELIABLE_ALTCOIN_EXECUTION_QUALITY_CONTRACT.md`: four prospective UTC
+   buckets per day, explicit missing-bucket penalties, and separate depth
+   receipt versus full-$10k-fillability rates. Its live sampler is the next
+   implementation gate; no quality evidence is inferred from volume.
 3. **Isolated shard soak — collecting.** Prove at least 24 hours of symbol
    continuity, reconnect behavior, resource stability, closed-H1 storage
    growth, and zero REST/order authority on a hash-frozen plan. A computer-off

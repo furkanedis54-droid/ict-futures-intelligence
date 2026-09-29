@@ -1332,3 +1332,25 @@ without mismatch. No test failure is open.
   again validate. The referenced research itself remains in
   `STRATEGY_SCOUTING_CROSS_MARKET_V1.md` and
   `EXTERNAL_IDEA_TRIAGE_CVD_BASIS_EXECUTION.md` and is still queued in order.
+
+## Latest handoff — execution-quality prerequisite frozen
+
+- The longitudinal census is now `2/14`, with 426 observed non-core symbols and
+  zero admissions as expected.
+- Before waiting for day 14, the missing producer behind
+  `reliable-altcoin-execution-quality-latest.json` was identified. Volume-only
+  admission would have left every otherwise eligible symbol blocked.
+- The new frozen contract binds collection to plan SHA
+  `634f60d11a13830c263600df20d89a8abd4776ba1be040616a6c77373e2607b6`
+  and 135 symbols. It expects `00:30/06:30/12:30/18:30 UTC` buckets, counts
+  missed buckets as failed capture, uses a serial 60-weight/minute budget, and
+  distinguishes depth receipt from two-sided full $10k fillability.
+- Pure loader/aggregation tests pass, and longitudinal admission now emits
+  `DEPTH_FULL_FILL_RATE_INSUFFICIENT` rather than treating a shallow but valid
+  depth response as executable.
+- Full regression verification is `806 passed`, four pre-existing FastAPI
+  deprecation warnings, and no failures.
+- Exact next implementation: append-only raw bucket collector, deterministic
+  H1 completeness accounting, atomic latest-quality report, bounded live smoke,
+  then a limited-user schedule. Do not deploy Discovery Shadow or change the
+  current strategy while implementing it.

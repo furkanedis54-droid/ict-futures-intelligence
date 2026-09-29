@@ -1102,3 +1102,14 @@ absorption is treated as a proxy requiring trade/book provenance, not hidden-
 order proof; funding carry is a separate non-zero-risk sleeve; bounded post-
 only repricing is deferred to execution ablation after positive edge and demo
 reconciliation. The active sequence is unchanged.
+
+The second census day is now present, but the longitudinal gate exposed a
+missing prerequisite before day 14: no producer yet exists for the required
+quote/L1/depth execution-quality artifact. The outcome-free V1 contract is now
+frozen over the existing 135-symbol plan. It expects four UTC buckets per day
+for 14 days, penalizes every missing bucket, separates successful depth capture
+from full two-sided $10,000 fillability, and caps this new serial public-data
+lane at 60 request weight/minute. Pure aggregation and admission attribution
+are tested; the next ordered breadth task is the append-only sampler and
+limited-user schedule. Core-100, strategy, alerts, and order authority remain
+unchanged.

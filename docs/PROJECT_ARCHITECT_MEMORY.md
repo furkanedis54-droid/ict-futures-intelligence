@@ -1011,3 +1011,21 @@ later backtest is attractive.
   `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md` was restored to its frozen content;
   later cross-market and CVD/basis/execution ideas remain preserved in their
   dedicated documents and in this memory rather than mutating frozen sources.
+
+## Latest checkpoint — discovery execution-quality contract
+
+- The daily census has progressed naturally to `2/14` UTC days. No symbol is
+  admitted yet and no missing date has been fabricated.
+- A real future blocker was found before day 14: the longitudinal evaluator
+  required quote/L1/depth/spread/$10k-slippage evidence, but no producer existed
+  for that artifact.
+- `RELIABLE_ALTCOIN_EXECUTION_QUALITY_CONTRACT.md` and policy V1 now freeze the
+  remedy over the existing 135-symbol plan: four UTC buckets/day, 56 expected
+  samples/symbol over 14 days, missing-bucket penalties, 60 public request
+  weight/minute, and separate depth-capture versus full-$10k-fillability rates.
+- The pure aggregation contract and admission reason
+  `DEPTH_FULL_FILL_RATE_INSUFFICIENT` are implemented and tested. The exact next
+  step is the append-only sampler, deterministic H1 accounting, atomic report,
+  bounded live smoke, and only then the limited-user four-bucket schedule.
+- Verification after this checkpoint: **806 tests passed**, with the same four
+  pre-existing FastAPI deprecation warnings and no failures.

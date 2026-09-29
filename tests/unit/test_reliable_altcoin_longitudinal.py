@@ -47,6 +47,7 @@ def _quality(**changes) -> dict:
         "quote_capture_rate": 0.95,
         "l1_capture_rate": 0.95,
         "depth_capture_rate": 0.95,
+        "depth_full_fill_rate": 0.95,
         "median_spread_bps": 5.0,
         "p90_spread_bps": 10.0,
         "depth_notional_usdt": "10000",
@@ -96,6 +97,17 @@ def test_execution_failure_is_attributed_without_partial_acceptance() -> None:
     assert report["status"] == "EXECUTION_QUALITY_PENDING"
     assert row["admission_ready"] is False
     assert row["reason_codes"] == ["P90_SPREAD_EXCESSIVE"]
+
+
+def test_depth_response_without_full_fillability_is_rejected() -> None:
+    report = evaluate_longitudinal_admission(
+        [_snapshot(day) for day in range(14)],
+        policy=POLICY,
+        execution_quality={"ALTUSDT": _quality(depth_full_fill_rate=0.85)},
+    )
+    assert report["symbols"][0]["reason_codes"] == [
+        "DEPTH_FULL_FILL_RATE_INSUFFICIENT"
+    ]
 
 
 def test_duplicate_utc_day_is_rejected() -> None:

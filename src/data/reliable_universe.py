@@ -458,6 +458,8 @@ def evaluate_longitudinal_admission(
                  "L1_CAPTURE_INSUFFICIENT"),
                 (float(metrics.get("depth_capture_rate", 0.0)) >= policy.minimum_capture_rate,
                  "DEPTH_CAPTURE_INSUFFICIENT"),
+                (float(metrics.get("depth_full_fill_rate", 0.0)) >= policy.minimum_capture_rate,
+                 "DEPTH_FULL_FILL_RATE_INSUFFICIENT"),
                 (float(metrics.get("median_spread_bps", float("inf"))) <= policy.maximum_median_spread_bps,
                  "MEDIAN_SPREAD_EXCESSIVE"),
                 (float(metrics.get("p90_spread_bps", float("inf"))) <= policy.maximum_p90_spread_bps,

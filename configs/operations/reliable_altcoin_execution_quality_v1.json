@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "policy_version": "reliable-altcoin-execution-quality-v1",
+  "status": "FROZEN_BEFORE_COLLECTION",
+  "venue": "BINANCE_USD_M_FUTURES",
+  "source_plan_sha256": "634f60d11a13830c263600df20d89a8abd4776ba1be040616a6c77373e2607b6",
+  "configured_symbol_count": 135,
+  "utc_buckets": ["00:30", "06:30", "12:30", "18:30"],
+  "maximum_task_start_lateness_seconds": 900,
+  "request_weight_capacity_per_minute": 60,
+  "request_weight_per_symbol": 6,
+  "depth_limit": 20,
+  "depth_notional_usdt": "10000",
+  "required_window_days": 14,
+  "minimum_capture_rate": 0.9,
+  "changes_core_100_membership": false,
+  "changes_strategy_decisions": false,
+  "changes_portfolio_decisions": false,
+  "changes_forward_gates": false,
+  "paper_orders": false,
+  "real_order_submission": false
+}
