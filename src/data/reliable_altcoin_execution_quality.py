@@ -485,6 +485,75 @@ def summarize_scan_position_diagnostics(
     }
 
 
+def summarize_bucket_stability_diagnostics(
+    samples: Sequence[Mapping[str, Any]],
+    *,
+    symbols: Sequence[str],
+    policy: ExecutionQualityPolicy,
+) -> dict[str, Any]:
+    """Describe bucket-to-bucket fillability changes without selecting symbols."""
+    configured = tuple(str(symbol).strip().upper() for symbol in symbols)
+    if len(configured) != policy.configured_symbol_count or len(set(configured)) != len(configured):
+        raise ValueError("bucket-stability symbols do not match the frozen count")
+    indexed: dict[tuple[str, str], Mapping[str, Any]] = {}
+    series: list[dict[str, Any]] = []
+    for sample in samples:
+        validate_bucket_sample(sample, symbols=configured, policy=policy)
+        key = (str(sample["utc_day"]), str(sample["utc_bucket"]))
+        if key in indexed:
+            raise ValueError("bucket-stability samples contain a duplicate UTC bucket")
+        indexed[key] = sample
+    ordered = [indexed[key] for key in sorted(indexed)]
+    for sample in ordered:
+        rows = sample["symbols"]
+        fill_count = sum(row.get("depth_fully_fillable") is True for row in rows)
+        series.append({
+            "utc_day": sample["utc_day"],
+            "utc_bucket": sample["utc_bucket"],
+            "depth_full_fill_count": fill_count,
+            "depth_full_fill_rate": fill_count / len(configured),
+        })
+    target = policy.required_window_days * len(policy.utc_buckets)
+    transitions = None
+    latest_change = None
+    if len(ordered) >= 2:
+        previous = {
+            str(row["symbol"]).strip().upper(): row.get("depth_fully_fillable") is True
+            for row in ordered[-2]["symbols"]
+        }
+        latest = {
+            str(row["symbol"]).strip().upper(): row.get("depth_fully_fillable") is True
+            for row in ordered[-1]["symbols"]
+        }
+        transitions = {
+            "persistently_fillable": sum(previous[symbol] and latest[symbol] for symbol in configured),
+            "became_fillable": sum(not previous[symbol] and latest[symbol] for symbol in configured),
+            "became_unfillable": sum(previous[symbol] and not latest[symbol] for symbol in configured),
+            "persistently_unfillable": sum(not previous[symbol] and not latest[symbol] for symbol in configured),
+        }
+        if sum(transitions.values()) != len(configured):
+            raise ValueError("bucket-stability transitions do not reconcile")
+        latest_change = (
+            series[-1]["depth_full_fill_rate"]
+            - series[-2]["depth_full_fill_rate"]
+        )
+    rates = [row["depth_full_fill_rate"] for row in series]
+    return {
+        "status": "READY_FOR_REVIEW" if len(ordered) >= target else "COLLECTING",
+        "observed_bucket_count": len(ordered),
+        "required_bucket_count": target,
+        "series": series,
+        "minimum_depth_full_fill_rate": min(rates) if rates else None,
+        "maximum_depth_full_fill_rate": max(rates) if rates else None,
+        "depth_full_fill_rate_range": max(rates) - min(rates) if rates else None,
+        "latest_rate_change": latest_change,
+        "latest_symbol_transitions": transitions,
+        "does_not_establish_symbol_reliability": True,
+        "changes_admission_decisions": False,
+        "real_order_submission": False,
+    }
+
+
 def aggregate_execution_quality(
     samples: Sequence[Mapping[str, Any]],
     *,
@@ -582,6 +651,11 @@ def aggregate_execution_quality(
         "observed_bucket_count": len(indexed),
         "latest_bucket": latest_bucket,
         "scan_position_diagnostics": summarize_scan_position_diagnostics(
+            tuple(indexed[key] for key in sorted(indexed)),
+            symbols=configured,
+            policy=policy,
+        ),
+        "bucket_stability_diagnostics": summarize_bucket_stability_diagnostics(
             tuple(indexed[key] for key in sorted(indexed)),
             symbols=configured,
             policy=policy,

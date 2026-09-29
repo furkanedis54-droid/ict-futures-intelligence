@@ -1414,3 +1414,21 @@ later backtest is attractive.
 - Policy interval and required-panel values must be positive or the projection
   fails closed. Verification remains **842 passed**, four existing FastAPI
   warnings, no failures; supervisor/sidecar/database/backup are healthy.
+
+## Latest handoff — execution fillability stability is observable
+
+- The second natural execution bucket completed healthy: 135/135 quote/L1/
+  depth capture, 87/135 two-sided $10k full fillability, 540/540 requests, zero
+  request failures, and 2/2 closed-window coverage with zero missing buckets.
+- A new observation-only bucket-stability diagnostic preserves every bucket
+  rate and compares the latest two symbols directly. Current full-fill rate is
+  62.96% -> 64.44% (range/change 1.48 percentage points), but symbol turnover
+  is material: 77 persistently fillable, 10 became fillable, 8 became
+  unfillable, and 40 remained unfillable.
+- Therefore a stable aggregate percentage is not treated as stable symbol-level
+  liquidity. Status remains `COLLECTING` at 2/56 buckets; the diagnostic
+  explicitly cannot establish symbol reliability or change admission/orders.
+- The aggregate was rebuilt locally outside a registered bucket window from
+  the two existing immutable samples; no venue scan or synthetic bucket was
+  created. Verification is **843 passed**, four existing FastAPI warnings, no
+  failures.

@@ -1755,3 +1755,20 @@ without mismatch. No test failure is open.
 - Invalid interval or required-panel policy values fail closed. Full regression
   verification remains **842 passed**, four existing FastAPI warnings, no
   failures; runtime health is fresh and orders remain false.
+
+## Latest handoff — execution fillability stability is observable
+
+- Natural `18:30Z` execution-quality collection completed healthy: 135/135
+  quote/L1/depth, 87/135 full two-sided $10k fillability, 540/540 requests,
+  zero failures, and 2/2 captured closed buckets with none missing.
+- Aggregate output, unified status, and `/forward` now expose bucket-by-bucket
+  full-fill rates plus latest symbol transitions. Real rates are 62.96% and
+  64.44%; 77 symbols stayed fillable, 10 became fillable, 8 became unfillable,
+  and 40 stayed unfillable.
+- This shows why the similar aggregate rates cannot yet be called stable symbol
+  liquidity. The diagnostic remains `COLLECTING` at 2/56, has explicit false
+  admission/order authority, and cannot deploy Discovery Shadow.
+- The aggregate was rebuilt off-window from existing immutable bucket files;
+  no public venue requests or new bucket occurred. Full verification is **843
+  passed**, four existing FastAPI warnings, no failures. Next natural bucket is
+  `2026-09-30T00:30:00Z`.

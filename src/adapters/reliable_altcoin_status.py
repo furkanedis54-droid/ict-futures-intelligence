@@ -139,6 +139,7 @@ def read_reliable_altcoin_status(root: Path, *, now: datetime) -> dict[str, Any]
         ):
             raise ValueError("execution-quality aggregate authority is unsafe")
         scan_position = quality.get("scan_position_diagnostics") if quality else None
+        bucket_stability = quality.get("bucket_stability_diagnostics") if quality else None
         if scan_position is not None:
             if not isinstance(scan_position, dict):
                 raise ValueError("scan-position diagnostic must be an object")
@@ -147,6 +148,14 @@ def read_reliable_altcoin_status(root: Path, *, now: datetime) -> dict[str, Any]
                 or scan_position.get("real_order_submission") is not False
             ):
                 raise ValueError("scan-position diagnostic authority is unsafe")
+        if bucket_stability is not None:
+            if not isinstance(bucket_stability, dict):
+                raise ValueError("bucket-stability diagnostic must be an object")
+            if (
+                bucket_stability.get("changes_admission_decisions") is not False
+                or bucket_stability.get("real_order_submission") is not False
+            ):
+                raise ValueError("bucket-stability diagnostic authority is unsafe")
 
         soak_fresh, soak_age = _fresh(
             soak["generated_at"], now=current, maximum_age_seconds=900
@@ -319,6 +328,7 @@ def read_reliable_altcoin_status(root: Path, *, now: datetime) -> dict[str, Any]
                 "aggregate_present": quality is not None,
                 "latest_bucket": latest,
                 "scan_position_diagnostics": scan_position,
+                "bucket_stability_diagnostics": bucket_stability,
                 "next_bucket": next_bucket,
             },
             "authority": "READ_ONLY_OBSERVATION_AUDIT",

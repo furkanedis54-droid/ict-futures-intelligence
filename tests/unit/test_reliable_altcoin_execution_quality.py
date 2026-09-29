@@ -7,6 +7,7 @@ from data.reliable_altcoin_execution_quality import (
     expected_execution_bucket_keys,
     load_execution_quality_policy,
     summarize_scan_position_diagnostics,
+    summarize_bucket_stability_diagnostics,
     summarize_bucket_sample,
     validate_bucket_sample,
 )
@@ -244,6 +245,38 @@ def test_aggregate_exposes_scan_position_diagnostics():
     assert diagnostic["observed_bucket_count"] == 1
     assert diagnostic["cohorts"]["EARLY"]["quote_capture_rate"] == 1.0
     assert diagnostic["status"] == "COLLECTING"
+
+
+def test_bucket_stability_reports_latest_symbol_transitions_without_authority():
+    first = _sample("2026-09-01", POLICY.utc_buckets[0])
+    second = _sample("2026-09-01", POLICY.utc_buckets[1])
+    for row in first["symbols"][:10]:
+        row["depth_fully_fillable"] = False
+        row["depth_slippage_bps"] = None
+        row["reason_codes"] = ["DEPTH_NOT_FULLY_FILLABLE"]
+    for row in second["symbols"][5:15]:
+        row["depth_fully_fillable"] = False
+        row["depth_slippage_bps"] = None
+        row["reason_codes"] = ["DEPTH_NOT_FULLY_FILLABLE"]
+
+    diagnostic = summarize_bucket_stability_diagnostics(
+        [first, second], symbols=SYMBOLS, policy=POLICY
+    )
+
+    assert diagnostic["status"] == "COLLECTING"
+    assert diagnostic["observed_bucket_count"] == 2
+    assert diagnostic["series"][0]["depth_full_fill_count"] == 125
+    assert diagnostic["series"][1]["depth_full_fill_count"] == 125
+    assert diagnostic["latest_rate_change"] == 0.0
+    assert diagnostic["latest_symbol_transitions"] == {
+        "persistently_fillable": 120,
+        "became_fillable": 5,
+        "became_unfillable": 5,
+        "persistently_unfillable": 5,
+    }
+    assert diagnostic["does_not_establish_symbol_reliability"] is True
+    assert diagnostic["changes_admission_decisions"] is False
+    assert diagnostic["real_order_submission"] is False
 
 
 def test_bucket_health_is_degraded_by_capture_or_request_failure():
