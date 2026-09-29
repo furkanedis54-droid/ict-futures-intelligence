@@ -29,6 +29,7 @@ from scripts.prepare_derivative_crowding_launch_manifest import (
     refresh_launch_manifest,
 )
 from scripts.run_derivatives_sidecar_checkpoint import (
+    append_trend_observation,
     build_checkpoint as build_readiness_checkpoint,
     load_policy as load_readiness_policy,
     write_checkpoint,
@@ -297,6 +298,8 @@ def readiness_attestation(
     policy = load_readiness_policy(root, config_path)
     checkpoint = build_readiness_checkpoint(policy, now=now)
     write_checkpoint(policy.report_path, checkpoint)
+    if hasattr(policy, "trend_history_path"):
+        append_trend_observation(policy.trend_history_path, checkpoint)
     continuity = checkpoint["continuity"]
     operations = checkpoint["operations"]
     return {

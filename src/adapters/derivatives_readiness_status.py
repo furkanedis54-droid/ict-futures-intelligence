@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 from typing import Any
@@ -23,6 +23,67 @@ def _progress(observed: int | float, required: int | float) -> dict[str, Any]:
         "required": required,
         "progress": min(float(observed) / float(required), 1.0) if required else 0.0,
         "ready": observed >= required,
+    }
+
+
+def _backlog_trend(path: Path) -> dict[str, Any]:
+    if not path.exists():
+        return {
+            "status": "INSUFFICIENT_HISTORY",
+            "sample_count": 0,
+            "estimate_is_not_readiness_guarantee": True,
+        }
+    rows = []
+    previous_at = None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        row = json.loads(line)
+        if (
+            row.get("schema_version") != 1
+            or row.get("authority") != "READ_ONLY_OBSERVATION_AUDIT"
+            or row.get("changes_trading_decisions") is not False
+            or row.get("real_order_submission") is not False
+        ):
+            raise ValueError("unsafe derivatives trend history")
+        observed_at = datetime.fromisoformat(
+            str(row["generated_at"]).replace("Z", "+00:00")
+        ).astimezone(timezone.utc)
+        missing = int(row["missing_or_invalid_panel_count"])
+        if missing < 0 or (previous_at is not None and observed_at <= previous_at):
+            raise ValueError("derivatives trend history is unordered or invalid")
+        rows.append((observed_at, missing))
+        previous_at = observed_at
+    if not rows:
+        return {
+            "status": "INSUFFICIENT_HISTORY",
+            "sample_count": 0,
+            "estimate_is_not_readiness_guarantee": True,
+        }
+    cutoff = rows[-1][0] - timedelta(hours=24)
+    recent = [row for row in rows if row[0] >= cutoff]
+    if len(recent) < 2:
+        return {
+            "status": "INSUFFICIENT_HISTORY",
+            "sample_count": len(recent),
+            "latest_missing_panel_count": recent[-1][1],
+            "estimate_is_not_readiness_guarantee": True,
+        }
+    elapsed_hours = (recent[-1][0] - recent[0][0]).total_seconds() / 3600.0
+    net_change = recent[-1][1] - recent[0][1]
+    burn_rate = -net_change / elapsed_hours
+    eta_hours = recent[-1][1] / burn_rate if burn_rate > 0 else None
+    status = "SHRINKING" if net_change < 0 else "GROWING" if net_change > 0 else "FLAT"
+    return {
+        "status": status,
+        "sample_count": len(recent),
+        "window_hours": elapsed_hours,
+        "first_missing_panel_count": recent[0][1],
+        "latest_missing_panel_count": recent[-1][1],
+        "net_missing_panel_change": net_change,
+        "net_backlog_burn_panels_per_hour": burn_rate,
+        "linear_zero_backlog_eta_hours": eta_hours,
+        "estimate_is_not_readiness_guarantee": True,
     }
 
 
@@ -92,6 +153,7 @@ def read_derivatives_readiness_status(
             contract["readiness_lock"]
             ["all_eligible_symbols_require_volume_bars_per_candidate"]
         )
+        trend = _backlog_trend(root / policy["trend_history_path"])
         return {
             "status": report["status"],
             "health_ok": bool(report["health_ok"]),
@@ -119,6 +181,7 @@ def read_derivatives_readiness_status(
                 int(report["funding_warmup"]["minimum_observed_per_eligible_symbol"]),
                 int(policy["funding_required_per_symbol"]),
             ),
+            "continuity_backlog_trend": trend,
             "operations": {
                 "unresolved_gap_count": int(operations["unresolved_gap_count"]),
                 "database_quick_check": operations["database_quick_check"],

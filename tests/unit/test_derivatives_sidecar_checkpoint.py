@@ -4,6 +4,8 @@ from datetime import datetime, timedelta, timezone
 import json
 
 from scripts.run_derivatives_sidecar_checkpoint import (
+    append_trend_observation,
+    compact_trend_observation,
     expected_targets,
     panel_continuity,
     readiness_status,
@@ -195,3 +197,28 @@ def test_supervisor_event_audit_fails_closed_on_overdue_or_unsafe_history(
     assert result["healthy"] is False
     assert result["authority_violation_count"] == 1
     assert result["attestation_continuity_ok"] is False
+
+
+def test_compact_trend_history_is_append_only_and_idempotent(tmp_path) -> None:
+    checkpoint = {
+        "generated_at": "2026-09-29T15:15:00+00:00",
+        "continuity": {
+            "expected_panel_count": 880,
+            "complete_panel_count": 800,
+            "missing_or_invalid_panel_count": 80,
+            "contiguous_prefix_panel_count": 725,
+            "live_contiguous_suffix_panel_count": 75,
+        },
+        "funding_warmup": {"minimum_observed_per_eligible_symbol": 14},
+    }
+    history = tmp_path / "trend.jsonl"
+
+    compact = compact_trend_observation(checkpoint)
+    assert compact["missing_or_invalid_panel_count"] == 80
+    assert compact["changes_trading_decisions"] is False
+    assert compact["real_order_submission"] is False
+    assert append_trend_observation(history, checkpoint) is True
+    assert append_trend_observation(history, checkpoint) is False
+
+    rows = [json.loads(line) for line in history.read_text(encoding="utf-8").splitlines()]
+    assert rows == [compact]

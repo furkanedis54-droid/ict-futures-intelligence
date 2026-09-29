@@ -22,6 +22,7 @@ def _write_fixture(root: Path) -> Path:
             "policy_version": "derivatives-sidecar-readiness-v1",
             "authority": "READ_ONLY_OBSERVATION_AUDIT",
             "report_path": "artifacts/readiness.json",
+            "trend_history_path": "data/readiness-trend.jsonl",
             "attestation_24h_required_panels": 288,
             "warmup_30d_required_panels": 8653,
             "funding_required_per_symbol": 91,
@@ -117,6 +118,7 @@ def test_persisted_readiness_is_compact_fresh_and_non_authorizing(
         "ready": False,
     }
     assert status["funding"]["observed"] == 10
+    assert status["continuity_backlog_trend"]["status"] == "INSUFFICIENT_HISTORY"
     assert status["operations"]["unresolved_gap_count"] == 0
     assert status["annotation_authorized"] is False
     assert status["order_authority"] is False
@@ -139,3 +141,36 @@ def test_stale_or_unsafe_readiness_fails_closed(tmp_path: Path) -> None:
     assert unsafe["fresh"] is False
     assert unsafe["annotation_authorized"] is False
     assert unsafe["order_authority"] is False
+
+
+def test_backlog_trend_reports_net_burn_without_promising_readiness(tmp_path: Path) -> None:
+    _write_fixture(tmp_path)
+    history = tmp_path / "data" / "readiness-trend.jsonl"
+    history.parent.mkdir(parents=True)
+    rows = [
+        {
+            "schema_version": 1,
+            "generated_at": "2026-09-28T00:00:00+00:00",
+            "missing_or_invalid_panel_count": 100,
+            "authority": "READ_ONLY_OBSERVATION_AUDIT",
+            "changes_trading_decisions": False,
+            "real_order_submission": False,
+        },
+        {
+            "schema_version": 1,
+            "generated_at": "2026-09-28T01:00:00+00:00",
+            "missing_or_invalid_panel_count": 80,
+            "authority": "READ_ONLY_OBSERVATION_AUDIT",
+            "changes_trading_decisions": False,
+            "real_order_submission": False,
+        },
+    ]
+    history.write_text("\n".join(json.dumps(row) for row in rows) + "\n", encoding="utf-8")
+
+    status = read_derivatives_readiness_status(tmp_path, now=NOW)
+    trend = status["continuity_backlog_trend"]
+    assert trend["status"] == "SHRINKING"
+    assert trend["net_missing_panel_change"] == -20
+    assert trend["net_backlog_burn_panels_per_hour"] == 20.0
+    assert trend["linear_zero_backlog_eta_hours"] == 4.0
+    assert trend["estimate_is_not_readiness_guarantee"] is True

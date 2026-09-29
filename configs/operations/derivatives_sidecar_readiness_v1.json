@@ -10,6 +10,7 @@
   "supervisor_event_journal_path": "data/derivatives_sidecar_supervisor_events.jsonl",
   "backup_status_path": "artifacts/derivatives_sidecar/backup_status.json",
   "report_path": "artifacts/derivatives_sidecar/readiness_checkpoint.json",
+  "trend_history_path": "data/derivatives_sidecar_readiness_history.jsonl",
   "operational_epoch_target_at": "2026-09-26T14:00:00+00:00",
   "interval_seconds": 300,
   "expected_cohort_size": 100,

@@ -28,6 +28,7 @@ class ReadinessPolicy:
     supervisor_event_journal_path: Path
     backup_status_path: Path
     report_path: Path
+    trend_history_path: Path
     operational_epoch_target_at: datetime
     interval_seconds: int
     expected_cohort_size: int
@@ -89,6 +90,7 @@ def load_policy(root: Path, path: Path) -> ReadinessPolicy:
         ),
         backup_status_path=_resolve(root, payload["backup_status_path"]),
         report_path=_resolve(root, payload["report_path"]),
+        trend_history_path=_resolve(root, payload["trend_history_path"]),
         operational_epoch_target_at=_utc(payload["operational_epoch_target_at"]),
         interval_seconds=int(payload["interval_seconds"]),
         expected_cohort_size=int(payload["expected_cohort_size"]),
@@ -451,6 +453,48 @@ def write_checkpoint(path: Path, payload: dict[str, Any]) -> None:
     os.replace(temporary, path)
 
 
+def compact_trend_observation(checkpoint: dict[str, Any]) -> dict[str, Any]:
+    continuity = checkpoint["continuity"]
+    return {
+        "schema_version": 1,
+        "generated_at": checkpoint["generated_at"],
+        "expected_panel_count": int(continuity["expected_panel_count"]),
+        "complete_panel_count": int(continuity["complete_panel_count"]),
+        "missing_or_invalid_panel_count": int(
+            continuity["missing_or_invalid_panel_count"]
+        ),
+        "contiguous_prefix_panel_count": int(
+            continuity["contiguous_prefix_panel_count"]
+        ),
+        "live_contiguous_suffix_panel_count": int(
+            continuity["live_contiguous_suffix_panel_count"]
+        ),
+        "minimum_funding_count": int(
+            checkpoint["funding_warmup"]["minimum_observed_per_eligible_symbol"]
+        ),
+        "authority": "READ_ONLY_OBSERVATION_AUDIT",
+        "changes_trading_decisions": False,
+        "real_order_submission": False,
+    }
+
+
+def append_trend_observation(path: Path, checkpoint: dict[str, Any]) -> bool:
+    """Append one idempotent compact checkpoint without rewriting history."""
+    observation = compact_trend_observation(checkpoint)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists():
+        lines = [line for line in path.read_text(encoding="utf-8").splitlines() if line]
+        if lines:
+            latest = json.loads(lines[-1])
+            if latest.get("generated_at") == observation["generated_at"]:
+                return False
+    with path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(observation, sort_keys=True) + "\n")
+        handle.flush()
+        os.fsync(handle.fileno())
+    return True
+
+
 def build_checkpoint(policy: ReadinessPolicy, *, now: datetime) -> dict[str, Any]:
     now = now.astimezone(timezone.utc)
     manifest = json.loads(policy.cohort_manifest.read_text(encoding="utf-8"))
@@ -666,6 +710,7 @@ def main() -> int:
     policy = load_policy(root, _resolve(root, args.config))
     checkpoint = build_checkpoint(policy, now=datetime.now(timezone.utc))
     write_checkpoint(policy.report_path, checkpoint)
+    append_trend_observation(policy.trend_history_path, checkpoint)
     print(json.dumps(checkpoint, indent=2, sort_keys=True))
     return 0 if checkpoint["health_ok"] else 1
 
