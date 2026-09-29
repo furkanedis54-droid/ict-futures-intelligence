@@ -184,10 +184,22 @@ def read_reliable_altcoin_status(root: Path, *, now: datetime) -> dict[str, Any]
             ) if isinstance(feasibility, dict) else -1
             locked = int(feasibility.get("already_locked_pass", -1)) \
                 if isinstance(feasibility, dict) else -1
+            budget_histogram = feasibility.get(
+                "minimum_remaining_failure_budget_histogram"
+            ) if isinstance(feasibility, dict) else None
+            histogram_total = (
+                sum(int(value) for value in budget_histogram.values())
+                if isinstance(budget_histogram, dict)
+                else -1
+            )
+            at_risk = int(feasibility.get("at_risk_symbol_count", -1)) \
+                if isinstance(feasibility, dict) else -1
             if (
-                min(possible, impossible, locked) < 0
+                min(possible, impossible, locked, at_risk) < 0
                 or possible + impossible != int(policy["configured_symbol_count"])
                 or locked > possible
+                or at_risk > possible
+                or histogram_total != int(policy["configured_symbol_count"])
                 or feasibility.get("changes_admission_decisions") is not False
                 or feasibility.get("real_order_submission") is not False
             ):

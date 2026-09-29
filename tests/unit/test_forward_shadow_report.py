@@ -302,6 +302,7 @@ def test_forward_dashboard_contains_all_observational_sections() -> None:
     assert "Son fillability geçişi" in script
     assert "Provisional fillability kalıcılığı" in script
     assert "Execution gate mümkün / imkânsız" in script
+    assert "Execution failure bütçesi" in script
     assert "census.reason_counts" in script
     assert "Census blocker" in script
     assert "liquidity_pass_day_projection" in script

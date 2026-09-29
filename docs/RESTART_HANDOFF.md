@@ -1806,3 +1806,20 @@ without mismatch. No test failure is open.
 - Aggregate refresh used existing immutable evidence off-window with no venue
   requests. Full verification is **845 passed**, four existing FastAPI
   warnings, no failures; next bucket remains `2026-09-30T00:30:00Z`.
+
+## Latest handoff — execution failure budget is attributable
+
+- Prospective execution feasibility now reports minimum remaining failure
+  budget per symbol across quote, L1, depth, and full-fill. The frozen 56/90%
+  contract requires 51 successes, so each symbol may absorb at most five
+  failures; missed elapsed buckets consume budget and cannot be repaired.
+- Current real distribution is 77 symbols with five failures left, 18 with
+  four, and 40 with three. No symbol is yet at the 0-1 at-risk boundary, none
+  is mathematically impossible, and all four gate-specific impossible lists
+  are empty.
+- If impossibility later occurs, reason attribution remains separated by
+  quote/L1/depth/full-fill without changing admission. Histogram and cohort
+  counts must reconcile fail-closed to the fixed 135-symbol universe.
+- Aggregate refresh was off-window from immutable files only. Full verification
+  remains **845 passed**, four existing FastAPI warnings, no failures; next
+  natural bucket is still `2026-09-30T00:30:00Z`.

@@ -1466,3 +1466,20 @@ later backtest is attractive.
 - The aggregate was refreshed off-window from immutable samples with no venue
   requests. Verification is **845 passed**, four existing FastAPI warnings, no
   failures.
+
+## Latest handoff — execution failure budget is attributable
+
+- The 56-bucket/90% feasibility report now exposes each symbol's minimum
+  remaining failure budget across quote, L1, depth, and full-fill. With 51
+  required successes, at most five failures are allowed; elapsed missing
+  buckets consume budget for every gate.
+- Current real histogram is: 77 symbols retain five failures, 18 retain four,
+  and 40 retain three. Zero symbols are at risk with only 0-1 failures left,
+  zero are mathematically impossible, and no gate-specific blocker exists yet.
+- Future impossibility is attributed independently to quote, L1, depth, and
+  full-fill symbol lists. This prevents a generic execution rejection from
+  hiding its failing information family, while overlapping failures remain
+  visible rather than double-counted as cohort totals.
+- Aggregate refresh was off-window from immutable evidence and made no venue
+  request. Verification remains **845 passed**, four existing FastAPI warnings,
+  no failures; admission and orders remain false.

@@ -577,6 +577,30 @@ def summarize_bucket_stability_diagnostics(
             for field in gate_fields
         )
     )
+    maximum_allowed_failures = target - required_passing_bucket_count
+    minimum_failure_budgets: dict[str, int] = {}
+    impossible_by_gate: dict[str, list[str]] = {
+        field: [] for field in gate_fields
+    }
+    for symbol in configured:
+        budgets = {
+            field: maximum_allowed_failures
+            - (elapsed_bucket_count - success_counts[symbol][field])
+            for field in gate_fields
+        }
+        minimum_failure_budgets[symbol] = min(budgets.values())
+        for field, budget in budgets.items():
+            if budget < 0:
+                impossible_by_gate[field].append(symbol)
+    budget_histogram: dict[str, int] = {}
+    for budget in minimum_failure_budgets.values():
+        key = str(budget)
+        budget_histogram[key] = budget_histogram.get(key, 0) + 1
+    at_risk_symbols = sorted(
+        symbol
+        for symbol, budget in minimum_failure_budgets.items()
+        if 0 <= budget <= 1
+    )
     if len(ordered) >= 2:
         previous = {
             str(row["symbol"]).strip().upper(): row.get("depth_fully_fillable") is True
@@ -623,6 +647,16 @@ def summarize_bucket_stability_diagnostics(
             "already_locked_pass": len(locked_pass_symbols),
             "mathematically_impossible_symbols": impossible_symbols,
             "already_locked_pass_symbols": locked_pass_symbols,
+            "maximum_allowed_failures": maximum_allowed_failures,
+            "minimum_remaining_failure_budget_histogram": dict(
+                sorted(budget_histogram.items(), key=lambda item: int(item[0]))
+            ),
+            "at_risk_symbol_count": len(at_risk_symbols),
+            "at_risk_symbols": at_risk_symbols,
+            "mathematically_impossible_by_gate": {
+                field: sorted(members)
+                for field, members in impossible_by_gate.items()
+            },
             "does_not_predict_future_fillability": True,
             "changes_admission_decisions": False,
             "real_order_submission": False,

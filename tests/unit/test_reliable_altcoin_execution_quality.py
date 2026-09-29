@@ -291,6 +291,20 @@ def test_bucket_stability_reports_latest_symbol_transitions_without_authority():
         "already_locked_pass": 0,
         "mathematically_impossible_symbols": [],
         "already_locked_pass_symbols": [],
+        "maximum_allowed_failures": 5,
+        "minimum_remaining_failure_budget_histogram": {
+            "3": 5,
+            "4": 10,
+            "5": 120,
+        },
+        "at_risk_symbol_count": 0,
+        "at_risk_symbols": [],
+        "mathematically_impossible_by_gate": {
+            "quote_captured": [],
+            "l1_captured": [],
+            "depth_captured": [],
+            "depth_fully_fillable": [],
+        },
         "does_not_predict_future_fillability": True,
         "changes_admission_decisions": False,
         "real_order_submission": False,
@@ -336,6 +350,19 @@ def test_bucket_feasibility_counts_missing_elapsed_buckets_as_failures():
     assert feasibility["current_window_gate_still_possible"] == 133
     assert feasibility["current_window_gate_mathematically_impossible"] == 2
     assert feasibility["mathematically_impossible_symbols"] == list(SYMBOLS[:2])
+    assert feasibility["maximum_allowed_failures"] == 1
+    assert feasibility["minimum_remaining_failure_budget_histogram"] == {
+        "-1": 2,
+        "0": 133,
+    }
+    assert feasibility["at_risk_symbol_count"] == 133
+    assert feasibility["at_risk_symbols"] == sorted(SYMBOLS[2:])
+    assert feasibility["mathematically_impossible_by_gate"] == {
+        "quote_captured": [],
+        "l1_captured": [],
+        "depth_captured": [],
+        "depth_fully_fillable": list(SYMBOLS[:2]),
+    }
     assert feasibility["changes_admission_decisions"] is False
 
 
