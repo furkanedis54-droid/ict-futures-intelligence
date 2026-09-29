@@ -1155,3 +1155,21 @@ later backtest is attractive.
 - Full regression verification is **820 passed**, with four existing FastAPI
   warnings and no failures. No smoke or off-schedule collection was run; the
   exact next gate remains the first natural `12:30Z` bucket.
+
+## Latest checkpoint — first full execution-quality bucket
+
+- The natural `2026-09-29T12:30Z` bucket completed at `12:43:15Z` and validates
+  against the frozen 135-symbol contract. Quote/L1/depth were 135/135;
+  two-sided $10k full fillability was 85/135, with 50 shallow books attributed.
+  Median/p90 spread was 3.30/6.59 bps and fully-fillable p90 slippage was 23.29
+  bps. All 540 requests succeeded: zero retries, 418, 429, network, or terminal
+  failures. Runtime was 793.66 seconds; coverage is 1 closed / 1 captured / 0
+  missing; orders are false.
+- Discovery soak recovered one transport reconnect without a silence event and
+  remains 135/135 with growing messages; the historical connection-error count
+  is one, not a current coverage failure.
+- The real aggregate exposed an impossible-denominator defect: six pre-epoch
+  missing buckets in a 56-sample window cap maximum capture at 89.29%, below
+  the 90% gate. Do not lower the gate or erase the absences. Exact next task is
+  to bind execution admission to the first 56 registered buckets from the
+  frozen collection epoch and align H1 completeness to that causal interval.

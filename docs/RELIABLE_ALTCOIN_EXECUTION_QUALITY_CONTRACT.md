@@ -1,6 +1,22 @@
 # Reliable Altcoin Execution-Quality Contract
 
-Status: **IMPLEMENTED AND SCHEDULED; AWAITING FIRST REGISTERED BUCKET**
+Status: **IMPLEMENTED; FIRST REGISTERED BUCKET VALIDATED**
+
+The first natural full-cohort bucket (`2026-09-29T12:30Z`) completed at
+`12:43:15Z`. All 135 symbols captured quote, L1, and depth; 85 supported a full
+two-sided $10,000 visible-book walk and 50 were explicitly shallow. All 540
+public requests succeeded with no retry, 418, 429, network, or terminal failure.
+The serial span was 793.65 seconds, median/p90 spread was 3.30/6.59 bps, and p90
+slippage among fully fillable books was 23.29 bps. Coverage reconciled 1/1 with
+zero missing buckets and orders false.
+
+The first aggregate also exposed a preregistration defect: using census calendar
+days would include six buckets before sampler activation, capping the best
+possible 14-day capture rate at 50/56 = 89.29%, below the frozen 90% gate. This
+cannot be repaired by deleting evidence or lowering the threshold. Before the
+next admission evaluation, expected execution samples must be the first 56
+registered buckets beginning at the frozen collection epoch; pre-epoch absence
+remains historical context, not an impossible operational denominator.
 
 ## Purpose
 

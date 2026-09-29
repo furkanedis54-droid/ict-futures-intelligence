@@ -34,6 +34,7 @@ data/backups/
 data/quarantine/
 data/reliable_universe_census/
 data/reliable_altcoin_soak/
+data/reliable_altcoin_execution_quality/
 artifacts/
 *.parquet
 *.duckdb

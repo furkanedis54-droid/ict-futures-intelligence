@@ -1463,3 +1463,14 @@ without mismatch. No test failure is open.
 - Verification is `820 passed`, four existing FastAPI warnings, no failures.
 - Let the scheduled task run naturally at `12:30Z`; then inspect row timing,
   capture/fillability, request telemetry, aggregate, and coverage together.
+
+## Latest handoff — first natural bucket passed; denominator repair next
+
+- The first 135-symbol bucket is immutable and valid: 135/135 quote/L1/depth,
+  85/135 full two-sided $10k fillability, 540/540 requests, no request errors or
+  retries, 793.66-second serial span, and 1/1 coverage with zero missing.
+- One soak reconnect recovered to 135/135; orders remain false.
+- Do not use the current census-calendar denominator for admission. Its six
+  pre-activation missing buckets make the frozen 90% threshold mathematically
+  unreachable. Next implement an epoch-bound first-56-bucket denominator and
+  exact epoch-bound H1 completeness, preserving all raw evidence and thresholds.
