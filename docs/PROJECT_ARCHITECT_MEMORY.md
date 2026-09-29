@@ -1344,3 +1344,20 @@ later backtest is attractive.
 - Verification is **840 passed**, four existing FastAPI warnings, no failures.
   Continue the post-reset suffix naturally; any later decrease starts a new
   visible segment rather than being averaged away.
+
+## Latest handoff — LIVE panel pace reconciles exactly
+
+- The latest post-reset LIVE segment now reconciles market-time panel growth
+  against contiguous LIVE-suffix growth. Status is `MATCHED`, `LAGGING`,
+  `RECOVERY_ASSISTED`, or `INSUFFICIENT_HISTORY`; it is observation-only and
+  does not restart, promote, annotate, or trade.
+- Current real segment is exactly matched: 10 new expected 5m panels and 10
+  additional contiguous LIVE panels, with zero deficit. This is stronger
+  evidence against a silent collector gap than suffix growth alone, while the
+  genuine 288-panel gate remains unchanged.
+- Expected, complete, prefix, and minimum-funding counters must now be
+  monotonic across the trend history. Any regression or inconsistent panel
+  arithmetic invalidates the read-only projection fail-closed.
+- Verification is **841 passed**, four existing FastAPI warnings, no failures.
+  Continue natural collection; a nonzero future pace deficit must remain
+  visible and must not be averaged away by historical recovery.

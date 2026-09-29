@@ -199,6 +199,12 @@ def test_backlog_trend_reports_net_burn_without_promising_readiness(tmp_path: Pa
         "first_panel_count": 10,
         "latest_panel_count": 15,
         "panel_delta": 5,
+        "pace": {
+            "status": "LAGGING",
+            "expected_new_panel_count": 20,
+            "observed_live_suffix_growth": 5,
+            "panel_deficit": 15,
+        },
         "genuine_24h_requirement_unchanged": True,
     }
     assert trend["estimate_is_not_readiness_guarantee"] is True
@@ -288,5 +294,54 @@ def test_backlog_trend_segments_live_suffix_after_latest_reset(tmp_path: Path) -
         "first_panel_count": 1,
         "latest_panel_count": 7,
         "panel_delta": 6,
+        "pace": {
+            "status": "MATCHED",
+            "expected_new_panel_count": 6,
+            "observed_live_suffix_growth": 6,
+            "panel_deficit": 0,
+        },
         "genuine_24h_requirement_unchanged": True,
     }
+
+
+def test_backlog_trend_rejects_regressing_non_reset_counters(tmp_path: Path) -> None:
+    _write_fixture(tmp_path)
+    history = tmp_path / "data" / "readiness-trend.jsonl"
+    history.parent.mkdir(parents=True)
+    rows = [
+        {
+            "schema_version": 1,
+            "generated_at": "2026-09-28T00:00:00+00:00",
+            "expected_panel_count": 200,
+            "complete_panel_count": 100,
+            "missing_or_invalid_panel_count": 100,
+            "contiguous_prefix_panel_count": 50,
+            "live_contiguous_suffix_panel_count": 10,
+            "minimum_funding_count": 10,
+            "authority": "READ_ONLY_OBSERVATION_AUDIT",
+            "changes_trading_decisions": False,
+            "real_order_submission": False,
+        },
+        {
+            "schema_version": 1,
+            "generated_at": "2026-09-28T01:00:00+00:00",
+            "expected_panel_count": 199,
+            "complete_panel_count": 100,
+            "missing_or_invalid_panel_count": 99,
+            "contiguous_prefix_panel_count": 50,
+            "live_contiguous_suffix_panel_count": 11,
+            "minimum_funding_count": 10,
+            "authority": "READ_ONLY_OBSERVATION_AUDIT",
+            "changes_trading_decisions": False,
+            "real_order_submission": False,
+        },
+    ]
+    history.write_text(
+        "\n".join(json.dumps(row) for row in rows) + "\n", encoding="utf-8"
+    )
+
+    status = read_derivatives_readiness_status(tmp_path, now=NOW)
+
+    assert status["status"] == "REPORT_MISSING_OR_INVALID"
+    assert "unordered or invalid" in status["error"]
+    assert status["order_authority"] is False

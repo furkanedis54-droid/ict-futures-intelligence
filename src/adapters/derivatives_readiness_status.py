@@ -35,6 +35,7 @@ def _backlog_trend(path: Path) -> dict[str, Any]:
         }
     rows: list[tuple[datetime, dict[str, int]]] = []
     previous_at = None
+    previous_counters = None
     for line in path.read_text(encoding="utf-8").splitlines():
         if not line.strip():
             continue
@@ -69,11 +70,24 @@ def _backlog_trend(path: Path) -> dict[str, Any]:
             > counters["complete_panel_count"]
             or counters["live_contiguous_suffix_panel_count"]
             > counters["complete_panel_count"]
+            or (
+                previous_counters is not None
+                and any(
+                    counters[name] < previous_counters[name]
+                    for name in (
+                        "expected_panel_count",
+                        "complete_panel_count",
+                        "contiguous_prefix_panel_count",
+                        "minimum_funding_count",
+                    )
+                )
+            )
             or (previous_at is not None and observed_at <= previous_at)
         ):
             raise ValueError("derivatives trend history is unordered or invalid")
         rows.append((observed_at, counters))
         previous_at = observed_at
+        previous_counters = counters
     if not rows:
         return {
             "status": "INSUFFICIENT_HISTORY",
@@ -112,12 +126,27 @@ def _backlog_trend(path: Path) -> dict[str, Any]:
     live_segment_first = live_segment[0][1]["live_contiguous_suffix_panel_count"]
     live_segment_latest = live_segment[-1][1]["live_contiguous_suffix_panel_count"]
     live_segment_delta = live_segment_latest - live_segment_first
+    live_segment_expected_delta = (
+        live_segment[-1][1]["expected_panel_count"]
+        - live_segment[0][1]["expected_panel_count"]
+    )
+    live_segment_pace_deficit = live_segment_expected_delta - live_segment_delta
     if len(live_segment) < 2:
         live_segment_status = "INSUFFICIENT_HISTORY"
+        live_segment_pace_status = "INSUFFICIENT_HISTORY"
     elif live_segment_delta > 0:
         live_segment_status = "GROWING"
+        if live_segment_pace_deficit == 0:
+            live_segment_pace_status = "MATCHED"
+        elif live_segment_pace_deficit > 0:
+            live_segment_pace_status = "LAGGING"
+        else:
+            live_segment_pace_status = "RECOVERY_ASSISTED"
     elif live_segment_delta == 0:
         live_segment_status = "FLAT"
+        live_segment_pace_status = (
+            "MATCHED" if live_segment_expected_delta == 0 else "LAGGING"
+        )
     else:
         raise ValueError("derivatives live suffix segment regressed")
     net_change = (
@@ -161,6 +190,12 @@ def _backlog_trend(path: Path) -> dict[str, Any]:
             "first_panel_count": live_segment_first,
             "latest_panel_count": live_segment_latest,
             "panel_delta": live_segment_delta,
+            "pace": {
+                "status": live_segment_pace_status,
+                "expected_new_panel_count": live_segment_expected_delta,
+                "observed_live_suffix_growth": live_segment_delta,
+                "panel_deficit": live_segment_pace_deficit,
+            },
             "genuine_24h_requirement_unchanged": True,
         },
         "estimate_is_not_readiness_guarantee": True,

@@ -1689,3 +1689,18 @@ without mismatch. No test failure is open.
 - Full verification is **840 passed**, four existing FastAPI warnings, no
   failures. Current supervisor, worker, database, and verified backup remain
   fresh/healthy; order and annotation authority remain false.
+
+## Latest handoff — LIVE panel pace reconciles exactly
+
+- Post-reset continuity now compares growth in expected 5m market panels with
+  growth in the contiguous LIVE suffix. It reports `MATCHED`, `LAGGING`,
+  `RECOVERY_ASSISTED`, or `INSUFFICIENT_HISTORY`, plus the exact deficit.
+- Current production evidence is `MATCHED`: expected panels `+10`, LIVE suffix
+  `+10`, deficit `0`. Supervisor, sidecar, SQLite, and backup remain healthy;
+  this does not close the 288-panel genuine 24-hour gate.
+- Trend validation also rejects regressions in expected, complete, prefix, or
+  minimum-funding counters, in addition to existing ordering, authority, and
+  arithmetic checks. Any invalid history fails closed without order authority.
+- Full regression verification is **841 passed**, four existing FastAPI
+  warnings, no failures. Next natural monitoring condition is sustained
+  `MATCHED` pace and monotonic post-reset suffix growth.
