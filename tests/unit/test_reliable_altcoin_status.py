@@ -27,7 +27,16 @@ def _artifacts(root):
     _write(root, "artifacts/universe/reliable-altcoin-longitudinal-latest.json", {
         "status": "COLLECTING_LONGITUDINAL_CENSUS",
         "window": {"days": ["2026-09-28", "2026-09-29"], "observed_distinct_utc_days": 2, "required_distinct_utc_days": 14},
-        "counts": {"non_core_symbols_observed": 426, "admission_ready": 0},
+        "counts": {
+            "non_core_symbols_observed": 426,
+            "liquidity_ready": 0,
+            "execution_quality_pending": 0,
+            "admission_ready": 0,
+        },
+        "symbols": [
+            {"symbol": "ALTUSDT", "reason_codes": ["LONGITUDINAL_WINDOW_INCOMPLETE"]},
+            {"symbol": "ALT2USDT", "reason_codes": ["LONGITUDINAL_WINDOW_INCOMPLETE"]},
+        ],
         "authority": {"real_order_submission": False},
     })
     _write(root, "artifacts/universe/reliable-altcoin-execution-quality-coverage-status.json", {
@@ -58,6 +67,9 @@ def test_projection_is_fresh_before_first_bucket_without_edge_authority(tmp_path
     assert report["fresh"] is True
     assert report["soak"]["symbol_coverage"] == 1.0
     assert report["census"]["observed_days"] == 2
+    assert report["census"]["reason_counts"] == {
+        "LONGITUDINAL_WINDOW_INCOMPLETE": 2
+    }
     assert report["execution_quality"]["aggregate_present"] is False
     assert report["changes_strategy_decisions"] is False
     assert report["real_order_submission"] is False
@@ -131,6 +143,18 @@ def test_scan_position_diagnostic_fails_closed_if_it_gains_authority(tmp_path):
             "real_order_submission": False,
         },
     })
+
+    report = read_reliable_altcoin_status(tmp_path, now=NOW)
+    assert report["status"] == "REPORT_MISSING_OR_INVALID"
+    assert report["real_order_submission"] is False
+
+
+def test_malformed_longitudinal_reason_attribution_fails_closed(tmp_path):
+    _artifacts(tmp_path)
+    census_path = tmp_path / "artifacts/universe/reliable-altcoin-longitudinal-latest.json"
+    census = json.loads(census_path.read_text(encoding="utf-8"))
+    census["symbols"][0]["reason_codes"] = "NOT_A_LIST"
+    census_path.write_text(json.dumps(census), encoding="utf-8")
 
     report = read_reliable_altcoin_status(tmp_path, now=NOW)
     assert report["status"] == "REPORT_MISSING_OR_INVALID"

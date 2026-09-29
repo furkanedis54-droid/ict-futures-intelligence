@@ -35,6 +35,20 @@ def _fresh(value: object, *, now: datetime, maximum_age_seconds: int) -> tuple[b
     return age <= maximum_age_seconds, age
 
 
+def _reason_counts(rows: object) -> dict[str, int]:
+    if not isinstance(rows, list):
+        raise ValueError("longitudinal symbols must be a list")
+    counts: dict[str, int] = {}
+    for row in rows:
+        if not isinstance(row, dict) or not isinstance(row.get("reason_codes"), list):
+            raise ValueError("longitudinal reason attribution is malformed")
+        for reason in row["reason_codes"]:
+            if not isinstance(reason, str) or not reason:
+                raise ValueError("longitudinal reason code must be a non-empty string")
+            counts[reason] = counts.get(reason, 0) + 1
+    return dict(sorted(counts.items(), key=lambda item: (-item[1], item[0])))
+
+
 def read_reliable_altcoin_status(root: Path, *, now: datetime) -> dict[str, Any]:
     """Combine independent artifacts without changing any trading decision."""
     current = now.astimezone(timezone.utc)
@@ -83,6 +97,7 @@ def read_reliable_altcoin_status(root: Path, *, now: datetime) -> dict[str, Any]
             current.date() - datetime.fromisoformat(census_day).date()
         ).days
         census_fresh = census_age_days <= 1
+        census_reason_counts = _reason_counts(census.get("symbols"))
         epoch = _utc(policy["collection_epoch_at"])
         quality_due_at = epoch + timedelta(
             seconds=int(policy["maximum_collection_duration_seconds"]) + 300
@@ -125,7 +140,10 @@ def read_reliable_altcoin_status(root: Path, *, now: datetime) -> dict[str, Any]
                 "observed_days": census["window"].get("observed_distinct_utc_days"),
                 "required_days": census["window"].get("required_distinct_utc_days"),
                 "non_core_symbols_observed": census["counts"].get("non_core_symbols_observed"),
+                "liquidity_ready": census["counts"].get("liquidity_ready"),
+                "execution_quality_pending": census["counts"].get("execution_quality_pending"),
                 "admission_ready": census["counts"].get("admission_ready"),
+                "reason_counts": census_reason_counts,
             },
             "execution_quality": {
                 "task_status": task.get("status"),

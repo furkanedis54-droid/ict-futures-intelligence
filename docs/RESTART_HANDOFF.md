@@ -1524,3 +1524,23 @@ without mismatch. No test failure is open.
   failures.
 - Continue the natural sampler, soak, census, and derivative warm-up. The next
   scan comparison is descriptive until the complete rotation window exists.
+
+## Latest handoff — altcoin admission bottlenecks are attributable
+
+- Reliable Altcoin unified status and `/forward` now show longitudinal
+  reason-code counts plus liquidity-ready, execution-pending, and
+  admission-ready populations. The dashboard no longer reduces the discovery
+  funnel to an unexplained zero-admission count.
+- Reason attribution is strictly read-only. Malformed symbol rows or reason
+  lists fail the projection closed; blocker counts do not admit, reject, rank,
+  or deploy a symbol.
+- Real proof remains causally incomplete: 426 non-core symbols are observed at
+  2/14 days and all 426 currently carry only
+  `LONGITUDINAL_WINDOW_INCOMPLETE`. Liquidity-ready, execution-pending, and
+  admission-ready are all zero; this is not evidence that the symbols failed
+  liquidity or execution gates.
+- Full verification is **830 passed**, with four existing FastAPI deprecation
+  warnings and no failures. Real orders remain false.
+- Continue natural evidence accumulation. Once the longitudinal window closes,
+  the same view will expose actual liquidity and execution blockers without a
+  post-hoc reporting change.

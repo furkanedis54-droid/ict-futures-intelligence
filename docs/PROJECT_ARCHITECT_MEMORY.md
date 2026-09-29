@@ -1217,3 +1217,15 @@ later backtest is attractive.
 - Verification is **829 passed**, four existing FastAPI warnings, no failures.
   Continue natural execution buckets, 24-hour soak, 14-day census, and
   derivative warm-up in parallel.
+
+## Latest handoff — altcoin admission bottlenecks are attributable
+
+- Unified status and `/forward` now expose longitudinal reason counts and the
+  liquidity-ready, execution-pending, and admission-ready populations. Invalid
+  reason attribution fails closed; the view cannot make or change decisions.
+- Current real state is 426 observed non-core symbols at 2/14 days. Every row
+  has only `LONGITUDINAL_WINDOW_INCOMPLETE`; all downstream-ready counts remain
+  zero. Do not reinterpret this as a liquidity or execution rejection.
+- Verification is **830 passed**, four existing FastAPI warnings, no failures;
+  orders remain false. Continue natural accumulation so the prebuilt view can
+  expose the true blockers when the window closes.
