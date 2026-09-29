@@ -12,6 +12,7 @@ from pathlib import Path
 import sqlite3
 import sys
 import time
+import uuid
 
 import websockets
 
@@ -25,7 +26,7 @@ for entry in (SRC, SCRIPTS):
 
 from adapters.live_streamer import BinanceKlineStreamer
 from adapters.operational_telemetry import collect_process_metrics
-from data.reliable_altcoin_soak import evaluate_shard_soak, load_shard_soak_policy
+from data.reliable_altcoin_soak import evaluate_shard_soak, load_shard_soak_policy, stream_silence_requires_reconnect
 from probe_reliable_altcoin_shards import validate_plan
 
 
@@ -70,6 +71,10 @@ def _read_samples(path: Path) -> list[dict]:
     return result
 
 
+class StreamSilenceTimeout(RuntimeError):
+    """A connected socket stopped delivering market-data messages."""
+
+
 async def run(args) -> int:
     policy, raw = load_shard_soak_policy(ROOT / args.config)
     frozen = _load_or_freeze_plan(ROOT / args.plan, ROOT / raw["plan_lock_path"])
@@ -82,11 +87,12 @@ async def run(args) -> int:
     last_seen: dict[str, float] = {}
     message_counts = {symbol: 0 for symbol in symbols}
     unexpected: set[str] = set()
-    counters = {"connections": 0, "reconnects": 0, "errors": 0}
+    counters = {"connections": 0, "reconnects": 0, "errors": 0, "silence_reconnects": 0}
     stop = asyncio.Event()
     started = time.monotonic()
     duration = args.duration_seconds
     interval = args.attestation_seconds or policy.attestation_interval_seconds
+    run_id = uuid.uuid4().hex
 
     async def stream(shard_id: str, members: tuple[str, ...]) -> None:
         backoff = policy.reconnect_backoff_seconds
@@ -100,11 +106,20 @@ async def run(args) -> int:
                         counters["reconnects"] += 1
                     shard_connections += 1
                     backoff = policy.reconnect_backoff_seconds
+                    last_message_at = time.monotonic()
                     while not stop.is_set():
                         try:
-                            payload = json.loads(await asyncio.wait_for(socket.recv(), timeout=5))
+                            raw_message = await asyncio.wait_for(socket.recv(), timeout=5)
                         except asyncio.TimeoutError:
+                            if stream_silence_requires_reconnect(
+                                last_message_monotonic=last_message_at,
+                                now_monotonic=time.monotonic(),
+                                threshold_seconds=policy.stream_silence_reconnect_seconds,
+                            ):
+                                raise StreamSilenceTimeout(f"{shard_id} stream became silent")
                             continue
+                        last_message_at = time.monotonic()
+                        payload = json.loads(raw_message)
                         stream_name = str(payload.get("stream", ""))
                         symbol = stream_name.split("@", 1)[0].upper() if "@" in stream_name else ""
                         if symbol not in symbols:
@@ -119,6 +134,12 @@ async def run(args) -> int:
                             db.commit()
             except asyncio.CancelledError:
                 raise
+            except StreamSilenceTimeout:
+                counters["silence_reconnects"] += 1
+                try:
+                    await asyncio.wait_for(stop.wait(), timeout=backoff)
+                except asyncio.TimeoutError:
+                    pass
             except Exception:
                 counters["errors"] += 1
                 try:
@@ -135,11 +156,13 @@ async def run(args) -> int:
             closed = int(db.execute("SELECT COUNT(*) FROM closed_h1").fetchone()[0])
             sample = {
                 "schema_version": 1, "observed_at": datetime.now(timezone.utc).isoformat(),
+                "run_id": run_id,
                 "plan_sha256": frozen["plan_sha256"], "configured_symbol_count": len(symbols),
                 "symbol_coverage": len(observed) / len(symbols), "stale_or_unseen_symbols": sorted(symbols - observed),
                 "message_count": sum(message_counts.values()), "unexpected_symbol_count": len(unexpected),
                 "connection_count": counters["connections"], "reconnect_count": counters["reconnects"],
-                "connection_error_count": counters["errors"], "closed_h1_rows": closed,
+                "connection_error_count": counters["errors"], "silence_reconnect_count": counters["silence_reconnects"],
+                "closed_h1_rows": closed,
                 "database_bytes": db_path.stat().st_size if db_path.exists() else 0,
                 "rest_request_count": 0, "rss_bytes": metrics.get("rss_bytes", 0), "handle_count": metrics.get("handle_count", 0),
                 "authority": "OBSERVATION_ONLY", "real_order_submission": False,

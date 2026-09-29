@@ -138,14 +138,6 @@ strength answer distinct leverage-crowding or leadership questions. Start as
 separate metadata families. They require coverage, timestamp, redundancy, and
 ablation evidence before they may rank or veto anything.
 
-The 2026-09-29 scouting review keeps the active user-nominated
-`ICT_DERIVATIVE_CROWDING_EXHAUSTION_REVERSAL` first and queues exactly one
-materially different future question: `ICT_CROSS_MARKET_DISLOCATION_RECLAIM`.
-It asks whether a causal ICT raid is broad price discovery or a perp-only
-leverage dislocation by synchronizing spot/perp flow, basis, OI, and reclaim
-state. `STRATEGY_SCOUTING_CROSS_MARKET_V1.md` defines the queue item; it has no
-EXP identifier, data-collection authority, union route, or outcome access.
-
 ### MI-14 — edge decay and change detection
 
 Define forward-only degradation monitoring for expectancy, capture quality,
@@ -212,14 +204,6 @@ an adversely selected fill. Short-horizon post-fill markout, quote age, spread
 expansion, book depletion, and realized adverse excursion are required before
 passive limit or TWAP routing can be promoted. Price touch alone remains
 insufficient evidence of either entry or exit fill.
-
-`EXTERNAL_IDEA_TRIAGE_CVD_BASIS_EXECUTION.md` now preserves three further ideas
-without promoting them: CVD absorption becomes an unproven flow proxy rather
-than an iceberg/smart-money claim; spot–perp funding carry becomes a separate,
-non-zero-risk future sleeve; and chasing-limit execution becomes a bounded
-post-only/IOC ablation measured by total implementation shortfall. Their order
-is fixed behind the active strategy, required data, positive edge, and demo
-reconciliation gates.
 
 Execution evidence must keep strategy observation price, last trade, bid/ask,
 mark price, index price, and the venue-configured stop/trigger source distinct.

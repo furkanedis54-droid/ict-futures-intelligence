@@ -141,3 +141,26 @@ It may begin only after longitudinal admission, soak review, and a fixed epoch;
 it will be isolated, canary-staged, separately journaled, and non-actionable.
 The soak is installed as the limited-user `ICT Reliable Altcoin Shard Soak`
 task and is collecting prospectively across restarts/logons.
+
+## Resume-after-sleep liveness correction
+
+The first overnight computer interruption exposed a real ghost-socket case:
+after resume, both WebSocket connections remained nominally open while symbol
+coverage fell to zero and messages stopped progressing. The soak runner now
+closes and reconnects a shard after 60 seconds without any received stream
+message. This precedes the 900-second per-symbol staleness limit and is recorded
+separately from connection errors.
+
+Each process start also receives a persisted `run_id`. Evaluation uses the
+latest run's uninterrupted suffix, so an old failed process cannot poison a new
+24-hour proof, while the append-only file still retains every old sample,
+attestation gap, and restart transition. The corrected task began a fresh run
+at `2026-09-29T09:58:00Z`. It remains observation-only and cannot change
+Core-100 membership, strategy decisions, alerts, or orders.
+
+The first post-restart five-minute sample at `10:03:00Z` confirms live recovery:
+all 135 symbols were current, 20,555 messages had arrived through two shard
+connections, and the natural `10:00Z` close stored 135 H1 rows. Connection
+errors, silence reconnects, REST requests, unexpected symbols, and real orders
+were all zero. The soak therefore continues without another restart; this is a
+healthy early sample, not yet the required 24-hour/reconnect proof.

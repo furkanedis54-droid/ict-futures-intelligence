@@ -1,7 +1,10 @@
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from data.reliable_altcoin_soak import evaluate_shard_soak, load_shard_soak_policy
+import pytest
+
+from data.reliable_altcoin_soak import evaluate_shard_soak, load_shard_soak_policy, stream_silence_requires_reconnect, validate_shard_soak_policy
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -53,3 +56,34 @@ def test_old_outage_does_not_poison_new_contiguous_day():
     assert report["ready"] is True
     assert report["historical_attestation_gap_count"] == 1
     assert report["sample_count"] == len(fresh)
+
+
+def test_process_restart_starts_a_new_evidence_suffix_without_deleting_history():
+    old = [_sample(0, run_id="old"), _sample(5, run_id="old", symbol_coverage=0)]
+    fresh = [_sample(10 + minute, run_id="fresh") for minute in range(0, 1441, 5)]
+    report = evaluate_shard_soak(old + fresh, configured_symbols=135, policy=POLICY)
+    assert report["ready"] is True
+    assert report["sample_count"] == len(fresh)
+    assert report["total_sample_count"] == len(old) + len(fresh)
+    assert report["historical_process_restart_count"] == 1
+
+
+def test_stream_silence_reconnect_boundary_is_deterministic():
+    assert stream_silence_requires_reconnect(last_message_monotonic=100, now_monotonic=159.999, threshold_seconds=60) is False
+    assert stream_silence_requires_reconnect(last_message_monotonic=100, now_monotonic=160, threshold_seconds=60) is True
+
+
+def test_stream_silence_reconnect_must_precede_symbol_staleness():
+    with pytest.raises(ValueError, match="must precede symbol staleness"):
+        validate_shard_soak_policy(replace(POLICY, stream_silence_reconnect_seconds=900))
+
+
+def test_report_exposes_silence_reconnects_without_treating_them_as_errors():
+    policy = replace(POLICY, minimum_span_seconds=60, symbol_stale_after_seconds=30)
+    report = evaluate_shard_soak(
+        [_sample(0, silence_reconnect_count=0), _sample(1, silence_reconnect_count=2)],
+        configured_symbols=135,
+        policy=policy,
+    )
+    assert report["silence_reconnect_count"] == 2
+    assert report["connection_error_count"] == 0

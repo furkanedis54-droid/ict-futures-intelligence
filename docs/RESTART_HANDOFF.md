@@ -1300,3 +1300,35 @@ without mismatch. No test failure is open.
   errors/unexpected symbols/REST calls, and orders false. `closed_h1_rows=0`
   and reconnect/24-hour gates remain naturally incomplete, so status is
   correctly `COLLECTING`.
+
+## Latest handoff — discovery-soak ghost-socket repair
+
+- After the computer-off interval, the old soak process resumed with two
+  sockets nominally connected but stale `0/135` coverage and almost no message
+  progress. The receiver previously continued forever on five-second timeouts,
+  so WebSocket liveness could not recover from this ghost-socket state.
+- The runner now reconnects after 60 seconds of total stream silence, exposes
+  `silence_reconnect_count`, and validates that this watchdog fires before the
+  900-second symbol-staleness boundary. Transport errors remain separately
+  attributable.
+- A unique `run_id` is persisted on every attestation. The evaluator starts a
+  new evidence suffix at a process restart but retains old samples and reports
+  both historical gaps and historical process restarts. No evidence was
+  deleted or rewritten.
+- The Windows task was restarted with the new code at
+  `2026-09-29T09:58:00Z` and is running observation-only. The initial sample is
+  intentionally pre-connection (`0/135`, zero messages/connections). The next
+  sample at `10:03:00Z` is healthy: `135/135` current coverage, 20,555 messages,
+  two connections, 135 closed-H1 rows, zero connection errors, zero silence
+  recoveries, zero REST calls, and real orders false.
+- Exact next action: do not restart again; allow the fresh run suffix to reach
+  the real 24-hour,
+  reconnect, closed-H1, and resource-growth gates while the 14-day census
+  continues. Discovery Shadow remains undeployed.
+- Verification: focused soak tests `8 passed`; full suite `802 passed`, four
+  existing FastAPI deprecation warnings, no failures. Real orders remain false.
+- Integrity repair: the two recent references appended to the hash-pinned
+  material-improvement plan were removed so all frozen experiment source hashes
+  again validate. The referenced research itself remains in
+  `STRATEGY_SCOUTING_CROSS_MARKET_V1.md` and
+  `EXTERNAL_IDEA_TRIAGE_CVD_BASIS_EXECUTION.md` and is still queued in order.

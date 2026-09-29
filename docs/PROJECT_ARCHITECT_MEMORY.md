@@ -984,3 +984,30 @@ to recover role, constraints, current state, and the next action. Replace stale
 runtime facts with timestamped evidence; never store secrets, API keys, or
 credentials here. Do not delete prior architectural decisions merely because a
 later backtest is attractive.
+
+## Latest checkpoint — discovery-soak ghost-socket recovery
+
+- On `2026-09-29`, the computer resumed after an overnight interruption with
+  both shard sockets still counted as connected but no useful stream progress:
+  symbol coverage was `0/135`, message count had nearly stopped, and neither a
+  reconnect nor a connection error had been recorded. This was a genuine
+  ghost-socket recovery defect, not evidence that the venue or strategy failed.
+- `reliable-altcoin-shard-soak-v1` now forces a controlled reconnect after 60
+  seconds without any stream message, before the 900-second symbol-staleness
+  threshold. Such recoveries are separately visible as
+  `silence_reconnect_count`; they do not masquerade as transport errors.
+- Every runner start now emits a unique `run_id`. Readiness is evaluated only
+  on the latest uninterrupted run suffix, while all older attestations, outage
+  gaps, and restart counts remain append-only historical evidence.
+- The scheduled observation-only soak was restarted with the corrected code at
+  `2026-09-29T09:58:00Z`. Its first new-run attestation correctly has startup
+  coverage zero, sample count one, zero REST calls, and real orders false. The
+  next attestation at `10:03:00Z` proved recovery: `135/135` current coverage,
+  20,555 messages, two connections, 135 stored closed-H1 rows, zero connection
+  errors/silence recoveries/REST calls, and orders false. Allow this fresh run
+  suffix to accumulate for the genuine 24-hour and reconnect gates.
+- The full deterministic suite passes **802 tests** with four pre-existing
+  FastAPI deprecation warnings. Hash-pinned
+  `STRATEGY_MATERIAL_IMPROVEMENT_PLAN.md` was restored to its frozen content;
+  later cross-market and CVD/basis/execution ideas remain preserved in their
+  dedicated documents and in this memory rather than mutating frozen sources.

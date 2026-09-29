@@ -11,6 +11,7 @@
   "maximum_handle_growth_per_day": 512,
   "reconnect_backoff_seconds": 5,
   "maximum_reconnect_backoff_seconds": 60,
+  "stream_silence_reconnect_seconds": 60,
   "plan_lock_path": "data/reliable_altcoin_soak/frozen-plan.json",
   "events_path": "data/reliable_altcoin_soak/attestations.jsonl",
   "database_path": "data/reliable_altcoin_soak/closed-h1.sqlite3",

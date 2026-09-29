@@ -20,6 +20,7 @@ class ShardSoakPolicy:
     maximum_handle_growth_per_day: float
     reconnect_backoff_seconds: int
     maximum_reconnect_backoff_seconds: int
+    stream_silence_reconnect_seconds: int
 
 
 def load_shard_soak_policy(path: Path) -> tuple[ShardSoakPolicy, dict[str, Any]]:
@@ -41,12 +42,29 @@ def load_shard_soak_policy(path: Path) -> tuple[ShardSoakPolicy, dict[str, Any]]
         maximum_handle_growth_per_day=float(payload["maximum_handle_growth_per_day"]),
         reconnect_backoff_seconds=int(payload["reconnect_backoff_seconds"]),
         maximum_reconnect_backoff_seconds=int(payload["maximum_reconnect_backoff_seconds"]),
+        stream_silence_reconnect_seconds=int(payload["stream_silence_reconnect_seconds"]),
     )
-    if min(policy.minimum_span_seconds, policy.attestation_interval_seconds, policy.symbol_stale_after_seconds, policy.maximum_attestation_gap_seconds, policy.reconnect_backoff_seconds) <= 0:
+    validate_shard_soak_policy(policy)
+    return policy, payload
+
+
+def validate_shard_soak_policy(policy: ShardSoakPolicy) -> None:
+    """Validate timing and resource thresholds without performing I/O."""
+    if min(policy.minimum_span_seconds, policy.attestation_interval_seconds, policy.symbol_stale_after_seconds, policy.maximum_attestation_gap_seconds, policy.reconnect_backoff_seconds, policy.stream_silence_reconnect_seconds) <= 0:
         raise ValueError("shard-soak thresholds must be positive")
     if not 0 < policy.minimum_symbol_coverage <= 1 or policy.maximum_reconnect_backoff_seconds < policy.reconnect_backoff_seconds:
         raise ValueError("invalid shard-soak coverage/backoff")
-    return policy, payload
+    if policy.stream_silence_reconnect_seconds >= policy.symbol_stale_after_seconds:
+        raise ValueError("stream silence reconnect must precede symbol staleness")
+
+
+def stream_silence_requires_reconnect(*, last_message_monotonic: float, now_monotonic: float, threshold_seconds: float) -> bool:
+    """Return whether a connected stream has been silent beyond its policy limit."""
+    if threshold_seconds <= 0:
+        raise ValueError("stream silence threshold must be positive")
+    if now_monotonic < last_message_monotonic:
+        raise ValueError("monotonic time cannot move backwards")
+    return now_monotonic - last_message_monotonic >= threshold_seconds
 
 
 def _time(value: object) -> datetime:
@@ -60,11 +78,17 @@ def evaluate_shard_soak(samples: Sequence[Mapping[str, Any]], *, configured_symb
     ordered = sorted(samples, key=lambda item: _time(item["observed_at"]))
     reasons: list[str] = []
     historical_gap_count = 0
+    historical_process_restart_count = 0
     suffix_start = 0
     for index, (previous, current) in enumerate(zip(ordered, ordered[1:]), start=1):
         gap = (_time(current["observed_at"]) - _time(previous["observed_at"])).total_seconds()
         if gap > policy.maximum_attestation_gap_seconds:
             historical_gap_count += 1
+            suffix_start = index
+        previous_run = previous.get("run_id")
+        current_run = current.get("run_id")
+        if current_run is not None and current_run != previous_run:
+            historical_process_restart_count += 1
             suffix_start = index
     active = ordered[suffix_start:]
     if not active:
@@ -85,6 +109,7 @@ def evaluate_shard_soak(samples: Sequence[Mapping[str, Any]], *, configured_symb
     coverage = min((float(item.get("symbol_coverage", 0)) for item in coverage_samples), default=0.0)
     unexpected = sum(int(item.get("unexpected_symbol_count", 0)) for item in active)
     errors = sum(int(item.get("connection_error_count", 0)) for item in active[-1:])
+    silence_reconnects = max((int(item.get("silence_reconnect_count", 0)) for item in active), default=0)
     rss_rate = handle_rate = 0.0
     if len(active) >= 2 and span > 0:
         first, last = active[0], active[-1]
@@ -111,10 +136,12 @@ def evaluate_shard_soak(samples: Sequence[Mapping[str, Any]], *, configured_symb
         "sample_count": len(active),
         "total_sample_count": len(ordered),
         "historical_attestation_gap_count": historical_gap_count,
+        "historical_process_restart_count": historical_process_restart_count,
         "span_seconds": span,
         "maximum_attestation_gap_seconds": max_gap,
         "minimum_symbol_coverage": coverage,
         "connection_error_count": errors,
+        "silence_reconnect_count": silence_reconnects,
         "rss_growth_bytes_per_day": rss_rate,
         "handle_growth_per_day": handle_rate,
         "gates": gates,
