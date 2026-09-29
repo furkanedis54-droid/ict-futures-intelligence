@@ -50,6 +50,61 @@ def _reason_counts(rows: object) -> dict[str, int]:
     return dict(sorted(counts.items(), key=lambda item: (-item[1], item[0])))
 
 
+def _next_execution_bucket(
+    *, current: datetime, epoch: datetime, labels: object,
+    start_lateness_seconds: int, collection_duration_seconds: int,
+) -> dict[str, Any]:
+    if (
+        not isinstance(labels, list)
+        or not labels
+        or start_lateness_seconds <= 0
+        or collection_duration_seconds <= 0
+    ):
+        raise ValueError("execution-quality schedule policy is invalid")
+    parsed: list[tuple[int, int, str]] = []
+    for label in labels:
+        if not isinstance(label, str):
+            raise ValueError("execution-quality bucket label is invalid")
+        parts = label.split(":")
+        if len(parts) != 2:
+            raise ValueError("execution-quality bucket label is invalid")
+        hour, minute = (int(part) for part in parts)
+        if not (0 <= hour <= 23 and 0 <= minute <= 59):
+            raise ValueError("execution-quality bucket label is invalid")
+        parsed.append((hour, minute, label))
+    if len(set(parsed)) != len(parsed) or parsed != sorted(parsed):
+        raise ValueError("execution-quality buckets must be unique and ordered")
+
+    candidates: list[tuple[datetime, str]] = []
+    for day_offset in range(-1, 3):
+        day = current.date() + timedelta(days=day_offset)
+        for hour, minute, label in parsed:
+            scheduled = datetime(
+                day.year, day.month, day.day, hour, minute, tzinfo=timezone.utc
+            )
+            if scheduled >= epoch:
+                candidates.append((scheduled, label))
+    for scheduled, label in sorted(candidates):
+        start_window_closes = scheduled + timedelta(seconds=start_lateness_seconds)
+        if current <= start_window_closes:
+            hard_completion = start_window_closes + timedelta(
+                seconds=collection_duration_seconds
+            )
+            phase = "UPCOMING" if current < scheduled else "START_WINDOW_OPEN"
+            return {
+                "phase": phase,
+                "utc_bucket": label,
+                "scheduled_at": scheduled.isoformat(),
+                "start_window_closes_at": start_window_closes.isoformat(),
+                "hard_completion_deadline_at": hard_completion.isoformat(),
+                "seconds_until_scheduled": max(
+                    0.0, (scheduled - current).total_seconds()
+                ),
+                "projection_is_not_capture_evidence": True,
+            }
+    raise ValueError("execution-quality next bucket could not be projected")
+
+
 def read_reliable_altcoin_status(root: Path, *, now: datetime) -> dict[str, Any]:
     """Combine independent artifacts without changing any trading decision."""
     current = now.astimezone(timezone.utc)
@@ -183,6 +238,13 @@ def read_reliable_altcoin_status(root: Path, *, now: datetime) -> dict[str, Any]
         ):
             raise ValueError("calendar coverage report does not reconcile")
         epoch = _utc(policy["collection_epoch_at"])
+        next_bucket = _next_execution_bucket(
+            current=current,
+            epoch=epoch,
+            labels=policy["utc_buckets"],
+            start_lateness_seconds=int(policy["maximum_task_start_lateness_seconds"]),
+            collection_duration_seconds=int(policy["maximum_collection_duration_seconds"]),
+        )
         quality_due_at = epoch + timedelta(
             seconds=int(policy["maximum_collection_duration_seconds"]) + 300
         )
@@ -257,6 +319,7 @@ def read_reliable_altcoin_status(root: Path, *, now: datetime) -> dict[str, Any]
                 "aggregate_present": quality is not None,
                 "latest_bucket": latest,
                 "scan_position_diagnostics": scan_position,
+                "next_bucket": next_bucket,
             },
             "authority": "READ_ONLY_OBSERVATION_AUDIT",
             "changes_strategy_decisions": False,

@@ -1721,3 +1721,20 @@ without mismatch. No test failure is open.
 - Invalid duration arithmetic, unsafe soak-policy authority, or a persisted
   gate mismatch now fails the projection closed. Full verification is **841
   passed**, four existing FastAPI warnings, no failures.
+
+## Latest handoff — execution bucket deadlines are visible
+
+- The reliable-altcoin read-only projection and dashboard now show the
+  current-or-next registered execution-quality bucket, `UPCOMING` versus
+  `START_WINDOW_OPEN`, scheduled time, 15-minute start-window close, and
+  bounded hard-completion deadline. These times are not capture evidence.
+- Current next bucket is `2026-09-29T18:30:00Z` (21:30 Europe/Istanbul), its
+  start window closes `18:45Z`, and hard completion is bounded at `19:05Z`.
+  The earlier `12:30Z` bucket remains healthy; closed coverage is 1/1, missing
+  zero, so there is no scheduler incident at this checkpoint.
+- Schedule policy now fails closed on malformed, duplicate, unordered buckets
+  or non-positive timing bounds. A bucket remains selected while its start
+  window is open, preventing premature advancement from concealing lateness.
+- Soak meanwhile reached 26,701.63/86,400 seconds (30.90%), 1,875,358 messages,
+  and 1,080 closed-H1 rows with 135/135 coverage. Full verification is **842
+  passed**, four existing FastAPI warnings, no failures; orders remain false.

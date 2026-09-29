@@ -98,6 +98,8 @@ def _artifacts(root):
     })
     _write(root, "configs/operations/reliable_altcoin_execution_quality_v1.json", {
         "collection_epoch_at": "2026-09-29T12:30:00+00:00",
+        "utc_buckets": ["00:30", "06:30", "12:30", "18:30"],
+        "maximum_task_start_lateness_seconds": 900,
         "maximum_collection_duration_seconds": 1200,
     })
     _write(root, "configs/operations/reliable_altcoin_shard_soak_v1.json", {
@@ -133,6 +135,15 @@ def test_projection_is_fresh_before_first_bucket_without_edge_authority(tmp_path
     assert calendar["missing_utc_day_count"] == 0
     assert calendar["latest_consecutive_observed_days"] == 2
     assert report["execution_quality"]["aggregate_present"] is False
+    assert report["execution_quality"]["next_bucket"] == {
+        "phase": "UPCOMING",
+        "utc_bucket": "12:30",
+        "scheduled_at": "2026-09-29T12:30:00+00:00",
+        "start_window_closes_at": "2026-09-29T12:45:00+00:00",
+        "hard_completion_deadline_at": "2026-09-29T13:05:00+00:00",
+        "seconds_until_scheduled": 4200.0,
+        "projection_is_not_capture_evidence": True,
+    }
     assert report["changes_strategy_decisions"] is False
     assert report["real_order_submission"] is False
 
@@ -259,3 +270,17 @@ def test_unreconciled_calendar_coverage_fails_closed(tmp_path):
     report = read_reliable_altcoin_status(tmp_path, now=NOW)
     assert report["status"] == "REPORT_MISSING_OR_INVALID"
     assert report["real_order_submission"] is False
+
+
+def test_execution_bucket_schedule_projects_open_start_window(tmp_path):
+    _artifacts(tmp_path)
+
+    report = read_reliable_altcoin_status(
+        tmp_path, now=datetime(2026, 9, 29, 12, 40, tzinfo=timezone.utc)
+    )
+
+    bucket = report["execution_quality"]["next_bucket"]
+    assert bucket["phase"] == "START_WINDOW_OPEN"
+    assert bucket["scheduled_at"] == "2026-09-29T12:30:00+00:00"
+    assert bucket["seconds_until_scheduled"] == 0.0
+    assert bucket["projection_is_not_capture_evidence"] is True

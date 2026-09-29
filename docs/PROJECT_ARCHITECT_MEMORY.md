@@ -1381,3 +1381,20 @@ later backtest is attractive.
   invalid, policy authority is unsafe, or the persisted minimum-span gate does
   not reconcile. Verification remains **841 passed**, with four existing
   FastAPI warnings and no failures; orders remain false.
+
+## Latest handoff — execution bucket deadlines are visible
+
+- Reliable-altcoin status and `/forward` now project the current-or-next
+  registered execution-quality bucket, its phase, scheduled UTC time, 15-minute
+  start-window close, and bounded hard-completion deadline. Projection is not
+  capture evidence and cannot hide a missed bucket.
+- Current real phase is `UPCOMING` for the `18:30Z` bucket on 2026-09-29
+  (21:30 Europe/Istanbul); start window closes `18:45Z` and the hard completion
+  deadline is `19:05Z`. The prior `12:30Z` bucket remains captured/healthy and
+  closed-window coverage is 1/1 with zero missing.
+- Schedule parsing fails closed unless UTC bucket labels are valid, unique, and
+  ordered and timing bounds are positive. During a start window, the same
+  bucket remains visible rather than prematurely advancing to the next one.
+- Current soak independently advanced to 26,701.63/86,400 seconds (30.90%),
+  1,875,358 messages, and 1,080 closed-H1 rows at 135/135 coverage. Verification
+  is **842 passed**, four existing FastAPI warnings, no failures; orders false.
