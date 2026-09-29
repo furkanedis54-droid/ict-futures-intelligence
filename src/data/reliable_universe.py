@@ -393,6 +393,7 @@ def evaluate_longitudinal_admission(
     window_days = ordered_days[-policy.required_daily_snapshots:]
     window = [by_day[day] for day in window_days]
     window_complete = len(window) == policy.required_daily_snapshots
+    remaining_window_days = max(0, policy.required_daily_snapshots - len(window))
 
     core: set[str] = set()
     observations: dict[str, list[Mapping[str, Any]]] = {}
@@ -475,6 +476,10 @@ def evaluate_longitudinal_admission(
             "symbol": symbol,
             "observed_days": len(rows),
             "liquidity_passing_days": passing,
+            "maximum_possible_liquidity_passing_days": passing + remaining_window_days,
+            "liquidity_pass_day_gate_still_possible": (
+                passing + remaining_window_days >= policy.minimum_passing_snapshots
+            ),
             "median_24h_quote_volume_usdt": format(median_volume, "f"),
             "liquidity_ready": liquidity_ready,
             "execution_quality_ready": execution_ready,
@@ -487,6 +492,9 @@ def evaluate_longitudinal_admission(
     pending_execution = sum(
         item["liquidity_ready"] and not item["execution_quality_ready"]
         for item in results
+    )
+    pass_day_possible = sum(
+        item["liquidity_pass_day_gate_still_possible"] for item in results
     )
     if not window_complete:
         status = "COLLECTING_LONGITUDINAL_CENSUS"
@@ -513,6 +521,17 @@ def evaluate_longitudinal_admission(
             "liquidity_ready": liquidity_ready_count,
             "execution_quality_pending": pending_execution,
             "admission_ready": ready,
+        },
+        "liquidity_pass_day_projection": {
+            "status": "FINAL" if window_complete else "PROVISIONAL",
+            "required_passing_days": policy.minimum_passing_snapshots,
+            "observed_window_days": len(window),
+            "remaining_window_days": remaining_window_days,
+            "current_window_gate_still_possible": pass_day_possible,
+            "current_window_gate_mathematically_impossible": len(results) - pass_day_possible,
+            "does_not_predict_median_volume_or_execution_quality": True,
+            "changes_admission_decisions": False,
+            "real_order_submission": False,
         },
         "symbols": results,
         "authority": {

@@ -1229,3 +1229,17 @@ later backtest is attractive.
 - Verification is **830 passed**, four existing FastAPI warnings, no failures;
   orders remain false. Continue natural accumulation so the prebuilt view can
   expose the true blockers when the window closes.
+
+## Latest handoff — provisional 12-of-14 feasibility is visible
+
+- The longitudinal contract and `/forward` now show whether each symbol can
+  still mathematically reach the frozen 12-of-14 liquidity-pass requirement in
+  the current window. This projection cannot reject/admit symbols, predict
+  median volume or execution, alter thresholds, deploy collectors, or submit
+  orders.
+- Real state at 2/14 days is 249 symbols at 2/2 passing days, 45 at 1/2, and
+  132 at 0/2. Because 12 days remain, all 426 are still possible and zero are
+  mathematically impossible; status is `PROVISIONAL`.
+- The production artifact was regenerated and reconciled. Verification is
+  **832 passed**, four existing FastAPI warnings, no failures; orders are false.
+  Continue the natural census without early exclusion.

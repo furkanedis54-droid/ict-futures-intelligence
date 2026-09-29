@@ -290,6 +290,8 @@ def test_forward_dashboard_contains_all_observational_sections() -> None:
     assert "Execution scan rotation" in script
     assert "census.reason_counts" in script
     assert "Census blocker" in script
+    assert "liquidity_pass_day_projection" in script
+    assert "Pass-day possible / impossible" in script
     assert "RECOVERED paneller LIVE" in html
     assert "Gap geçmişi" in script
     assert "çözülmemiş" in script

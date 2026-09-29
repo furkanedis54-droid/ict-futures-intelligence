@@ -1544,3 +1544,25 @@ without mismatch. No test failure is open.
 - Continue natural evidence accumulation. Once the longitudinal window closes,
   the same view will expose actual liquidity and execution blockers without a
   post-hoc reporting change.
+
+## Latest handoff — provisional 12-of-14 feasibility is visible
+
+- Longitudinal rows now record each symbol's maximum attainable liquidity-pass
+  days in the current 14-day window and whether the frozen 12-day gate remains
+  mathematically possible. The aggregate/dashboard show possible versus
+  impossible counts.
+- This is a causal progress projection, not an early rejection. Even a symbol
+  that can no longer reach 12 passing days keeps
+  `LONGITUDINAL_WINDOW_INCOMPLETE` until the natural window closes; the
+  projection does not predict median volume or execution quality and cannot
+  change admission or order decisions.
+- Real 2/14-day proof: 249 symbols are currently 2/2, 45 are 1/2, and 132 are
+  0/2 on daily liquidity. With 12 days remaining, all 426 can still reach the
+  required 12 passing days; possible/impossible is therefore 426/0 and status
+  is `PROVISIONAL`.
+- The latest longitudinal artifact was regenerated through the production
+  evaluator, unified status reconciles the projection, full verification is
+  **832 passed** with four existing FastAPI warnings, and orders remain false.
+- Continue the natural census. A future mathematically-impossible count is an
+  early health warning for the current window only, never permanent delisting
+  or permission to modify the frozen threshold.

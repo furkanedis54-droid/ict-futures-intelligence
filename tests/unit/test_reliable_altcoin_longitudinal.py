@@ -65,6 +65,28 @@ def test_longitudinal_window_collects_without_fabricating_days() -> None:
     assert report["window"]["observed_distinct_utc_days"] == 1
     assert report["window"]["missing_days_are_backfilled"] is False
     assert report["counts"]["admission_ready"] == 0
+    projection = report["liquidity_pass_day_projection"]
+    assert projection["status"] == "PROVISIONAL"
+    assert projection["remaining_window_days"] == 13
+    assert projection["current_window_gate_still_possible"] == 1
+    assert projection["current_window_gate_mathematically_impossible"] == 0
+    assert projection["changes_admission_decisions"] is False
+
+
+def test_provisional_pass_day_impossibility_does_not_become_early_rejection() -> None:
+    report = evaluate_longitudinal_admission(
+        [_snapshot(day, volume="1000000") for day in range(3)], policy=POLICY
+    )
+    row = report["symbols"][0]
+    projection = report["liquidity_pass_day_projection"]
+
+    assert row["liquidity_passing_days"] == 0
+    assert row["maximum_possible_liquidity_passing_days"] == 11
+    assert row["liquidity_pass_day_gate_still_possible"] is False
+    assert row["reason_codes"] == ["LONGITUDINAL_WINDOW_INCOMPLETE"]
+    assert row["admission_ready"] is False
+    assert projection["current_window_gate_mathematically_impossible"] == 1
+    assert projection["status"] == "PROVISIONAL"
 
 
 def test_liquidity_ready_still_waits_for_execution_quality() -> None:

@@ -98,6 +98,22 @@ def read_reliable_altcoin_status(root: Path, *, now: datetime) -> dict[str, Any]
         ).days
         census_fresh = census_age_days <= 1
         census_reason_counts = _reason_counts(census.get("symbols"))
+        pass_day_projection = census.get("liquidity_pass_day_projection")
+        if not isinstance(pass_day_projection, dict):
+            raise ValueError("liquidity pass-day projection is missing")
+        if (
+            pass_day_projection.get("changes_admission_decisions") is not False
+            or pass_day_projection.get("real_order_submission") is not False
+        ):
+            raise ValueError("liquidity pass-day projection authority is unsafe")
+        possible = int(pass_day_projection.get("current_window_gate_still_possible", -1))
+        impossible = int(
+            pass_day_projection.get("current_window_gate_mathematically_impossible", -1)
+        )
+        if min(possible, impossible) < 0 or possible + impossible != int(
+            census["counts"].get("non_core_symbols_observed", -1)
+        ):
+            raise ValueError("liquidity pass-day projection does not reconcile")
         epoch = _utc(policy["collection_epoch_at"])
         quality_due_at = epoch + timedelta(
             seconds=int(policy["maximum_collection_duration_seconds"]) + 300
@@ -144,6 +160,7 @@ def read_reliable_altcoin_status(root: Path, *, now: datetime) -> dict[str, Any]
                 "execution_quality_pending": census["counts"].get("execution_quality_pending"),
                 "admission_ready": census["counts"].get("admission_ready"),
                 "reason_counts": census_reason_counts,
+                "liquidity_pass_day_projection": pass_day_projection,
             },
             "execution_quality": {
                 "task_status": task.get("status"),
