@@ -7,6 +7,7 @@
   "configured_symbol_count": 135,
   "utc_buckets": ["00:30", "06:30", "12:30", "18:30"],
   "maximum_task_start_lateness_seconds": 900,
+  "maximum_collection_duration_seconds": 1200,
   "request_weight_capacity_per_minute": 60,
   "request_weight_per_symbol": 6,
   "depth_limit": 20,

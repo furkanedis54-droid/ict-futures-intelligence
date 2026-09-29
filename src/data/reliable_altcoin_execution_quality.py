@@ -19,6 +19,7 @@ class ExecutionQualityPolicy:
     configured_symbol_count: int
     utc_buckets: tuple[str, ...]
     maximum_task_start_lateness_seconds: int
+    maximum_collection_duration_seconds: int
     request_weight_capacity_per_minute: int
     request_weight_per_symbol: int
     depth_limit: int
@@ -67,6 +68,7 @@ def load_execution_quality_policy(path: Path) -> ExecutionQualityPolicy:
         configured_symbol_count=int(payload["configured_symbol_count"]),
         utc_buckets=buckets,
         maximum_task_start_lateness_seconds=int(payload["maximum_task_start_lateness_seconds"]),
+        maximum_collection_duration_seconds=int(payload["maximum_collection_duration_seconds"]),
         request_weight_capacity_per_minute=int(payload["request_weight_capacity_per_minute"]),
         request_weight_per_symbol=int(payload["request_weight_per_symbol"]),
         depth_limit=int(payload["depth_limit"]),
@@ -94,6 +96,7 @@ def load_execution_quality_policy(path: Path) -> ExecutionQualityPolicy:
             raise ValueError("UTC bucket must be HH:MM")
     if min(
         policy.maximum_task_start_lateness_seconds,
+        policy.maximum_collection_duration_seconds,
         policy.request_weight_capacity_per_minute,
         policy.request_weight_per_symbol,
     ) <= 0:

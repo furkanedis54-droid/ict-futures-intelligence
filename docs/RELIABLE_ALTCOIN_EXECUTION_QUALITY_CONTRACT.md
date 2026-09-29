@@ -38,6 +38,12 @@ requires the capture floors and zero request failure events; shallow books stay
 visible but do not masquerade as transport failure. This attestation changes no
 admission, strategy, portfolio, or order decision.
 
+The serial collector has a 1,200-second monotonic runtime deadline. It checks
+the deadline before beginning each new symbol and fails visibly before the
+Windows task's 25-minute hard stop. Partial buckets are never persisted, so an
+outage cannot leave an old success status plus incomplete evidence disguised as
+a valid collection.
+
 ## Measurement semantics
 
 - Quote capture is a valid public last-price response.

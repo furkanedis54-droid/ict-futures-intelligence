@@ -1,6 +1,8 @@
 from datetime import datetime, timezone
 from types import SimpleNamespace
 
+import pytest
+
 from core.domain import DepthExecutionSnapshot, DepthLevel
 from scripts.run_reliable_altcoin_execution_quality import (
     bucket_path,
@@ -59,3 +61,17 @@ def test_collection_separates_depth_receipt_from_full_fillability():
     assert rows[0]["depth_fully_fillable"] is False
     assert rows[0]["depth_slippage_bps"] is None
     assert rows[0]["reason_codes"] == ["DEPTH_NOT_FULLY_FILLABLE"]
+
+
+def test_collection_deadline_fails_before_starting_another_symbol():
+    calls = []
+    with pytest.raises(TimeoutError, match="COLLECTION_DEADLINE_EXCEEDED"):
+        collect_rows(
+            ["ALTUSDT"],
+            depth_notional=10_000,
+            depth_limit=20,
+            quote_fetcher=lambda symbol: calls.append(symbol),
+            deadline_monotonic=10.0,
+            monotonic_clock=lambda: 10.0,
+        )
+    assert calls == []

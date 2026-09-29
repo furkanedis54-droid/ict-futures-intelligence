@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 import sqlite3
 import sys
+from time import monotonic
 from typing import Callable, Sequence
 
 
@@ -86,9 +87,13 @@ def collect_rows(
     quote_fetcher: Callable[[str], float] = fetch_current_price,
     l1_fetcher: Callable[[str], object] = fetch_l1_execution_snapshot,
     depth_fetcher: Callable[..., object] = fetch_depth_execution_snapshot,
+    deadline_monotonic: float | None = None,
+    monotonic_clock: Callable[[], float] = monotonic,
 ) -> list[dict]:
     rows = []
     for symbol in symbols:
+        if deadline_monotonic is not None and monotonic_clock() >= deadline_monotonic:
+            raise TimeoutError("EXECUTION_QUALITY_COLLECTION_DEADLINE_EXCEEDED")
         reasons = []
         quote_captured = l1_captured = depth_captured = False
         depth_fully_fillable = False
@@ -182,11 +187,13 @@ def run(args: argparse.Namespace) -> int:
         ROOT / policy.resilience_config_path,
         maximum_request_weight_capacity=policy.request_weight_capacity_per_minute,
     )
+    deadline_monotonic = monotonic() + policy.maximum_collection_duration_seconds
     started_at = now
     rows = collect_rows(
         selected,
         depth_notional=float(policy.depth_notional_usdt),
         depth_limit=policy.depth_limit,
+        deadline_monotonic=deadline_monotonic,
     )
     sample = {
         "schema_version": 1,

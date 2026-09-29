@@ -52,6 +52,7 @@ def _sample(day: str, bucket: str, *, failed_symbol: str | None = None, unfilled
 
 def test_policy_is_bounded_and_has_no_order_authority():
     assert POLICY.request_weight_capacity_per_minute == 60
+    assert POLICY.maximum_collection_duration_seconds == 1_200
     assert POLICY.depth_notional_usdt == 10_000
     assert len(POLICY.utc_buckets) == 4
 

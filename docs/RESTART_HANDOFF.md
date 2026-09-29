@@ -1408,3 +1408,15 @@ without mismatch. No test failure is open.
 - Exact next action: after the natural `12:30Z` run finishes, validate the raw
   135-symbol bucket, task status, aggregate `latest_bucket`, H1 completeness,
   and request telemetry. Do not manually synthesize or backfill the bucket.
+
+## Latest handoff — sampler cannot be silently hard-killed
+
+- One full pass consumes 810 request weight, so the 60-weight/minute lane is
+  expected to take about 13–14 minutes when healthy. Repeated network timeout/
+  retry behavior could previously overrun the Windows task's 25-minute limit.
+- A 1,200-second monotonic collection deadline now fails through the atomic task
+  status before that external hard stop. It is checked before another symbol is
+  begun; incomplete collections never create a raw bucket.
+- Verification is `815 passed`, four existing FastAPI warnings, no failures.
+- Continue with the first natural `12:30Z` bucket inspection; do not force an
+  off-schedule run or relax the 60-weight/minute budget.

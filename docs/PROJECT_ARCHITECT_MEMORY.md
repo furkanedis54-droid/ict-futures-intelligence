@@ -1088,3 +1088,20 @@ later backtest is attractive.
   collecting at 135/135 with 211,031 messages, 135 closed-H1 rows, zero
   connection errors, and orders false. Exact next gate remains inspection of
   the first natural full bucket and its new health attestation.
+
+## Latest checkpoint — collection runtime fails visibly
+
+- Pre-bucket capacity review calculated 810 request weight for one 135-symbol
+  pass. At the frozen 60-weight/minute budget, a healthy run naturally occupies
+  roughly 13–14 minutes; a venue/network outage could otherwise extend retries
+  until the Windows task's 25-minute hard kill and leave stale status behind.
+- The runner now enforces a 1,200-second monotonic collection deadline before
+  starting each new symbol. Deadline exhaustion is handled by the existing
+  atomic `FAILED` status path before the scheduler hard stop, and no partial raw
+  bucket is written.
+- The scheduled task reads code/config on every launch, so no reinstall or
+  restart was required. Strategy, admission, portfolio, and order authority are
+  unchanged; real orders remain false.
+- Full regression verification is **815 passed**, with four existing FastAPI
+  deprecation warnings and no failures. The exact next evidence gate remains
+  the natural `12:30Z` full bucket.
