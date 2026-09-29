@@ -1110,6 +1110,10 @@ frozen over the existing 135-symbol plan. It expects four UTC buckets per day
 for 14 days, penalizes every missing bucket, separates successful depth capture
 from full two-sided $10,000 fillability, and caps this new serial public-data
 lane at 60 request weight/minute. Pure aggregation and admission attribution
-are tested; the next ordered breadth task is the append-only sampler and
-limited-user schedule. Core-100, strategy, alerts, and order authority remain
-unchanged.
+are tested. The append-only sampler, H1 accounting, atomic aggregate, and
+DST-safe 15-minute UTC dispatcher are now implemented and scheduled. A bounded
+two-symbol smoke made eight successful public requests: both captured
+quote/L1/depth, while one passed and one failed full two-sided $10k fillability,
+demonstrating the separation on real data. The next breadth gate is the first
+registered 135-symbol bucket; Core-100, strategy, alerts, and order authority
+remain unchanged.

@@ -1354,3 +1354,24 @@ without mismatch. No test failure is open.
   H1 completeness accounting, atomic latest-quality report, bounded live smoke,
   then a limited-user schedule. Do not deploy Discovery Shadow or change the
   current strategy while implementing it.
+
+## Latest handoff — execution-quality sampler active
+
+- The exact implementation above is complete. Raw registered buckets are
+  exclusive-create under `data/reliable_altcoin_execution_quality`; the latest
+  aggregate is atomic and feeds the existing longitudinal evaluator contract.
+- Public requests reuse bounded retry/circuit behavior with a process-local
+  budget narrowed from 600 to 60 weight/minute. The override can only reduce,
+  never enlarge, the deployed public-data ceiling.
+- Two-symbol smoke proof (`2026-09-29T10:50:06Z`): 8/8 public requests
+  succeeded; quote/L1/depth capture was 2/2; full two-sided $10k fillability was
+  1/2, with the shallow symbol explicitly attributed. Orders were false.
+- Scheduled task `ICT Reliable Altcoin Execution Quality` is `Ready`, limited
+  user, 15-minute repeating UTC dispatcher, `IgnoreNew`, 25-minute limit, and
+  `StartWhenAvailable=false`. Off-bucket invocations are verified zero-exit
+  no-ops that preserve the last meaningful status.
+- Exact next gate: inspect the first natural registered 135-symbol bucket and
+  aggregate. Continue the `2/14` census and 24-hour shard soak; Discovery Shadow
+  remains undeployed.
+- Verification: `810 passed`, four existing FastAPI deprecation warnings, no
+  failures.

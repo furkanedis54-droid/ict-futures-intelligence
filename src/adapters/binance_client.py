@@ -57,6 +57,7 @@ def configure_public_request_telemetry(
     sleeper: Callable[[float], None] = time.sleep,
     jitter: Callable[[], float] = random.random,
     monotonic: Callable[[], float] = time.monotonic,
+    maximum_request_weight_capacity: int | None = None,
 ) -> PublicRequestResilienceConfig | None:
     """Configure one public-data request boundary at collector startup."""
     global _REQUEST_TELEMETRY, _REQUEST_POLICY, _REQUEST_BUDGET
@@ -70,9 +71,14 @@ def configure_public_request_telemetry(
         _REQUEST_TELEMETRY = PublicRequestTelemetryRecorder(path)
         return None
     config = load_public_request_resilience_config(resilience_config_path)
+    capacity = config.request_weight_capacity
+    if maximum_request_weight_capacity is not None:
+        if not 0 < maximum_request_weight_capacity <= capacity:
+            raise ValueError("request weight override must be positive and no larger than policy")
+        capacity = maximum_request_weight_capacity
     _REQUEST_POLICY = config.retry_policy
     _REQUEST_BUDGET = WeightedRequestBudget(
-        config.request_weight_capacity,
+        capacity,
         config.request_weight_window_seconds,
         monotonic=monotonic,
         sleeper=sleeper,

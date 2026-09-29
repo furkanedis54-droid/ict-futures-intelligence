@@ -24,6 +24,14 @@ class ExecutionQualityPolicy:
     depth_notional_usdt: Decimal
     required_window_days: int
     minimum_capture_rate: float
+    plan_lock_path: str
+    raw_directory: str
+    report_path: str
+    status_path: str
+    h1_database_path: str
+    longitudinal_report_path: str
+    request_telemetry_path: str
+    resilience_config_path: str
 
 
 def _decimal(value: object, field: str) -> Decimal:
@@ -42,8 +50,8 @@ def load_execution_quality_policy(path: Path) -> ExecutionQualityPolicy:
         raise ValueError("unsupported execution-quality schema")
     if payload.get("policy_version") != "reliable-altcoin-execution-quality-v1":
         raise ValueError("unsupported execution-quality policy")
-    if payload.get("status") != "FROZEN_BEFORE_COLLECTION":
-        raise ValueError("execution-quality collection must remain frozen")
+    if payload.get("status") != "ACTIVE_OBSERVATION_ONLY":
+        raise ValueError("execution-quality collection must remain observation-only")
     forbidden = (
         "changes_core_100_membership", "changes_strategy_decisions",
         "changes_portfolio_decisions", "changes_forward_gates",
@@ -64,6 +72,14 @@ def load_execution_quality_policy(path: Path) -> ExecutionQualityPolicy:
         depth_notional_usdt=_decimal(payload["depth_notional_usdt"], "depth_notional_usdt"),
         required_window_days=int(payload["required_window_days"]),
         minimum_capture_rate=float(payload["minimum_capture_rate"]),
+        plan_lock_path=str(payload["plan_lock_path"]),
+        raw_directory=str(payload["raw_directory"]),
+        report_path=str(payload["report_path"]),
+        status_path=str(payload["status_path"]),
+        h1_database_path=str(payload["h1_database_path"]),
+        longitudinal_report_path=str(payload["longitudinal_report_path"]),
+        request_telemetry_path=str(payload["request_telemetry_path"]),
+        resilience_config_path=str(payload["resilience_config_path"]),
     )
     if not policy.source_plan_sha256 or len(policy.source_plan_sha256) != 64:
         raise ValueError("source plan hash must be SHA-256")
@@ -87,6 +103,14 @@ def load_execution_quality_policy(path: Path) -> ExecutionQualityPolicy:
         raise ValueError("unsupported depth limit")
     if not 0 < policy.minimum_capture_rate <= 1:
         raise ValueError("minimum capture rate must be in (0, 1]")
+    paths = (
+        policy.plan_lock_path, policy.raw_directory, policy.report_path,
+        policy.status_path, policy.h1_database_path,
+        policy.longitudinal_report_path, policy.request_telemetry_path,
+        policy.resilience_config_path,
+    )
+    if any(not value or Path(value).is_absolute() for value in paths):
+        raise ValueError("execution-quality paths must be non-empty and relative")
     return policy
 
 

@@ -1,0 +1,51 @@
+from datetime import datetime, timezone
+from types import SimpleNamespace
+
+from core.domain import DepthExecutionSnapshot, DepthLevel
+from scripts.run_reliable_altcoin_execution_quality import (
+    collect_rows,
+    rotated_symbols,
+    scheduled_bucket,
+)
+from data.reliable_altcoin_execution_quality import load_execution_quality_policy
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[2]
+POLICY = load_execution_quality_policy(ROOT / "configs/operations/reliable_altcoin_execution_quality_v1.json")
+
+
+def test_bucket_selection_is_utc_and_lateness_bounded():
+    assert scheduled_bucket(datetime(2026, 9, 29, 6, 40, tzinfo=timezone.utc), POLICY) == (
+        "2026-09-29", "06:30", 600.0
+    )
+    assert scheduled_bucket(datetime(2026, 9, 29, 6, 46, tzinfo=timezone.utc), POLICY) is None
+
+
+def test_rotation_is_deterministic_and_preserves_membership():
+    symbols = ("A", "B", "C", "D")
+    first = rotated_symbols(symbols, utc_day="2026-09-29", utc_bucket="06:30")
+    assert first == rotated_symbols(symbols, utc_day="2026-09-29", utc_bucket="06:30")
+    assert set(first) == set(symbols)
+
+
+def test_collection_separates_depth_receipt_from_full_fillability():
+    now = datetime(2026, 9, 29, tzinfo=timezone.utc)
+    l1 = SimpleNamespace(bid_price=99.0, ask_price=101.0)
+    depth = DepthExecutionSnapshot(
+        symbol="ALTUSDT", venue="BINANCE_USDM", captured_at=now,
+        event_at=now, transaction_at=now, last_update_id=1,
+        bids=(DepthLevel(99.0, 1.0),), asks=(DepthLevel(101.0, 1.0),),
+        requested_limit=20,
+    )
+    rows = collect_rows(
+        ["ALTUSDT"], depth_notional=10_000, depth_limit=20,
+        quote_fetcher=lambda _symbol: 100.0,
+        l1_fetcher=lambda _symbol: l1,
+        depth_fetcher=lambda _symbol, limit: depth,
+    )
+    assert rows[0]["quote_captured"] is True
+    assert rows[0]["depth_captured"] is True
+    assert rows[0]["depth_fully_fillable"] is False
+    assert rows[0]["depth_slippage_bps"] is None
+    assert rows[0]["reason_codes"] == ["DEPTH_NOT_FULLY_FILLABLE"]

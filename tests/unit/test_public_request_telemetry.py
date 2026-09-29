@@ -143,6 +143,22 @@ def test_deployed_429_retry_is_bounded_weighted_and_truthfully_counted(
     assert sleeps == [2.0]
 
 
+def test_deployed_budget_can_only_be_narrowed_for_an_isolated_sampler(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "request.json"
+    config = Path("configs/operations/htf_public_request_resilience_v1.json")
+    binance_client.configure_public_request_telemetry(
+        path, config, maximum_request_weight_capacity=60
+    )
+    assert json.loads(path.read_text(encoding="utf-8"))["requests"]["rate_budget"]["capacity"] == 60
+
+    with pytest.raises(ValueError, match="no larger than policy"):
+        binance_client.configure_public_request_telemetry(
+            path, config, maximum_request_weight_capacity=601
+        )
+
+
 def test_deployed_network_retry_exhaustion_is_terminal_only_once(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

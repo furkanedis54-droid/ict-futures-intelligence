@@ -1029,3 +1029,22 @@ later backtest is attractive.
   bounded live smoke, and only then the limited-user four-bucket schedule.
 - Verification after this checkpoint: **806 tests passed**, with the same four
   pre-existing FastAPI deprecation warnings and no failures.
+
+## Latest checkpoint — execution-quality sampler deployed
+
+- The append-only 135-symbol quote/L1/depth sampler, deterministic symbol-order
+  rotation, closed-H1 window accounting, atomic aggregate, bounded request
+  telemetry, and task status are implemented.
+- A two-symbol live smoke at `2026-09-29T10:50:06Z` completed eight successful
+  public requests. Both symbols captured quote/L1/depth; `FARTCOINUSDT` fully
+  supported the two-sided $10k walk while `GRASSUSDT` correctly failed full
+  fillability despite a valid depth response. Real orders remained false.
+- The task `ICT Reliable Altcoin Execution Quality` is installed limited-user
+  and `Ready`. It wakes every 15 minutes, evaluates aware UTC internally, and
+  collects only inside the four registered buckets. Outside them it exits zero
+  without overwriting the last meaningful status. `StartWhenAvailable` is
+  false, so missed evidence cannot be backfilled.
+- The next exact gate is the first full 135-symbol registered bucket and atomic
+  quality report; do not manually force an off-schedule production bucket.
+- Full verification is **810 passed**, four pre-existing FastAPI warnings, no
+  failures.

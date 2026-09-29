@@ -1,6 +1,6 @@
 # Reliable Altcoin Execution-Quality Contract
 
-Status: **FROZEN BEFORE COLLECTION; OBSERVATION ONLY**
+Status: **IMPLEMENTED AND SCHEDULED; AWAITING FIRST REGISTERED BUCKET**
 
 ## Purpose
 
@@ -21,6 +21,12 @@ The 14-day window therefore expects 56 attributed rows per symbol. A missed
 computer-off bucket stays missing and lowers capture rates; it is never
 backfilled. Task-start lateness beyond 15 minutes is recorded but cannot be
 relabeled on-time.
+
+Windows scheduling uses a 15-minute local dispatcher rather than fixed local
+translations of UTC. The runner evaluates the current aware UTC timestamp and
+is a no-op outside a registered window. This remains correct across host DST
+changes; `StartWhenAvailable` is intentionally disabled so a missed bucket is
+not replayed later.
 
 ## Measurement semantics
 
@@ -53,11 +59,19 @@ order by bucket so persistent position in the plan cannot create time bias.
 HTTP retry/circuit behavior must reuse the bounded public-data policy. Account,
 private, order, Telegram, strategy, portfolio, and restart authority are false.
 
-## Ordered implementation gate
+## Implemented collection boundary
 
-The pure policy loader and aggregation contract are implemented first. Next,
-add an append-only bucket collector, immutable raw files, deterministic H1
-window accounting, an atomic latest aggregate, and a limited-user scheduled
-task. Run a bounded smoke before enabling the four daily collection triggers.
-No symbol can be called reliable or enter Discovery Shadow from this contract
+The pure policy loader, aggregation contract, append-only bucket collector,
+immutable raw files, deterministic H1 window accounting, atomic latest
+aggregate, and limited-user scheduled dispatcher are implemented. A two-symbol
+live smoke completed with eight successful public requests and no order
+authority. Both symbols returned quote/L1/depth; one fully supported the
+two-sided $10,000 walk while the other was correctly marked
+`DEPTH_NOT_FULLY_FILLABLE`.
+
+The Windows task wakes every 15 minutes but is a UTC-aware no-op outside the
+four registered buckets. It is limited-user, ignores overlapping instances,
+does not use `StartWhenAvailable`, and has a 25-minute ceiling. The next gate is
+the first complete registered 135-symbol bucket and its atomic aggregate. No
+symbol can be called reliable or enter Discovery Shadow from this contract
 alone; both the 14-day census and isolated soak must independently pass review.
