@@ -1420,3 +1420,17 @@ without mismatch. No test failure is open.
 - Verification is `815 passed`, four existing FastAPI warnings, no failures.
 - Continue with the first natural `12:30Z` bucket inspection; do not force an
   off-schedule run or relax the 60-weight/minute budget.
+
+## Latest handoff — missed scheduled evidence cannot stay silent
+
+- A separate atomic coverage report now checks every registered bucket only
+  after its 15-minute start window has closed. It reports captured versus
+  missing keys without backfill and without replacing the task failure status.
+- The operational epoch is frozen at `2026-09-29T12:30:00Z`. Pre-epoch absent
+  buckets remain admission penalties but are not false scheduler incidents.
+- Real off-window proof is `COMPLETE_TO_CLOSED_WINDOW` with zero currently due
+  operational buckets; authority is observation-only and orders are false.
+- Verification is `816 passed`, four existing FastAPI warnings, no failures.
+- Exact next action remains the natural first bucket: inspect the raw sample and
+  aggregate after completion, then confirm coverage recognizes it after the
+  `12:45Z` close boundary.

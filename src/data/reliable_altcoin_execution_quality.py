@@ -18,6 +18,7 @@ class ExecutionQualityPolicy:
     source_plan_sha256: str
     configured_symbol_count: int
     utc_buckets: tuple[str, ...]
+    collection_epoch_at: datetime
     maximum_task_start_lateness_seconds: int
     maximum_collection_duration_seconds: int
     request_weight_capacity_per_minute: int
@@ -30,6 +31,7 @@ class ExecutionQualityPolicy:
     raw_directory: str
     report_path: str
     status_path: str
+    coverage_status_path: str
     h1_database_path: str
     longitudinal_report_path: str
     request_telemetry_path: str
@@ -62,11 +64,15 @@ def load_execution_quality_policy(path: Path) -> ExecutionQualityPolicy:
     if any(payload.get(field) is not False for field in forbidden):
         raise ValueError("execution-quality policy gained forbidden authority")
     buckets = tuple(str(item) for item in payload.get("utc_buckets", ()))
+    collection_epoch_at = datetime.fromisoformat(str(payload["collection_epoch_at"]))
+    if collection_epoch_at.tzinfo is None or collection_epoch_at.utcoffset() is None:
+        raise ValueError("collection_epoch_at must be timezone-aware")
     policy = ExecutionQualityPolicy(
         policy_version=str(payload["policy_version"]),
         source_plan_sha256=str(payload["source_plan_sha256"]),
         configured_symbol_count=int(payload["configured_symbol_count"]),
         utc_buckets=buckets,
+        collection_epoch_at=collection_epoch_at.astimezone(timezone.utc),
         maximum_task_start_lateness_seconds=int(payload["maximum_task_start_lateness_seconds"]),
         maximum_collection_duration_seconds=int(payload["maximum_collection_duration_seconds"]),
         request_weight_capacity_per_minute=int(payload["request_weight_capacity_per_minute"]),
@@ -79,6 +85,7 @@ def load_execution_quality_policy(path: Path) -> ExecutionQualityPolicy:
         raw_directory=str(payload["raw_directory"]),
         report_path=str(payload["report_path"]),
         status_path=str(payload["status_path"]),
+        coverage_status_path=str(payload["coverage_status_path"]),
         h1_database_path=str(payload["h1_database_path"]),
         longitudinal_report_path=str(payload["longitudinal_report_path"]),
         request_telemetry_path=str(payload["request_telemetry_path"]),
@@ -94,6 +101,8 @@ def load_execution_quality_policy(path: Path) -> ExecutionQualityPolicy:
         hour, minute = (int(part) for part in bucket.split(":"))
         if not 0 <= hour <= 23 or not 0 <= minute <= 59:
             raise ValueError("UTC bucket must be HH:MM")
+    if policy.collection_epoch_at.strftime("%H:%M") not in buckets:
+        raise ValueError("collection epoch must align with a registered UTC bucket")
     if min(
         policy.maximum_task_start_lateness_seconds,
         policy.maximum_collection_duration_seconds,
@@ -109,13 +118,54 @@ def load_execution_quality_policy(path: Path) -> ExecutionQualityPolicy:
         raise ValueError("minimum capture rate must be in (0, 1]")
     paths = (
         policy.plan_lock_path, policy.raw_directory, policy.report_path,
-        policy.status_path, policy.h1_database_path,
+        policy.status_path, policy.coverage_status_path, policy.h1_database_path,
         policy.longitudinal_report_path, policy.request_telemetry_path,
         policy.resilience_config_path,
     )
     if any(not value or Path(value).is_absolute() for value in paths):
         raise ValueError("execution-quality paths must be non-empty and relative")
     return policy
+
+
+def bucket_coverage_status(
+    *,
+    now: datetime,
+    window_days: Sequence[str],
+    captured_keys: set[tuple[str, str]],
+    policy: ExecutionQualityPolicy,
+) -> dict[str, Any]:
+    """Report closed registered buckets without synthesizing missing evidence."""
+    if now.tzinfo is None or now.utcoffset() is None:
+        raise ValueError("coverage time must be timezone-aware")
+    current = now.astimezone(timezone.utc)
+    expected: list[tuple[str, str]] = []
+    for day in sorted(set(str(value) for value in window_days)):
+        for bucket in policy.utc_buckets:
+            start = datetime.fromisoformat(f"{day}T{bucket}:00+00:00")
+            if (
+                start >= policy.collection_epoch_at
+                and start.timestamp() + policy.maximum_task_start_lateness_seconds <= current.timestamp()
+            ):
+                expected.append((day, bucket))
+    expected_set = set(expected)
+    captured = sorted(expected_set & captured_keys)
+    missing = sorted(expected_set - captured_keys)
+    return {
+        "schema_version": 1,
+        "policy_version": policy.policy_version,
+        "status": "MISSING_BUCKETS_DETECTED" if missing else "COMPLETE_TO_CLOSED_WINDOW",
+        "observed_at": current.isoformat(),
+        "closed_bucket_count": len(expected),
+        "captured_closed_bucket_count": len(captured),
+        "missing_closed_bucket_count": len(missing),
+        "missing_closed_buckets": [
+            {"utc_day": day, "utc_bucket": bucket} for day, bucket in missing
+        ],
+        "missing_days_are_backfilled": False,
+        "authority": "OBSERVATION_ONLY",
+        "changes_admission_decisions": False,
+        "real_order_submission": False,
+    }
 
 
 def nearest_rank(values: Sequence[float], fraction: float) -> float:

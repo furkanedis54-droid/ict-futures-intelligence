@@ -1,7 +1,9 @@
+from datetime import datetime, timezone
 from pathlib import Path
 
 from data.reliable_altcoin_execution_quality import (
     aggregate_execution_quality,
+    bucket_coverage_status,
     load_execution_quality_policy,
     summarize_bucket_sample,
     validate_bucket_sample,
@@ -55,6 +57,31 @@ def test_policy_is_bounded_and_has_no_order_authority():
     assert POLICY.maximum_collection_duration_seconds == 1_200
     assert POLICY.depth_notional_usdt == 10_000
     assert len(POLICY.utc_buckets) == 4
+    assert POLICY.collection_epoch_at == datetime(2026, 9, 29, 12, 30, tzinfo=timezone.utc)
+
+
+def test_closed_bucket_coverage_exposes_missing_without_backfill():
+    report = bucket_coverage_status(
+        now=datetime(2026, 9, 29, 18, 45, tzinfo=timezone.utc),
+        window_days=["2026-09-28", "2026-09-29"],
+        captured_keys={("2026-09-29", "12:30")},
+        policy=POLICY,
+    )
+    assert report["closed_bucket_count"] == 2
+    assert report["captured_closed_bucket_count"] == 1
+    assert report["missing_closed_bucket_count"] == 1
+    assert report["status"] == "MISSING_BUCKETS_DETECTED"
+    assert report["missing_days_are_backfilled"] is False
+    assert report["real_order_submission"] is False
+
+    before_epoch = bucket_coverage_status(
+        now=datetime(2026, 9, 29, 11, 15, tzinfo=timezone.utc),
+        window_days=["2026-09-28", "2026-09-29"],
+        captured_keys=set(),
+        policy=POLICY,
+    )
+    assert before_epoch["status"] == "COMPLETE_TO_CLOSED_WINDOW"
+    assert before_epoch["closed_bucket_count"] == 0
 
 
 def test_missing_buckets_are_failed_capture_attempts():

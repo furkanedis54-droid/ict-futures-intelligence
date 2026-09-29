@@ -1105,3 +1105,20 @@ later backtest is attractive.
 - Full regression verification is **815 passed**, with four existing FastAPI
   deprecation warnings and no failures. The exact next evidence gate remains
   the natural `12:30Z` full bucket.
+
+## Latest checkpoint — missed-bucket coverage is explicit
+
+- Every normal dispatcher wake now writes a separate atomic coverage status for
+  registered windows that have actually closed. Missing immutable files are
+  listed by UTC day/bucket, never synthesized, and cannot overwrite the task's
+  concrete failure detail.
+- Operational liveness begins at the frozen first eligible collection epoch,
+  `2026-09-29T12:30:00Z`. The six earlier census-window buckets stay absent and
+  continue to penalize longitudinal admission, but correctly do not create a
+  false scheduler incident because the sampler was not active then.
+- The real off-window proof at `2026-09-29T11:15:33Z` returned
+  `COMPLETE_TO_CLOSED_WINDOW`, zero closed/expected operational buckets, zero
+  missing incidents, observation-only authority, and orders false.
+- Full regression verification is **816 passed**, with four existing FastAPI
+  warnings and no failures. At/after `12:45Z`, the coverage report must show the
+  `12:30Z` bucket captured or explicitly missing.

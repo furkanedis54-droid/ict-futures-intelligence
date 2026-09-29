@@ -44,6 +44,18 @@ Windows task's 25-minute hard stop. Partial buckets are never persisted, so an
 outage cannot leave an old success status plus incomplete evidence disguised as
 a valid collection.
 
+Every normal dispatcher wake also atomically refreshes a separate closed-bucket
+coverage report. Once a registered 15-minute window closes, an absent immutable
+file is listed explicitly as missing; the report never backfills it and never
+overwrites the task's last concrete failure detail. This makes computer-off,
+scheduler, and silent non-run gaps observable before a later aggregate happens
+to be created.
+
+Operational missed-bucket alerting begins at the frozen first eligible epoch,
+`2026-09-29T12:30:00Z`. Earlier buckets in the longitudinal census remain
+missing and therefore continue to reduce admission metrics, but they predate
+sampler activation and are not mislabeled as scheduler incidents.
+
 ## Measurement semantics
 
 - Quote capture is a valid public last-price response.

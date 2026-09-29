@@ -31,6 +31,7 @@ from core.domain import SignalSide
 from data.reliable_altcoin_execution_quality import (
     ExecutionQualityPolicy,
     aggregate_execution_quality,
+    bucket_coverage_status,
     load_execution_quality_policy,
     validate_bucket_sample,
 )
@@ -155,6 +156,27 @@ def _raw_samples(path: Path) -> list[dict]:
     return [json.loads(item.read_text(encoding="utf-8")) for item in sorted(path.glob("*/*.json"))]
 
 
+def _write_coverage_status(
+    policy: ExecutionQualityPolicy, now: datetime, symbols: Sequence[str]
+) -> None:
+    longitudinal = json.loads((ROOT / policy.longitudinal_report_path).read_text(encoding="utf-8"))
+    days = longitudinal["window"]["days"]
+    raw_samples = _raw_samples(ROOT / policy.raw_directory)
+    for sample in raw_samples:
+        validate_bucket_sample(sample, symbols=symbols, policy=policy)
+    captured = {
+        (str(sample.get("utc_day")), str(sample.get("utc_bucket")))
+        for sample in raw_samples
+    }
+    report = bucket_coverage_status(
+        now=now,
+        window_days=days,
+        captured_keys=captured,
+        policy=policy,
+    )
+    _atomic_write(ROOT / policy.coverage_status_path, report)
+
+
 def _load_plan(policy: ExecutionQualityPolicy) -> tuple[str, ...]:
     frozen = json.loads((ROOT / policy.plan_lock_path).read_text(encoding="utf-8"))
     if frozen.get("plan_sha256") != policy.source_plan_sha256:
@@ -175,6 +197,7 @@ def run(args: argparse.Namespace) -> int:
         utc_day, utc_bucket, lateness = now.date().isoformat(), "SMOKE", 0.0
         selected = rotated_symbols(symbols, utc_day=utc_day, utc_bucket=utc_bucket)[:args.smoke_symbols]
     else:
+        _write_coverage_status(policy, now, symbols)
         if bucket is None:
             raise NoRegisteredBucketDue("OUTSIDE_REGISTERED_UTC_BUCKET")
         utc_day, utc_bucket, lateness = bucket
