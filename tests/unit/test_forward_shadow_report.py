@@ -294,6 +294,8 @@ def test_forward_dashboard_contains_all_observational_sections() -> None:
     assert "Pass-day possible / impossible" in script
     assert "universe_stability" in script
     assert "Appeared / disappeared / bucket churn" in script
+    assert "calendar_coverage" in script
+    assert "Calendar observed / span / missing" in script
     assert "RECOVERED paneller LIVE" in html
     assert "Gap geçmişi" in script
     assert "çözülmemiş" in script

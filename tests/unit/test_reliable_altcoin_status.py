@@ -62,6 +62,19 @@ def _artifacts(root):
             "changes_membership_decisions": False,
             "real_order_submission": False,
         },
+        "calendar_coverage": {
+            "status": "COMPLETE_TO_OBSERVED_SPAN",
+            "first_observed_utc_day": "2026-09-28",
+            "last_observed_utc_day": "2026-09-29",
+            "calendar_span_days": 2,
+            "observed_distinct_utc_days": 2,
+            "missing_utc_day_count": 0,
+            "missing_utc_days": [],
+            "latest_consecutive_observed_days": 2,
+            "missing_days_are_backfilled": False,
+            "changes_admission_decisions": False,
+            "real_order_submission": False,
+        },
         "authority": {"real_order_submission": False},
     })
     _write(root, "artifacts/universe/reliable-altcoin-execution-quality-coverage-status.json", {
@@ -101,6 +114,9 @@ def test_projection_is_fresh_before_first_bucket_without_edge_authority(tmp_path
     stability = report["census"]["universe_stability"]
     assert stability["present_every_observed_day"] == 2
     assert stability["changes_membership_decisions"] is False
+    calendar = report["census"]["calendar_coverage"]
+    assert calendar["missing_utc_day_count"] == 0
+    assert calendar["latest_consecutive_observed_days"] == 2
     assert report["execution_quality"]["aggregate_present"] is False
     assert report["changes_strategy_decisions"] is False
     assert report["real_order_submission"] is False
@@ -211,6 +227,18 @@ def test_unreconciled_universe_stability_fails_closed(tmp_path):
     census_path = tmp_path / "artifacts/universe/reliable-altcoin-longitudinal-latest.json"
     census = json.loads(census_path.read_text(encoding="utf-8"))
     census["universe_stability"]["intermittently_observed"] = 1
+    census_path.write_text(json.dumps(census), encoding="utf-8")
+
+    report = read_reliable_altcoin_status(tmp_path, now=NOW)
+    assert report["status"] == "REPORT_MISSING_OR_INVALID"
+    assert report["real_order_submission"] is False
+
+
+def test_unreconciled_calendar_coverage_fails_closed(tmp_path):
+    _artifacts(tmp_path)
+    census_path = tmp_path / "artifacts/universe/reliable-altcoin-longitudinal-latest.json"
+    census = json.loads(census_path.read_text(encoding="utf-8"))
+    census["calendar_coverage"]["missing_utc_day_count"] = 1
     census_path.write_text(json.dumps(census), encoding="utf-8")
 
     report = read_reliable_altcoin_status(tmp_path, now=NOW)

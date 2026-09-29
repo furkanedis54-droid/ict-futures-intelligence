@@ -394,6 +394,21 @@ def evaluate_longitudinal_admission(
     window = [by_day[day] for day in window_days]
     window_complete = len(window) == policy.required_daily_snapshots
     remaining_window_days = max(0, policy.required_daily_snapshots - len(window))
+    calendar_days: list[str] = []
+    if window_days:
+        day_cursor = datetime.fromisoformat(window_days[0]).date()
+        last_day = datetime.fromisoformat(window_days[-1]).date()
+        while day_cursor <= last_day:
+            calendar_days.append(day_cursor.isoformat())
+            day_cursor += timedelta(days=1)
+    missing_calendar_days = sorted(set(calendar_days) - set(window_days))
+    consecutive_suffix_days = 0
+    if window_days:
+        observed_day_set = set(window_days)
+        suffix_cursor = datetime.fromisoformat(window_days[-1]).date()
+        while suffix_cursor.isoformat() in observed_day_set:
+            consecutive_suffix_days += 1
+            suffix_cursor -= timedelta(days=1)
 
     core: set[str] = set()
     observations: dict[str, list[Mapping[str, Any]]] = {}
@@ -558,6 +573,19 @@ def evaluate_longitudinal_admission(
             "days": window_days,
             "complete": window_complete,
             "missing_days_are_backfilled": False,
+        },
+        "calendar_coverage": {
+            "status": "GAPS_DETECTED" if missing_calendar_days else "COMPLETE_TO_OBSERVED_SPAN",
+            "first_observed_utc_day": window_days[0] if window_days else None,
+            "last_observed_utc_day": window_days[-1] if window_days else None,
+            "calendar_span_days": len(calendar_days),
+            "observed_distinct_utc_days": len(window_days),
+            "missing_utc_day_count": len(missing_calendar_days),
+            "missing_utc_days": missing_calendar_days,
+            "latest_consecutive_observed_days": consecutive_suffix_days,
+            "missing_days_are_backfilled": False,
+            "changes_admission_decisions": False,
+            "real_order_submission": False,
         },
         "counts": {
             "non_core_symbols_observed": len(results),

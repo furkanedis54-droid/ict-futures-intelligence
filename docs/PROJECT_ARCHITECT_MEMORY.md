@@ -1261,3 +1261,18 @@ later backtest is attractive.
   reliability/observability. None may bypass frozen gates or alter the active
   strategy. Continue toward the 14-day fixed-epoch review without chasing daily
   ranks.
+
+## Latest handoff — census calendar gaps cannot stay silent
+
+- Longitudinal output now distinguishes snapshot count from UTC calendar
+  continuity: first/last day, span, exact missing dates, and latest consecutive
+  suffix are persisted and shown on `/forward`. Missing days are never created
+  or backfilled.
+- This is observation-only and does not silently change the frozen admission
+  rule; a non-consecutive 14-snapshot set must be visible for explicit
+  fixed-epoch review rather than masquerading as uninterrupted evidence.
+- Real proof is two observed days over a two-day span, zero missing, consecutive
+  suffix two, status `COMPLETE_TO_OBSERVED_SPAN`, and orders false.
+- Verification is **836 passed**, four existing FastAPI warnings, no failures.
+  Keep all four bounded parallel lanes running without borrowing evidence or
+  weakening gates.

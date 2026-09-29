@@ -1589,3 +1589,24 @@ without mismatch. No test failure is open.
   may bypass another lane's frozen gate or change the active strategy.
 - Continue natural data collection. Use churn evidence at the 14-day review to
   freeze a prospective epoch; do not chase daily rank changes.
+
+## Latest handoff — census calendar gaps cannot stay silent
+
+- The longitudinal artifact now separates distinct snapshot count from actual
+  UTC calendar coverage. It records first/last observed day, calendar span,
+  exact missing UTC dates, and the latest consecutive observed-day suffix.
+  Missing dates are never fabricated or backfilled.
+- This closes an observability seam where 14 non-consecutive snapshots could
+  otherwise look like an uninterrupted 14-day history. The new report is
+  observation-only and does not silently redefine the frozen admission gate;
+  any gap must be explicitly considered at fixed-epoch review.
+- Real production proof is `COMPLETE_TO_OBSERVED_SPAN`: 2026-09-28 through
+  2026-09-29, two observed days over a two-day span, zero missing days, and a
+  two-day consecutive suffix. Orders are false.
+- Calendar counts and authority reconcile fail-closed in unified status and are
+  displayed on `/forward`. Full verification is **836 passed**, with four
+  existing FastAPI warnings and no failures.
+- Parallel lanes continue unchanged. Natural evidence collection owns elapsed
+  time; derivative recovery, outcome-blind research preparation, and operations
+  hardening consume engineering time without borrowing evidence or weakening
+  a gate.

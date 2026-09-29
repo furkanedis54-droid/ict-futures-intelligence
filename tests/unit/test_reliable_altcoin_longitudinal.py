@@ -71,6 +71,30 @@ def test_longitudinal_window_collects_without_fabricating_days() -> None:
     assert projection["current_window_gate_still_possible"] == 1
     assert projection["current_window_gate_mathematically_impossible"] == 0
     assert projection["changes_admission_decisions"] is False
+    coverage = report["calendar_coverage"]
+    assert coverage["status"] == "COMPLETE_TO_OBSERVED_SPAN"
+    assert coverage["calendar_span_days"] == 1
+    assert coverage["missing_utc_days"] == []
+    assert coverage["latest_consecutive_observed_days"] == 1
+    assert coverage["changes_admission_decisions"] is False
+
+
+def test_calendar_gaps_are_visible_but_never_fabricated_or_auto_backfilled() -> None:
+    report = evaluate_longitudinal_admission(
+        [_snapshot(0), _snapshot(2)], policy=POLICY
+    )
+    coverage = report["calendar_coverage"]
+
+    assert report["status"] == "COLLECTING_LONGITUDINAL_CENSUS"
+    assert report["window"]["observed_distinct_utc_days"] == 2
+    assert coverage["status"] == "GAPS_DETECTED"
+    assert coverage["calendar_span_days"] == 3
+    assert coverage["observed_distinct_utc_days"] == 2
+    assert coverage["missing_utc_day_count"] == 1
+    assert coverage["missing_utc_days"] == ["2026-09-02"]
+    assert coverage["latest_consecutive_observed_days"] == 1
+    assert coverage["missing_days_are_backfilled"] is False
+    assert coverage["changes_admission_decisions"] is False
 
 
 def test_provisional_pass_day_impossibility_does_not_become_early_rejection() -> None:

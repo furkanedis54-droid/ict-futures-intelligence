@@ -132,6 +132,29 @@ def read_reliable_altcoin_status(root: Path, *, now: datetime) -> dict[str, Any]
             or not isinstance(stability.get("transitions"), list)
         ):
             raise ValueError("universe stability report does not reconcile")
+        calendar_coverage = census.get("calendar_coverage")
+        if not isinstance(calendar_coverage, dict):
+            raise ValueError("calendar coverage report is missing")
+        if (
+            calendar_coverage.get("changes_admission_decisions") is not False
+            or calendar_coverage.get("real_order_submission") is not False
+            or calendar_coverage.get("missing_days_are_backfilled") is not False
+        ):
+            raise ValueError("calendar coverage authority is unsafe")
+        observed_calendar_days = int(
+            calendar_coverage.get("observed_distinct_utc_days", -1)
+        )
+        calendar_span_days = int(calendar_coverage.get("calendar_span_days", -1))
+        missing_day_count = int(calendar_coverage.get("missing_utc_day_count", -1))
+        missing_days = calendar_coverage.get("missing_utc_days")
+        if (
+            min(observed_calendar_days, calendar_span_days, missing_day_count) < 0
+            or not isinstance(missing_days, list)
+            or missing_day_count != len(missing_days)
+            or observed_calendar_days + missing_day_count != calendar_span_days
+            or observed_calendar_days != int(census["window"].get("observed_distinct_utc_days", -1))
+        ):
+            raise ValueError("calendar coverage report does not reconcile")
         epoch = _utc(policy["collection_epoch_at"])
         quality_due_at = epoch + timedelta(
             seconds=int(policy["maximum_collection_duration_seconds"]) + 300
@@ -180,6 +203,7 @@ def read_reliable_altcoin_status(root: Path, *, now: datetime) -> dict[str, Any]
                 "reason_counts": census_reason_counts,
                 "liquidity_pass_day_projection": pass_day_projection,
                 "universe_stability": stability,
+                "calendar_coverage": calendar_coverage,
             },
             "execution_quality": {
                 "task_status": task.get("status"),
