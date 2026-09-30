@@ -1710,3 +1710,26 @@ later backtest is attractive.
   LIVE 169/288, contiguous OI 1,241/8,653, candidate-volume minimum
   1,239/2,017, and funding minimum 18/91. Historical incidents remain visible;
   they do not describe the current collector as failed.
+
+## Latest handoff - executable data-maturity projection is fail-closed
+
+- Added a pure `DERIVATIVE_DATA_MATURITY_REVIEW_V1` evaluator, versioned
+  operation config, runner, and deterministic tests. It reads the existing
+  readiness checkpoint and metadata-only launch dry run; it does not load
+  annotation rows, outcomes, or strategy decisions.
+- Collection maturity, data integrity, regime representation, and research
+  authority are independent lanes with precedence: integrity, research freeze,
+  natural collection, regime availability, then explicit review readiness.
+- The projection config cannot bypass the sealed launch contract. Any natural
+  OI/funding/volume/LIVE blocker keeps collection incomplete even if projection
+  thresholds were accidentally lowered; any other launch blocker becomes a
+  research-freeze failure.
+- First real result: `COLLECTION_INCOMPLETE`; integrity safe; authority safe;
+  regime `NOT_EVALUATED`; OI 1,239/8,653, funding 18/91, volume 1,239/2,017,
+  LIVE 13.9167/24 hours. Differences from fresher live counters reflect the
+  exact immutable backup cutoff used by the launch dry run, not data loss.
+- Annotation/order/runtime authority remains false. Next is to freeze the
+  candidate-independent causal regime-summary semantics while collection
+  continues, without computing candidate performance by regime.
+- Verification is 877 passed with four existing FastAPI deprecation warnings
+  and no failures.

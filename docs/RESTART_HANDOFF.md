@@ -2037,3 +2037,18 @@ without mismatch. No test failure is open.
   terminal request failures. Natural progress is LIVE 169/288, OI
   1,241/8,653, volume minimum 1,239/2,017, and funding minimum 18/91. Orders and
   annotation authority remain false.
+
+## Latest handoff - data-maturity projection implemented
+
+- `run_derivative_data_maturity_review.py` now projects collection, integrity,
+  regime scope, and research authority independently from the existing
+  readiness checkpoint and sealed metadata-only launch dry run.
+- It is fail-closed against both its versioned config and the original launch
+  blockers. It cannot authorize annotation, read outcomes, change strategy or
+  runtime, or submit paper/live orders.
+- First real projection: `COLLECTION_INCOMPLETE`; integrity and authority safe;
+  regime `NOT_EVALUATED`; immutable-backup evidence is OI 1,239/8,653, funding
+  18/91, volume 1,239/2,017, and LIVE 13.9167/24 hours.
+- Verification is 877 passed with four existing FastAPI deprecation warnings
+  and no failures. Commit/push, then freeze outcome-independent regime-summary
+  semantics as the next parallel step.

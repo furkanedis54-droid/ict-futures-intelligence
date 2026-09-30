@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "policy_id": "DERIVATIVE_DATA_MATURITY_REVIEW_V1",
+  "authority": "READ_ONLY_OUTCOME_BLIND_PROJECTION",
+  "readiness_checkpoint_path": "artifacts/derivatives_sidecar/readiness_checkpoint.json",
+  "output_path": "artifacts/derivatives_sidecar/data_maturity_review_v1.json",
+  "regime_summary_path": null,
+  "requirements": {
+    "oi_panels": 8653,
+    "funding_settlements": 91,
+    "volume_bars": 2017,
+    "live_hours": 24
+  },
+  "annotation_authorized": false,
+  "annotation_rows_read": false,
+  "outcomes_read": false,
+  "strategy_decisions_changed": false,
+  "runtime_changed": false,
+  "paper_orders": false,
+  "real_orders": false
+}

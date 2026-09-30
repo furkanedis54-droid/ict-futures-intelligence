@@ -1204,3 +1204,11 @@ reports collection maturity, integrity, outcome-blind regime representation,
 and research authority independently. Reaching a calendar date cannot satisfy
 these gates. A valid but regime-narrow month may support a properly scoped
 blind supply review, never a broad durability or live-readiness claim.
+
+That maturity checkpoint now has an executable read-only projection. It
+reconciles the current readiness checkpoint with the metadata-only sealed
+launch dry run and reports four independent lanes. Natural launch blockers
+cannot be bypassed by loosening the projection config. While collection is
+incomplete, regime status remains `NOT_EVALUATED`; no candidate row or outcome
+is read. The first real projection is `COLLECTION_INCOMPLETE` with integrity
+and research authority safe and only the four registered natural blockers.

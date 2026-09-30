@@ -92,7 +92,19 @@ a new preregistered challenger and untouched evidence.
   missingness is unsafe.
 - `RESEARCH_FREEZE_BLOCKED`: hashes, authority, write-once state, or outcome
   isolation is unsafe.
+- `REGIME_REPRESENTATION_UNAVAILABLE`: natural collection is mature but the
+  frozen outcome-independent regime summary is absent or unusable.
 
 No terminal state authorizes annotation automatically. The existing launch
 manifest and explicit review remain controlling. No state grants paper/live
 orders or makes an edge claim.
+
+## Executable projection checkpoint
+
+The first projection implementation evaluates collection, integrity, and
+research-authority lanes from the existing readiness checkpoint and metadata-
+only launch dry run. While any natural collection gate remains open, regime
+status is explicitly `NOT_EVALUATED`; it is never guessed from an incomplete
+sample. Once collection is mature, a separate frozen, outcome-independent
+regime summary is mandatory. `BROAD` and `NARROW` are scope labels and may only
+reach explicit review; neither automatically authorizes annotation.
