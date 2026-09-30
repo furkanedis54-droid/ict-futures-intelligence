@@ -31,6 +31,9 @@ from adapters.derivatives_launch_status import (
     read_sealed_launch_status as sealed_launch_status,
 )
 from adapters.derivatives_readiness_status import read_derivatives_readiness_status
+from adapters.derivative_data_maturity_status import (
+    read_derivative_data_maturity_status,
+)
 from adapters.forward_shadow_report import build_forward_shadow_report
 from adapters.live_readiness_path import build_live_readiness_path
 from adapters.reliable_altcoin_status import read_reliable_altcoin_status
@@ -652,6 +655,9 @@ def collect(root: Path, *, generated_at: str | None = None) -> dict:
         sealed_launch=launch_status,
         reliable_altcoins=reliable_altcoins,
     )
+    report = attach_derivative_data_maturity(
+        report, read_derivative_data_maturity_status(root, now=evaluated_at)
+    )
     soak_checkpoint = build_operational_soak_checkpoint(
         root,
         root / OPERATIONAL_SOAK_CONFIG,
@@ -705,6 +711,14 @@ def attach_operational_soak(report: dict, soak_checkpoint: dict) -> dict:
     return report
 
 
+def attach_derivative_data_maturity(report: dict, status: dict) -> dict:
+    """Expose maturity evidence without turning natural warm-up into failure."""
+    report["derivative_data_maturity"] = status
+    if status.get("attention_required") is True:
+        report["overall_status"] = "OPERATIONAL_ATTENTION_REQUIRED"
+    return report
+
+
 def attach_strategy_portfolio(report: dict, registry: dict) -> dict:
     """Expose governance state without changing any strategy role or decision."""
     report["strategy_portfolio"] = registry
@@ -730,6 +744,7 @@ def markdown(report: dict) -> str:
     warmup = derivatives.get("warmup_30d", {})
     funding = derivatives.get("funding_warmup", {})
     sealed_launch = derivatives.get("sealed_launch", {})
+    maturity = report.get("derivative_data_maturity", {})
     derivatives_lines = ""
     if derivatives:
         derivatives_lines = f"""
@@ -760,6 +775,24 @@ def markdown(report: dict) -> str:
 - Latest execution aggregate present: {quality.get('aggregate_present')}
 - Authority: {reliable.get('authority')}; real orders: {reliable.get('real_order_submission')}
 """
+    maturity_lines = ""
+    if maturity:
+        lanes = maturity.get("lanes", {})
+        collection = lanes.get("collection_maturity", {})
+        regime = maturity.get("regime_scope_preview", {})
+        regime_summary = regime.get("summary", {})
+        maturity_lines = f"""
+## Derivative data maturity and regime scope
+
+- Status: {maturity.get('status')} ({'FRESH' if maturity.get('fresh') else 'ATTENTION REQUIRED'})
+- Natural collection complete: {collection.get('complete')}
+- Data integrity safe: {lanes.get('data_integrity', {}).get('safe')}
+- Research authority safe: {lanes.get('research_authority', {}).get('safe')}
+- Maturity regime lane: {lanes.get('regime_representation', {}).get('status')}
+- Independent regime preview: {regime.get('status')} ({'FRESH' if regime.get('fresh') else 'STALE'})
+- Contiguous complete UTC days: {regime_summary.get('latest_contiguous_day_count')} / {regime_summary.get('required_contiguous_day_count')}
+- Annotation / orders authorized: {maturity.get('annotation_authorized')} / {maturity.get('order_authority')}
+"""
     return f"""# Forward Checkpoint Bundle
 
 Status: **{report['overall_status']}**
@@ -782,6 +815,7 @@ Status: **{report['overall_status']}**
 | --- | --- | --- |
 {gate_rows}
 {derivatives_lines}
+{maturity_lines}
 {reliable_lines}
 
 This bundle is read-only. It does not combine the gates into an edge claim and

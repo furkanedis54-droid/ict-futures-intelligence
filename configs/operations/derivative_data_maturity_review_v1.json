@@ -5,6 +5,7 @@
   "readiness_checkpoint_path": "artifacts/derivatives_sidecar/readiness_checkpoint.json",
   "output_path": "artifacts/derivatives_sidecar/data_maturity_review_v1.json",
   "regime_summary_path": "artifacts/derivatives_sidecar/regime_summary_v1.json",
+  "maximum_status_age_seconds": 28800,
   "requirements": {
     "oi_panels": 8653,
     "funding_settlements": 91,

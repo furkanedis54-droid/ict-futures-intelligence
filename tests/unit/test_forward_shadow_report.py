@@ -321,6 +321,7 @@ def test_forward_dashboard_contains_all_observational_sections() -> None:
         "quality",
         "sealed-launch",
         "derivatives-readiness",
+        "derivative-data-maturity",
         "reliable-altcoins",
         "live-readiness-path",
     ):
@@ -333,6 +334,8 @@ def test_forward_dashboard_contains_all_observational_sections() -> None:
     assert "blocker_codes" in script
     assert "Annotation / emir" in script
     assert "derivatives_readiness" in script
+    assert "derivative_data_maturity" in script
+    assert "Bağımsız rejim önizlemesi" in script
     assert "live_readiness" in script
     assert "lifecycle_health" in script
     assert "continuity_backlog_trend" in script
@@ -386,6 +389,12 @@ def test_forward_routes_serve_page_and_read_only_report_without_http_client() ->
         assert report["derivatives_readiness"]["order_authority"] is False
         assert (
             report["derivatives_readiness"]["changes_trading_decisions"]
+            is False
+        )
+        assert report["derivative_data_maturity"]["annotation_authorized"] is False
+        assert report["derivative_data_maturity"]["order_authority"] is False
+        assert (
+            report["derivative_data_maturity"]["changes_trading_decisions"]
             is False
         )
         assert report["reliable_altcoins"]["real_order_submission"] is False

@@ -4,6 +4,7 @@
   "authority": "OUTCOME_INDEPENDENT_SCOPE_DESCRIPTION_ONLY",
   "backup_status_path": "artifacts/derivatives_sidecar/backup_status.json",
   "output_path": "artifacts/derivatives_sidecar/regime_summary_v1.json",
+  "maximum_status_age_seconds": 28800,
   "subject": "BTCUSDT",
   "bar_interval_minutes": 5,
   "bars_per_day": 288,

@@ -2069,3 +2069,21 @@ without mismatch. No test failure is open.
   `NOT_EVALUATED`; annotation, runtime, paper orders, and real orders remain
   false. Verification is 883 passed with four existing FastAPI deprecation
   warnings and no failures.
+
+## Latest handoff - Forward Shadow maturity/regime observability
+
+- Added a fail-closed read-only status adapter and a dedicated Forward Shadow
+  dashboard/API/bundle panel for derivative maturity and regime scope.
+- Missing, invalid, stale, outcome-reading, or authority-unsafe reports request
+  operational attention. Ordinary OI/funding/volume/LIVE warm-up does not.
+  Regime-preview staleness becomes blocking only after natural collection is
+  mature; before then it remains explicitly descriptive.
+- Current Forward proof: 3/30 genuine LIVE confirmations, 2/50 closed trades,
+  100% quote/L1/depth capture over three eligible LIVE confirmations, zero
+  unresolved HTF gaps, and no open prospective trade.
+- Current derivative proof: `COLLECTION_INCOMPLETE`, integrity safe, research
+  authority safe, annotation/orders false; independent BTC scope remains
+  `UNAVAILABLE` at 3/28 contiguous complete UTC days.
+- Verification is 885 passed with four existing FastAPI warnings. Next retain
+  collection order and add a durable refresh path for these read-only reports
+  without touching hash-pinned collector/launch sources.

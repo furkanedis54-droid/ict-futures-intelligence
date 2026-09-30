@@ -4,7 +4,7 @@ This file is the durable continuity source for a new Codex/agent session. Read
 it together with `AGENTS.md` and `RESTART_HANDOFF.md` before acting. Conversation
 memory may disappear; repository evidence must not.
 
-Last updated: **2026-09-30**
+Last updated: **2026-10-01**
 
 ## Role and mandate
 
@@ -1756,3 +1756,27 @@ later backtest is attractive.
   artifact exists. No strategy/runtime/order authority changed.
 - Verification is 883 passed with four existing FastAPI deprecation warnings
   and no failures.
+
+## Latest checkpoint - maturity evidence is visible in Forward Shadow
+
+- Forward Shadow API, JSON/Markdown checkpoint bundle, and browser dashboard
+  now expose derivative data maturity and the independent BTC regime-scope
+  preview as a dedicated observation-only panel.
+- The projection fails closed on missing, malformed, stale, outcome-reading,
+  or authority-unsafe artifacts. Natural collection incompleteness is kept
+  distinct from an operational incident; stale regime evidence blocks only
+  after collection maturity is complete.
+- The panel shows the four natural gates, integrity/research-freeze safety,
+  parent regime lane, independent regime preview, contiguous UTC-day scope,
+  and the closed annotation/order boundary. It cannot change candidates,
+  strategy, runtime, portfolio, execution, paper orders, or real orders.
+- Fresh checkpoint: HTF evidence is 3/30 genuine LIVE confirmations and 2/50
+  closed forward trades; quote/L1/depth capture is 100% for three eligible
+  LIVE confirmations. Derivative maturity remains `COLLECTION_INCOMPLETE`;
+  integrity and authority are safe; regime preview is `UNAVAILABLE` at 3/28
+  contiguous complete UTC days. This is insufficient evidence, not an edge
+  or readiness claim.
+- Verification is 885 passed with four existing FastAPI deprecation warnings
+  and no failures. Next: preserve natural collection and make the maturity /
+  regime evidence refresh durable without modifying pinned collector or
+  launch contracts.

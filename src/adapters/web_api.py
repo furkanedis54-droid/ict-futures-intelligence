@@ -13,6 +13,9 @@ from typing import Any, Optional
 from adapters.binance_client import fetch_historical_candles
 from adapters.derivatives_launch_status import read_sealed_launch_status
 from adapters.derivatives_readiness_status import read_derivatives_readiness_status
+from adapters.derivative_data_maturity_status import (
+    read_derivative_data_maturity_status,
+)
 from adapters.live_readiness_path import build_live_readiness_path
 from adapters.reliable_altcoin_status import read_reliable_altcoin_status
 from adapters.symbol_display import display_symbol
@@ -83,6 +86,9 @@ def create_app(runner: Any = None):
         derivatives_readiness = read_derivatives_readiness_status(
             project_root, now=datetime.now(timezone.utc)
         )
+        derivative_data_maturity = read_derivative_data_maturity_status(
+            project_root, now=datetime.now(timezone.utc)
+        )
         reliable_altcoins = read_reliable_altcoin_status(
             project_root, now=datetime.now(timezone.utc)
         )
@@ -90,6 +96,7 @@ def create_app(runner: Any = None):
             **report,
             "sealed_launch": sealed_launch,
             "derivatives_readiness": derivatives_readiness,
+            "derivative_data_maturity": derivative_data_maturity,
             "reliable_altcoins": reliable_altcoins,
             "live_readiness": build_live_readiness_path(
                 checkpoints=report["checkpoints"],
