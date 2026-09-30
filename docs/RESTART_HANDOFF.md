@@ -1976,3 +1976,27 @@ without mismatch. No test failure is open.
   closures, 100% eligible capture, no open trades, derivative LIVE suffix
   163/288, and real-order authority false. Verification: **865 passed**, four
   existing FastAPI warnings, no failures.
+
+## Latest handoff - external derivative suggestions are triaged, not activated
+
+- Added `docs/EXTERNAL_IDEA_TRIAGE_DERIVATIVE_CROWDING_V2.md`; no code,
+  experiment ID, outcome access, baseline change, or order authority was added.
+- Do not replace frozen V1 with `|Z| >= 2`, `volume >= 2.5x SMA(20)`, a BTC
+  hard veto, or a universal 2–3 bps stop. V1 already uses causal funding-tail,
+  OI-change percentile, participation percentile, structural invalidation, and
+  net-1.5R geometry.
+- Before blind annotation, optionally freeze z-score, volume ratio, price/OI
+  quadrant, BTC state, and simultaneous-cluster size as descriptive fields.
+  They cannot select subgroups. Any BTC/beta veto is a later isolated portfolio
+  ablation after adequate OOS edge.
+- Keep the 56-bucket admission/capacity audit and EXP-0030 TWAP necessity gate.
+  A five-slice TWAP is not a substitute for observed depth/replenishment and
+  $10k is only a reference capacity tier.
+- Binance's official 30-day derivatives-history limitation is confirmed. The
+  current append-only sidecar is the intended solution; missing old OI/taker
+  data is never synthesized. Keep SQLite until measured scale justifies an
+  immutable analytical export or storage migration.
+- Parallelism means outcome-blind candidate cards and data audits, not several
+  simultaneous outcome searches. Preserve one outcome-bearing challenger per
+  family and the visible trial ledger. On restart, continue the existing
+  natural collection sequence first.

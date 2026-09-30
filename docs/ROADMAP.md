@@ -1170,3 +1170,13 @@ prevents duplicate champions/challengers, hidden edge transfer, automatic
 promotion, authority expansion, and outcome-history deletion. This adds
 governance visibility only; the active research order, frozen baseline, and all
 order permissions are unchanged.
+
+External derivative-crowding suggestions are now dispositioned in
+`EXTERNAL_IDEA_TRIAGE_DERIVATIVE_CROWDING_V2.md`. Fixed z-score and volume-SMA
+thresholds, BTC direction, OI/price quadrants, and simultaneous clusters enter
+first as causal descriptive fields, not stacked hard gates. V1's existing
+funding-tail/OI-percentile/volume-percentile, structural-stop, and net-1.5R
+contracts remain frozen. The 56-bucket breadth audit is not replaced by an
+assumed TWAP; Binance's 30-day history limit remains covered prospectively by
+the existing sidecar. Lightweight outcome-blind candidate cards may be scoped
+in parallel, while only one challenger per family may consume outcome evidence.

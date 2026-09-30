@@ -1640,3 +1640,24 @@ later backtest is attractive.
   lives in roadmap/memory/handoff governance rather than the hash-pinned
   material-plan evidence document. Verification is **865 passed**, four
   existing FastAPI deprecation warnings, no failures.
+
+## Latest memory - derivative crowding V2 ideas triaged without filter stacking
+
+- `EXTERNAL_IDEA_TRIAGE_DERIVATIVE_CROWDING_V2.md` records the external
+  suggestions without changing the active sequence or frozen V1.
+- V1 already has stronger causal forms of the proposed core rules: funding-tail
+  transition, positive past-only 30-day OI-change percentile, past-only
+  seven-day 90th-percentile participation, structural raid-extreme stop, and a
+  1.5R net-room gate with 1x/2x/3x reporting.
+- Robust z-score, volume/SMA ratio, price/OI quadrant, BTC 4H/D1 state, and
+  same-window cluster size may be frozen as descriptive fields before blind
+  annotation. None becomes a hard gate or favorable subgroup from the same
+  outcomes. BTC and beta vetoes require later separate ablation.
+- The 56-bucket study is a 135-symbol admission/capacity audit, not HFT churn;
+  $10k is a reference tier, not intended live size. TWAP remains behind
+  EXP-0030 because slicing cannot invent book replenishment or erase adverse
+  selection.
+- The official Binance limit on recent derivatives history validates the
+  already-running append-only sidecar. Do not synthesize missing old OI/taker
+  data or migrate storage merely for novelty. Parallel work is limited to
+  outcome-blind candidate cards; one outcome-bearing challenger per family.
