@@ -5,7 +5,7 @@ silently degrade forward collection, or make an apparently valid trade plan
 unexecutable. It complements `RISK_CONSTITUTION.md`; it does not authorize a
 strategy, production, risk-limit, or live-trading change.
 
-Last updated: **2026-09-28**
+Last updated: **2026-10-01**
 
 The initial roadmap-wide audit was completed on **2026-09-25** and is recorded
 in `ROADMAP_RISK_AUDIT.md`. The audit identified four pre-outcome assurance
@@ -106,3 +106,10 @@ test or monitored forward artifact demonstrating the control, an explicit
 failure signal and response, and documentation of the residual limitation.
 Historical runtime snapshots are evidence at their timestamp, not proof of
 continued health.
+
+The October derivative review now explicitly separates calendar maturity,
+integrity, regime representation, and research authority in
+`DERIVATIVE_DATA_MATURITY_REVIEW_V1.md`. A one-month sample can be valid yet
+regime-narrow; that limits external-validity claims rather than inviting
+threshold repair. The broader microstructure proposals are dispositioned in
+`INSTITUTIONAL_IDEA_TRIAGE_V3.md` and remain outside the frozen V1 population.

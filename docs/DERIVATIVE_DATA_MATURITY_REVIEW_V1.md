@@ -1,0 +1,98 @@
+# Derivative Data Maturity Review V1
+
+Status: **FROZEN REVIEW PLAN - OUTCOMES CLOSED**
+
+Date: **2026-10-01**
+
+## Purpose
+
+This review prevents the end of a calendar warm-up from being mistaken for a
+representative or profitable sample. It runs before the single write-once
+derivative-crowding annotation and cannot alter V1 semantics, thresholds,
+cohort membership, costs, strategy decisions, or orders.
+
+## Four independent findings
+
+The review must report each lane separately:
+
+1. `COLLECTION_MATURITY`: frozen OI, volume, funding, and contiguous-LIVE gates.
+2. `DATA_INTEGRITY`: database/backup validity, unresolved gaps, quality states,
+   duplicate/conflicting facts, clock lag, inventory changes, and missingness.
+3. `REGIME_REPRESENTATION`: candidate-independent market-condition coverage.
+4. `RESEARCH_AUTHORITY`: source hashes, write-once path, outcomes closed, and
+   observation-only authority.
+
+A green lane cannot compensate for a red lane. October 31 is not a launch date.
+
+## Outcome-blind regime description
+
+Use only causal BTCUSDT and cohort-wide market facts that are independent of
+candidate success. Freeze definitions before the review:
+
+- BTC 4H and D1 structural state;
+- realized-volatility bucket based on past-only distribution;
+- cohort median spread/liquidity state where comparable capture exists;
+- UTC clock block and funding-settlement proximity;
+- market-wide participation state from past-only cohort distribution.
+
+Report duration, observation count, transitions, longest uninterrupted spell,
+and missingness for each state. Do not calculate strategy return, win rate,
+MFE/MAE, expectancy, or a best-performing regime.
+
+## Interpretation
+
+- `BROAD`: several materially different states and transitions are observed.
+- `NARROW`: collection is valid but dominated by one state.
+- `UNAVAILABLE`: data/provenance cannot support the description.
+
+These are scope labels, not strategy gates. A `NARROW` result may proceed to
+the already-frozen blind supply review when every readiness condition passes,
+but any later performance conclusion is explicitly conditional on that regime.
+It cannot support capital scaling until genuine forward evidence covers unseen
+conditions. `UNAVAILABLE` cannot be silently interpreted as neutral.
+
+No arbitrary promise is made that one month contains every market regime.
+Independent episode count, symbol/time concentration, chronological OOS, later
+forward evidence, and leave-one-regime-out analysis remain separate safeguards.
+
+## Gap-contamination rules
+
+- Missing OI, funding, taker flow, volume, quote, or book data is never zero or
+  last-value filled across a reconnect or settlement boundary.
+- Rolling windows require exact causal continuity; otherwise the measurement
+  reports its registered unavailable state.
+- Recovered gaps remain historically visible. Recovery restores current
+  operation but does not rewrite the original availability timestamp.
+- Point-in-time ineligible/delisted symbols remain in the cohort accounting
+  with reason codes and cannot be replaced after observation.
+- A derived metric must carry source window, event time, availability time,
+  venue, units, quality, and policy version.
+
+## Research freeze
+
+Before annotation, record:
+
+- code/config/data hashes and exact input cutoff;
+- the complete feature and descriptive-field list;
+- all missingness policies and trial-family membership;
+- the maximum two existing falsification controls;
+- confirmation that no V3 microstructure backlog item was wired into V1;
+- confirmation that outcomes and held-out results remain unread.
+
+After this freeze, no new context field, threshold, symbol, regime definition,
+or execution assumption may enter the same annotation. A material change needs
+a new preregistered challenger and untouched evidence.
+
+## Terminal outcomes
+
+- `READY_FOR_EXPLICIT_BLIND_ANNOTATION_REVIEW`: every existing readiness and
+  integrity condition passes; regime scope is reported, not hidden.
+- `COLLECTION_INCOMPLETE`: a frozen natural warm-up gate remains open.
+- `DATA_INTEGRITY_BLOCKED`: continuity, provenance, inventory, backup, or
+  missingness is unsafe.
+- `RESEARCH_FREEZE_BLOCKED`: hashes, authority, write-once state, or outcome
+  isolation is unsafe.
+
+No terminal state authorizes annotation automatically. The existing launch
+manifest and explicit review remain controlling. No state grants paper/live
+orders or makes an edge claim.

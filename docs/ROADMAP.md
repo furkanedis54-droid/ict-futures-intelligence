@@ -1189,3 +1189,18 @@ candidate-cluster counts. Missingness and zero baselines/dispersion remain
 explicit. The module is not wired to the candidate population, strategy,
 portfolio, runtime, or orders; natural OI/funding/volume/LIVE collection is
 still the next evidence gate.
+
+The larger institutional idea batch is triaged in
+`INSTITUTIONAL_IDEA_TRIAGE_V3.md`. Existing funding, causality, gap,
+survivorship, execution, correlation, capacity, decay, and kill-switch work is
+not duplicated as new features. New microstructure questions are compressed
+into one future ten-symbol feasibility family; opaque composite scores,
+automatic Kelly risk increases, pre-sweep contagion entries, and ungrounded
+liquidation maps are excluded from the active sequence.
+
+The immediate parallel checkpoint is frozen in
+`DERIVATIVE_DATA_MATURITY_REVIEW_V1.md`. Before any write-once annotation it
+reports collection maturity, integrity, outcome-blind regime representation,
+and research authority independently. Reaching a calendar date cannot satisfy
+these gates. A valid but regime-narrow month may support a properly scoped
+blind supply review, never a broad durability or live-readiness claim.

@@ -1681,3 +1681,32 @@ later backtest is attractive.
 - Verification is 870 passed with four existing FastAPI deprecation warnings
   and no failures. Afterwards continue natural collection; the annotation
   adapter is conditional on the frozen OI/funding/volume/LIVE gates.
+
+## Latest handoff - institutional backlog triaged and maturity review frozen
+
+- `INSTITUTIONAL_IDEA_TRIAGE_V3.md` maps the large proposal batch against
+  existing controls so funding, gaps, lookahead, survivorship, latency,
+  partial fills, beta, capacity, decay, rate limits, and kill switches are not
+  rebuilt or double-counted as new alpha features.
+- Immediate addition: an outcome-blind data-maturity/regime-representation
+  review before derivative annotation. Calendar completion, data integrity,
+  candidate supply, regime scope, and research authority remain independent.
+- Later retained work is bounded: sweep/funding timing metadata; one continuous
+  ten-symbol microstructure feasibility pilot; then execution, portfolio,
+  cross-venue, options, or routing ablations only after base OOS evidence.
+- Rejected/deferred for V1: multiplied squeeze score, automatic Kelly risk
+  step-up, dynamic CVD exit fitted now, pre-sweep contagion front-running,
+  opaque liquidation maps, and selection-triggered L2 capture.
+- `DERIVATIVE_DATA_MATURITY_REVIEW_V1.md` labels regime breadth without reading
+  outcomes. A narrow valid month limits the claim and requires later unseen-
+  regime forward evidence; it does not authorize threshold tuning or block
+  forever waiting for every possible regime.
+- No strategy/runtime/order code changed. Next is to preserve natural
+  collection and later implement the review projection without altering the
+  sealed launch manifest or reading annotation outcomes.
+- Fresh post-plan checkpoint proof: health is true, SQLite is `ok`, backup is
+  verified/fresh, unresolved gaps are zero, latest collection is complete, and
+  request telemetry shows 0 HTTP 418/429 and 0 terminal failures. Progress is
+  LIVE 169/288, contiguous OI 1,241/8,653, candidate-volume minimum
+  1,239/2,017, and funding minimum 18/91. Historical incidents remain visible;
+  they do not describe the current collector as failed.

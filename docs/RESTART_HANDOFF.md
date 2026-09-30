@@ -2017,3 +2017,23 @@ without mismatch. No test failure is open.
   and no failures. Push this checkpoint, then continue natural collection;
   create an outcome-blind annotation adapter only after OI, funding, volume,
   and LIVE gates close.
+
+## Latest handoff - V3 idea triage and pre-annotation maturity gate
+
+- The institutional idea batch is recorded in
+  `INSTITUTIONAL_IDEA_TRIAGE_V3.md`. It consolidates overlapping suggestions
+  into existing controls and prevents feature stacking or unsupported claims.
+- `DERIVATIVE_DATA_MATURITY_REVIEW_V1.md` is the next outcome-blind checkpoint:
+  report collection maturity, data integrity, candidate-independent regime
+  breadth, and research authority separately before annotation.
+- Retained new work is ordered: descriptive sweep/funding timing, a bounded
+  ten-symbol microstructure data-feasibility pilot, and only after positive
+  base edge, execution/portfolio/cross-venue ablations.
+- Do not add the composite squeeze index, Kelly risk increase, dynamic CVD
+  exit, contagion front-run, estimated liquidation map, or selective-only L2
+  capture to V1. No strategy, collector, baseline, or order authority changed.
+- Current derivative checkpoint is healthy: database `ok`, fresh verified
+  backup, zero unresolved gaps, latest run complete, and no HTTP 418/429 or
+  terminal request failures. Natural progress is LIVE 169/288, OI
+  1,241/8,653, volume minimum 1,239/2,017, and funding minimum 18/91. Orders and
+  annotation authority remain false.
