@@ -1945,3 +1945,34 @@ without mismatch. No test failure is open.
 - Desired end state is a small set of independently proven ICT sleeves under a
   champion–challenger and portfolio-veto model. The current baseline and all
   order authority remain unchanged.
+
+## Latest handoff - strategy portfolio registry is fail-closed
+
+- Added `configs/strategy/strategy_portfolio_registry_v1.json` plus a pure
+  domain validator and read-only adapter. The forward checkpoint bundle now
+  projects the registry and requests operational attention if it is absent or
+  invalid; it cannot alter strategy, baseline, paper orders, or real orders.
+- The registry has exactly one incumbent `CHAMPION`,
+  `HTF_FROZEN_BASELINE_V1`, whose edge state remains `UNPROVEN` and whose
+  promotion eligibility is false. Champion is an operational label, not a
+  profitability assertion.
+- The derivative-crowding family is the only active `CHALLENGER`; it remains
+  `UNTESTED`, in natural-data warmup, without an experiment ID or outcome
+  access. Five earlier families remain visible as `RETIRED`, preserving failed
+  and inconclusive search history.
+- Validation rejects duplicate champions, multiple active challengers in one
+  family, hidden edge transfer, excess revision budgets, win-rate-only
+  promotion, negative-edge rescue by risk, retired-active contradictions, and
+  any authority expansion.
+- Preserved the original byte-identical historical experiment seals. The link
+  to the new evolution protocol was removed from the hash-pinned material-plan
+  evidence document and retained in roadmap/memory/handoff governance instead,
+  avoiding a meaningless rewrite of past evidence.
+- Re-pinned the derivative launch manifest only to the already-reviewed current
+  readiness-checkpoint builder. The source-hash blocker is gone; remaining
+  launch blockers are natural OI, funding, volume, and 24-hour LIVE gates.
+- Real proof: overall `COLLECTING_FORWARD_EVIDENCE`, registry
+  `VALID_OBSERVATION_ONLY`, HTF/pipeline fresh, 3/30 confirmations, 2/50
+  closures, 100% eligible capture, no open trades, derivative LIVE suffix
+  163/288, and real-order authority false. Verification: **865 passed**, four
+  existing FastAPI warnings, no failures.

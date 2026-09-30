@@ -1161,3 +1161,12 @@ revised mechanism must re-earn blind feasibility, untouched OOS, and forward
 evidence; broadly negative families are retired rather than rescued. The
 revision budget is one primary material hypothesis plus at most two frozen
 falsification controls, with every trial retained in the search ledger.
+
+The protocol now has a machine-readable observation-only registry at
+`configs/strategy/strategy_portfolio_registry_v1.json`. It records one
+incumbent-but-unproven HTF champion, one derivative-crowding challenger still
+in data warmup, and five retired research families. Fail-closed validation
+prevents duplicate champions/challengers, hidden edge transfer, automatic
+promotion, authority expansion, and outcome-history deletion. This adds
+governance visibility only; the active research order, frozen baseline, and all
+order permissions are unchanged.

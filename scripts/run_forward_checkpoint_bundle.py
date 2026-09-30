@@ -34,6 +34,7 @@ from adapters.derivatives_readiness_status import read_derivatives_readiness_sta
 from adapters.forward_shadow_report import build_forward_shadow_report
 from adapters.live_readiness_path import build_live_readiness_path
 from adapters.reliable_altcoin_status import read_reliable_altcoin_status
+from adapters.strategy_portfolio_registry import read_strategy_portfolio_registry
 
 
 MANIFESTS = {
@@ -656,7 +657,10 @@ def collect(root: Path, *, generated_at: str | None = None) -> dict:
         root / OPERATIONAL_SOAK_CONFIG,
         now=evaluated_at,
     )
-    return attach_operational_soak(report, soak_checkpoint)
+    report = attach_operational_soak(report, soak_checkpoint)
+    return attach_strategy_portfolio(
+        report, read_strategy_portfolio_registry(root)
+    )
 
 
 def attach_parallel_collectors(
@@ -697,6 +701,14 @@ def attach_operational_soak(report: dict, soak_checkpoint: dict) -> dict:
         soak_checkpoint.get("status") == "WARNING"
         and soak_checkpoint.get("current_healthy") is not True
     ):
+        report["overall_status"] = "OPERATIONAL_ATTENTION_REQUIRED"
+    return report
+
+
+def attach_strategy_portfolio(report: dict, registry: dict) -> dict:
+    """Expose governance state without changing any strategy role or decision."""
+    report["strategy_portfolio"] = registry
+    if registry.get("status") != "VALID_OBSERVATION_ONLY":
         report["overall_status"] = "OPERATIONAL_ATTENTION_REQUIRED"
     return report
 

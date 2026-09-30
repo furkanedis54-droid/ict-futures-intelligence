@@ -8,6 +8,7 @@ from scripts.run_forward_checkpoint_bundle import (
     MANIFESTS,
     attach_operational_soak,
     attach_parallel_collectors,
+    attach_strategy_portfolio,
     sealed_launch_status,
     summarize,
     supervisor_event_history,
@@ -217,6 +218,35 @@ def test_historical_soak_warning_stays_visible_without_current_false_alarm() -> 
     assert attached["overall_status"] == "COLLECTING_FORWARD_EVIDENCE"
     assert attached["operational_soak"]["status"] == "WARNING"
     assert attached["operational_soak"]["current_healthy"] is True
+    assert attached["authority"]["live_order_authorized"] is False
+
+
+def test_strategy_portfolio_is_visible_without_changing_the_baseline() -> None:
+    report = summarize(_reports(), generated_at="2026-09-21T01:00:00+00:00")
+    attached = attach_strategy_portfolio(report, {
+        "status": "VALID_OBSERVATION_ONLY",
+        "champion_strategy_id": "HTF_FROZEN_BASELINE_V1",
+        "changes_baseline": False,
+        "real_order_submission": False,
+    })
+
+    assert attached["overall_status"] == "COLLECTING_FORWARD_EVIDENCE"
+    assert attached["strategy_portfolio"]["champion_strategy_id"] == (
+        "HTF_FROZEN_BASELINE_V1"
+    )
+    assert attached["strategy_portfolio"]["changes_baseline"] is False
+    assert attached["authority"]["live_order_authorized"] is False
+
+
+def test_invalid_strategy_portfolio_requests_attention_without_authority() -> None:
+    report = summarize(_reports(), generated_at="2026-09-21T01:00:00+00:00")
+    attached = attach_strategy_portfolio(report, {
+        "status": "REPORT_MISSING_OR_INVALID",
+        "changes_baseline": False,
+        "real_order_submission": False,
+    })
+
+    assert attached["overall_status"] == "OPERATIONAL_ATTENTION_REQUIRED"
     assert attached["authority"]["live_order_authorized"] is False
 
 

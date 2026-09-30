@@ -36,6 +36,7 @@ from .strategy_evaluation import (
     StrategyEvaluationQuality,
     StrategyEvaluationStatus,
 )
+from .strategy_portfolio import validate_strategy_portfolio_registry
 from .market_delivery import (
     L1ExecutionSnapshot,
     MarketDeliveryAssessment,
@@ -181,6 +182,7 @@ __all__ = [
     "StrategyEvaluationObservation",
     "StrategyEvaluationQuality",
     "StrategyEvaluationStatus",
+    "validate_strategy_portfolio_registry",
     "EntryPolicy",
     "MarketDeliveryAssessment",
     "MarketDeliveryReason",

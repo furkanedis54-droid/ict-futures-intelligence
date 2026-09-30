@@ -1616,3 +1616,27 @@ later backtest is attractive.
   independently validated ICT sleeves, not a single overfitted perfect score.
   Current HTF 30/50 collection and derivative/discovery lanes are unchanged;
   this governance contract grants no experiment, baseline, or order authority.
+
+## Latest memory - strategy portfolio registry is machine-readable
+
+- The strategy-evolution contract is enforced by a versioned, observation-only
+  portfolio registry. `HTF_FROZEN_BASELINE_V1` is the sole `CHAMPION` but
+  remains explicitly `UNPROVEN`; this role is not a profitability claim.
+- `ICT_DERIVATIVE_CROWDING_EXHAUSTION_REVERSAL_V1` is the sole active
+  challenger, still `UNTESTED` and in data warmup. Five prior families remain
+  attributable as retired instead of disappearing from the research history.
+- The pure validator rejects duplicate champions, multiple active challengers
+  in one family, excess revision budgets, edge transfer, win-rate-only
+  promotion, negative-edge rescue by risk, retired-active contradictions, and
+  any strategy/order authority. The forward bundle exposes the ledger without
+  changing decisions.
+- Latest real proof: overall `COLLECTING_FORWARD_EVIDENCE`; HTF and strategy
+  pipeline fresh; 3/30 genuine confirmations, 2/50 closures, 100% eligible
+  quote/L1/depth capture, no open trades, and real orders false. The derivative
+  source-hash blocker is cleared after re-pinning only the already-reviewed
+  readiness-checkpoint builder; remaining launch blockers are the frozen OI,
+  funding, volume, and 24-hour LIVE gates (LIVE suffix 163/288 at proof time).
+- Historical experiment artifacts remain byte-identical. The evolution link
+  lives in roadmap/memory/handoff governance rather than the hash-pinned
+  material-plan evidence document. Verification is **865 passed**, four
+  existing FastAPI deprecation warnings, no failures.

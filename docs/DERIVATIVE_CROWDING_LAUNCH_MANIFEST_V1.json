@@ -57,7 +57,7 @@
     },
     "readiness_checkpoint_builder": {
       "path": "scripts/run_derivatives_sidecar_checkpoint.py",
-      "sha256": "5993ea5df0ccbd596b49ed9942344a248ff0d8aeb88f031bcda99df6e62aab89"
+      "sha256": "1ce91c6ace333e8ef4c68345cf55c069ecd72f682cb91f5ba6faf120785c0ad4"
     },
     "launch_manifest_builder": {
       "path": "scripts/prepare_derivative_crowding_launch_manifest.py",

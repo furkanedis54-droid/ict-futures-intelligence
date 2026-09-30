@@ -177,3 +177,19 @@ information without becoming post-hoc curve fitting.
   Broad negative edge retires the family and advances a genuinely distinct
   playbook rather than another cosmetic filter.
 
+## Machine-readable enforcement
+
+`configs/strategy/strategy_portfolio_registry_v1.json` implements the current
+observation-only portfolio ledger. The pure domain validator enforces exactly
+one incumbent champion, at most one active challenger per family, the one-plus-
+two material-revision budget, explicit retirement, no edge transfer, no
+win-rate-only promotion, and no attempt to rescue negative edge with risk
+overlays. Invalid or missing registry state fails visible in the forward
+checkpoint bundle but cannot change the baseline or submit an order.
+
+The current registry deliberately labels `HTF_FROZEN_BASELINE_V1` as both
+`CHAMPION` and `UNPROVEN`: champion is an operational role, while edge remains
+unproven until the frozen evidence gates close. The derivative-crowding family
+is the sole active challenger and remains in data warmup with no experiment ID,
+outcome evaluation, or promotion eligibility. Five earlier research families
+remain visible as retired rather than disappearing from the search history.

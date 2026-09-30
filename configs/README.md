@@ -48,4 +48,12 @@ disk-safety thresholds used by `scripts/run_derivatives_sidecar_checkpoint.py`.
 It also pins the durable supervisor event journal and maximum attestation gap.
 It has no strategy, annotation, Telegram, paper-order, or real-order authority.
 
+`strategy/strategy_portfolio_registry_v1.json` is the machine-readable,
+observation-only champion/challenger ledger. It preserves one incumbent
+`CHAMPION`, at most one active `CHALLENGER` per playbook family, and the visible
+history of retired candidates. `CHAMPION` means incumbent baseline only; it is
+not an edge or profitability claim. The registry has no strategy, promotion,
+paper-order, or real-order authority and is projected into the forward
+checkpoint bundle for fail-closed governance inspection.
+
 Only versioned, non-secret configuration belongs here. Concrete Phase 1 files follow the configuration-format decision. See `docs/CONFIGURATION.md`.
