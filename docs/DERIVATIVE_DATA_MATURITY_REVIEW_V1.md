@@ -108,3 +108,25 @@ status is explicitly `NOT_EVALUATED`; it is never guessed from an incomplete
 sample. Once collection is mature, a separate frozen, outcome-independent
 regime summary is mandatory. `BROAD` and `NARROW` are scope labels and may only
 reach explicit review; neither automatically authorizes annotation.
+
+## Frozen regime-summary semantics
+
+`DERIVATIVE_REGIME_SUMMARY_V1` uses only BTCUSDT closed 5-minute bars from the
+exact verified immutable backup and its attested cutoff. A UTC day is usable
+only with all 288 exact event-time slots available by the cutoff. A missing day
+breaks the contiguous run; days are never bridged or forward-filled.
+
+The first 14 complete contiguous days form a rolling past-only baseline. Each
+later complete day receives:
+
+- daily `UP/DOWN/FLAT` delivery from its open to close;
+- descriptive 4H `UP_DOMINANT/DOWN_DOMINANT/MIXED` state from six exact blocks;
+- realized-variance `HIGH/LOW/EQUAL` versus the prior-14-day median;
+- quote-volume participation `HIGH/LOW/EQUAL` versus the prior-14-day median.
+
+No ATR, outcome, candidate, PnL, best threshold, or future bar is used. `BROAD`
+requires at least 14 evaluation days, two states with at least 20% share in
+each primary family, at least four combined signatures, no signature above 60%,
+and at least three signature transitions. Otherwise a valid sample is
+`NARROW`; fewer than 28 contiguous complete days is `UNAVAILABLE`. These are
+scope labels only and cannot qualify, veto, rank, size, or execute a trade.

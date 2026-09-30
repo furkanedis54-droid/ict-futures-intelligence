@@ -52,9 +52,11 @@ def build_report(config: dict[str, Any]) -> dict[str, Any]:
         _resolve(config["readiness_checkpoint_path"]).read_text(encoding="utf-8")
     )
     regime_path = config.get("regime_summary_path")
+    resolved_regime = _resolve(regime_path) if regime_path else None
     regime_summary = (
-        json.loads(_resolve(regime_path).read_text(encoding="utf-8"))
-        if regime_path else None
+        json.loads(resolved_regime.read_text(encoding="utf-8"))
+        if resolved_regime is not None and resolved_regime.is_file()
+        else None
     )
     return evaluate_data_maturity(
         checkpoint=checkpoint,

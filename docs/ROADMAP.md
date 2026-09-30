@@ -1212,3 +1212,12 @@ cannot be bypassed by loosening the projection config. While collection is
 incomplete, regime status remains `NOT_EVALUATED`; no candidate row or outcome
 is read. The first real projection is `COLLECTION_INCOMPLETE` with integrity
 and research authority safe and only the four registered natural blockers.
+
+The candidate-independent regime-summary semantics and runner are now frozen.
+They read only BTCUSDT closed 5-minute facts from the exact verified immutable
+backup, require exact UTC-day continuity, use a rolling prior-14-day baseline,
+and describe daily direction, 4H direction balance, realized variance, and
+quote-volume participation. `BROAD/NARROW/UNAVAILABLE` remain scope labels with
+no candidate, outcome, filter, sizing, or order authority. The first real run
+is correctly `UNAVAILABLE` at 3/28 complete contiguous days; the parent maturity
+report remains `NOT_EVALUATED` until natural collection itself is mature.

@@ -2052,3 +2052,20 @@ without mismatch. No test failure is open.
 - Verification is 877 passed with four existing FastAPI deprecation warnings
   and no failures. Commit/push, then freeze outcome-independent regime-summary
   semantics as the next parallel step.
+
+## Latest handoff - outcome-independent regime summary implemented
+
+- Added a fixed BTCUSDT regime-scope runner over the exact verified immutable
+  backup. It requires 288 exact 5m slots per UTC day and never bridges missing,
+  late, or future facts.
+- Frozen labels are daily direction, descriptive six-block 4H balance,
+  realized variance relative to the prior-14-day median, and quote-volume
+  participation relative to the prior-14-day median. They cannot affect trades.
+- `BROAD` needs 14 baseline plus 14 evaluation days and fixed diversity/share/
+  transition checks. First real result is expected `UNAVAILABLE` at 3/28
+  contiguous complete days; 1,244 BTC bars were read and no candidate/outcome
+  row was accessed.
+- The data-maturity report stays `COLLECTION_INCOMPLETE` with regime
+  `NOT_EVALUATED`; annotation, runtime, paper orders, and real orders remain
+  false. Verification is 883 passed with four existing FastAPI deprecation
+  warnings and no failures.

@@ -4,7 +4,7 @@
   "authority": "READ_ONLY_OUTCOME_BLIND_PROJECTION",
   "readiness_checkpoint_path": "artifacts/derivatives_sidecar/readiness_checkpoint.json",
   "output_path": "artifacts/derivatives_sidecar/data_maturity_review_v1.json",
-  "regime_summary_path": null,
+  "regime_summary_path": "artifacts/derivatives_sidecar/regime_summary_v1.json",
   "requirements": {
     "oi_panels": 8653,
     "funding_settlements": 91,

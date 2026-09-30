@@ -1733,3 +1733,26 @@ later backtest is attractive.
   continues, without computing candidate performance by regime.
 - Verification is 877 passed with four existing FastAPI deprecation warnings
   and no failures.
+
+## Latest handoff - causal regime-scope summary frozen and implemented
+
+- Added `DERIVATIVE_REGIME_SUMMARY_V1` as an outcome-independent BTCUSDT scope
+  descriptor. It reads only the verified immutable sidecar backup and attested
+  cutoff; it cannot read strategy candidates, annotation rows, or outcomes.
+- A usable UTC day requires all 288 exact closed 5m slots available by cutoff.
+  Missing days break the latest contiguous run. Four-hour blocks are exactly
+  48 bars; no gap, late fact, or future suffix is bridged.
+- Fourteen complete prior days form rolling baselines. Evaluation labels daily
+  direction, 4H directional balance, realized variance versus past median, and
+  quote-volume participation versus past median. `BROAD` requires 14 evaluated
+  days plus preregistered diversity/share/transition checks; otherwise a valid
+  period is `NARROW`; fewer than 28 contiguous days is `UNAVAILABLE`.
+- First real immutable-backup result is `UNAVAILABLE`: 3 complete contiguous
+  days versus 28 required, 1,244 BTC bars read, 398 recovered bars retained,
+  and candidate/outcome access false. This is expected early evidence, not a
+  collector incident.
+- The parent maturity projection intentionally remains `NOT_EVALUATED` while
+  natural OI/funding/volume/LIVE gates are incomplete, even though the scope
+  artifact exists. No strategy/runtime/order authority changed.
+- Verification is 883 passed with four existing FastAPI deprecation warnings
+  and no failures.
