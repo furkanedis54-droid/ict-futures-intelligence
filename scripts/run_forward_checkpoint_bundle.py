@@ -498,12 +498,15 @@ def summarize(reports: dict[str, dict], *, generated_at: str) -> dict:
     strategy_pipeline_healthy = (
         strategy_pipeline_fresh or strategy_pipeline_initializing
     )
+    lifecycle_health = operational.get("lifecycle_health", {})
+    lifecycle_healthy = lifecycle_health.get("status") != "ATTENTION_REQUIRED"
     backup_healthy = bool(
         supervisor.get("journal_backup", {"fresh": True})["fresh"]
     )
     collector_fresh = (
         panels_fresh
         and strategy_pipeline_healthy
+        and lifecycle_healthy
         and bool(supervisor["fresh"])
         and backup_healthy
     )
@@ -527,6 +530,7 @@ def summarize(reports: dict[str, dict], *, generated_at: str) -> dict:
                 "issues": operational["data_quality"]["issues"],
                 "gap_summary": operational["data_quality"]["gap_summary"],
             },
+            "lifecycle_health": lifecycle_health,
             "checkpoints": operational["checkpoints"],
         },
         "gates": gates,
@@ -550,6 +554,7 @@ def summarize(reports: dict[str, dict], *, generated_at: str) -> dict:
             "strategy_pipeline_fresh": strategy_pipeline_fresh,
             "strategy_pipeline_evidence_ready": strategy_pipeline_evidence_ready,
             "strategy_pipeline_initializing": strategy_pipeline_initializing,
+            "prospective_lifecycle_healthy": lifecycle_healthy,
             "strategy_pipeline": {
                 "status": reports["EXP-0037"]["status"],
                 "latest_complete_event_time": reports["EXP-0037"]["latest_complete_event_time"],

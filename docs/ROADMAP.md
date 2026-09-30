@@ -1125,3 +1125,11 @@ derivative candidate's natural-data -> blind preflight -> OOS -> isolated
 forward path, reliable-altcoin breadth evidence, and final demo/user-approval
 controls. No completed breadth or collector-health gate substitutes for
 strategy edge evidence, and no lane can grant automatic live-order authority.
+
+Prospective lifecycle health now reconciles every open shadow plan with the
+latest eligible closed-H1 strategy evaluation for its symbol. New plans may
+explicitly wait for their first eligible bar; once such a bar exists, a missing
+trade observation becomes `OPEN_TRADE_OBSERVATION_OVERDUE`, requests
+operational attention, and remains incapable of changing strategy or order
+state. This closes the silent-open-position seam without adding a timeout exit
+or modifying the frozen strategy.

@@ -8,14 +8,15 @@ authorizes annotation, a strategy promotion, demo credentials, or real orders.
 
 ## 1. Active HTF forward baseline
 
-- Genuine LIVE confirmations: **2 / 30**.
-- Quote, L1, and depth capture over those LIVE confirmations: **2 / 2** each.
-- Closed prospective trades: **0 / 50**.
+- Genuine LIVE confirmations: **3 / 30**.
+- Quote, L1, and depth capture over those LIVE confirmations: **3 / 3** each.
+- Closed prospective trades: **2 / 50**.
 - The 30-confirmation operational gate must close before operational-quality
   review. The 50 closed-trade gate then supports net expectancy, profit factor,
   maximum drawdown, portfolio-approved/vetoed comparison, and 1x/2x/3x cost
-  stress. There is no honest calendar ETA because valid opportunities cannot be
-  forced.
+  stress. The first two closures were stops and remain purely descriptive at
+  this sample size. There is no honest calendar ETA because valid opportunities
+  cannot be forced.
 
 ## 2. Derivative-crowding research candidate
 
@@ -71,6 +72,9 @@ After a strategy has adequate forward evidence:
 
 1. Keep all collectors and supervisors running and monitor freshness, backups,
    gaps, rate limits, and scheduled execution buckets.
+   Open prospective trades are also reconciled against each symbol's latest
+   eligible closed H1 evaluation. A missing observation after an eligible bar
+   is operational attention, never silently treated as an open healthy trade.
 2. Let elapsed-time gates accumulate naturally; do not restart merely to make a
    counter look clean and do not weaken thresholds to accelerate the calendar.
 3. Continue only outcome-blind engineering, observability, and preregistered

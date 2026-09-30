@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sqlite3
 from collections import Counter, defaultdict
+from datetime import datetime, timezone
 from typing import Any, Iterable
 
 
@@ -39,6 +40,13 @@ def _rate(numerator: int, denominator: int) -> dict[str, int | float | None]:
         "denominator": denominator,
         "rate": numerator / denominator if denominator else None,
     }
+
+
+def _utc(value: str) -> datetime:
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise ValueError("forward timestamps must be timezone-aware")
+    return parsed.astimezone(timezone.utc)
 
 
 def _performance(values: Iterable[float]) -> dict[str, int | float | None]:
@@ -92,6 +100,9 @@ def build_forward_shadow_report(connection: sqlite3.Connection) -> dict[str, Any
     scheduling_rows = _rows(connection, "SELECT * FROM execution_scheduling_decisions")
     stress_rows = _rows(connection, "SELECT * FROM htf_cost_stress_results")
     gap_rows = _rows(connection, "SELECT * FROM collector_data_gaps")
+    strategy_evaluations = _rows(
+        connection, "SELECT * FROM htf_strategy_evaluations"
+    )
 
     stage_ids: dict[str, set[str]] = {stage: set() for stage in LIFECYCLE_STAGES}
     for event in events:
@@ -193,6 +204,65 @@ def build_forward_shadow_report(connection: sqlite3.Connection) -> dict[str, Any
         item["net_r"] for item in closed_trades if item["net_r"] is not None
     )
 
+    evaluations_by_symbol: dict[str, list[tuple[datetime, str]]] = defaultdict(list)
+    for row in strategy_evaluations:
+        if row["timeframe"] == "1h":
+            available_at = str(row["available_at"])
+            evaluations_by_symbol[str(row["symbol"])].append(
+                (_utc(available_at), available_at)
+            )
+    lifecycle_rows = []
+    for trade in open_trades:
+        opened_at = _utc(str(trade["opened_at"]))
+        eligible = [
+            value
+            for value in evaluations_by_symbol[str(trade["symbol"])]
+            if value[0] > opened_at
+        ]
+        latest_eligible_pair = max(eligible, default=None)
+        latest_eligible = (
+            latest_eligible_pair[1] if latest_eligible_pair is not None else None
+        )
+        latest_observed = trade["last_observed_at"]
+        if latest_eligible is None:
+            status = "WAITING_FIRST_ELIGIBLE_CLOSED_BAR"
+        elif latest_observed is not None and _utc(latest_observed) >= _utc(
+            latest_eligible
+        ):
+            status = "CURRENT"
+        else:
+            status = "OVERDUE_OBSERVATION"
+        lifecycle_rows.append({
+            "trade_id": trade["trade_id"],
+            "symbol": trade["symbol"],
+            "opened_at": trade["opened_at"],
+            "latest_eligible_closed_bar_at": latest_eligible,
+            "latest_observed_at": latest_observed,
+            "status": status,
+        })
+    lifecycle_counts = Counter(row["status"] for row in lifecycle_rows)
+    overdue_lifecycle_count = lifecycle_counts["OVERDUE_OBSERVATION"]
+    if overdue_lifecycle_count:
+        lifecycle_status = "ATTENTION_REQUIRED"
+    elif not lifecycle_rows:
+        lifecycle_status = "NO_OPEN_TRADES"
+    elif lifecycle_counts["WAITING_FIRST_ELIGIBLE_CLOSED_BAR"]:
+        lifecycle_status = "CURRENT_WITH_NEW_TRADES_WAITING_FIRST_BAR"
+    else:
+        lifecycle_status = "CURRENT"
+    lifecycle_health = {
+        "status": lifecycle_status,
+        "open_trade_count": len(lifecycle_rows),
+        "current_count": lifecycle_counts["CURRENT"],
+        "waiting_first_bar_count": lifecycle_counts[
+            "WAITING_FIRST_ELIGIBLE_CLOSED_BAR"
+        ],
+        "overdue_count": overdue_lifecycle_count,
+        "trades": lifecycle_rows,
+        "changes_strategy_decisions": False,
+        "real_order_submission": False,
+    }
+
     stress_groups: dict[tuple[float, int], list[dict[str, Any]]] = defaultdict(list)
     for row in stress_rows:
         stress_groups[(float(row["reference_notional"]), int(row["multiplier"]))].append(row)
@@ -237,6 +307,7 @@ def build_forward_shadow_report(connection: sqlite3.Connection) -> dict[str, Any
             int(row["expected_bars"]) - int(row["recovered_bars"])
             for row in unresolved_gap_rows
         ),
+        "OPEN_TRADE_OBSERVATION_OVERDUE": overdue_lifecycle_count,
     }
     issues = {key: value for key, value in issues.items() if value}
 
@@ -273,12 +344,13 @@ def build_forward_shadow_report(connection: sqlite3.Connection) -> dict[str, Any
         (scheduling_rows, "decision_at"),
         (stress_rows, "observed_at"),
         (gap_rows, "detected_at"),
+        (strategy_evaluations, "available_at"),
     )
     for rows, field in timestamp_fields:
         timestamps.extend(str(row[field]) for row in rows if row.get(field))
 
     return {
-        "schema_version": 2,
+        "schema_version": 3,
         "mode": "OBSERVATION_ONLY",
         "data_as_of": max(timestamps) if timestamps else None,
         "sample_warning": (
@@ -311,6 +383,7 @@ def build_forward_shadow_report(connection: sqlite3.Connection) -> dict[str, Any
             "closed": closed_trades,
             "performance": trade_performance,
         },
+        "lifecycle_health": lifecycle_health,
         "cost_stress": cost_stress,
         "data_quality": {
             "issue_count": sum(issues.values()),

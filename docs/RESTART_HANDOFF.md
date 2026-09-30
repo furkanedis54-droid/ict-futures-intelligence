@@ -1852,3 +1852,29 @@ without mismatch. No test failure is open.
   warnings and no failures. Exact next action is natural evidence collection
   plus monitoring; when a frozen gate closes, review it exactly once rather
   than weakening it or forcing trades.
+
+## Latest handoff - prospective lifecycle observation is fail-closed
+
+- The first two genuine actionable forward plans completed their entire
+  lifecycle. `SKLUSDT` SHORT closed at its structural stop on
+  `2026-09-30T09:00:00Z` for `-1.0234R`; `AVAXUSDT` SHORT opened at
+  `2026-09-30T12:00:07Z` and closed at its structural stop on the next eligible
+  H1 bar for `-1.0627R`. These outcomes are descriptive only: current genuine
+  confirmation/closed-trade progress is **3/30** and **2/50**.
+- Forward report schema v3 now reconciles each open plan against its symbol's
+  latest eligible closed-H1 strategy evaluation. It distinguishes
+  `WAITING_FIRST_ELIGIBLE_CLOSED_BAR`, `CURRENT`, and
+  `OVERDUE_OBSERVATION`. An overdue row adds
+  `OPEN_TRADE_OBSERVATION_OVERDUE` to data quality and makes the checkpoint
+  bundle request operational attention.
+- The dashboard exposes lifecycle status plus current/waiting/overdue counts.
+  This is observation-only: it adds no time exit, does not close or modify a
+  trade, and cannot submit an order or change strategy decisions.
+- Real proof is now `NO_OPEN_TRADES`: both plans have terminal observations,
+  zero trades are waiting or overdue, and there are zero active data-quality
+  issues. The two-trade net result is `-2.0861R`, but it is far below the frozen
+  evidence threshold and cannot justify strategy modification or rejection.
+  HTF supervisor and strategy pipeline are fresh; real-order authority is false.
+- Full verification is **851 passed**, with four existing FastAPI deprecation
+  warnings and no failures. Continue natural observation toward 30 genuine
+  confirmations and 50 closures; never tune from these first two outcomes.

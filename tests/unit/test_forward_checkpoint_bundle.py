@@ -163,6 +163,24 @@ def test_unhealthy_parallel_sidecar_requests_operational_attention() -> None:
     assert attached["overall_status"] == "OPERATIONAL_ATTENTION_REQUIRED"
 
 
+def test_overdue_open_trade_observation_requests_operational_attention() -> None:
+    reports = _reports()
+    reports["OPERATIONAL"]["lifecycle_health"] = {
+        "status": "ATTENTION_REQUIRED",
+        "open_trade_count": 1,
+        "overdue_count": 1,
+        "changes_strategy_decisions": False,
+        "real_order_submission": False,
+    }
+
+    report = summarize(reports, generated_at="2026-09-21T01:00:00+00:00")
+
+    assert report["overall_status"] == "OPERATIONAL_ATTENTION_REQUIRED"
+    assert report["collector_health"]["prospective_lifecycle_healthy"] is False
+    assert report["operational"]["lifecycle_health"]["overdue_count"] == 1
+    assert report["authority"]["live_order_authorized"] is False
+
+
 def test_soak_collection_is_visible_without_becoming_an_edge_gate() -> None:
     report = summarize(_reports(), generated_at="2026-09-21T01:00:00+00:00")
     attached = attach_operational_soak(report, {

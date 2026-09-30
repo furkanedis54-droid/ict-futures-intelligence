@@ -203,7 +203,7 @@ def test_recovered_confirmation_is_visible_but_not_a_live_capture_failure() -> N
 
         report = journal.forward_shadow_report()
 
-        assert report["schema_version"] == 2
+        assert report["schema_version"] == 3
         assert report["funnel"]["CONFIRMED"] == 1
         assert report["confirmation_quality"] == {
             "LIVE": 0,
@@ -258,6 +258,53 @@ def test_recovered_gap_remains_auditable_without_counting_as_active_issue() -> N
         journal.close()
 
 
+def test_open_trade_lifecycle_detects_and_clears_overdue_observation() -> None:
+    journal = SQLiteTradeJournal(":memory:")
+    try:
+        _insert_fixture(journal)
+        available_at = "2026-09-19T11:00:00+00:00"
+        journal.connection.execute(
+            """INSERT INTO htf_strategy_evaluations VALUES (
+                ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?
+            )""",
+            (
+                "eval-bnb-11", "cohort", "BNBUSDT", "1h", available_at,
+                available_at, available_at, "LIVE", "PREFILTER_NO_NEW_FVG",
+                "LATEST_FVG_PREFILTER_CLEAR", 0, 0, 0, None,
+                "strategy-v1", "evaluation-v1", 1, 1,
+            ),
+        )
+        journal.connection.commit()
+
+        overdue = journal.forward_shadow_report()
+
+        assert overdue["lifecycle_health"]["status"] == "ATTENTION_REQUIRED"
+        assert overdue["lifecycle_health"]["overdue_count"] == 1
+        assert overdue["data_quality"]["issues"][
+            "OPEN_TRADE_OBSERVATION_OVERDUE"
+        ] == 1
+        row = overdue["lifecycle_health"]["trades"][0]
+        assert row["trade_id"] == "t3"
+        assert row["latest_eligible_closed_bar_at"] == available_at
+        assert row["latest_observed_at"] is None
+
+        journal.connection.execute(
+            "INSERT INTO htf_shadow_trade_observations VALUES (?,?,?,?,?,?,?,?,?,?)",
+            ("o3", "t3", available_at, "OPEN", 0.2, 0.1, None, None, None, 1),
+        )
+        journal.connection.commit()
+
+        current = journal.forward_shadow_report()
+        assert current["lifecycle_health"]["status"] == "CURRENT"
+        assert current["lifecycle_health"]["current_count"] == 1
+        assert current["lifecycle_health"]["overdue_count"] == 0
+        assert "OPEN_TRADE_OBSERVATION_OVERDUE" not in current["data_quality"][
+            "issues"
+        ]
+    finally:
+        journal.close()
+
+
 def test_forward_dashboard_contains_all_observational_sections() -> None:
     html = (STATIC / "forward.html").read_text(encoding="utf-8")
     script = (STATIC / "forward.js").read_text(encoding="utf-8")
@@ -287,6 +334,7 @@ def test_forward_dashboard_contains_all_observational_sections() -> None:
     assert "Annotation / emir" in script
     assert "derivatives_readiness" in script
     assert "live_readiness" in script
+    assert "lifecycle_health" in script
     assert "continuity_backlog_trend" in script
     assert "Continuity backlog trend" in script
     assert "Prefix / LIVE / funding Δ" in script
@@ -330,7 +378,7 @@ def test_forward_routes_serve_page_and_read_only_report_without_http_client() ->
         assert page.status_code == 200
         assert b"Forward Shadow Raporu" in page.body
         assert report["mode"] == "OBSERVATION_ONLY"
-        assert report["schema_version"] == 2
+        assert report["schema_version"] == 3
         assert report["sealed_launch"]["annotation_authorized"] is False
         assert report["sealed_launch"]["order_authority"] is False
         assert report["sealed_launch"]["changes_trading_decisions"] is False
