@@ -1878,3 +1878,24 @@ without mismatch. No test failure is open.
 - Full verification is **851 passed**, with four existing FastAPI deprecation
   warnings and no failures. Continue natural observation toward 30 genuine
   confirmations and 50 closures; never tune from these first two outcomes.
+
+## Latest handoff - reliable-altcoin soak transition reconciled
+
+- The 135-symbol isolated infrastructure soak is now naturally complete at
+  more than 24 uninterrupted hours with every frozen soak gate true. This is
+  infrastructure evidence only and creates no admission, strategy, deployment,
+  alert, paper-order, or real-order authority.
+- Fixed a read-only status vocabulary mismatch: the producer's valid terminal
+  state is `LOCAL_SOAK_READY_FOR_REVIEW`, but the unified health adapter treated
+  it as unknown. The adapter now accepts the producer's exact healthy states
+  (`COLLECTING`, `LOCAL_SOAK_READY_FOR_REVIEW`) and continues to alarm on every
+  unknown/warning or stale/degraded condition.
+- Current real proof after regeneration: reliable-altcoin status `COLLECTING`,
+  `fresh=true`; soak complete; longitudinal census **3/14**; execution buckets
+  **5/56** with zero missing closed buckets; order authority false. Incomplete
+  census/rotation gates remain natural collection, not operational failure.
+- General bundle attention may remain for separate derivatives/operational-soak
+  telemetry warnings and must not be attributed to this corrected lane.
+- Verification: **853 passed**, four existing FastAPI warnings, no failures.
+  Next action is unchanged: collect the frozen census/rotation and HTF/derivative
+  evidence without weakening gates or forcing trade frequency.

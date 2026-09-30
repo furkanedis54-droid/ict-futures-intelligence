@@ -1133,3 +1133,11 @@ trade observation becomes `OPEN_TRADE_OBSERVATION_OVERDUE`, requests
 operational attention, and remains incapable of changing strategy or order
 state. This closes the silent-open-position seam without adding a timeout exit
 or modifying the frozen strategy.
+
+The reliable-altcoin isolated soak has now passed its frozen 24-hour
+infrastructure gate. Its valid `LOCAL_SOAK_READY_FOR_REVIEW` transition is
+recognized as healthy by the unified read-only projection, while unknown,
+warning, stale, coverage-deficient, missing-bucket, failed-task, and degraded
+states still fail visible. This completion does not admit a symbol or deploy
+Discovery Shadow: the independent 14-day census and 56-bucket execution-quality
+rotation remain collecting, and all strategy/order authority remains false.

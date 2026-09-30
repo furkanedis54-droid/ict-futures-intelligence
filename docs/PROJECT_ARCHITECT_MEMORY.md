@@ -1538,3 +1538,28 @@ later backtest is attractive.
 - Full verification is **851 passed**, with four existing FastAPI deprecation
   warnings and no failures. Continue natural observation toward 30 genuine
   confirmations and 50 closures; never tune from these first two outcomes.
+
+## Latest handoff - completed discovery soak no longer raises a false alarm
+
+- The reliable-altcoin isolated soak has crossed its frozen 24-hour gate with
+  every soak gate true. The current uninterrupted evidence is about 30.5 hours
+  over 135 symbols; this completes only the infrastructure soak and grants no
+  symbol admission, strategy change, Discovery Shadow deployment, or order
+  authority.
+- A status-contract mismatch was found after the natural transition: the soak
+  producer emits `LOCAL_SOAK_READY_FOR_REVIEW`, while the unified projection
+  still recognized only its older collecting/ready vocabulary. This made a
+  healthy completed sub-gate appear as `OPERATIONAL_ATTENTION_REQUIRED`.
+- The projection now treats exactly `COLLECTING` and
+  `LOCAL_SOAK_READY_FOR_REVIEW` as healthy soak states. Unknown/warning states,
+  stale evidence, incomplete coverage, missing execution buckets, failed tasks,
+  and degraded latest buckets still fail visible. Tests cover both the healthy
+  transition and an unknown-state alarm.
+- Real post-fix proof is reliable-altcoin `COLLECTING`, `fresh=true`, soak
+  complete, census **3/14**, execution rotation **5/56**, zero missing closed
+  buckets, and `real_order_submission=false`. The overall forward bundle can
+  still request attention for independent derivative/operational-soak warnings;
+  the fix does not suppress those signals.
+- Full verification is **853 passed**, with four existing FastAPI deprecation
+  warnings and no failures. Continue the frozen census and execution rotation;
+  do not promote symbols before those independent gates close.

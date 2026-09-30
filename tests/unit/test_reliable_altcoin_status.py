@@ -176,6 +176,50 @@ def test_recovered_historical_reconnect_does_not_poison_current_health(tmp_path)
     assert report["soak"]["connection_error_count"] == 1
 
 
+def test_completed_soak_is_healthy_while_other_discovery_gates_collect(tmp_path):
+    _artifacts(tmp_path)
+    soak_path = tmp_path / "artifacts/universe/reliable-altcoin-shard-soak-latest.json"
+    soak = json.loads(soak_path.read_text(encoding="utf-8"))
+    soak.update({
+        "status": "LOCAL_SOAK_READY_FOR_REVIEW",
+        "span_seconds": 90000,
+        "gates": {
+            "minimum_span": True,
+            "attestation_continuity": True,
+            "symbol_coverage": True,
+            "reconnect_observed": True,
+            "no_unexpected_symbols": True,
+            "resource_growth": True,
+            "closed_h1_storage_observed": True,
+            "rest_request_budget_preserved": True,
+        },
+    })
+    soak_path.write_text(json.dumps(soak), encoding="utf-8")
+
+    report = read_reliable_altcoin_status(tmp_path, now=NOW)
+
+    assert report["status"] == "COLLECTING"
+    assert report["fresh"] is True
+    assert report["soak"]["status"] == "LOCAL_SOAK_READY_FOR_REVIEW"
+    assert report["soak"]["remaining_span_seconds"] == 0
+    assert report["census"]["observed_days"] == 2
+    assert report["changes_admission_decisions"] is False
+    assert report["real_order_submission"] is False
+
+
+def test_unknown_soak_status_requires_operational_attention(tmp_path):
+    _artifacts(tmp_path)
+    soak_path = tmp_path / "artifacts/universe/reliable-altcoin-shard-soak-latest.json"
+    soak = json.loads(soak_path.read_text(encoding="utf-8"))
+    soak["status"] = "UNRECOGNIZED"
+    soak_path.write_text(json.dumps(soak), encoding="utf-8")
+
+    report = read_reliable_altcoin_status(tmp_path, now=NOW)
+
+    assert report["status"] == "OPERATIONAL_ATTENTION_REQUIRED"
+    assert report["fresh"] is False
+
+
 def test_scan_position_diagnostic_is_visible_without_becoming_an_alarm(tmp_path):
     _artifacts(tmp_path)
     _write(tmp_path, "artifacts/universe/reliable-altcoin-execution-quality-latest.json", {

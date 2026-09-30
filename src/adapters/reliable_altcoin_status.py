@@ -15,6 +15,7 @@ TASK_PATH = "artifacts/universe/reliable-altcoin-execution-quality-task-status.j
 QUALITY_PATH = "artifacts/universe/reliable-altcoin-execution-quality-latest.json"
 POLICY_PATH = "configs/operations/reliable_altcoin_execution_quality_v1.json"
 SOAK_POLICY_PATH = "configs/operations/reliable_altcoin_shard_soak_v1.json"
+HEALTHY_SOAK_STATUSES = frozenset({"COLLECTING", "LOCAL_SOAK_READY_FOR_REVIEW"})
 
 
 def _read(root: Path, relative: str) -> dict[str, Any]:
@@ -314,7 +315,7 @@ def read_reliable_altcoin_status(root: Path, *, now: datetime) -> dict[str, Any]
             not coverage_fresh,
             not census_fresh,
             float(latest_soak.get("symbol_coverage", 0.0)) < 1.0,
-            soak.get("status") not in {"COLLECTING", "READY"},
+            soak.get("status") not in HEALTHY_SOAK_STATUSES,
             coverage.get("status") == "MISSING_BUCKETS_DETECTED",
             task.get("status") == "FAILED",
             quality_overdue,
