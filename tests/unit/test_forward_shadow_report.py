@@ -336,6 +336,7 @@ def test_forward_dashboard_contains_all_observational_sections() -> None:
     assert "derivatives_readiness" in script
     assert "derivative_data_maturity" in script
     assert "Bağımsız rejim önizlemesi" in script
+    assert "Otomatik refresh" in script
     assert "live_readiness" in script
     assert "lifecycle_health" in script
     assert "continuity_backlog_trend" in script

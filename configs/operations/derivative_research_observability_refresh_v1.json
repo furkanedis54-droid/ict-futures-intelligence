@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "policy_version": "derivative-research-observability-refresh-v1",
+  "authority": "READ_ONLY_RESEARCH_OBSERVABILITY",
+  "regime_config_path": "configs/operations/derivative_regime_summary_v1.json",
+  "maturity_config_path": "configs/operations/derivative_data_maturity_review_v1.json",
+  "heartbeat_path": "artifacts/derivatives_sidecar/research_observability_refresh_heartbeat.json",
+  "event_journal_path": "data/derivative_research_observability_refresh_events.jsonl",
+  "lock_path": "data/derivative_research_observability_refresh.lock",
+  "annotation_authorized": false,
+  "outcomes_read": false,
+  "strategy_decisions_changed": false,
+  "runtime_changed": false,
+  "paper_orders": false,
+  "real_orders": false
+}

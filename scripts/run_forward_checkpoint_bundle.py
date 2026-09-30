@@ -781,10 +781,12 @@ def markdown(report: dict) -> str:
         collection = lanes.get("collection_maturity", {})
         regime = maturity.get("regime_scope_preview", {})
         regime_summary = regime.get("summary", {})
+        refresh = maturity.get("refresh", {})
         maturity_lines = f"""
 ## Derivative data maturity and regime scope
 
 - Status: {maturity.get('status')} ({'FRESH' if maturity.get('fresh') else 'ATTENTION REQUIRED'})
+- Automatic refresh: {refresh.get('status')} ({'FRESH' if refresh.get('fresh') else 'ATTENTION REQUIRED'})
 - Natural collection complete: {collection.get('complete')}
 - Data integrity safe: {lanes.get('data_integrity', {}).get('safe')}
 - Research authority safe: {lanes.get('research_authority', {}).get('safe')}

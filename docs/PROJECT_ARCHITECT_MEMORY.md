@@ -1780,3 +1780,29 @@ later backtest is attractive.
   and no failures. Next: preserve natural collection and make the maturity /
   regime evidence refresh durable without modifying pinned collector or
   launch contracts.
+
+## Latest checkpoint - durable derivative research observability refresh
+
+- Added a separate observation-only refresh runner and Windows Scheduled Task;
+  the hash-pinned derivatives collector, readiness supervisor, launch builder,
+  and frozen manifest were not modified.
+- Every six hours the task acquires a single-instance lock, rebuilds the
+  immutable-backup BTC regime summary first, then rebuilds the data-maturity
+  projection. Each report remains atomically replaceable; a heartbeat and
+  append-only event record attest success or failure.
+- Forward Shadow now treats a missing, stale, failed, or authority-unsafe
+  refresh heartbeat as immediate operational attention. Natural collection
+  incompleteness remains a non-incident and cannot be converted into research
+  or order authority.
+- Real scheduled-task proof: state `Ready`, last result `0`, last run
+  2026-10-01 02:34:48 Europe/Istanbul, next run 08:34:48. Refresh heartbeat is
+  `COMPLETE`; maturity is fresh `COLLECTION_INCOMPLETE`; the bundle remains
+  `COLLECTING_FORWARD_EVIDENCE` without attention from this lane.
+- Shadow supervisor remains fresh/monitoring with the child running, no HTTP
+  418/429, and real orders false. Forward evidence remains 3/30 genuine LIVE
+  confirmations and 2/50 closures. Verification is 889 passed with four
+  existing FastAPI warnings and no failures.
+- Next ordered parallel research step is the preregistered descriptive
+  sweep/funding-timing metadata contract; it must remain disconnected from
+  eligibility, ranking, veto, sizing, outcomes, and runtime while natural data
+  collection continues.

@@ -2087,3 +2087,23 @@ without mismatch. No test failure is open.
 - Verification is 885 passed with four existing FastAPI warnings. Next retain
   collection order and add a durable refresh path for these read-only reports
   without touching hash-pinned collector/launch sources.
+
+## Latest handoff - durable maturity/regime refresh is installed
+
+- Added `run_derivative_research_observability_refresh.py`, a fail-closed
+  policy, installer, tests, heartbeat, and append-only event journal. It runs
+  regime first and maturity second under a single-instance lock every six
+  hours; it grants no annotation, outcome, strategy, runtime, paper-order, or
+  real-order authority.
+- The separate Windows task `ICT Derivative Research Observability Refresh` is
+  installed. Verified state is `Ready`, last result `0`, last run
+  2026-10-01 02:34:48 local, next run 08:34:48 local.
+- Dashboard/bundle freshness now includes the refresh heartbeat. Current real
+  result is `COMPLETE`, maturity `COLLECTION_INCOMPLETE`, integrity/authority
+  safe, and no operational attention from this lane.
+- The sealed collector/supervisor/launch files were not changed. Shadow remains
+  fresh and running; HTF evidence is unchanged at 3/30 confirmations and 2/50
+  closures. Verification is 889 passed with four existing warnings.
+- Next: freeze only the descriptive sweep/funding-timing metadata contract
+  already retained in the ordered backlog; do not connect it to decisions or
+  open outcomes while natural readiness gates remain incomplete.

@@ -65,6 +65,24 @@ def _safe_regime(report: dict[str, Any]) -> None:
         raise ValueError("unexpected regime report status")
 
 
+def _safe_refresh(report: dict[str, Any]) -> None:
+    if (
+        report.get("schema_version") != 1
+        or report.get("authority") != "READ_ONLY_RESEARCH_OBSERVABILITY"
+    ):
+        raise ValueError("refresh heartbeat contract mismatch")
+    for field in (
+        "annotation_authorized",
+        "outcomes_read",
+        "strategy_decisions_changed",
+        "runtime_changed",
+        "paper_orders",
+        "real_orders",
+    ):
+        if report.get(field) is not False:
+            raise ValueError(f"unsafe refresh heartbeat field: {field}")
+
+
 def read_derivative_data_maturity_status(
     root: Path, *, now: datetime
 ) -> dict[str, Any]:
@@ -90,6 +108,12 @@ def read_derivative_data_maturity_status(
         regime_age = _age_seconds(regime["cutoff_at"], now=now)
         regime_max_age = int(regime_policy["maximum_status_age_seconds"])
 
+        refresh = _json(root / str(maturity_policy["refresh_heartbeat_path"]))
+        _safe_refresh(refresh)
+        refresh_age = _age_seconds(refresh["generated_at"], now=now)
+        refresh_fresh = refresh_age <= maturity_max_age
+        refresh_ok = refresh.get("status") == "COMPLETE" and refresh_fresh
+
         collection_complete = (
             maturity["lanes"]["collection_maturity"].get("complete") is True
         )
@@ -101,18 +125,32 @@ def read_derivative_data_maturity_status(
         )
         attention_required = bool(
             not maturity_fresh
+            or not refresh_ok
             or not integrity_safe
             or not authority_safe
             or (collection_complete and not regime_fresh)
         )
         return {
             "status": maturity["status"],
-            "fresh": maturity_fresh and (regime_fresh or not collection_complete),
+            "fresh": bool(
+                maturity_fresh
+                and refresh_ok
+                and (regime_fresh or not collection_complete)
+            ),
             "attention_required": attention_required,
             "generated_at": maturity["generated_at"],
             "age_seconds": maturity_age,
             "maximum_age_seconds": maturity_max_age,
             "lanes": maturity["lanes"],
+            "refresh": {
+                "status": refresh.get("status"),
+                "generated_at": refresh["generated_at"],
+                "age_seconds": refresh_age,
+                "maximum_age_seconds": maturity_max_age,
+                "fresh": refresh_fresh,
+                "steps": refresh.get("steps", {}),
+                "error": refresh.get("error"),
+            },
             "regime_scope_preview": {
                 "status": regime["status"],
                 "reason": regime.get("reason"),

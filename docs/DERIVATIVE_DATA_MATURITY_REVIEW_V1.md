@@ -130,3 +130,13 @@ each primary family, at least four combined signatures, no signature above 60%,
 and at least three signature transitions. Otherwise a valid sample is
 `NARROW`; fewer than 28 contiguous complete days is `UNAVAILABLE`. These are
 scope labels only and cannot qualify, veto, rank, size, or execute a trade.
+
+## Durable observation refresh
+
+The replaceable regime and maturity reports are refreshed in dependency order
+by `run_derivative_research_observability_refresh.py`. Its independent Windows
+task runs every six hours, uses a single-instance lock, and writes a fail-closed
+heartbeat plus append-only event facts. It does not run inside or modify the
+hash-pinned derivatives collector/supervisor/launch chain. A failed, missing,
+or stale refresh heartbeat is visible as operational attention; ordinary
+natural warm-up remains `COLLECTION_INCOMPLETE`, not an incident.
