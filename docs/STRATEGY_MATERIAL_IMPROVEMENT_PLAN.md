@@ -4,6 +4,10 @@ Status: **planned research; no baseline or production authority**
 
 Last updated: **2026-09-24**
 
+Forward/OOS terminal decisions and the shortest valid reuse path for execution,
+risk, material revisions, and new playbooks are governed by
+[`STRATEGY_EVOLUTION_PROTOCOL.md`](STRATEGY_EVOLUTION_PROTOCOL.md).
+
 ## Purpose
 
 The objective is not to accumulate tiny filters that make a backtest look a

@@ -1593,3 +1593,26 @@ later backtest is attractive.
   both initial closed trades stopped for combined `-2.0861R`, and capture is
   100%. This sample cannot estimate win rate or justify tuning. Full verification
   is **859 passed**, four existing FastAPI warnings, no failures.
+
+## Latest handoff - post-forward strategy evolution is bounded and reusable
+
+- `STRATEGY_EVOLUTION_PROTOCOL.md` now answers what happens after an adequate
+  forward review. The project is not restarted after every weak strategy, but
+  no material candidate inherits another strategy's edge evidence.
+- Shared causal data, feature implementations, adapters, execution/cost engine,
+  risk, portfolio, journal, operations, and trial ledger may be reused when
+  their provenance remains valid. Materially changed entries, invalidations,
+  targets, regimes, or FR/OI/volume decisions must re-earn outcome-blind supply,
+  untouched OOS, and genuine forward evidence.
+- The decision tree distinguishes `INCONCLUSIVE`, operations/data failure,
+  execution failure, risk/portfolio overlay, attributable strategy-mechanism
+  failure, broad negative edge, specialist regime edge, and robust positive
+  evidence. Win rate alone cannot select a branch.
+- One causal material revision and at most two frozen falsification controls
+  are allowed after an adequate review. Same-outcome threshold grids, symbol or
+  session rescue, repeated stop/target movement, and post-hoc unions remain
+  forbidden. A failed revision retires the family until genuinely new evidence.
+- The target architecture is a small champion–challenger portfolio of
+  independently validated ICT sleeves, not a single overfitted perfect score.
+  Current HTF 30/50 collection and derivative/discovery lanes are unchanged;
+  this governance contract grants no experiment, baseline, or order authority.

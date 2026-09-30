@@ -1150,3 +1150,14 @@ unsafe heartbeats, stale/latest-warning soak evidence, invalid event records,
 latest non-complete collection, unresolved gaps, incomplete panels, storage or
 backup failure. Historical interruptions continue to reset the independent
 contiguous-LIVE gate and therefore never shorten evidence collection.
+
+Post-forward strategy evolution is now governed explicitly by
+`STRATEGY_EVOLUTION_PROTOCOL.md`. A weak or failed result does not restart the
+entire project: valid causal data, adapters, execution, risk, portfolio,
+journal, and operations evidence is reused. Candidate-specific edge is never
+transferred. Inconclusive strategies continue unchanged; execution-only and
+risk-only questions take the shortest isolated evidence path; one materially
+revised mechanism must re-earn blind feasibility, untouched OOS, and forward
+evidence; broadly negative families are retired rather than rescued. The
+revision budget is one primary material hypothesis plus at most two frozen
+falsification controls, with every trial retained in the search ledger.

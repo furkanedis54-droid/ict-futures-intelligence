@@ -1924,3 +1924,24 @@ without mismatch. No test failure is open.
   failures. Current forward evidence remains 3/30 confirmations, 2/50 closed,
   100% live capture, and `-2.0861R` over only two closed trades. Do not infer a
   success probability or tune the strategy from this sample.
+
+## Latest handoff - strategy evolution protocol frozen
+
+- Added `docs/STRATEGY_EVOLUTION_PROTOCOL.md` as governance only. A failed or
+  mediocre forward result no longer implies rerunning the whole project, while
+  a materially changed strategy cannot inherit the parent's 30/50/OOS edge.
+- Reusable layers are raw/normalized causal data, integrity evidence, feature
+  code, adapters, cost/execution engine, risk, portfolio, journal, operations,
+  and the visible trial ledger. Candidate-specific hypothesis, causal identity,
+  blind supply/payoff gate, untouched OOS, and forward results must be new when
+  behavior changes materially.
+- The shortest valid path is classified as behaviorally equivalent, execution-
+  only, risk/portfolio-only, material strategy revision, or new playbook. Broad
+  negative edge is retired; `INCONCLUSIVE` continues unchanged; positive gross
+  but negative executable edge may test one isolated execution challenger.
+- Revision budget: one primary causal revision plus at most two preregistered
+  falsification controls. No parameter grid, best-symbol/session rescue,
+  repeated stop/target movement, or post-outcome union.
+- Desired end state is a small set of independently proven ICT sleeves under a
+  champion–challenger and portfolio-veto model. The current baseline and all
+  order authority remain unchanged.
