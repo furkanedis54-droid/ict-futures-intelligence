@@ -1661,3 +1661,23 @@ later backtest is attractive.
   already-running append-only sidecar. Do not synthesize missing old OI/taker
   data or migrate storage merely for novelty. Parallel work is limited to
   outcome-blind candidate cards; one outcome-bearing challenger per family.
+
+## Latest handoff - derivative descriptive context frozen without authority
+
+- After the 2026-10-01 computer restart, fresh runtime evidence confirmed both
+  HTF and derivatives supervisors/workers resumed and their data advanced.
+  HTF remains 3/30 genuine confirmations and 2/50 closures with no open trade;
+  the derivatives contiguous LIVE suffix was 167/288. Orders remain false.
+- The general operational-attention label still reflects preserved historical
+  soak warnings, not a current collector outage; current health is true for
+  both lanes and no lifecycle observation is overdue.
+- `DERIVATIVE_CROWDING_DESCRIPTIVE_CONTEXT_V1.md` freezes five causal,
+  observation-only measurements: robust past-only funding z-score, exact
+  prior-20-bar volume/SMA ratio, exact one-hour price/OI quadrant, latest
+  available BTC 4H/D1 context, and trailing five-minute candidate clustering.
+- There is no fixed z/volume gate, BTC veto, portfolio cap, strategy mutation,
+  experiment ID, outcome access, or order authority. The module is deliberately
+  disconnected from runtime and candidate decisions.
+- Verification is 870 passed with four existing FastAPI deprecation warnings
+  and no failures. Afterwards continue natural collection; the annotation
+  adapter is conditional on the frozen OI/funding/volume/LIVE gates.

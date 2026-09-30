@@ -1180,3 +1180,12 @@ contracts remain frozen. The 56-bucket breadth audit is not replaced by an
 assumed TWAP; Binance's 30-day history limit remains covered prospectively by
 the existing sidecar. Lightweight outcome-blind candidate cards may be scoped
 in parallel, while only one challenger per family may consume outcome evidence.
+
+The derivative descriptive-context contract is now frozen and synthetically
+implemented in `DERIVATIVE_CROWDING_DESCRIPTIVE_CONTEXT_V1.md`. It defines a
+past-only robust funding z-score, exact prior-20-bar volume ratio, exact
+one-hour price/OI quadrant, causal BTC 4H/D1 context, and trailing five-minute
+candidate-cluster counts. Missingness and zero baselines/dispersion remain
+explicit. The module is not wired to the candidate population, strategy,
+portfolio, runtime, or orders; natural OI/funding/volume/LIVE collection is
+still the next evidence gate.

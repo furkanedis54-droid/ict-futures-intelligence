@@ -2000,3 +2000,20 @@ without mismatch. No test failure is open.
   simultaneous outcome searches. Preserve one outcome-bearing challenger per
   family and the visible trial ledger. On restart, continue the existing
   natural collection sequence first.
+
+## Latest handoff - causal derivative context contract prepared
+
+- Restart proof on 2026-10-01 found both HTF and derivatives runtime lanes
+  fresh and advancing. HTF evidence remains 3/30 confirmations and 2/50
+  closures with no open trade; derivatives LIVE continuity was 167/288; real
+  orders remain false. Historical soak warnings are not a current outage.
+- Added a pure observation-only contract/module for robust funding z-score,
+  prior-20-bar volume ratio, one-hour price/OI quadrant, causal BTC 4H/D1
+  context, and five-minute candidate clustering. Missingness is explicit.
+- Nothing is connected to candidate eligibility, ranking, veto, portfolio,
+  runtime, baseline, paper orders, or live orders. Suggested fixed thresholds
+  remain descriptive values, not rules.
+- Verification is 870 passed with four existing FastAPI deprecation warnings
+  and no failures. Push this checkpoint, then continue natural collection;
+  create an outcome-blind annotation adapter only after OI, funding, volume,
+  and LIVE gates close.

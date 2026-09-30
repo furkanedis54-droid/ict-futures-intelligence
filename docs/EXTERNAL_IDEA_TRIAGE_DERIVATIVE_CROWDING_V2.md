@@ -61,3 +61,12 @@ derivatives replay. API behavior remains a monitored external dependency:
 This triage creates no experiment ID, outcome access, baseline mutation,
 strategy veto, risk allocation, symbol admission, TWAP slices, paper order, or
 real order. It adds no claim of edge or profitability.
+
+## Implementation checkpoint
+
+The step-2 descriptive contract is now frozen in
+`DERIVATIVE_CROWDING_DESCRIPTIVE_CONTEXT_V1.md` and implemented as a pure,
+synthetically tested feature module. It remains deliberately disconnected from
+candidate annotation, the active strategy, portfolio decisions, runtime, and
+orders until the natural data gates close. This completes contract preparation;
+it does not complete or accelerate any evidence gate.
