@@ -205,6 +205,21 @@ def test_soak_warning_requests_attention_without_restart_or_order_authority() ->
     assert attached["operational_soak"]["real_order_submission"] is False
 
 
+def test_historical_soak_warning_stays_visible_without_current_false_alarm() -> None:
+    report = summarize(_reports(), generated_at="2026-09-21T01:00:00+00:00")
+    attached = attach_operational_soak(report, {
+        "status": "WARNING",
+        "current_healthy": True,
+        "changes_restart_decisions": False,
+        "real_order_submission": False,
+    })
+
+    assert attached["overall_status"] == "COLLECTING_FORWARD_EVIDENCE"
+    assert attached["operational_soak"]["status"] == "WARNING"
+    assert attached["operational_soak"]["current_healthy"] is True
+    assert attached["authority"]["live_order_authorized"] is False
+
+
 def test_sealed_launch_status_is_visible_without_becoming_an_edge_gate(
     tmp_path,
 ) -> None:

@@ -132,6 +132,7 @@ def test_resource_growth_and_request_increment_create_warning() -> None:
     assert "RSS_GROWTH_WARNING" in report["reason_codes"]
     assert "HTTP_429_INCREMENT_OBSERVED" in report["reason_codes"]
     assert report["request_counter_increments"]["http_429_count"] == 1
+    assert report["current_healthy"] is True
 
 
 def test_counter_reset_across_process_restart_is_not_a_regression() -> None:
@@ -155,10 +156,42 @@ def test_combined_report_never_grants_restart_or_order_authority() -> None:
         now=datetime(2026, 9, 29, 1, tzinfo=UTC),
     )
     assert report["status"] == "LOCAL_SOAK_READY_OFF_HOST_GAP"
+    assert report["current_healthy"] is True
     assert report["off_host_dead_man_ready"] is False
     assert report["changes_strategy_decisions"] is False
     assert report["changes_restart_decisions"] is False
     assert report["real_order_submission"] is False
+
+
+def test_stale_latest_attestation_is_a_current_health_failure() -> None:
+    samples = _ready_samples()
+    report = evaluate_collector(
+        "DERIVATIVES",
+        samples,
+        invalid_line_count=0,
+        policy=_policy(),
+        now=samples[-1]["occurred_at"] + timedelta(hours=7),
+    )
+
+    assert report["status"] == "LOCAL_SOAK_READY_OFF_HOST_GAP"
+    assert report["current_healthy"] is False
+    assert report["current_health_reason_codes"] == [
+        "LATEST_ATTESTATION_STALE"
+    ]
+
+
+def test_latest_telemetry_warning_remains_a_current_alarm() -> None:
+    samples = _ready_samples()
+    samples[-1]["telemetry"]["status"] = "WARNING"
+
+    report = evaluate_collector(
+        "DERIVATIVES", samples, invalid_line_count=0, policy=_policy()
+    )
+
+    assert report["current_healthy"] is False
+    assert report["current_health_reason_codes"] == [
+        "LATEST_TELEMETRY_WARNING"
+    ]
 
 
 def test_jsonl_loader_keeps_only_typed_soak_attestations(tmp_path: Path) -> None:

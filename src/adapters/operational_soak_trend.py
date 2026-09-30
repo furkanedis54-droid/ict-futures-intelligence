@@ -81,6 +81,7 @@ def evaluate_collector(
     *,
     invalid_line_count: int,
     policy: SoakTrendPolicy,
+    now: datetime | None = None,
 ) -> dict[str, Any]:
     ordered = sorted(samples, key=lambda item: item["occurred_at"])
     reason_codes: list[str] = []
@@ -94,6 +95,8 @@ def evaluate_collector(
             "sample_count": 0,
             "invalid_line_count": invalid_line_count,
             "reason_codes": reason_codes + ["NO_SOAK_ATTESTATIONS"],
+            "current_healthy": False,
+            "current_health_reason_codes": ["NO_SOAK_ATTESTATIONS"],
         }
 
     first = ordered[0]["occurred_at"]
@@ -174,6 +177,19 @@ def evaluate_collector(
         if item["telemetry"].get("clock", {}).get("offset_seconds") is not None
     ]
     max_abs_clock_offset = max(clock_offsets, default=None)
+    evaluated_at = (now or last).astimezone(timezone.utc)
+    latest_age_seconds = max(0.0, (evaluated_at - last).total_seconds())
+    latest_telemetry_status = str(
+        ordered[-1]["telemetry"].get("status", "UNKNOWN")
+    )
+    current_health_reason_codes: list[str] = []
+    if invalid_line_count:
+        current_health_reason_codes.append("INVALID_EVENT_LINES")
+    if latest_age_seconds > policy.maximum_attestation_gap_seconds:
+        current_health_reason_codes.append("LATEST_ATTESTATION_STALE")
+    if latest_telemetry_status == "WARNING":
+        current_health_reason_codes.append("LATEST_TELEMETRY_WARNING")
+    current_healthy = not current_health_reason_codes
 
     collection_gates = {
         "minimum_span": span >= policy.minimum_span_seconds,
@@ -241,6 +257,10 @@ def evaluate_collector(
         "maximum_absolute_clock_offset_seconds": max_abs_clock_offset,
         "request_counter_increments": request_increments,
         "telemetry_warning_count": telemetry_warning_count,
+        "latest_telemetry_status": latest_telemetry_status,
+        "latest_attestation_age_seconds": latest_age_seconds,
+        "current_healthy": current_healthy,
+        "current_health_reason_codes": current_health_reason_codes,
         "collection_gates": collection_gates,
         "reason_codes": reason_codes + warning_codes,
     }
@@ -258,6 +278,7 @@ def build_soak_trend_report(
             samples,
             invalid_line_count=invalid,
             policy=policy,
+            now=now,
         )
         for name, (samples, invalid) in sorted(sources.items())
     }
@@ -274,6 +295,9 @@ def build_soak_trend_report(
         "policy_version": POLICY_VERSION,
         "generated_at": now.astimezone(timezone.utc).isoformat(),
         "status": overall,
+        "current_healthy": bool(
+            collectors and all(item["current_healthy"] for item in collectors.values())
+        ),
         "collectors": collectors,
         "off_host_dead_man_ready": False,
         "authority": "READ_ONLY_OBSERVATION_AUDIT",

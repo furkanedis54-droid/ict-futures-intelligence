@@ -4,7 +4,7 @@ This file is the durable continuity source for a new Codex/agent session. Read
 it together with `AGENTS.md` and `RESTART_HANDOFF.md` before acting. Conversation
 memory may disappear; repository evidence must not.
 
-Last updated: **2026-09-29**
+Last updated: **2026-09-30**
 
 ## Role and mandate
 
@@ -1563,3 +1563,33 @@ later backtest is attractive.
 - Full verification is **853 passed**, with four existing FastAPI deprecation
   warnings and no failures. Continue the frozen census and execution rotation;
   do not promote symbols before those independent gates close.
+
+## Latest handoff - current health is separated from immutable incident history
+
+- The user correctly reported that the computer had remained on for more than
+  one day. Direct process and event-journal evidence confirms the derivatives
+  supervisors/workers have been continuously present since `2026-09-29`, and
+  the last four six-hour attestations are all `FRESH`; their maximum interval
+  is 21,646.77 seconds versus the 21,780-second bound.
+- The former top-level attention state mixed current health with immutable
+  history: an older 55,618.92-second attestation gap and two post-epoch degraded
+  collection runs (including a transient empty OI response) remained visible
+  after recovery and zero unresolved gaps. No evidence was deleted.
+- Derivatives readiness now exposes current supervisor-event health separately
+  from `historical_status=INCIDENTS_RECORDED`, and current/latest collection-run
+  health separately from the historical non-complete count. Current health
+  requires the latest run to be complete and unresolved gaps to be zero; a
+  latest failure still fails closed. Historical gaps still reset and cannot
+  contribute to the genuine 288-panel LIVE suffix.
+- Operational-soak acceptance warnings likewise remain visible, while an
+  additive current-health projection checks latest attestation freshness,
+  current telemetry warning state, and invalid event evidence. Historical soak
+  warnings no longer masquerade as a present outage in the bundle.
+- Real post-change state is `COLLECTING_FORWARD_EVIDENCE`: HTF fresh,
+  derivatives `COLLECTING_24H_ATTESTATION` with `health_ok=true`, LIVE suffix
+  113/288 at proof time, operational-soak history still `WARNING` but both
+  collectors currently healthy, and real orders false.
+- Strategy evidence is unchanged: 3/30 genuine confirmations, 2/50 closures,
+  both initial closed trades stopped for combined `-2.0861R`, and capture is
+  100%. This sample cannot estimate win rate or justify tuning. Full verification
+  is **859 passed**, four existing FastAPI warnings, no failures.

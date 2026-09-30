@@ -11,7 +11,7 @@ import os
 from pathlib import Path
 import shutil
 import sqlite3
-from typing import Any, Iterable
+from typing import Any, Iterable, Mapping
 
 
 POLICY_VERSION = "derivatives-sidecar-readiness-v1"
@@ -412,15 +412,21 @@ def supervisor_event_audit(
     for event in health_changes:
         status = str(event.get("details", {}).get("to_status", "UNKNOWN"))
         health_status_counts[status] = health_status_counts.get(status, 0) + 1
-    healthy = bool(
+    historical_continuity_ok = attestation_continuity_ok
+    current_healthy = bool(
         invalid_lines == 0
         and authority_violations == 0
-        and attestation_continuity_ok
+        and last_attestation_age is not None
+        and last_attestation_age <= maximum_attestation_gap_seconds
         and latest_health_status == "FRESH"
     )
     return {
-        "status": "HEALTHY" if healthy else "DEGRADED",
-        "healthy": healthy,
+        "status": "HEALTHY" if current_healthy else "DEGRADED",
+        "healthy": current_healthy,
+        "current_healthy": current_healthy,
+        "historical_status": (
+            "CONTINUOUS" if historical_continuity_ok else "INCIDENTS_RECORDED"
+        ),
         "event_count": len(events),
         "invalid_line_count": invalid_lines,
         "authority_violation_count": authority_violations,
@@ -435,7 +441,7 @@ def supervisor_event_audit(
             event.get("event_type") == "CHILD_RESTART_REQUESTED" for event in events
         ),
         "attestation_count": len(attestations),
-        "attestation_continuity_ok": attestation_continuity_ok,
+        "attestation_continuity_ok": historical_continuity_ok,
         "first_attestation_delay_seconds": first_attestation_delay,
         "last_attestation_age_seconds": last_attestation_age,
         "maximum_attestation_gap_seconds": maximum_observed_gap,
@@ -443,6 +449,24 @@ def supervisor_event_audit(
         "latest_health_status": latest_health_status,
         "health_transition_counts": health_status_counts,
         "last_event_at": events[-1]["_occurred_at"].isoformat() if events else None,
+    }
+
+
+def collection_run_health(
+    runs: Iterable[Mapping[str, Any]], *, unresolved_gap_count: int
+) -> dict[str, Any]:
+    """Separate current collector recovery from immutable incident history."""
+    ordered = list(runs)
+    non_complete = sum(row.get("status") != "COMPLETE" for row in ordered)
+    latest_status = ordered[-1].get("status") if ordered else None
+    current_healthy = bool(
+        latest_status == "COMPLETE" and unresolved_gap_count == 0
+    )
+    return {
+        "current_healthy": current_healthy,
+        "latest_status": latest_status,
+        "historical_non_complete_count": non_complete,
+        "historical_incidents_preserved": non_complete > 0,
     }
 
 
@@ -551,8 +575,9 @@ def build_checkpoint(policy: ReadinessPolicy, *, now: datetime) -> dict[str, Any
                      AND recovered.event_type='RECOVERED')"""
         ).fetchone()[0])
         post_epoch_runs = [dict(row) for row in connection.execute(
-            """SELECT status,target_event_at FROM collection_runs
-               WHERE target_event_at>=? ORDER BY target_event_at""",
+            """SELECT status,target_event_at,completed_at,run_id
+               FROM collection_runs WHERE target_event_at>=?
+               ORDER BY target_event_at,completed_at,run_id""",
             (policy.operational_epoch_target_at.isoformat(),),
         )]
     finally:
@@ -613,12 +638,14 @@ def build_checkpoint(policy: ReadinessPolicy, *, now: datetime) -> dict[str, Any
     )
     disk = shutil.disk_usage(policy.database_path.parent)
     disk_safe = disk.free >= policy.minimum_free_bytes
-    run_failures = sum(1 for row in post_epoch_runs if row["status"] != "COMPLETE")
+    run_health = collection_run_health(
+        post_epoch_runs, unresolved_gap_count=unresolved_gaps
+    )
     health_ok = bool(
         quick_check == "ok" and user_version == 2 and inventory_ok
         and supervisor["fresh"] and sidecar["fresh"] and backup["fresh"]
-        and supervisor_events["healthy"]
-        and unresolved_gaps == 0 and run_failures == 0
+        and supervisor_events["current_healthy"]
+        and run_health["current_healthy"]
         and continuity["missing_or_invalid_panel_count"] == 0
         and disk_safe
     )
@@ -687,7 +714,10 @@ def build_checkpoint(policy: ReadinessPolicy, *, now: datetime) -> dict[str, Any
             "disk_space_safe": disk_safe,
             "unresolved_gap_count": unresolved_gaps,
             "post_epoch_run_count": len(post_epoch_runs),
-            "post_epoch_non_complete_run_count": run_failures,
+            "post_epoch_non_complete_run_count": run_health[
+                "historical_non_complete_count"
+            ],
+            "current_run_health": run_health,
         },
         "authority": {
             "mode": "READ_ONLY_OBSERVATION_AUDIT",

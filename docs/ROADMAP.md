@@ -1141,3 +1141,12 @@ warning, stale, coverage-deficient, missing-bucket, failed-task, and degraded
 states still fail visible. This completion does not admit a symbol or deploy
 Discovery Shadow: the independent 14-day census and 56-bucket execution-quality
 rotation remain collecting, and all strategy/order authority remains false.
+
+Operational reporting now separates present health from immutable incident and
+soak-acceptance history. Recovered attestation gaps and non-complete collection
+runs remain attributable, but cannot permanently represent a fresh, reconciled
+collector as currently failed. A current alarm still fails closed on stale or
+unsafe heartbeats, stale/latest-warning soak evidence, invalid event records,
+latest non-complete collection, unresolved gaps, incomplete panels, storage or
+backup failure. Historical interruptions continue to reset the independent
+contiguous-LIVE gate and therefore never shorten evidence collection.

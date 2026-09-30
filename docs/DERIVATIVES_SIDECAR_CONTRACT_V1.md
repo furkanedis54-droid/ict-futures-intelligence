@@ -145,6 +145,16 @@ restart requests, health transitions, authority violations, invalid records,
 and six-hour attestation gaps. A fresh final heartbeat therefore cannot conceal
 an interrupted durable history.
 
+Current operational health and historical evidence are reported separately.
+An old attestation gap or terminally degraded collection run remains immutable
+and visible under historical continuity/incident counters, but it does not
+permanently make a recovered collector appear currently broken. Current health
+requires fresh safe heartbeats, a fresh latest supervisor attestation, a latest
+complete collection run, zero unresolved gaps, complete current panels, valid
+SQLite state, a verified fresh backup, and safe disk capacity. Historical
+interruptions still reset the independent contiguous-LIVE suffix and therefore
+cannot satisfy or shorten the 288-panel gate.
+
 Controlled deployment restart exposed a separate scheduler hole: if one
 collection cycle finished after the next 5m boundary, the loop could jump to
 the newest target without recording the skipped target. The collector first

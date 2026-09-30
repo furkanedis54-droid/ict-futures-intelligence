@@ -693,7 +693,10 @@ def attach_parallel_collectors(
 def attach_operational_soak(report: dict, soak_checkpoint: dict) -> dict:
     """Expose local soak evidence without making collection an edge gate."""
     report["operational_soak"] = soak_checkpoint
-    if soak_checkpoint.get("status") == "WARNING":
+    if (
+        soak_checkpoint.get("status") == "WARNING"
+        and soak_checkpoint.get("current_healthy") is not True
+    ):
         report["overall_status"] = "OPERATIONAL_ATTENTION_REQUIRED"
     return report
 

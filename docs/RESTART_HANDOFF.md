@@ -1899,3 +1899,28 @@ without mismatch. No test failure is open.
 - Verification: **853 passed**, four existing FastAPI warnings, no failures.
   Next action is unchanged: collect the frozen census/rotation and HTF/derivative
   evidence without weakening gates or forcing trade frequency.
+
+## Latest handoff - current operation no longer inherits permanent old alarms
+
+- Runtime inspection confirms the user's computer/collectors have remained up
+  across the latest day. Four derivatives health attestations in the last 24
+  hours are all `FRESH`, with a maximum 21,646.77-second internal gap below the
+  21,780-second policy bound. HTF and derivatives heartbeats are fresh, SQLite
+  is `ok`, latest collection is complete, unresolved gaps are zero, and orders
+  are false.
+- The prior general attention label came from immutable historical facts rather
+  than a current outage: one older 55,618.92-second attestation gap and two
+  post-epoch non-complete runs. These facts remain recorded and visible.
+- Readiness now distinguishes current supervisor/run health from historical
+  incident evidence. Recovery can clear the current alarm only when the latest
+  run is complete and unresolved gaps are zero. It cannot repair history or
+  bypass the independent contiguous-LIVE suffix; that suffix was 113/288 at
+  proof time.
+- Operational-soak acceptance warnings also remain intact but expose an
+  independent current-health flag. The real bundle is now correctly
+  `COLLECTING_FORWARD_EVIDENCE`; the soak report remains historical `WARNING`
+  while both current collectors are healthy.
+- Full verification: **859 passed**, four existing FastAPI warnings, no
+  failures. Current forward evidence remains 3/30 confirmations, 2/50 closed,
+  100% live capture, and `-2.0861R` over only two closed trades. Do not infer a
+  success probability or tune the strategy from this sample.

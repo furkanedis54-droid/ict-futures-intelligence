@@ -5,6 +5,7 @@ import json
 
 from scripts.run_derivatives_sidecar_checkpoint import (
     append_trend_observation,
+    collection_run_health,
     compact_trend_observation,
     expected_targets,
     panel_continuity,
@@ -197,6 +198,76 @@ def test_supervisor_event_audit_fails_closed_on_overdue_or_unsafe_history(
     assert result["healthy"] is False
     assert result["authority_violation_count"] == 1
     assert result["attestation_continuity_ok"] is False
+
+
+def test_historical_attestation_gap_stays_visible_without_poisoning_current_health(
+    tmp_path,
+) -> None:
+    epoch = datetime(2026, 9, 26, 14, 0, tzinfo=UTC)
+    now = epoch + timedelta(hours=20)
+    path = tmp_path / "events.jsonl"
+    events = []
+    for index, occurred_at in enumerate((
+        epoch + timedelta(minutes=1),
+        now - timedelta(hours=7),
+        now - timedelta(hours=1),
+    )):
+        events.append({
+            "schema_version": 1,
+            "event_type": "HEALTH_ATTESTATION",
+            "session_id": f"session-{index}",
+            "occurred_at": occurred_at.isoformat(),
+            "details": {"health_status": "FRESH"},
+            "authority": "OBSERVATION_ONLY",
+            "strategy_decisions": False,
+            "telegram_mutation": False,
+            "real_order_submission": False,
+        })
+    path.write_text(
+        "\n".join(json.dumps(event) for event in events) + "\n",
+        encoding="utf-8",
+    )
+
+    result = supervisor_event_audit(
+        path,
+        epoch=epoch,
+        now=now,
+        maximum_attestation_gap_seconds=7200,
+    )
+
+    assert result["status"] == "HEALTHY"
+    assert result["current_healthy"] is True
+    assert result["historical_status"] == "INCIDENTS_RECORDED"
+    assert result["attestation_continuity_ok"] is False
+    assert result["maximum_attestation_gap_seconds"] > 7200
+
+
+def test_recovered_run_incident_is_preserved_without_permanent_current_alarm() -> None:
+    report = collection_run_health(
+        [
+            {"status": "DEGRADED"},
+            {"status": "COMPLETE"},
+        ],
+        unresolved_gap_count=0,
+    )
+
+    assert report == {
+        "current_healthy": True,
+        "latest_status": "COMPLETE",
+        "historical_non_complete_count": 1,
+        "historical_incidents_preserved": True,
+    }
+
+
+def test_latest_failed_run_or_unresolved_gap_fails_current_health() -> None:
+    assert collection_run_health(
+        [{"status": "COMPLETE"}, {"status": "DEGRADED"}],
+        unresolved_gap_count=0,
+    )["current_healthy"] is False
+    assert collection_run_health(
+        [{"status": "DEGRADED"}, {"status": "COMPLETE"}],
+        unresolved_gap_count=1,
+    )["current_healthy"] is False
 
 
 def test_compact_trend_history_is_append_only_and_idempotent(tmp_path) -> None:
