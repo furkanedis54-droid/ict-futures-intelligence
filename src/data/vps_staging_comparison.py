@@ -204,6 +204,14 @@ def evaluate_staging_comparison(
 
 
 def _shape_checks(evidence: Mapping[str, Any], role: str) -> dict[str, bool]:
+    window_attestation = evidence.get("window_attestation")
+    attestation_safe = bool(
+        isinstance(window_attestation, Mapping)
+        and _sha(window_attestation.get("attestation_sha256"))
+        and window_attestation.get("process_identity_continuous") is True
+        and window_attestation.get("restart_counts_continuous") is True
+        and window_attestation.get("request_counters_monotonic") is True
+    )
     return {
         "schema": evidence.get("schema_version") == 1,
         "policy": evidence.get("policy_version") == "vps-staging-evidence-v1",
@@ -211,6 +219,7 @@ def _shape_checks(evidence: Mapping[str, Any], role: str) -> dict[str, bool]:
         "host_id": isinstance(evidence.get("host_id"), str)
         and bool(evidence.get("host_id")),
         "generated_at": _try_utc(evidence.get("generated_at")),
+        "window_attestation": attestation_safe,
     }
 
 

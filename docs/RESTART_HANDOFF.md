@@ -2266,3 +2266,28 @@ without mismatch. No test failure is open.
   warnings. Next: freeze a staging-window start attestation/ledger so request
   counters, revision, role, and process continuity are anchored before the
   future 48-hour VPS comparison begins; do not start that window without a VPS.
+
+## Latest handoff - staging-window start and continuity are hash-bound
+
+- Added `vps_staging_window_v1.json`, a pure start/continuity contract, and
+  `start_vps_staging_window.py`. Each host must attest during the last 15
+  minutes before the same exact UTC-hour boundary while clean at identical
+  `main == origin/main` revisions.
+- The immutable attestation freezes role, host ID, 48-hour window, supervisor
+  and child PIDs, restart counts, request counters, data watermarks, heartbeat
+  times, and observation-only authority. Its append-only JSONL ledger is
+  sequence- and predecessor-hash-bound; an existing start record is never
+  overwritten.
+- Final evidence export now requires the matching start attestation. Process
+  identity/restart drift or decreasing counters fails continuity; 418/429 and
+  terminal-failure health values are computed as window deltas rather than
+  unanchored lifetime totals. The comparison evaluator independently rejects
+  evidence without a valid continuity projection.
+- No real staging window or ledger entry was created because no VPS is present.
+  No runtime service, collector, database, strategy, canonical role, or order
+  setting changed. Full verification is **1000 passed**, with four existing
+  FastAPI deprecation warnings.
+- Next: add a read-only paired-host staging readiness plan that verifies both
+  start commands would use the same future UTC window/revision/host identities
+  before either immutable attestation is written. Do not simulate the missing
+  VPS or start a local-only 48-hour comparison.

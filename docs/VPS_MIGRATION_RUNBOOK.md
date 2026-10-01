@@ -77,17 +77,31 @@ orphan-process failure mode seen with direct Windows task termination.
    - Run the two supervisors and observability timer for 48 hours; compare
      panel membership, closed timestamps, reason codes, row-count deltas,
      heartbeat freshness, request errors, clock offset, and database checks.
-   - Choose one exact UTC-hour boundary shared by both hosts. After 48 complete
+   - Choose one exact UTC-hour boundary shared by both hosts. During the final
+     15 minutes before that boundary, run
+     `python -B scripts/start_vps_staging_window.py --role LOCAL_CANONICAL
+     --window-start <UTC>` locally and the same command with
+     `--role VPS_NON_CANONICAL` on the VPS. Both hosts must be clean at the
+     exact same `main == origin/main` revision. This creates an immutable start
+     attestation and appends its hash-bound event to the role-specific ledger;
+     it does not start, stop, or reconfigure a service.
+   - The start record freezes supervisor/child PIDs, restart counts, request
+     counters, data watermarks, role, host, revision, and false order authority.
+     Do not overwrite an existing start record. A PID/restart change or counter
+     regression during the window invalidates that comparison rather than
+     silently resetting its error history.
+   - After 48 complete
      hours, run the exporter on each host with the same start/end values:
      `python -B scripts/export_vps_staging_evidence.py --role LOCAL_CANONICAL
      --window-start <UTC> --window-end <UTC>` locally and the same command with
      `--role VPS_NON_CANONICAL` on the VPS. Host IDs default to the OS hostname
-     and may be supplied explicitly with `--host-id`.
+     and may be supplied explicitly with `--host-id`; it must exactly match the
+     ID frozen at window start.
    - The exporter opens both SQLite databases read-only, binds HTF rows to the
      frozen cohort and `1h` timeframe, requires exact universe membership and
      native `LIVE` provenance, validates current heartbeats/backups/databases,
      and atomically writes the role-specific evidence file. A missing,
-     duplicate, recovered, stale, or unsafe input writes
+     duplicate, recovered, stale, unsafe, or continuity-invalid input writes
      `EVIDENCE_EXPORT_BLOCKED`; it must not be repaired or relabeled.
    - Materialize local and VPS evidence using the frozen evidence schema, then
      run `python -B scripts/run_vps_staging_comparison.py`. Only

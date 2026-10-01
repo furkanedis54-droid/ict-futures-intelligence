@@ -236,6 +236,13 @@ def test_policy_rejects_authority_expansion() -> None:
 def test_two_exported_hosts_pass_the_existing_review_only_gate() -> None:
     local = build()
     vps = build(role="VPS_NON_CANONICAL", host_id="vps-host")
+    for evidence in (local, vps):
+        evidence["window_attestation"] = {
+            "attestation_sha256": "f" * 64,
+            "process_identity_continuous": True,
+            "restart_counts_continuous": True,
+            "request_counters_monotonic": True,
+        }
     comparison_policy = {
         "schema_version": 1,
         "policy_version": "vps-staging-comparison-v1",

@@ -19,6 +19,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from data.vps_staging_evidence import build_staging_evidence
+from data.vps_staging_window import (
+    evaluate_window_continuity,
+    runtime_snapshot_from_heartbeats,
+)
 
 
 DEFAULT_CONFIG = ROOT / "configs/operations/vps_staging_evidence_v1.json"
@@ -121,7 +125,7 @@ def _health(
     now: datetime,
     htf: sqlite3.Connection,
     derivatives: sqlite3.Connection,
-) -> dict[str, Any]:
+) -> tuple[dict[str, Any], dict[str, Any]]:
     shadow = _read_json(_resolve(config["shadow_heartbeat_path"]))
     derivative = _read_json(
         _resolve(config["derivatives_supervisor_heartbeat_path"])
@@ -198,7 +202,7 @@ def _health(
     )
     if not authority_safe:
         raise ValueError("runtime authority is unsafe")
-    return {
+    health = {
         "shadow_status": (
             "FRESH"
             if shadow_fresh and _nested(shadow, "panel_health", "status") == "FRESH"
@@ -231,6 +235,7 @@ def _health(
         + int(derivative_requests.get("terminal_failure_count", 0)),
         "absolute_clock_offset_seconds": max(float(value) for value in offsets),
     }
+    return health, runtime_snapshot_from_heartbeats(shadow, derivative)
 
 
 def _load_inputs(
@@ -299,7 +304,7 @@ def _load_inputs(
                 derivative_end.isoformat(),
             ),
         )
-        health = _health(
+        health, runtime = _health(
             config=config, now=now, htf=htf, derivatives=derivatives
         )
     return {
@@ -310,6 +315,7 @@ def _load_inputs(
         "derivative_kline_rows": klines,
         "derivative_oi_rows": oi,
         "health": health,
+        "runtime": runtime,
     }
 
 
@@ -346,17 +352,64 @@ def main(argv: list[str] | None = None) -> int:
     try:
         started = _utc(args.window_start)
         ended = _utc(args.window_end)
+        revision = _git_revision()
         inputs = _load_inputs(config, started, ended, now)
+        runtime = inputs.pop("runtime")
+        window_policy = _read_json(_resolve(config["staging_window_policy_path"]))
+        attestation = _read_json(
+            _resolve(
+                config[
+                    "local_start_attestation_path"
+                    if args.role == "LOCAL_CANONICAL"
+                    else "vps_start_attestation_path"
+                ]
+            )
+        )
+        continuity = evaluate_window_continuity(
+            attestation=attestation,
+            role=args.role,
+            host_id=args.host_id,
+            revision=revision,
+            window_started_at=started,
+            window_ended_at=ended,
+            current_runtime=runtime,
+            policy=window_policy,
+        )
+        if not continuity["safe"]:
+            raise ValueError("staging-window continuity check failed")
+        deltas = continuity["request_counter_deltas"]
+        inputs["health"].update(
+            {
+                "http_418_count": deltas["shadow"]["http_418_count"]
+                + deltas["derivatives"]["http_418_count"],
+                "http_429_count": deltas["shadow"]["http_429_count"]
+                + deltas["derivatives"]["http_429_count"],
+                "terminal_failure_count": deltas["shadow"]["terminal_failure_count"]
+                + deltas["derivatives"]["terminal_failure_count"],
+            }
+        )
         evidence = build_staging_evidence(
             role=args.role,
             host_id=args.host_id,
-            revision=_git_revision(),
+            revision=revision,
             window_started_at=started,
             window_ended_at=ended,
             policy=config,
             generated_at=now,
             **inputs,
         )
+        evidence["window_attestation"] = {
+            "attestation_sha256": continuity["attestation_sha256"],
+            "process_identity_continuous": continuity[
+                "process_identity_continuous"
+            ],
+            "restart_counts_continuous": continuity[
+                "restart_counts_continuous"
+            ],
+            "request_counters_monotonic": continuity[
+                "request_counters_monotonic"
+            ],
+        }
         _write(output, evidence)
         print(json.dumps(evidence, indent=2, sort_keys=True))
         return 0

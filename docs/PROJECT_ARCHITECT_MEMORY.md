@@ -4,7 +4,7 @@ This file is the durable continuity source for a new Codex/agent session. Read
 it together with `AGENTS.md` and `RESTART_HANDOFF.md` before acting. Conversation
 memory may disappear; repository evidence must not.
 
-Last updated: **2026-10-01**
+Last updated: **2026-10-02**
 
 ## Role and mandate
 
@@ -2009,3 +2009,28 @@ later backtest is attractive.
   ledger. It must anchor revision, role, window, baseline counters, and process
   continuity before a future 48-hour run; it is not permission to begin a VPS
   staging window yet.
+
+## Latest checkpoint - immutable staging start and continuity gate
+
+- Added a versioned read-only staging-window policy, pure attestation/ledger/
+  continuity rules, CLI, and deterministic tests. A start is valid only during
+  the final 15 minutes before an exact UTC-hour boundary, with all three lanes
+  fresh and all strategy/paper/real-order authority false.
+- The start attestation hash-binds the exact 48-hour window, full Git revision,
+  role and host ID, heartbeat times, supervisor/child PIDs, restart counts,
+  request counters, and data watermarks. The role-specific JSONL ledger uses
+  contiguous sequence numbers and predecessor hashes; start files use
+  exclusive creation and cannot be overwritten.
+- The final exporter now refuses to operate without its matching attestation.
+  It requires unchanged process identities and restart counts plus monotonic
+  counters, then reports only window deltas for HTTP 418/429 and terminal
+  failures. The comparison gate also requires the resulting continuity fields,
+  preventing hand-built evidence from bypassing the exporter.
+- No actual window was started because the VPS does not exist yet. Current
+  Windows collection remains canonical and untouched; this checkpoint grants
+  no install, stop, migration, strategy, annotation, paper-order, or live-order
+  authority. Verification is **1000 passed**, four existing warnings.
+- Next safe preparation: a paired-host readiness plan must prove matching
+  revision, distinct host identities, and one shared future UTC boundary before
+  either side writes an immutable start record. It remains planning-only until
+  the purchased VPS passes admission and staging installation review.

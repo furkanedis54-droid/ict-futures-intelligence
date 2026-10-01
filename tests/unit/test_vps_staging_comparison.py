@@ -51,6 +51,12 @@ def _evidence(role: str, host_id: str) -> dict:
         "generated_at": NOW.isoformat(),
         "window": {"started_at": START.isoformat(), "ended_at": NOW.isoformat()},
         "code": {"branch": "main", "revision": REVISION},
+        "window_attestation": {
+            "attestation_sha256": "f" * 64,
+            "process_identity_continuous": True,
+            "restart_counts_continuous": True,
+            "request_counters_monotonic": True,
+        },
         "authority": {
             "observation_only": True,
             "canonical_write": canonical,
@@ -133,6 +139,16 @@ def test_identity_or_role_drift_invalidates_evidence(mutation) -> None:
 def test_revision_or_window_mismatch_invalidates_evidence() -> None:
     vps = _evidence("VPS_NON_CANONICAL", "vps-host")
     vps["code"]["revision"] = "b" * 40
+    assert _evaluate(vps=vps)["status"] == "EVIDENCE_INVALID"
+
+
+def test_missing_or_broken_start_attestation_invalidates_evidence() -> None:
+    vps = _evidence("VPS_NON_CANONICAL", "vps-host")
+    vps.pop("window_attestation")
+    assert _evaluate(vps=vps)["status"] == "EVIDENCE_INVALID"
+
+    vps = _evidence("VPS_NON_CANONICAL", "vps-host")
+    vps["window_attestation"]["restart_counts_continuous"] = False
     assert _evaluate(vps=vps)["status"] == "EVIDENCE_INVALID"
 
     vps = _evidence("VPS_NON_CANONICAL", "vps-host")
