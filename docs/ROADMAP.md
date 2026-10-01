@@ -1233,3 +1233,14 @@ promotion, alerts, and orders are prohibited. Provenance, clock, continuity,
 gap, storage, memory, queue, reconnect, and disk-stop rules are frozen before
 collector code exists. The next gate is a read-only host/resource preflight
 and explicit review before implementing only the two-symbol canary.
+
+The first real host preflight is implemented and fail-closed. CPU (16 logical
+cores), total RAM (16,948,453,376 bytes), and disk reservation pass: free disk
+is 592,559,984,640 bytes versus 142,077,982,356 required after the 100 GiB
+floor, 20 GiB pilot cap, existing 30-day growth, and 10 GiB runtime reserve.
+Available RAM was only 2,312,560,640 bytes versus the frozen 4 GiB minimum, so
+the terminal result is `INSUFFICIENT_HOST_CAPACITY`. Existing collectors were
+fresh and authority-safe; derivative backfill was still active. No threshold
+was relaxed and no source probe, collector, data capture, or runtime change was
+authorized. Re-run the same preflight after unrelated memory-heavy applications
+are closed; canary implementation remains blocked until it passes.

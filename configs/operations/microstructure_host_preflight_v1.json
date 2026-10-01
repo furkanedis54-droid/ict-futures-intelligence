@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "policy_version": "microstructure-host-preflight-v1",
+  "authority": "READ_ONLY_HOST_CAPACITY_AUDIT",
+  "pilot_config_path": "configs/operations/microstructure_feasibility_pilot_v1.json",
+  "pilot_config_sha256": "1416f4502964478959d39b55026b8fcfb288213291b06a48484de67b8b50579c",
+  "shadow_heartbeat_path": "artifacts/shadow-supervisor/heartbeat.json",
+  "derivatives_supervisor_heartbeat_path": "artifacts/derivatives-sidecar-supervisor/heartbeat.json",
+  "derivatives_readiness_path": "artifacts/derivatives_sidecar/readiness_checkpoint.json",
+  "output_path": "artifacts/microstructure_pilot/host_preflight_v1.json",
+  "minimum_logical_cpu_count": 4,
+  "minimum_total_memory_bytes": 8589934592,
+  "minimum_available_memory_bytes": 4294967296,
+  "other_runtime_disk_reserve_bytes": 10737418240,
+  "source_specification_reviewed_at": "2026-10-01",
+  "source_live_probe_authorized": false,
+  "collector_implementation_authorized": false,
+  "data_collection_authorized": false,
+  "runtime_changed": false,
+  "strategy_decisions_changed": false,
+  "paper_orders": false,
+  "real_orders": false
+}

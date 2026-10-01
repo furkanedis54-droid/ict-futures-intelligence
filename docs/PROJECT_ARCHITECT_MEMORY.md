@@ -1873,3 +1873,24 @@ later backtest is attractive.
 - Verification is 904 passed with four existing FastAPI warnings. Next is a
   read-only host/resource preflight and explicit review before implementing
   only the two-symbol canary in a separate operational lane.
+
+## Latest checkpoint - host capacity preflight blocks on available RAM
+
+- Added a pure host-capacity evaluator, read-only runner, versioned config, and
+  deterministic tests for the microstructure pilot. It hash-verifies and
+  validates the frozen pilot config before inspecting host/runtime evidence.
+- First real result is `INSUFFICIENT_HOST_CAPACITY`: 16 logical CPUs, 16.95 GB
+  total RAM, and 592.56 GB free disk pass, but only 2.31 GB RAM was available
+  versus the frozen 4 GiB minimum. Disk margin after all frozen reservations is
+  450.48 GB.
+- Current Shadow and derivative children were running and fresh, real orders
+  false, and HTF strategy liveness had returned to `FRESH`. Derivative
+  historical backfill remained active at 207 missing five-minute panels; that
+  condition would defer a canary start even after host capacity passes.
+- Inspection showed unrelated memory-heavy interactive applications, not the
+  trading collectors, dominate current RAM use. Do not terminate user
+  processes automatically and do not loosen the preregistered capacity gate.
+- No live source probe, collector implementation, data capture, database,
+  scheduled task, strategy decision, or order authority was added. Next is to
+  rerun the identical preflight after the user closes memory-heavy applications;
+  only a pass permits review of BTC/ETH canary implementation.

@@ -2157,3 +2157,21 @@ without mismatch. No test failure is open.
   warnings, no failures. Next: perform only a read-only host capacity/source
   preflight. If it passes and the design is explicitly reviewed, implement the
   isolated BTC/ETH 60-minute canary; do not start the ten-symbol panel directly.
+
+## Latest handoff - real host preflight is capacity-blocked
+
+- Implemented `run_microstructure_host_preflight.py` with a pure evaluator and
+  fail-closed config. It performs no live source request and grants no
+  collector, capture, runtime, strategy, paper-order, or real-order authority.
+- Real result: `INSUFFICIENT_HOST_CAPACITY`. CPU and total RAM pass. Disk free
+  is 592,559,984,640 bytes; frozen required reservation is 142,077,982,356, so
+  disk margin is 450,482,002,284 bytes. Available RAM is 2,312,560,640 bytes,
+  below the fixed 4 GiB gate.
+- Runtime itself is safe: HTF market and strategy panels are fresh, derivative
+  child is fresh/complete, and orders are disabled. The derivative host-off
+  backfill is still active (207 missing panels at the measured checkpoint), so
+  it independently defers canary start.
+- Do not reduce the RAM threshold or kill user processes. After memory-heavy
+  applications are closed and derivative backfill finishes, rerun the same
+  preflight. Only `READY_FOR_CANARY_IMPLEMENTATION_REVIEW` permits the next
+  design/code checkpoint; it still does not authorize collection automatically.
