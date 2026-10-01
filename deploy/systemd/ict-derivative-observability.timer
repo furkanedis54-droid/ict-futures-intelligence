@@ -1,0 +1,12 @@
+[Unit]
+Description=Refresh ICT derivative research observability every six hours
+
+[Timer]
+OnBootSec=15min
+OnUnitActiveSec=6h
+Persistent=true
+RandomizedDelaySec=60
+Unit=ict-derivative-observability.service
+
+[Install]
+WantedBy=timers.target

@@ -2181,3 +2181,23 @@ without mismatch. No test failure is open.
   fresh/complete and backfill decreased to 195 missing panels. The next action
   is still the identical preflight after more RAM is free and backfill ends,
   not a threshold change or premature canary implementation.
+
+## Latest handoff - VPS work can proceed without disturbing collection
+
+- The current Windows runtime remains canonical and unchanged. A prepared-only
+  Ubuntu package now exists under `deploy/systemd/`, with a detailed migration
+  and rollback procedure in `docs/VPS_MIGRATION_RUNBOOK.md`.
+- Purchase at least 4 vCPU, 8 GiB RAM, and 200 GB usable NVMe; 256 GB is
+  preferred. A 75-100 GB disk cannot pass the already-frozen microstructure
+  capacity reservation even though it can run the core collectors.
+- Do not enable VPS services immediately after purchase. First verify the host,
+  exact Git revision, full tests, public source access, clock, and backups;
+  then perform the 48-hour non-canonical comparison. Cutover must be cold and
+  hash/watermark controlled, and all order authority remains false.
+- Until the VPS arrives, keep the existing collection and bounded historical
+  recovery running. The next microstructure action is still the unchanged host
+  preflight after recovery completes; the VPS package does not bypass it.
+- Full verification is 916 passed with four existing warnings. Current runtime
+  inspection remained fresh and observation-only; derivative historical
+  recovery had reached 189 missing panels. No current service was restarted or
+  reconfigured by this checkpoint.

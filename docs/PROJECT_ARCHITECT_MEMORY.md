@@ -1900,3 +1900,29 @@ later backtest is attractive.
   strategy panels are both fresh. Derivative backfill advanced from 207 to 195
   missing panels. Do not implement or start the canary until both the unchanged
   RAM gate passes and the backfill deferral clears.
+
+## Latest checkpoint - paid VPS migration package prepared
+
+- Prepared, but did not execute, the Ubuntu VPS migration boundary. The
+  recommended host is now 4 vCPU, 8 GiB RAM, and 200 GB usable NVMe minimum
+  (256 GB preferred). The earlier 75-100 GB suggestion supports the core
+  collectors but cannot satisfy the frozen microstructure pilot's combined
+  free-space reservation; do not weaken that gate.
+- Added hardened systemd units for the existing observation-only Forward
+  Shadow and derivatives supervisors plus the six-hour read-only research
+  observability timer. `KillMode=control-group` prevents supervised children
+  from surviving a service stop. Mutable access is limited to `data/` and
+  `artifacts/`; no secret or order service was added.
+- The migration runbook requires exact-revision tests, a 48-hour non-canonical
+  staging comparison, verified cold cutover, native-LIVE proof, seven-day
+  rollback retention, encrypted off-host backups, and an external dead-man.
+  Divergent SQLite databases must never be merged ad hoc.
+- This checkpoint changes no current Windows task, collector, strategy,
+  baseline, annotation authority, paper order, Telegram, or real-order state.
+  Continue current collection while waiting for the VPS; run the existing
+  host preflight on the purchased host before microstructure implementation.
+- Verification is 916 passed with four existing FastAPI deprecation warnings.
+  At inspection, both current supervisors were running, HTF coverage was
+  100/100 and fresh, the derivative cycle was complete with zero explicit
+  unresolved gaps and no 418/429 response, and historical recovery had
+  advanced to 189 missing five-minute panels. Real orders remain false.

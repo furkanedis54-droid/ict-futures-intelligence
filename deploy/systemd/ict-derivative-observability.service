@@ -1,0 +1,25 @@
+[Unit]
+Description=ICT read-only derivative research observability refresh
+Wants=network-online.target time-sync.target
+After=network-online.target time-sync.target
+ConditionPathExists=/opt/ict-futures-intelligence/scripts/run_derivative_research_observability_refresh.py
+
+[Service]
+Type=oneshot
+User=ictshadow
+Group=ictshadow
+WorkingDirectory=/opt/ict-futures-intelligence
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/ict-futures-intelligence/.venv/bin/python -B /opt/ict-futures-intelligence/scripts/run_derivative_research_observability_refresh.py --config configs/operations/derivative_research_observability_refresh_v1.json
+TimeoutStartSec=30min
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/ict-futures-intelligence/data /opt/ict-futures-intelligence/artifacts
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
