@@ -57,6 +57,10 @@ orphan-process failure mode seen with direct Windows task termination.
      VPS before copying canonical data.
    - Do not place exchange API secrets on the host; current collectors use
      public observation endpoints.
+   - Run `python -B scripts/run_vps_host_admission.py`. Only
+     `READY_FOR_STAGING_INSTALL_REVIEW` permits an explicit installation
+     review; it does not install files, start services, migrate data, or grant
+     trading authority.
 2. **Immutable software proof**
    - Clone the exact `main` revision and verify `HEAD == origin/main`.
    - Create `.venv`, install the local package and test dependencies, and run

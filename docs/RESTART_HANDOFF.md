@@ -2201,3 +2201,16 @@ without mismatch. No test failure is open.
   inspection remained fresh and observation-only; derivative historical
   recovery had reached 189 missing panels. No current service was restarted or
   reconfigured by this checkpoint.
+
+## Latest handoff - run VPS admission before any staging install
+
+- `scripts/run_vps_host_admission.py` is now the first command on a purchased
+  VPS. Its versioned policy requires Ubuntu 24.04 x86_64, UTC with synchronized
+  NTP, 4 vCPU, 8 GiB total/4 GiB available RAM, 150 GiB free disk, Python
+  3.12+, a clean exact `main == origin/main`, and the complete deployment set.
+- Only `READY_FOR_STAGING_INSTALL_REVIEW` permits the next explicit review; it
+  does not authorize installation, service start, migration, or any order.
+  Local Windows proof correctly failed closed as `PLATFORM_BLOCKED`.
+- Verification is 932 passed with four existing warnings. At the latest
+  runtime inspection, both collectors were fresh, real orders were false,
+  historical recovery was 186 missing panels, and LIVE suffix was 35/288.

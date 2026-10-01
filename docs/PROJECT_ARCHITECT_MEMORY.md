@@ -1926,3 +1926,20 @@ later backtest is attractive.
   100/100 and fresh, the derivative cycle was complete with zero explicit
   unresolved gaps and no 418/429 response, and historical recovery had
   advanced to 189 missing five-minute panels. Real orders remain false.
+
+## Latest checkpoint - VPS admission is fail-closed before installation
+
+- Added a versioned, read-only VPS admission policy, pure evaluator, runner,
+  and deterministic tests. It checks Ubuntu 24.04 x86_64, UTC/NTP, 4 logical
+  CPUs, 8 GiB total and 4 GiB available RAM, 150 GiB free disk, Python 3.12+,
+  exact clean `main == origin/main`, and every required service/config path.
+- `READY_FOR_STAGING_INSTALL_REVIEW` is review-only. Installation, service
+  start, data migration, strategy changes, paper orders, and real orders remain
+  false. Any authority expansion wins precedence and returns
+  `AUTHORITY_UNSAFE`; platform, capacity, and software drift fail separately.
+- A real local invocation correctly returned `PLATFORM_BLOCKED` on Windows
+  while showing capacity safe; it did not install or start anything. Run the
+  same audit on the purchased Ubuntu host before staging installation.
+- Full verification is 932 passed with four existing FastAPI warnings. Runtime
+  remained fresh and observation-only at the preceding inspection; derivative
+  recovery had advanced to 186 missing panels and LIVE suffix 35/288.
