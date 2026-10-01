@@ -2244,3 +2244,25 @@ without mismatch. No test failure is open.
 - Verification is 960 passed with four existing warnings. Current collectors
   remain fresh with zero derivative failures and real orders false; readiness
   has advanced to 183 missing panels and 38/288 LIVE panels.
+
+## Latest handoff - staging evidence export is deterministic and fail-closed
+
+- Added `export_vps_staging_evidence.py`, a versioned read-only policy, pure
+  evidence builder, and deterministic tests. Each host must use the exact same
+  UTC-hour-aligned 48-hour window and Git revision.
+- The exporter binds HTF rows to the frozen EXP-0022C cohort and `1h`
+  timeframe, requires 100-symbol hourly market/strategy panels and 99-symbol
+  five-minute kline/OI panels, and accepts only native `LIVE` provenance.
+  Arrival timestamps, host paths, and PIDs are excluded from semantic hashes.
+- Current health evidence includes fresh HTF/strategy/derivative heartbeats,
+  read-only SQLite quick checks, two verified on-disk backups, unresolved-gap
+  counts, request rejection/failure counters, clock offset, and false strategy/
+  order authority. Invalid input atomically replaces the requested output with
+  `EVIDENCE_EXPORT_BLOCKED`, never a partially valid comparison document.
+- A real local smoke export over the host-off interval correctly stopped on
+  `htf_market contains non-LIVE provenance`; recovered rows were not relabeled.
+  No collector, task, database, canonical role, or order setting changed.
+- Full verification is **981 passed**, with four existing FastAPI deprecation
+  warnings. Next: freeze a staging-window start attestation/ledger so request
+  counters, revision, role, and process continuity are anchored before the
+  future 48-hour VPS comparison begins; do not start that window without a VPS.

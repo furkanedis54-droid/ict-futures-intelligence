@@ -1985,3 +1985,27 @@ later backtest is attractive.
 - Full verification is 960 passed with four existing FastAPI warnings. Current
   supervisors remain fresh, derivative failures are zero, orders are false,
   and latest readiness is 183 missing panels with 38/288 LIVE suffix.
+
+## Latest checkpoint - deterministic staging evidence exporter
+
+- Added `configs/operations/vps_staging_evidence_v1.json`, a pure builder, a
+  read-only CLI adapter, and tests. Evidence is tied to the frozen EXP-0022C
+  cohort, exact Git revision, distinct role/host identity, and one exact
+  UTC-hour-aligned 48-hour window.
+- Every one of the 48 HTF market and strategy panels must contain the exact 100
+  symbols. Every one of the 576 derivative panels must contain the exact 99
+  eligible symbols in both kline and shifted OI facts. Only `LIVE` rows qualify;
+  duplicates, gaps, unexpected symbols, and `RECOVERED` facts fail closed.
+- Semantic SHA-256 values exclude host-specific arrival time, paths, and PIDs.
+  Health separately attests fresh lanes, both SQLite quick checks, verified
+  backup files/hashes, unresolved gaps, request failures, clock offset, and
+  observation-only authority.
+- The real local smoke window spanning the computer-off interval returned
+  `EVIDENCE_EXPORT_BLOCKED` with reason `htf_market contains non-LIVE
+  provenance`, which is the intended behavior. It did not mutate either
+  database or runtime service and did not grant canonical/cutover/order power.
+- Verification is **981 passed**, four existing warnings. The next safe VPS
+  preparation step is a preregistered start attestation/append-only staging
+  ledger. It must anchor revision, role, window, baseline counters, and process
+  continuity before a future 48-hour run; it is not permission to begin a VPS
+  staging window yet.
