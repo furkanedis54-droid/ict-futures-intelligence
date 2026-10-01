@@ -77,6 +77,11 @@ orphan-process failure mode seen with direct Windows task termination.
    - Run the two supervisors and observability timer for 48 hours; compare
      panel membership, closed timestamps, reason codes, row-count deltas,
      heartbeat freshness, request errors, clock offset, and database checks.
+   - Materialize local and VPS evidence using the frozen evidence schema, then
+     run `python -B scripts/run_vps_staging_comparison.py`. Only
+     `READY_FOR_CUTOVER_REVIEW` means the exact 48 hourly HTF/strategy and 576
+     five-minute derivative semantic digests matched with native-LIVE
+     provenance. It still grants no cutover authority.
 4. **Fail-closed cutover**
    - Stop both local Windows supervisors through their project-owned restart/
      stop procedure; never kill only the parent process.

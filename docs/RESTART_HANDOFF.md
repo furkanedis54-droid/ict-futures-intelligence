@@ -2228,3 +2228,19 @@ without mismatch. No test failure is open.
   runtime lanes remain fresh with zero derivative failures and real orders
   false; the latest readiness report remains 186 missing panels and 35/288
   contiguous LIVE panels.
+
+## Latest handoff - VPS cutover comparison is preregistered
+
+- The 48-hour parallel comparison gate now exists in
+  `run_vps_staging_comparison.py`. It requires distinct local/VPS hosts, the
+  same revision/window, exact 48 hourly HTF and strategy digests, exact 576
+  five-minute derivative digests, native-LIVE-only provenance, zero semantic
+  mismatch, healthy databases/backups/clock/API telemetry, and all mutation
+  authority false.
+- `READY_FOR_CUTOVER_REVIEW` is not cutover authority. Local stop, canonical
+  role change, migration, strategy mutation, paper orders, and real orders all
+  remain false. With no VPS evidence present, the runner correctly returns
+  `EVIDENCE_INVALID`.
+- Verification is 960 passed with four existing warnings. Current collectors
+  remain fresh with zero derivative failures and real orders false; readiness
+  has advanced to 183 missing panels and 38/288 LIVE panels.

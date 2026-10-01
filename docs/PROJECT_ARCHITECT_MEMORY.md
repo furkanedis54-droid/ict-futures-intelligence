@@ -1963,3 +1963,25 @@ later backtest is attractive.
   supervisors remain fresh, derivative failure count is zero, real orders are
   false, and the latest readiness evidence remains 186 missing panels with a
   35/288 LIVE suffix.
+
+## Latest checkpoint - 48-hour VPS comparison gate frozen before evidence
+
+- Added a versioned, read-only local/VPS staging-comparison policy, pure
+  evaluator, runner, and deterministic tests before any VPS evidence exists.
+  It requires two distinct hosts on the exact same revision and UTC window,
+  exactly 48 native-LIVE HTF market panels, 48 native-LIVE strategy panels,
+  and 576 native-LIVE five-minute derivative panels on each host. Recovered
+  panels cannot satisfy the window.
+- Every family must use the exact expected UTC timestamp sequence and matching
+  SHA-256 semantic digests with zero mismatches. Both hosts must be fresh, have
+  `quick_check=ok`, verified backup, zero unresolved gaps, zero 418/429 and
+  terminal failures, at most two seconds absolute clock offset, exact
+  100-symbol HTF and 99-symbol derivative membership, and false order/strategy
+  mutation authority.
+- `READY_FOR_CUTOVER_REVIEW` remains review-only. It does not stop the local
+  host, change the canonical writer, migrate data, or enable paper/real orders.
+  Missing evidence fails as `EVIDENCE_INVALID`; the first real local run did so
+  because no VPS evidence exists yet.
+- Full verification is 960 passed with four existing FastAPI warnings. Current
+  supervisors remain fresh, derivative failures are zero, orders are false,
+  and latest readiness is 183 missing panels with 38/288 LIVE suffix.
