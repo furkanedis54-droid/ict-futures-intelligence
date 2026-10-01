@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "policy_version": "vps-staging-execution-checklist-v1",
+  "authority": "PREPARED_ONLY_COMMAND_CHECKLIST",
+  "install_plan_path": "artifacts/vps/staging_install_plan_v1.json",
+  "install_plan_policy_path": "configs/operations/vps_staging_install_plan_v1.json",
+  "output_path": "artifacts/vps/staging_execution_checklist_v1.json",
+  "required_install_plan_status": "READY_FOR_EXPLICIT_INSTALL_REVIEW",
+  "maximum_install_plan_age_seconds": 900,
+  "maximum_future_skew_seconds": 60,
+  "installation_authorized": false,
+  "commands_executed": false,
+  "daemon_reload_performed": false,
+  "service_enable_authorized": false,
+  "service_start_authorized": false,
+  "data_migration_authorized": false,
+  "strategy_decisions_changed": false,
+  "paper_orders": false,
+  "real_orders": false
+}

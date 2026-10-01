@@ -2313,3 +2313,24 @@ without mismatch. No test failure is open.
   the already hash-pinned install plan and explicitly separates reviewed shell
   commands from execution. Do not install anything until the purchased VPS
   passes admission and the user explicitly approves installation.
+
+## Latest handoff - staging installation commands are prepared-only
+
+- Added a versioned execution-checklist policy, pure builder, CLI, and tests.
+  It consumes only a fresh `READY_FOR_EXPLICIT_INSTALL_REVIEW` plan, re-pins
+  the plan SHA-256, exact Git revision, four systemd source hashes, application
+  root, and service-user identity.
+- Review output uses structured `argv` arrays, never a composed shell string.
+  Every entry is `executed=false`; policy keeps installation, daemon reload,
+  service enable/start, migration, strategy, paper, and real-order authority
+  false. No command is invoked by the runner.
+- The checklist deliberately excludes service enable/start, database copying,
+  secrets, delete/rollback commands, and emits no commands on any blocker.
+- Real local proof is `INSTALL_PLAN_BLOCKED` with command count zero because
+  Windows admission is blocked, the stored plan is stale, and its revision is
+  older than current HEAD. All four unit hashes still match. Verification is
+  **1026 passed**, with four existing FastAPI warnings.
+- Next safe parallel step: preregister a prepared-only staging service
+  activation/rollback review sequence, separate from installation and still
+  incapable of invoking systemd. Do not execute installation or activation
+  until a purchased VPS passes admission and the user explicitly approves.

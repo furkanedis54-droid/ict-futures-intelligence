@@ -2058,3 +2058,25 @@ later backtest is attractive.
   checklist. It must consume the existing host admission and hash-pinned install
   plan, print exact reviewed commands, and remain non-executing until the user
   has a purchased VPS and explicitly approves installation.
+
+## Latest checkpoint - non-executing VPS install checklist
+
+- Added `vps_staging_execution_checklist_v1.json`, a pure builder, CLI, and
+  deterministic tests. It accepts only a fresh review-ready install plan and
+  independently checks the plan file hash, current full Git revision, all four
+  systemd unit hashes, fixed `/opt/ict-futures-intelligence` root, and safe
+  service-user syntax.
+- Commands are data (`argv` arrays), not shell strings. Every command remains
+  `executed=false`; the tool calls no installer, user manager, filesystem
+  mutator, systemd command, or service. Blocked input yields an empty list.
+- Enable/start, database copy, secrets, delete, and rollback operations are
+  outside this checklist. Installation, daemon reload, migration, strategy,
+  paper-order, and live-order authority all remain false.
+- Real local proof returned `INSTALL_PLAN_BLOCKED`, zero commands: Windows
+  admission is invalid for VPS use, the plan is stale, and its pinned revision
+  differs from current HEAD. The four source hashes remain unchanged. Full
+  verification is **1026 passed**, four existing warnings.
+- Next safe checkpoint may freeze a separate prepared-only service activation
+  and rollback review order. It must contain no executor and cannot be used
+  until the VPS passes admission, installation is explicitly approved, and
+  post-install unit verification succeeds.

@@ -71,6 +71,18 @@ orphan-process failure mode seen with direct Windows task termination.
      the complete deterministic test suite.
    - Record OS, architecture, Python version, Git revision, package set, and
      systemd unit hashes.
+   - After `READY_FOR_EXPLICIT_INSTALL_REVIEW`, run
+     `python -B scripts/prepare_vps_staging_execution_checklist.py`. Only
+     `READY_FOR_EXPLICIT_COMMAND_REVIEW` may present install commands for user
+     review. The output contains structured `argv` arrays with every command
+     marked `executed=false`; the runner never invokes them.
+   - The checklist revalidates install-plan age/hash, exact Git revision, all
+     four unit hashes, application root, and service-user syntax. Blocked or
+     drifted input emits an empty command list. Service enable/start, database
+     copy, secrets, rollback, and deletion are deliberately excluded.
+   - Any future execution of a listed mutating install command requires a
+     separate explicit user approval on the admitted VPS. Generating the
+     checklist is not that approval.
 3. **Non-canonical staging proof**
    - Copy only a verified database backup and its manifest/hash.
    - Keep the VPS lane explicitly non-canonical during the comparison window.
