@@ -2175,3 +2175,9 @@ without mismatch. No test failure is open.
   applications are closed and derivative backfill finishes, rerun the same
   preflight. Only `READY_FOR_CANARY_IMPLEMENTATION_REVIEW` permits the next
   design/code checkpoint; it still does not authorize collection automatically.
+- Recheck on 2026-10-02: available RAM improved to 3,538,636,800 bytes but is
+  still 756,330,496 bytes below 4 GiB, so status remains
+  `INSUFFICIENT_HOST_CAPACITY`. HTF is now fully `FRESH/FRESH`; derivatives are
+  fresh/complete and backfill decreased to 195 missing panels. The next action
+  is still the identical preflight after more RAM is free and backfill ends,
+  not a threshold change or premature canary implementation.

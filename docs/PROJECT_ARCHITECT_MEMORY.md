@@ -1894,3 +1894,9 @@ later backtest is attractive.
   scheduled task, strategy decision, or order authority was added. Next is to
   rerun the identical preflight after the user closes memory-heavy applications;
   only a pass permits review of BTC/ETH canary implementation.
+- The 2026-10-02 rerun remains `INSUFFICIENT_HOST_CAPACITY`, but available RAM
+  improved from 2.31 GB to 3,538,636,800 bytes. This is still 756,330,496 bytes
+  below the frozen 4 GiB gate. CPU/disk/runtime checks pass; HTF market and
+  strategy panels are both fresh. Derivative backfill advanced from 207 to 195
+  missing panels. Do not implement or start the canary until both the unchanged
+  RAM gate passes and the backfill deferral clears.
