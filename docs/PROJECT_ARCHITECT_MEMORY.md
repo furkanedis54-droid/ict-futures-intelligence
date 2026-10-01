@@ -1806,3 +1806,42 @@ later backtest is attractive.
   sweep/funding-timing metadata contract; it must remain disconnected from
   eligibility, ranking, veto, sizing, outcomes, and runtime while natural data
   collection continues.
+
+## Latest checkpoint - causal sweep/funding timing contract
+
+- Added a pure, observation-only event-timing contract for two retained
+  derivative-crowding ideas: closed-bar liquidity-sweep travel and exact
+  funding-settlement proximity/rate velocity.
+- Sweep inputs require a previously confirmed stable level plus distinct
+  event/availability timestamps. Outputs are elapsed seconds, overshoot basis
+  points, and coarse closed-bar basis points per minute. Five-minute evidence
+  is explicitly not presented as millisecond velocity, absorption, queue/fill
+  behavior, CVD, or reversal proof.
+- Funding timing requires the exact prior five-minute snapshot and the
+  exchange-provided next-funding timestamp. Late/current-missing facts,
+  continuity gaps, and passed settlement timestamps fail closed.
+- The module has no exchange, storage, strategy, risk, portfolio, execution,
+  journal, alert, or order dependency. It cannot change eligibility, ranking,
+  vetoes, sizing, exits, runtime, paper orders, or real orders. Any later
+  decision use requires a separate preregistered ablation after adequate base
+  OOS evidence.
+- Computer-resume audit on 2026-10-01 detected genuinely stale HTF and
+  derivative children. The HTF supervisor initiated one controlled restart,
+  restored the 100-symbol market panel to full coverage, and recovered 18
+  closed hourly bars per affected symbol. Recovered strategy evaluations are
+  correctly not relabelled LIVE; the liveness panel remains under startup
+  grace until a new native live hourly close arrives.
+- The derivative supervisor was restarted with its scoped recovery script.
+  Database quick-check and the newly finalized 427,581,440-byte immutable
+  backup passed. The child is fresh and its current cycle is complete, but the
+  readiness audit initially recorded 220 missing five-minute panels from the
+  host-off interval. The bounded recovery policy repairs one old target (198
+  facts across 99 eligible symbols) per live cycle, so this gap is visible and
+  recovering rather than silently treated as LIVE; the next audit confirmed
+  the count falling to 219. The explicit gap ledger is
+  zero, but that does not erase the readiness audit's missing-panel evidence.
+  Real-order submission remains false on both lanes.
+- Verification is 894 passed with four existing FastAPI deprecation warnings
+  and no failures. Next retained research item is only a bounded ten-symbol
+  microstructure data-feasibility contract, not full L2 capture or a new
+  production filter.

@@ -2107,3 +2107,33 @@ without mismatch. No test failure is open.
 - Next: freeze only the descriptive sweep/funding-timing metadata contract
   already retained in the ordered backlog; do not connect it to decisions or
   open outcomes while natural readiness gates remain incomplete.
+
+## Latest handoff - resume recovery and event-timing contract
+
+- A 2026-10-01 resume audit correctly classified both runtime children as
+  stale rather than trusting historical PIDs. The HTF supervisor performed one
+  automatic scoped restart. Its market panel returned to 100/100 coverage and
+  the strategy pipeline recovered 18 missed closed bars per affected symbol
+  without future data. These rows remain `RECOVERED`, not `LIVE`; the strategy
+  liveness panel stays in startup grace until the next native live hourly close.
+- The derivative child was restarted through the project-owned recovery
+  script. A fresh 427,581,440-byte immutable backup finalized with quick-check
+  `ok` and restore probe `PASS`; the child then became fresh with a complete
+  current cycle and zero explicit gap-ledger rows. A separate readiness audit
+  initially found 220 missing five-minute panels from the host-off interval;
+  the next checkpoint confirmed the count falling to 219. Its bounded
+  recovery repairs one old target (198 facts) per five-minute cycle, so the
+  maturity report remains `DATA_INTEGRITY_BLOCKED` and the 24-hour LIVE suffix
+  restarts from one panel. Do not call recovered history LIVE or bypass this
+  gate. At the configured rate, the historical hole takes about 18 hours 20
+  minutes to backfill while current live collection continues.
+- Added `DERIVATIVE_CROWDING_EVENT_TIMING_CONTEXT_V1.md` and a pure causal
+  module for descriptive closed-bar sweep travel plus exact funding timing.
+  Missing, late, or discontinuous facts fail closed. This is not an annotation
+  adapter, eligibility rule, alpha claim, microsecond signal, or execution
+  model.
+- Verification is **894 passed**, four existing FastAPI warnings, no failures.
+  The next ordered research step is to freeze the bounded ten-symbol
+  microstructure feasibility pilot contract. It must define data volume,
+  continuity, provenance, storage/capacity, and stop criteria before any L2
+  collector is built; it cannot alter the current strategy or runtime.
