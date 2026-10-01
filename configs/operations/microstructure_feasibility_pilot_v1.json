@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "policy_version": "microstructure-feasibility-pilot-v1",
+  "status": "DESIGN_ONLY",
+  "authority": "READ_ONLY_DATA_FEASIBILITY",
+  "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "ADAUSDT",
+    "DOGEUSDT",
+    "LINKUSDT",
+    "AVAXUSDT",
+    "LTCUSDT"
+  ],
+  "venues": ["BINANCE_SPOT", "BINANCE_USDM_PERPETUAL"],
+  "continuous_capture": true,
+  "candidate_triggered_capture": false,
+  "primary_streams": [
+    "SPOT_AGG_TRADE",
+    "PERP_AGG_TRADE",
+    "SPOT_BOOK_TICKER",
+    "PERP_BOOK_TICKER",
+    "SPOT_DEPTH20_1000MS",
+    "PERP_DEPTH20_1000MS",
+    "PERP_MARK_PRICE_1000MS"
+  ],
+  "capacity_stress_streams": [
+    "SPOT_DIFF_DEPTH_100MS",
+    "PERP_DIFF_DEPTH_100MS"
+  ],
+  "phases": [
+    {
+      "phase_id": "CANARY_2_SYMBOL_60M",
+      "symbols": ["BTCUSDT", "ETHUSDT"],
+      "minimum_duration_seconds": 3600,
+      "research_evidence": false
+    },
+    {
+      "phase_id": "FIXED_10_SYMBOL_48H",
+      "symbols": [
+        "BTCUSDT",
+        "ETHUSDT",
+        "BNBUSDT",
+        "SOLUSDT",
+        "XRPUSDT",
+        "ADAUSDT",
+        "DOGEUSDT",
+        "LINKUSDT",
+        "AVAXUSDT",
+        "LTCUSDT"
+      ],
+      "minimum_duration_seconds": 172800,
+      "research_evidence": true
+    },
+    {
+      "phase_id": "DIFF_DEPTH_CAPACITY_STRESS_2_SYMBOL_60M",
+      "symbols": ["BTCUSDT", "ETHUSDT"],
+      "minimum_duration_seconds": 3600,
+      "research_evidence": false
+    }
+  ],
+  "provenance": {
+    "exchange_event_time_required_when_published": true,
+    "trade_time_required_when_published": true,
+    "local_receive_time_required": true,
+    "available_at_required": true,
+    "connection_id_required": true,
+    "stream_name_required": true,
+    "update_id_required_when_published": true,
+    "raw_payload_sha256_required": true,
+    "clock_quality_required": true,
+    "listing_and_rule_snapshot_required": true
+  },
+  "continuity": {
+    "scheduled_reconnect_before_seconds": 84600,
+    "one_second_stream_bucket_coverage_minimum": 0.995,
+    "timestamp_field_completeness_minimum": 1.0,
+    "unresolved_reconstruction_gap_maximum": 0,
+    "negative_receive_delay_count_maximum": 0,
+    "receive_delay_p99_milliseconds_maximum": 2000,
+    "reconnect_gap_must_be_attributed": true,
+    "event_stream_silence_is_not_a_gap_without_sequence_evidence": true
+  },
+  "resources": {
+    "pilot_storage_bytes_maximum": 21474836480,
+    "projected_daily_storage_bytes_maximum": 8589934592,
+    "minimum_free_disk_bytes": 107374182400,
+    "process_rss_bytes_maximum": 2147483648,
+    "write_queue_age_seconds_maximum": 30,
+    "reconnects_per_ten_minutes_maximum": 6,
+    "consecutive_resource_breaches_before_stop": 3
+  },
+  "storage": {
+    "append_only": true,
+    "raw_payloads_preserved": true,
+    "content_addressed": true,
+    "compression_required": true,
+    "atomic_checkpoint_required": true,
+    "separate_from_strategy_journal": true
+  },
+  "claims": {
+    "iceberg_identity": false,
+    "queue_position": false,
+    "fill_probability": false,
+    "market_maker_intent": false,
+    "cross_venue_clock_identity": false
+  },
+  "authority_flags": {
+    "collector_implementation_authorized": false,
+    "data_collection_authorized": false,
+    "automatic_phase_promotion": false,
+    "candidate_access": false,
+    "outcomes_read": false,
+    "strategy_decisions": false,
+    "portfolio_decisions": false,
+    "execution_decisions": false,
+    "alerts": false,
+    "paper_orders": false,
+    "real_orders": false
+  }
+}

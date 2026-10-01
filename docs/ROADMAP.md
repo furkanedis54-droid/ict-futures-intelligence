@@ -1221,3 +1221,15 @@ quote-volume participation. `BROAD/NARROW/UNAVAILABLE` remain scope labels with
 no candidate, outcome, filter, sizing, or order authority. The first real run
 is correctly `UNAVAILABLE` at 3/28 complete contiguous days; the parent maturity
 report remains `NOT_EVALUATED` until natural collection itself is mature.
+
+The bounded microstructure feasibility design is now frozen in
+`MICROSTRUCTURE_DATA_FEASIBILITY_PILOT_V1.md` and a fail-closed versioned
+config. Its immutable ten-symbol cohort is BTC, ETH, BNB, SOL, XRP, ADA, DOGE,
+LINK, AVAX, and LTC on Binance Spot/USD-M. The primary panel is 48 hours of
+continuous aggregate-trade, BBO, one-second top-20 depth, and perpetual mark
+data; a two-symbol 100 ms diff-depth stage is capacity stress only. Candidate-
+triggered capture, outcomes, strategy/runtime decisions, automatic phase
+promotion, alerts, and orders are prohibited. Provenance, clock, continuity,
+gap, storage, memory, queue, reconnect, and disk-stop rules are frozen before
+collector code exists. The next gate is a read-only host/resource preflight
+and explicit review before implementing only the two-symbol canary.

@@ -1845,3 +1845,31 @@ later backtest is attractive.
   and no failures. Next retained research item is only a bounded ten-symbol
   microstructure data-feasibility contract, not full L2 capture or a new
   production filter.
+
+## Latest checkpoint - bounded microstructure pilot contract
+
+- Froze `MICROSTRUCTURE_DATA_FEASIBILITY_PILOT_V1` before writing a collector.
+  Its fixed cohort is BTC, ETH, BNB, SOL, XRP, ADA, DOGE, LINK, AVAX, and LTC
+  on Binance Spot and USD-M perpetual; rotation or candidate-triggered capture
+  is prohibited.
+- The research-evidence phase is 48 continuous hours of spot/perp aggregate
+  trades, BBO, top-20 partial depth at one second, and perpetual mark price.
+  A BTC/ETH 100 ms diff-depth hour is resource/reconstruction stress only and
+  cannot enter feature research.
+- Every fact must preserve published exchange/trade/update identifiers,
+  receive/availability times, clock quality, connection ID, stream name, raw
+  payload hash, and point-in-time rules. Missing fields remain explicit.
+- Frozen feasibility gates cover 99.5% one-second bucket coverage, timestamp
+  completeness, receive-delay sanity, attributed reconnects, unresolved gaps,
+  raw/normalized reconciliation, and resource ceilings. Event-stream silence
+  is not mislabeled as a gap without sequence/connection evidence.
+- Hard safety limits are 20 GiB pilot storage, 8 GiB/day projected growth,
+  100 GiB free-disk floor, 2 GiB RSS, 30-second write-queue age, and six
+  reconnects/ten minutes. Three consecutive resource breaches stop capture.
+- Collector implementation, data collection, phase promotion, candidates,
+  outcomes, strategy/portfolio/execution decisions, alerts, and paper/live
+  orders are all false. The config hash is
+  `1416f4502964478959d39b55026b8fcfb288213291b06a48484de67b8b50579c`.
+- Verification is 904 passed with four existing FastAPI warnings. Next is a
+  read-only host/resource preflight and explicit review before implementing
+  only the two-symbol canary in a separate operational lane.

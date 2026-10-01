@@ -2137,3 +2137,23 @@ without mismatch. No test failure is open.
   microstructure feasibility pilot contract. It must define data volume,
   continuity, provenance, storage/capacity, and stop criteria before any L2
   collector is built; it cannot alter the current strategy or runtime.
+
+## Latest handoff - microstructure feasibility design frozen
+
+- Added `MICROSTRUCTURE_DATA_FEASIBILITY_PILOT_V1.md`, its versioned operation
+  config, pure fail-closed validator, and deterministic tests. Config SHA-256
+  is `1416f4502964478959d39b55026b8fcfb288213291b06a48484de67b8b50579c`.
+- The ordered ten-symbol Spot/USD-M cohort and seven primary stream families
+  are fixed. The only research-evidence window is continuous 48-hour coverage;
+  two-symbol canary and diff-depth stages are operations/capacity evidence.
+- The contract records Binance's 24-hour connection lifetime, requires an
+  attributed pre-23.5-hour reconnect, preserves raw/normalized provenance, and
+  rejects selective candidate-window capture. Partial depth is not queue,
+  iceberg, cancellation, fill-probability, or market-maker-intent evidence.
+- Resource and continuity stop rules are frozen. No collector, network capture,
+  database, task, strategy input, alert, or order path was added. Automatic
+  phase promotion and all trading/research-outcome authorities remain false.
+- Full verification is **904 passed**, four existing FastAPI deprecation
+  warnings, no failures. Next: perform only a read-only host capacity/source
+  preflight. If it passes and the design is explicitly reviewed, implement the
+  isolated BTC/ETH 60-minute canary; do not start the ten-symbol panel directly.
