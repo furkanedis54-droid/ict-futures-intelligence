@@ -2034,3 +2034,27 @@ later backtest is attractive.
   revision, distinct host identities, and one shared future UTC boundary before
   either side writes an immutable start record. It remains planning-only until
   the purchased VPS passes admission and staging installation review.
+
+## Latest checkpoint - paired-host staging readiness is enforced
+
+- Added `vps_staging_pair_v1.json`, pure proposal/pair validation, host-proposal
+  and pair-plan CLIs, and deterministic tests. Proposals are replaceable and
+  observation-only; they are not start attestations and grant no service/order
+  power.
+- Both hosts must propose within the final 15 minutes before one exact UTC-hour
+  boundary. The paired plan must be assembled within two minutes and requires
+  distinct host IDs, identical clean `main == origin/main` revisions, the same
+  48-hour window, fresh safe runtime baselines, and no pre-existing immutable
+  attestation.
+- The actual start command now consumes the same hash-bound pair plan and fails
+  before writing if role, host ID, revision, or boundary differs. A review-ready
+  pair plan still has `start_attestations_authorized=false`; running the start
+  command is a separate explicit operation on each reviewed host.
+- The current real runner returned `PROPOSAL_MISSING_OR_INVALID` because the
+  local and VPS proposals are absent. No staging window, ledger, service action,
+  migration, or order authority was created. Verification is **1014 passed**,
+  four existing warnings.
+- Next safe parallel work is a prepared-only staging-install execution
+  checklist. It must consume the existing host admission and hash-pinned install
+  plan, print exact reviewed commands, and remain non-executing until the user
+  has a purchased VPS and explicitly approves installation.

@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "policy_version": "vps-staging-pair-v1",
+  "authority": "READ_ONLY_STAGING_PAIR_PLAN",
+  "window_seconds": 172800,
+  "maximum_proposal_age_seconds": 120,
+  "local_proposal_path": "artifacts/vps/local_staging_host_proposal_v1.json",
+  "vps_proposal_path": "artifacts/vps/vps_staging_host_proposal_v1.json",
+  "pair_plan_path": "artifacts/vps/staging_pair_plan_v1.json",
+  "staging_window_policy_path": "configs/operations/vps_staging_window_v1.json",
+  "observation_only": true,
+  "start_attestations_authorized": false,
+  "service_start_authorized": false,
+  "canonical_role_changed": false,
+  "strategy_decisions_changed": false,
+  "paper_orders": false,
+  "real_orders": false
+}

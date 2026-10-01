@@ -79,12 +79,24 @@ orphan-process failure mode seen with direct Windows task termination.
      heartbeat freshness, request errors, clock offset, and database checks.
    - Choose one exact UTC-hour boundary shared by both hosts. During the final
      15 minutes before that boundary, run
+     `python -B scripts/prepare_vps_staging_host_proposal.py --role
+     LOCAL_CANONICAL --window-start <UTC>` locally and the same command with
+     `--role VPS_NON_CANONICAL` on the VPS. Transfer the VPS proposal to the
+     configured local proposal path, then run
+     `python -B scripts/prepare_vps_staging_pair_plan.py` within two minutes.
+   - Only `READY_FOR_START_ATTESTATION_REVIEW` proves distinct host IDs, the
+     exact same clean revision/window, fresh runtime proposals, and false
+     mutation/order authority. It does not itself authorize or write either
+     start attestation. Copy this exact hash-bound pair plan to both hosts.
+   - Then, still during the final 15 minutes, run
      `python -B scripts/start_vps_staging_window.py --role LOCAL_CANONICAL
      --window-start <UTC>` locally and the same command with
      `--role VPS_NON_CANONICAL` on the VPS. Both hosts must be clean at the
      exact same `main == origin/main` revision. This creates an immutable start
      attestation and appends its hash-bound event to the role-specific ledger;
-     it does not start, stop, or reconfigure a service.
+     it does not start, stop, or reconfigure a service. The start command now
+     refuses any role, host ID, revision, or UTC boundary not pinned by the
+     shared pair plan.
    - The start record freezes supervisor/child PIDs, restart counts, request
      counters, data watermarks, role, host, revision, and false order authority.
      Do not overwrite an existing start record. A PID/restart change or counter

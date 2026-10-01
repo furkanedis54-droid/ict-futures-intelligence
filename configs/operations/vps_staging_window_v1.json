@@ -9,6 +9,7 @@
   "vps_attestation_path": "artifacts/vps/vps_staging_window_start_v1.json",
   "local_ledger_path": "data/local_staging_window_ledger_v1.jsonl",
   "vps_ledger_path": "data/vps_staging_window_ledger_v1.jsonl",
+  "pair_plan_path": "artifacts/vps/staging_pair_plan_v1.json",
   "shadow_heartbeat_path": "artifacts/shadow-supervisor/heartbeat.json",
   "derivatives_supervisor_heartbeat_path": "artifacts/derivatives-sidecar-supervisor/heartbeat.json",
   "require_process_identity_continuity": true,

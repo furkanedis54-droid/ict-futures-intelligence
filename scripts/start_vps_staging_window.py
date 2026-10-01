@@ -22,6 +22,7 @@ from data.vps_staging_window import (
     runtime_snapshot_from_heartbeats,
     validate_ledger,
 )
+from data.vps_staging_pair import validate_pair_plan_for_host
 
 
 DEFAULT_CONFIG = ROOT / "configs/operations/vps_staging_window_v1.json"
@@ -133,11 +134,21 @@ def main(argv: list[str] | None = None) -> int:
     derivatives = _json(
         _resolve(config["derivatives_supervisor_heartbeat_path"])
     )
+    revision = _git_state()
+    window_started_at = _utc(args.window_start)
+    pair_plan = _json(_resolve(config["pair_plan_path"]))
+    validate_pair_plan_for_host(
+        pair_plan,
+        role=args.role,
+        host_id=args.host_id,
+        revision=revision,
+        window_started_at=window_started_at,
+    )
     attestation = create_start_attestation(
         role=args.role,
         host_id=args.host_id,
-        revision=_git_state(),
-        window_started_at=_utc(args.window_start),
+        revision=revision,
+        window_started_at=window_started_at,
         generated_at=now,
         runtime=runtime_snapshot_from_heartbeats(shadow, derivatives),
         policy=config,

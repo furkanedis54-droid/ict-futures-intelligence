@@ -2291,3 +2291,25 @@ without mismatch. No test failure is open.
   start commands would use the same future UTC window/revision/host identities
   before either immutable attestation is written. Do not simulate the missing
   VPS or start a local-only 48-hour comparison.
+
+## Latest handoff - paired-host prestart plan prevents one-sided windows
+
+- Added a read-only host-proposal and paired-plan contract plus two CLI tools.
+  During the final 15 minutes, both hosts generate replaceable proposals from
+  fresh runtime facts; the pair plan must be assembled within two minutes.
+- `READY_FOR_START_ATTESTATION_REVIEW` requires distinct local/VPS host IDs,
+  identical clean `main == origin/main` revisions, the exact same future
+  UTC-hour boundary and 48-hour window, safe runtime proposals, and zero
+  strategy/service/order authority. It is review-only and never writes a start
+  attestation or touches a service.
+- `start_vps_staging_window.py` now requires the exact hash-bound pair plan and
+  rejects host, role, revision, or window drift before creating an immutable
+  start. This closes the one-sided-window and wrong-revision race.
+- The real local pair runner correctly returned
+  `PROPOSAL_MISSING_OR_INVALID` because neither host proposal exists and no VPS
+  is present. It granted no start authority and created no attestation/ledger.
+  Full verification is **1014 passed**, with four existing FastAPI warnings.
+- Next: freeze a non-mutating staging-install execution checklist that consumes
+  the already hash-pinned install plan and explicitly separates reviewed shell
+  commands from execution. Do not install anything until the purchased VPS
+  passes admission and the user explicitly approves installation.
