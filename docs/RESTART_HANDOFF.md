@@ -2214,3 +2214,17 @@ without mismatch. No test failure is open.
 - Verification is 932 passed with four existing warnings. At the latest
   runtime inspection, both collectors were fresh, real orders were false,
   historical recovery was 186 missing panels, and LIVE suffix was 35/288.
+
+## Latest handoff - staging plan follows host admission
+
+- After a VPS returns `READY_FOR_STAGING_INSTALL_REVIEW`, run
+  `scripts/prepare_vps_staging_install_plan.py`. It requires the admission to
+  be no older than 15 minutes, pins the same clean Git revision, and records
+  exact SHA-256 hashes, targets, and modes for all four systemd units.
+- `READY_FOR_EXPLICIT_INSTALL_REVIEW` is still non-mutating. The runner never
+  installs, reloads systemd, starts services, migrates data, or grants orders.
+  The local proof correctly remained `ADMISSION_BLOCKED` on Windows.
+- Full verification is 944 passed with four existing warnings. Both current
+  runtime lanes remain fresh with zero derivative failures and real orders
+  false; the latest readiness report remains 186 missing panels and 35/288
+  contiguous LIVE panels.

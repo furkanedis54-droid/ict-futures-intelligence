@@ -1943,3 +1943,23 @@ later backtest is attractive.
 - Full verification is 932 passed with four existing FastAPI warnings. Runtime
   remained fresh and observation-only at the preceding inspection; derivative
   recovery had advanced to 186 missing panels and LIVE suffix 35/288.
+
+## Latest checkpoint - VPS staging install plan is hash-pinned and non-mutating
+
+- Added a versioned read-only staging-plan policy, pure evaluator, runner, and
+  deterministic tests. It requires a fresh successful VPS admission report,
+  the exact same clean `main == origin/main` revision, an exact four-unit
+  source set, unique `/etc/systemd/system` targets, fixed `0644` modes, and a
+  valid SHA-256 for every source unit.
+- The plan output can reach only `READY_FOR_EXPLICIT_INSTALL_REVIEW`; it never
+  copies files, creates users/directories, reloads systemd, starts services,
+  migrates data, changes strategy, or enables paper/real orders. Runtime
+  authority flags are evaluated separately from the frozen policy, and any
+  expansion returns `AUTHORITY_UNSAFE` before other blockers.
+- A real local run correctly produced `ADMISSION_BLOCKED` from the Windows
+  `PLATFORM_BLOCKED` admission report while still proving the four source
+  hashes. No `/etc` write or service action occurred.
+- Full verification is 944 passed with four existing FastAPI warnings. Current
+  supervisors remain fresh, derivative failure count is zero, real orders are
+  false, and the latest readiness evidence remains 186 missing panels with a
+  35/288 LIVE suffix.

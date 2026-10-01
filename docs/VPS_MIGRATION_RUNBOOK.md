@@ -61,6 +61,10 @@ orphan-process failure mode seen with direct Windows task termination.
      `READY_FOR_STAGING_INSTALL_REVIEW` permits an explicit installation
      review; it does not install files, start services, migrate data, or grant
      trading authority.
+   - Then run `python -B scripts/prepare_vps_staging_install_plan.py` within 15
+     minutes. Only `READY_FOR_EXPLICIT_INSTALL_REVIEW` proves that the current
+     clean Git revision and the four systemd unit hashes match the accepted
+     host. This second command also performs no installation or service action.
 2. **Immutable software proof**
    - Clone the exact `main` revision and verify `HEAD == origin/main`.
    - Create `.venv`, install the local package and test dependencies, and run

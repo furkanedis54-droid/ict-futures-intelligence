@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "policy_version": "vps-staging-install-plan-v1",
+  "authority": "READ_ONLY_STAGING_INSTALL_PLAN",
+  "admission_report_path": "artifacts/vps/host_admission_v1.json",
+  "required_admission_status": "READY_FOR_STAGING_INSTALL_REVIEW",
+  "maximum_admission_age_seconds": 900,
+  "maximum_future_skew_seconds": 60,
+  "expected_branch": "main",
+  "application_root": "/opt/ict-futures-intelligence",
+  "service_user": "ictshadow",
+  "files": [
+    {
+      "source": "deploy/systemd/ict-forward-shadow.service",
+      "target": "/etc/systemd/system/ict-forward-shadow.service",
+      "mode": "0644"
+    },
+    {
+      "source": "deploy/systemd/ict-derivatives-sidecar.service",
+      "target": "/etc/systemd/system/ict-derivatives-sidecar.service",
+      "mode": "0644"
+    },
+    {
+      "source": "deploy/systemd/ict-derivative-observability.service",
+      "target": "/etc/systemd/system/ict-derivative-observability.service",
+      "mode": "0644"
+    },
+    {
+      "source": "deploy/systemd/ict-derivative-observability.timer",
+      "target": "/etc/systemd/system/ict-derivative-observability.timer",
+      "mode": "0644"
+    }
+  ],
+  "output_path": "artifacts/vps/staging_install_plan_v1.json",
+  "installation_authorized": false,
+  "service_start_authorized": false,
+  "data_migration_authorized": false,
+  "daemon_reload_performed": false,
+  "strategy_decisions_changed": false,
+  "paper_orders": false,
+  "real_orders": false
+}
