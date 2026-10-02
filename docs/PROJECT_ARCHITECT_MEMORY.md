@@ -2179,6 +2179,12 @@ later backtest is attractive.
   bounded queue with explicit deletion. It also retained the documented Pine
   v6 `[1] + lookahead_on` HTF pattern; an offset plus `lookahead_off` wrapper
   does not provide the same historical/realtime publication behavior.
+- First real chart feedback exposed a presentation defect, not a signal defect:
+  distant still-valid OB plots could compress the candle scale and default
+  table text could disappear on a dark theme. Version 1.1 now uses
+  `scale.none`, defaults to context-matching OBs within six confirmed 4H ATRs,
+  and renders an explicit high-contrast diagnostic table with divergence ages,
+  OB proximity, current state, and the next missing condition.
 
 ## Latest checkpoint - consolidated VPS operational contract audit
 

@@ -2436,6 +2436,11 @@ without mismatch. No test failure is open.
   `[1] + lookahead_off` wrapper was rejected in favor of TradingView's current
   non-repainting HTF pattern, `[1] + lookahead_on`. Browser installation is
   still pending because no controllable browser surface was available.
+- Version 1.1 fixes the first chart-visibility report: it no longer alters the
+  candle scale, hides distant/context-irrelevant OB zones by default, and uses
+  a dark-theme-safe eight-row table that states the next missing gate. Full
+  repository verification remains 1078 passing tests; Pine Editor compilation
+  must still be confirmed by the user after replacing the prior script text.
 
 ## Latest handoff - consolidated VPS contract audit is complete
 

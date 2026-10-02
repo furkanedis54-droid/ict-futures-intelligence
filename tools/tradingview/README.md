@@ -35,6 +35,13 @@ baseline, and order path.
   the displayed R:R unrealistic.
 - Start with replay/paper observation. The indicator has no evidence of
   profitability and does not size positions or place orders.
+- By default, only a context-matching 4H Order Block within six confirmed 4H
+  ATRs of price is drawn. This prevents a stale but technically valid distant
+  zone from compressing the visible candles. The display mode can be changed
+  to `Nearby both` or `All valid` for diagnosis.
+- The top-right table names the next missing condition. Seeing no LONG/SHORT
+  marker while it says `WAIT RSI DIVERGENCE` or `WAIT OB TOUCH` is expected,
+  not a rendering failure.
 
 ### Causality limits
 

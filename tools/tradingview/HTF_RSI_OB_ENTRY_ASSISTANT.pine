@@ -1,5 +1,5 @@
 //@version=6
-indicator("HTF RSI + OB Entry Assistant [Non-Repainting]", overlay = true)
+indicator("HTF RSI + OB Entry Assistant v1.1 [Non-Repainting]", overlay = true, scale = scale.none)
 
 // Standalone discretionary research tool. It is intentionally independent from
 // the repository's production strategy/runtime and never places orders.
@@ -37,6 +37,8 @@ stopBufferTicks = input.int(2, "Stop buffer (minimum ticks)", minval = 0, group 
 
 groupDisplay  = "4. Display"
 showOb        = input.bool(true, "Show active 4H Order Blocks", group = groupDisplay)
+obDisplayMode = input.string("Context only", "Order Block display", options = ["Context only", "Nearby both", "All valid"], group = groupDisplay)
+obMaxAtrDistance = input.float(6.0, "Maximum OB distance (4H ATR)", minval = 0.5, step = 0.5, group = groupDisplay)
 showPlan      = input.bool(true, "Show latest entry / stop / target", group = groupDisplay)
 showTable     = input.bool(true, "Show status table", group = groupDisplay)
 
@@ -69,9 +71,9 @@ f_bear_age() => ta.barssince(f_bear_div())
      [close[1], ta.ema(close, biasLength)[1], f_bull_age()[1], f_bear_age()[1], f_bull_div()[1], f_bear_div()[1]],
      lookahead = barmerge.lookahead_on)
 
-[h4BullAge, h4BearAge, h4BullEvent, h4BearEvent] = request.security(
+[h4BullAge, h4BearAge, h4BullEvent, h4BearEvent, h4Atr] = request.security(
      syminfo.tickerid, "240",
-     [f_bull_age()[1], f_bear_age()[1], f_bull_div()[1], f_bear_div()[1]],
+     [f_bull_age()[1], f_bear_age()[1], f_bull_div()[1], f_bear_div()[1], ta.atr(atrLength)[1]],
      lookahead = barmerge.lookahead_on)
 
 bool newD1 = ta.change(time("1D")) != 0
@@ -157,6 +159,23 @@ f_bear_ob(bool returnTop) =>
      syminfo.tickerid, "240",
      [f_bull_ob(true)[1], f_bull_ob(false)[1], f_bear_ob(true)[1], f_bear_ob(false)[1]],
      lookahead = barmerge.lookahead_on)
+
+float bullObMid = (bullObTop + bullObBottom) / 2.0
+float bearObMid = (bearObTop + bearObBottom) / 2.0
+bool bullObNearby = not na(bullObMid) and not na(h4Atr) and math.abs(close - bullObMid) <= h4Atr * obMaxAtrDistance
+bool bearObNearby = not na(bearObMid) and not na(h4Atr) and math.abs(close - bearObMid) <= h4Atr * obMaxAtrDistance
+
+f_zone_visible(bool context, bool nearby) =>
+    bool visible = false
+    if showOb
+        visible := switch obDisplayMode
+            "Context only" => context and nearby
+            "Nearby both"  => nearby
+            => true
+    visible
+
+bool showBullOb = f_zone_visible(bullContext, bullObNearby)
+bool showBearOb = f_zone_visible(bearContext, bearObNearby)
 
 // ── 15m execution state machine ─────────────────────────────────────────────
 var int planDirection = 0
@@ -277,11 +296,11 @@ if planDirection != 0 and bar_index > planBar
         entryTriggered := true
 
 // ── Visuals and alerts ───────────────────────────────────────────────────────
-pBullTop = plot(showOb ? bullObTop : na, "Bullish 4H OB top", color = color.new(color.teal, 20), style = plot.style_linebr)
-pBullBottom = plot(showOb ? bullObBottom : na, "Bullish 4H OB bottom", color = color.new(color.teal, 20), style = plot.style_linebr)
+pBullTop = plot(showBullOb ? bullObTop : na, "Bullish 4H OB top", color = color.new(color.teal, 20), style = plot.style_linebr)
+pBullBottom = plot(showBullOb ? bullObBottom : na, "Bullish 4H OB bottom", color = color.new(color.teal, 20), style = plot.style_linebr)
 fill(pBullTop, pBullBottom, color = color.new(color.teal, 88), title = "Bullish 4H OB")
-pBearTop = plot(showOb ? bearObTop : na, "Bearish 4H OB top", color = color.new(color.red, 20), style = plot.style_linebr)
-pBearBottom = plot(showOb ? bearObBottom : na, "Bearish 4H OB bottom", color = color.new(color.red, 20), style = plot.style_linebr)
+pBearTop = plot(showBearOb ? bearObTop : na, "Bearish 4H OB top", color = color.new(color.red, 20), style = plot.style_linebr)
+pBearBottom = plot(showBearOb ? bearObBottom : na, "Bearish 4H OB bottom", color = color.new(color.red, 20), style = plot.style_linebr)
 fill(pBearTop, pBearBottom, color = color.new(color.red, 88), title = "Bearish 4H OB")
 
 plotshape(newD1 and d1BullEvent, "Confirmed D1 bullish RSI divergence", shape.triangleup, location.belowbar, color.lime, size = size.tiny, text = "D1 DIV")
@@ -299,18 +318,34 @@ plot(showPlan and planDirection != 0 ? planTarget : na, "Active liquidity target
 string contextText = bullContext ? "BULLISH" : bearContext ? "BEARISH" : "NONE"
 string setupText = bullArmed ? (bullSwept ? "BULL SWEEP / WAIT MSS" : "BULL ARMED") : bearArmed ? (bearSwept ? "BEAR SWEEP / WAIT MSS" : "BEAR ARMED") : planState
 string tfText = timeframe.period == "15" ? "15m OK" : "15m RECOMMENDED"
-var table statusTable = table.new(position.top_right, 2, 5, border_width = 1)
-if barstate.islast and showTable
-    table.cell(statusTable, 0, 0, "HTF RSI + OB", bgcolor = color.new(color.blue, 65), text_color = color.white)
-    table.cell(statusTable, 1, 0, tfText, bgcolor = timeframe.period == "15" ? color.new(color.green, 70) : color.new(color.orange, 60))
-    table.cell(statusTable, 0, 1, "Context")
-    table.cell(statusTable, 1, 1, contextText)
-    table.cell(statusTable, 0, 2, "Setup")
-    table.cell(statusTable, 1, 2, setupText)
-    table.cell(statusTable, 0, 3, "Plan R:R")
-    table.cell(statusTable, 1, 3, na(planRR) ? "—" : str.tostring(planRR, "#.##") + "R")
-    table.cell(statusTable, 0, 4, "Rule")
-    table.cell(statusTable, 1, 4, "Close-confirmed")
+string d1AgeText = "B " + (na(d1BullAge) ? "-" : str.tostring(d1BullAge)) + " / S " + (na(d1BearAge) ? "-" : str.tostring(d1BearAge))
+string h4AgeText = "B " + (na(h4BullAge) ? "-" : str.tostring(h4BullAge)) + " / S " + (na(h4BearAge) ? "-" : str.tostring(h4BearAge))
+string obText = (not na(bullObTop) ? (bullObNearby ? "BULL NEAR" : "BULL FAR") : "NO BULL") + " | " + (not na(bearObTop) ? (bearObNearby ? "BEAR NEAR" : "BEAR FAR") : "NO BEAR")
+bool contextHasOb = (bullContext and not na(bullObTop)) or (bearContext and not na(bearObTop))
+string nextText = timeframe.period != "15" ? "SWITCH TO 15m" : planDirection != 0 ? "WAIT ENTRY RETEST" : bullSwept or bearSwept ? "WAIT CLOSED MSS + FVG" : bullArmed or bearArmed ? "WAIT LIQUIDITY SWEEP" : not bullContext and not bearContext ? "WAIT RSI DIVERGENCE" : not contextHasOb ? "WAIT VALID 4H OB" : "WAIT OB TOUCH"
+color panelBg = color.rgb(30, 34, 45)
+color labelBg = color.rgb(48, 54, 70)
+var table statusTable = table.new(position.top_right, 2, 8, border_width = 1, border_color = color.gray)
+if barstate.islast
+    if showTable
+        table.cell(statusTable, 0, 0, "HTF RSI + OB", bgcolor = color.rgb(35, 83, 150), text_color = color.white)
+        table.cell(statusTable, 1, 0, tfText, bgcolor = timeframe.period == "15" ? color.rgb(35, 110, 70) : color.rgb(160, 95, 25), text_color = color.white)
+        table.cell(statusTable, 0, 1, "Context", bgcolor = labelBg, text_color = color.white)
+        table.cell(statusTable, 1, 1, contextText, bgcolor = panelBg, text_color = color.white)
+        table.cell(statusTable, 0, 2, "D1 div age", bgcolor = labelBg, text_color = color.white)
+        table.cell(statusTable, 1, 2, d1AgeText, bgcolor = panelBg, text_color = color.white)
+        table.cell(statusTable, 0, 3, "4H div age", bgcolor = labelBg, text_color = color.white)
+        table.cell(statusTable, 1, 3, h4AgeText, bgcolor = panelBg, text_color = color.white)
+        table.cell(statusTable, 0, 4, "4H OB", bgcolor = labelBg, text_color = color.white)
+        table.cell(statusTable, 1, 4, obText, bgcolor = panelBg, text_color = color.white)
+        table.cell(statusTable, 0, 5, "Setup", bgcolor = labelBg, text_color = color.white)
+        table.cell(statusTable, 1, 5, setupText, bgcolor = panelBg, text_color = color.white)
+        table.cell(statusTable, 0, 6, "Next", bgcolor = labelBg, text_color = color.white)
+        table.cell(statusTable, 1, 6, nextText, bgcolor = color.rgb(70, 58, 20), text_color = color.yellow)
+        table.cell(statusTable, 0, 7, "Plan R:R", bgcolor = labelBg, text_color = color.white)
+        table.cell(statusTable, 1, 7, na(planRR) ? "-" : str.tostring(planRR, "#.##") + "R", bgcolor = panelBg, text_color = color.white)
+    else
+        table.clear(statusTable, 0, 0, 1, 7)
 
 alertcondition(bullActionable, "ACTIONABLE LONG", "Confirmed bullish RSI/4H-OB/sweep/MSS/FVG plan. Review entry, structural stop and liquidity target.")
 alertcondition(bearActionable, "ACTIONABLE SHORT", "Confirmed bearish RSI/4H-OB/sweep/MSS/FVG plan. Review entry, structural stop and liquidity target.")
