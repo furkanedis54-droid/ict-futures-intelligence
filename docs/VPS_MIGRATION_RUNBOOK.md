@@ -113,6 +113,15 @@ orphan-process failure mode seen with direct Windows task termination.
      verification, no pending daemon reload, and every activatable unit still
      inactive and disabled. Any other state fails closed and cannot feed the
      activation review.
+   - After separately approved activation, run
+     `python -B scripts/run_vps_staging_post_activation_health.py`. This final
+     read-only acceptance requires the three activated units to be active and
+     enabled, both supervisor heartbeats plus strategy pipeline to be fresh,
+     both SQLite databases to pass read-only `quick_check`, and Telegram/real
+     orders to remain false.
+   - `READY_FOR_NON_CANONICAL_STAGING_WINDOW_REVIEW` is only a health review
+     result. It does not start the 48-hour window, change canonical role, stop
+     the local host, migrate data, or authorize orders.
 3. **Non-canonical staging proof**
    - Copy only a verified database backup and its manifest/hash.
    - Keep the VPS lane explicitly non-canonical during the comparison window.

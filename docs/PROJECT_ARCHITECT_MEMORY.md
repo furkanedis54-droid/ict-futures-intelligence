@@ -2126,3 +2126,24 @@ later backtest is attractive.
   acceptance. After that, installation/activation/comparison work requires the
   purchased VPS and explicit user approvals; do not create speculative layers
   merely to stay busy.
+
+## Latest checkpoint - read-only VPS post-activation acceptance
+
+- The final offline staging-health contract now binds the post-install
+  attestation and activation-review hashes to the exact Git revision. It
+  requires the three intended units active/enabled, all three runtime panels
+  fresh, read-only SQLite quick checks `ok`, and mutation/order flags false.
+- The runner is observation-only (`systemctl is-active/is-enabled`, heartbeat
+  reads, and SQLite read-only quick checks). A ready result still grants no
+  staging-window, cutover, migration, local-stop, strategy, paper, or real-order
+  authority.
+- Real Windows proof is correctly `PLATFORM_BLOCKED`; current Windows
+  shadow/strategy/derivatives health is fresh and both databases are healthy,
+  but there is no Linux service state or valid VPS prerequisite chain.
+- Full verification is **1065 passed**, with the four known FastAPI lifecycle
+  deprecation warnings and no failures.
+- Offline VPS-preparation code is now complete. The remaining immediately
+  actionable, data-independent queue is deliberately small: (1) migrate the
+  web API from deprecated FastAPI `on_event` hooks to lifespan without behavior
+  change; (2) run one consolidated deployment/authority/rollback contract
+  audit. Passive sample growth and VPS-required operations are separate lanes.

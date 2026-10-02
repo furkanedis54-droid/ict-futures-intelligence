@@ -2382,3 +2382,25 @@ without mismatch. No test failure is open.
 - Next safe parallel preparation is a read-only post-activation health
   acceptance contract. After that, further VPS progress should wait for the
   actual host rather than accumulating speculative orchestration layers.
+
+## Latest handoff - post-activation health acceptance is frozen
+
+- Added a versioned policy, pure evaluator, read-only adapter, and tests for
+  the final staging activation health gate. It hash-binds the post-install
+  attestation and activation review to one exact Git revision.
+- Acceptance requires derivatives, Forward Shadow, and the observability timer
+  active/enabled; fresh market, strategy, and derivatives health; both SQLite
+  databases `quick_check=ok`; and Telegram/real-order authority false.
+- The adapter invokes only `systemctl is-active`, `systemctl is-enabled`, JSON
+  reads, and read-only SQLite quick checks. It cannot start a staging window,
+  change canonical role, stop local collection, migrate data, or submit orders.
+- Real local proof is correctly `PLATFORM_BLOCKED`. The Windows runtime itself
+  remains healthy: shadow/strategy/derivatives are fresh and both databases are
+  `ok`; no Linux service state or valid VPS prerequisites exist.
+- Full verification is **1065 passed**, with the four known FastAPI lifecycle
+  deprecation warnings and no failures.
+- VPS-independent infrastructure preparation is now bounded and complete.
+  Active no-new-data work should pivot to two repository-quality tasks: remove
+  the four FastAPI lifecycle deprecation warnings without changing API
+  behavior, then perform one consolidated end-to-end operational contract
+  audit. Do not invent further VPS orchestration layers before a host exists.

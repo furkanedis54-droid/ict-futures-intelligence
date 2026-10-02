@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "policy_version": "vps-staging-post-activation-health-v1",
+  "authority": "READ_ONLY_POST_ACTIVATION_HEALTH",
+  "post_install_attestation_path": "artifacts/vps/staging_installation_attestation_v1.json",
+  "activation_review_path": "artifacts/vps/staging_service_activation_review_v1.json",
+  "output_path": "artifacts/vps/staging_post_activation_health_v1.json",
+  "required_post_install_status": "INSTALLATION_VERIFIED_FOR_ACTIVATION_REVIEW",
+  "required_activation_review_status": "READY_FOR_EXPLICIT_ACTIVATION_REVIEW",
+  "maximum_input_age_seconds": 3600,
+  "maximum_future_skew_seconds": 60,
+  "heartbeat_maximum_age_seconds": 180,
+  "services": [
+    "ict-derivatives-sidecar.service",
+    "ict-forward-shadow.service",
+    "ict-derivative-observability.timer"
+  ],
+  "shadow_heartbeat_path": "artifacts/shadow-supervisor/heartbeat.json",
+  "derivatives_heartbeat_path": "artifacts/derivatives-sidecar-supervisor/heartbeat.json",
+  "shadow_database_path": "data/trade_journal.sqlite3",
+  "derivatives_database_path": "data/derivatives_sidecar.sqlite3",
+  "commands_executed": false,
+  "staging_window_authorized": false,
+  "canonical_role_change_authorized": false,
+  "local_service_stop_authorized": false,
+  "data_migration_authorized": false,
+  "strategy_decisions_changed": false,
+  "paper_orders": false,
+  "real_orders": false
+}
