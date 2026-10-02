@@ -404,3 +404,34 @@ def test_forward_routes_serve_page_and_read_only_report_without_http_client() ->
         assert report["live_readiness"]["automatic_promotion"] is False
     finally:
         journal.close()
+
+
+def test_web_lifespan_starts_and_cancels_runner_exactly_once() -> None:
+    events: list[str] = []
+
+    class Runner:
+        async def run(self) -> None:
+            events.append("started")
+            try:
+                await asyncio.Event().wait()
+            except asyncio.CancelledError:
+                events.append("cancelled")
+                raise
+
+    async def exercise() -> None:
+        app = create_app(Runner())
+        async with app.router.lifespan_context(app):
+            await asyncio.sleep(0)
+            assert events == ["started"]
+        assert events == ["started", "cancelled"]
+
+    asyncio.run(exercise())
+
+
+def test_web_lifespan_without_runner_is_a_noop() -> None:
+    async def exercise() -> None:
+        app = create_app()
+        async with app.router.lifespan_context(app):
+            await asyncio.sleep(0)
+
+    asyncio.run(exercise())

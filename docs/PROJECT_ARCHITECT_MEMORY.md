@@ -2147,3 +2147,16 @@ later backtest is attractive.
   web API from deprecated FastAPI `on_event` hooks to lifespan without behavior
   change; (2) run one consolidated deployment/authority/rollback contract
   audit. Passive sample growth and VPS-required operations are separate lanes.
+
+## Latest checkpoint - FastAPI lifespan migration
+
+- `create_app` now uses a FastAPI lifespan context instead of deprecated event
+  decorators. It preserves the existing single runner-task start and
+  cancellation/await shutdown semantics; runner-free read-only use remains a
+  no-op.
+- New tests exercise both lifecycle branches. Full verification is **1067
+  passed** while treating `DeprecationWarning` as an error, so the prior four
+  FastAPI warnings are eliminated rather than ignored.
+- No route, report, journal, runtime collector, strategy decision, notification,
+  or order authority changed. One immediate data-independent task remains: a
+  consolidated end-to-end deployment/authority/rollback contract audit.

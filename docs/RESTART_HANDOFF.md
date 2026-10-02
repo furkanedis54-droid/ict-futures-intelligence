@@ -2404,3 +2404,19 @@ without mismatch. No test failure is open.
   the four FastAPI lifecycle deprecation warnings without changing API
   behavior, then perform one consolidated end-to-end operational contract
   audit. Do not invent further VPS orchestration layers before a host exists.
+
+## Latest handoff - FastAPI lifecycle migration is complete
+
+- Replaced deprecated `startup`/`shutdown` event decorators with one FastAPI
+  lifespan context. The live runner still starts at most once and its task is
+  cancelled and awaited during shutdown; an app without a runner remains a
+  no-op lifecycle.
+- Added deterministic lifecycle tests for exact start/cancel behavior and the
+  runner-free dashboard case. API routes, report construction, database reads,
+  strategy decisions, and every trading authority are unchanged.
+- Full verification is **1067 passed** with deprecation warnings promoted to
+  errors; the previous four FastAPI warnings are gone.
+- The next active, data-independent step is the single consolidated
+  installation/activation/rollback/staging-window authority and contract audit.
+  After that, do not expand the offline VPS orchestration surface without a
+  real host or new evidence.

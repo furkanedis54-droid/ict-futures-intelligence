@@ -6,6 +6,7 @@ import asyncio
 import csv
 import io
 import logging
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import Any, Optional
@@ -33,25 +34,26 @@ except ImportError:  # pragma: no cover - optional runtime dependency
 def create_app(runner: Any = None):
     if FastAPI is None:
         raise RuntimeError("FastAPI is required for the web dashboard")
-    app = FastAPI(title="ICT Kings Trading Intelligence")
     state = {"runner": runner, "task": None}
+
+    @asynccontextmanager
+    async def lifespan(_app):
+        item = state["runner"]
+        if item is not None and (state["task"] is None or state["task"].done()):
+            state["task"] = asyncio.create_task(item.run())
+        try:
+            yield
+        finally:
+            task = state.get("task")
+            if task and not task.done():
+                task.cancel()
+                await asyncio.gather(task, return_exceptions=True)
+
+    app = FastAPI(title="ICT Kings Trading Intelligence", lifespan=lifespan)
     static_dir = Path(__file__).resolve().parents[1] / "web" / "static"
     project_root = Path(__file__).resolve().parents[2]
     static = static_dir / "index.html"
     app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
-
-    @app.on_event("startup")
-    async def start_live_runner() -> None:
-        item = current_runner()
-        if item is not None and (state["task"] is None or state["task"].done()):
-            state["task"] = asyncio.create_task(item.run())
-
-    @app.on_event("shutdown")
-    async def stop_live_runner() -> None:
-        task = state.get("task")
-        if task and not task.done():
-            task.cancel()
-            await asyncio.gather(task, return_exceptions=True)
 
     def current_runner():
         return state["runner"]
