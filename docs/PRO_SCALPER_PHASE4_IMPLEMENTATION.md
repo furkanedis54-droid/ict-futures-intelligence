@@ -290,3 +290,16 @@ diff contains no trading-engine, audit-accounting, ledger, outcome, funnel,
 statistics, threshold, plot, or alert changes. Verification is 46 focused and
 1,124 full tests passing. A real TradingView compilation is still required to
 confirm that CE10295 no longer occurs.
+
+## Phase 5.2 external-element split
+
+The Phase 5.1 renderer produced confirmed Pine error CE10116 because one helper
+captured 360 external elements. It is now split into eight presentation-only
+renderers: main, diagnostic structure, diagnostic A, diagnostic B, directional
+transition, Phase 4.7B audit, Phase 5 summary, and Phase 5 details.
+
+Conservative typed dependency estimates with margin are 54/65/59/86/44/72/
+107/90, all below the repository guard of 180 and Pine's hard limit of 254.
+All 322 table cells remain outside the main body, while plots, eleven alerts,
+accounting, audit and trading logic are unchanged. Verification is 47 focused
+and 1,125 full tests passing. TradingView compilation is still required.

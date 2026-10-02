@@ -719,11 +719,73 @@ def test_phase51_table_rendering_is_extracted_from_pine_main_body() -> None:
     helper = source[helper_start:helper_end]
     main_without_helper = source[:helper_start] + source[helper_end:]
 
-    assert "f_renderAllTables(" in helper
+    renderer_names = (
+        "f_renderMainDashboard",
+        "f_renderDiagnosticDashboard",
+        "f_renderDiagnosticSetupA",
+        "f_renderDiagnosticSetupB",
+        "f_renderDirectionalDashboard",
+        "f_renderPhase47Audit",
+        "f_renderPhase5ResearchSummary",
+        "f_renderPhase5ResearchDetails",
+    )
+    assert "f_renderAllTables(" not in source
+    for renderer_name in renderer_names:
+        assert f"{renderer_name}(" in helper
+        assert source.count(f"    {renderer_name}(") == 1
     assert helper.count("table.cell(") >= 300
     assert "table.cell(" not in main_without_helper
     assert "alertcondition(" not in helper
     assert re.search(r"(?m)^plot(?:shape)?\(", helper) is None
     assert ":=" not in helper
-    assert source.count("f_renderAllTables(dashboard, diagnosticDashboard, transitionAuditDashboard, historicalAuditDashboard, phase5ResearchDashboard)") == 1
     assert helper_end < source.index("var table dashboard = table.new")
+
+
+def test_phase52_each_presentation_helper_stays_below_external_element_guard() -> None:
+    source = _source()
+    helper_start = source.index("// BEGIN TABLE RENDER HELPERS")
+    helper_end = source.index("// END TABLE RENDER HELPERS")
+    helper = source[helper_start:helper_end]
+    renderer_names = (
+        "f_renderMainDashboard",
+        "f_renderDiagnosticDashboard",
+        "f_renderDiagnosticSetupA",
+        "f_renderDiagnosticSetupB",
+        "f_renderDirectionalDashboard",
+        "f_renderPhase47Audit",
+        "f_renderPhase5ResearchSummary",
+        "f_renderPhase5ResearchDetails",
+    )
+
+    declaration_pattern = re.compile(
+        r"(?m)^(?:var\s+)?(int|float|bool|string|color|table|array<[^>]+>)\s+(\w+)"
+    )
+    global_types = {name: value_type for value_type, name in declaration_pattern.findall(source)}
+
+    for index, renderer_name in enumerate(renderer_names):
+        start = helper.index(f"{renderer_name}(")
+        end = helper.index(f"{renderer_names[index + 1]}(") if index + 1 < len(renderer_names) else len(helper)
+        body = helper[start:end]
+        local_names = {
+            match.group(2)
+            for match in re.finditer(
+                r"(?m)^\s+(?:var\s+)?(int|float|bool|string|color|table|array<[^>]+>)\s+(\w+)",
+                body,
+            )
+        }
+        signature = re.match(r"^[^(]+\(([^)]*)\)", body)
+        assert signature is not None
+        local_names.update(re.findall(r"\b(\w+)\s*(?:,|$)", signature.group(1)))
+        referenced_globals = {
+            token
+            for token in re.findall(r"\b[A-Za-z_]\w*\b", body)
+            if token in global_types and token not in local_names
+        }
+        typed_score = 1 + sum(
+            2 if global_types[token] in {"int", "float", "bool"} else 1
+            for token in referenced_globals
+        )
+        conservative_estimate = int(typed_score * 1.15 + 8.999999)
+        assert conservative_estimate <= 180, (
+            f"{renderer_name} external-element estimate {conservative_estimate} exceeds guard"
+        )

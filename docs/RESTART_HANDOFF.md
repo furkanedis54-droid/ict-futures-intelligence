@@ -2604,3 +2604,20 @@ without mismatch. No test failure is open.
   `table.cell` calls 322 -> 0. Tests are 46 focused and 1,124 full, all passing.
 - Next action: paste/refresh the authoritative file in TradingView and compile.
   Do not claim CE10295 resolved until that real compiler pass succeeds.
+
+## Phase 5.2 CE10116 external-element split
+
+- TradingView reported the Phase 5.1 `f_renderAllTables` helper captured 360
+  external elements, exceeding Pine's 254 limit. The main-body extraction was
+  correct, but the presentation dependency surface was too concentrated.
+- The monolithic helper is gone. Rendering is split into eight small helpers:
+  main, diagnostic structure, diagnostic A, diagnostic B, directional,
+  Phase 4.7B, Phase 5 summary, and Phase 5 details.
+- Conservative estimated budgets are respectively 54, 65, 59, 86, 44, 72,
+  107, and 90. Repository guard limit is 180. Main-body table cells remain zero
+  and all 322 cells are retained inside helpers.
+- No trading, ledger, outcome, funnel, statistic, audit, input, plot or alert
+  expression changed. Focused tests are 47/47; full tests are 1,125/1,125.
+- Next action is another real TradingView compile of the authoritative file.
+  Return the complete next compiler message or, if accepted, the Phase 5 table
+  and self-audit counters.

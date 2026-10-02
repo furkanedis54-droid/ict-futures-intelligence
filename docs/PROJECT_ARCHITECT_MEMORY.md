@@ -2382,3 +2382,21 @@ later backtest is attractive.
 - Focused verification is **46/46** and the full suite is **1,124/1,124**.
   Static syntax/resource checks are clean. No local Pine compiler exists, so
   TradingView compilation remains the required proof that CE10295 is cleared.
+
+## Latest checkpoint - Phase 5.2 Pine external-element refactor
+
+- The real TradingView compiler accepted the Phase 5.1 main-body direction but
+  rejected its monolithic renderer with CE10116: 360 external elements against
+  Pine's 254 hard limit.
+- The monolith is removed. Eight presentation-only helpers now independently
+  render the main dashboard, diagnostic structure, diagnostic A, diagnostic B,
+  directional transition, Phase 4.7B audit, Phase 5 summary, and Phase 5 detail
+  sections. Global scope contains only the eight last-bar calls.
+- Conservative typed external-element estimates, including a safety margin,
+  range from 44 to 107. A source-level guard fails above 180 and separately
+  prevents any table-cell call returning to the main body.
+- All 322 table cells and displayed values remain. Render helpers contain no
+  global scalar reassignment, alerts or plots; the obsolete monolith has zero
+  references. Trading/research/audit semantics are unchanged.
+- Verification is **47/47 focused** and **1,125/1,125 full** tests. Static Pine
+  checks are clean; real TradingView compilation remains the acceptance gate.

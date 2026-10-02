@@ -1780,10 +1780,11 @@ if debugMode and supportedTimeframe and barstate.isconfirmed
             auditAActive := false
 
 // T. Compact dashboard and debug layer. Debug outputs never alter eligibility.
-// BEGIN TABLE RENDER HELPERS. Keeping all table-cell execution inside this
-// presentation-only function materially reduces Pine's compiled main body.
+// BEGIN TABLE RENDER HELPERS. Keeping all table-cell execution inside small,
+// presentation-only functions materially reduces Pine's compiled main body
+// without concentrating every external dependency in one CE10116 bottleneck.
 // All analytical inputs are read-only; only the table objects are mutated.
-f_renderAllTables(table dashboard, table diagnosticDashboard, table transitionAuditDashboard, table historicalAuditDashboard, table phase5ResearchDashboard) =>
+f_renderMainDashboard(table dashboard) =>
     if showDashboard
         color header = color.rgb(28, 35, 48)
         color keyColor = color.rgb(45, 55, 72)
@@ -1819,8 +1820,8 @@ f_renderAllTables(table dashboard, table diagnosticDashboard, table transitionAu
     else
         table.clear(dashboard, 0, 0, 1, 12)
 
-    // Phase 4.6 gate dashboard. It is populated only on the last chart bar and
-    // its values are projections of existing state, never engine inputs.
+f_renderDiagnosticDashboard(table diagnosticDashboard) =>
+    // Phase 4.6 values are projections of existing state, never engine inputs.
     if debugMode
         color diagnosticHeader = color.rgb(40, 48, 65)
         color diagnosticKey = color.rgb(58, 68, 88)
@@ -1828,12 +1829,6 @@ f_renderAllTables(table dashboard, table diagnosticDashboard, table transitionAu
         color diagnosticText = color.white
         string transitionText = f_directionalStateName(diagnosticTransitionOldState) + " -> " + f_directionalStateName(diagnosticTransitionNewState)
         string transitionTimeText = na(diagnosticTransition15mTime) ? "NA" : str.format_time(diagnosticTransition15mTime, "yyyy-MM-dd HH:mm", "UTC")
-        string aDirectionText = diagnosticALongPermission ? "LONG" : diagnosticAShortPermission ? "SHORT" : "BLOCKED"
-        string aTargetText = na(diagnosticATargetPrice) ? "NONE" : str.tostring(diagnosticATargetPrice, format.mintick)
-        string aNrrText = na(aLastGeometryNetRR) ? "NOT_REACHED" : str.tostring(aLastGeometryNetRR, "#.###") + " / " + str.tostring(minimumNetRR, "#.##")
-        string bZoneText = na(bZoneLow) or na(bZoneHigh) ? "NONE" : str.tostring(bZoneLow, format.mintick) + " .. " + str.tostring(bZoneHigh, format.mintick)
-        string bTargetText = na(bTarget) ? "NONE" : str.tostring(bTarget, format.mintick)
-        string bNrrText = na(bLastGeometryNetRR) ? "NOT_REACHED" : str.tostring(bLastGeometryNetRR, "#.###") + " / " + str.tostring(minimumNetRR, "#.##")
         table.cell(diagnosticDashboard, 0, 0, "PHASE 4.6 DIAGNOSTICS", bgcolor = diagnosticHeader, text_color = diagnosticText)
         table.cell(diagnosticDashboard, 1, 0, "", bgcolor = diagnosticHeader, text_color = diagnosticText)
         table.cell(diagnosticDashboard, 2, 0, "", bgcolor = diagnosticHeader, text_color = diagnosticText)
@@ -1870,6 +1865,18 @@ f_renderAllTables(table dashboard, table diagnosticDashboard, table transitionAu
         table.cell(diagnosticDashboard, 1, 8, (na(atrFast) ? "NA" : str.tostring(atrFast, "#.#####")) + " / " + (na(atrSlow) ? "NA" : str.tostring(atrSlow, "#.#####")), bgcolor = diagnosticValue, text_color = diagnosticText)
         table.cell(diagnosticDashboard, 2, 8, "VR / Shock", bgcolor = diagnosticKey, text_color = diagnosticText)
         table.cell(diagnosticDashboard, 3, 8, (na(volatilityRatio) ? "NA" : str.tostring(volatilityRatio, "#.###")) + " / " + f_boolName(shock), bgcolor = diagnosticValue, text_color = diagnosticText)
+    else
+        table.clear(diagnosticDashboard, 0, 0, 3, 32)
+
+f_renderDiagnosticSetupA(table diagnosticDashboard) =>
+    if debugMode
+        color diagnosticHeader = color.rgb(40, 48, 65)
+        color diagnosticKey = color.rgb(58, 68, 88)
+        color diagnosticValue = color.rgb(22, 27, 38)
+        color diagnosticText = color.white
+        string aDirectionText = diagnosticALongPermission ? "LONG" : diagnosticAShortPermission ? "SHORT" : "BLOCKED"
+        string aTargetText = na(diagnosticATargetPrice) ? "NONE" : str.tostring(diagnosticATargetPrice, format.mintick)
+        string aNrrText = na(aLastGeometryNetRR) ? "NOT_REACHED" : str.tostring(aLastGeometryNetRR, "#.###") + " / " + str.tostring(minimumNetRR, "#.##")
         table.cell(diagnosticDashboard, 0, 9, "SETUP A", bgcolor = diagnosticHeader, text_color = diagnosticText)
         table.cell(diagnosticDashboard, 1, 9, "TREND PULLBACK", bgcolor = diagnosticHeader, text_color = diagnosticText)
         table.cell(diagnosticDashboard, 2, 9, "", bgcolor = diagnosticHeader, text_color = diagnosticText)
@@ -1906,6 +1913,16 @@ f_renderAllTables(table dashboard, table diagnosticDashboard, table transitionAu
         table.cell(diagnosticDashboard, 1, 17, aTerminalReason + " / " + aTerminalSubreason, bgcolor = diagnosticValue, text_color = diagnosticText)
         table.cell(diagnosticDashboard, 2, 17, "Pullback / armed", bgcolor = diagnosticKey, text_color = diagnosticText)
         table.cell(diagnosticDashboard, 3, 17, f_boolName(not na(aPullbackStartBar)) + " / " + f_boolName(not na(aArmedBar)), bgcolor = diagnosticValue, text_color = diagnosticText)
+
+f_renderDiagnosticSetupB(table diagnosticDashboard) =>
+    if debugMode
+        color diagnosticHeader = color.rgb(40, 48, 65)
+        color diagnosticKey = color.rgb(58, 68, 88)
+        color diagnosticValue = color.rgb(22, 27, 38)
+        color diagnosticText = color.white
+        string bZoneText = na(bZoneLow) or na(bZoneHigh) ? "NONE" : str.tostring(bZoneLow, format.mintick) + " .. " + str.tostring(bZoneHigh, format.mintick)
+        string bTargetText = na(bTarget) ? "NONE" : str.tostring(bTarget, format.mintick)
+        string bNrrText = na(bLastGeometryNetRR) ? "NOT_REACHED" : str.tostring(bLastGeometryNetRR, "#.###") + " / " + str.tostring(minimumNetRR, "#.##")
         table.cell(diagnosticDashboard, 0, 18, "SETUP B", bgcolor = diagnosticHeader, text_color = diagnosticText)
         table.cell(diagnosticDashboard, 1, 18, "COMPRESSION RETEST", bgcolor = diagnosticHeader, text_color = diagnosticText)
         table.cell(diagnosticDashboard, 2, 18, "", bgcolor = diagnosticHeader, text_color = diagnosticText)
@@ -1966,9 +1983,8 @@ f_renderAllTables(table dashboard, table diagnosticDashboard, table transitionAu
         table.cell(diagnosticDashboard, 1, 32, "NO LOGIC AUTHORITY", bgcolor = diagnosticHeader, text_color = diagnosticText)
         table.cell(diagnosticDashboard, 2, 32, "Events retained", bgcolor = diagnosticHeader, text_color = diagnosticText)
         table.cell(diagnosticDashboard, 3, 32, str.tostring(diagnosticHistory), bgcolor = diagnosticHeader, text_color = diagnosticText)
-    else
-        table.clear(diagnosticDashboard, 0, 0, 3, 32)
 
+f_renderDirectionalDashboard(table transitionAuditDashboard) =>
     // Latest transition snapshot. Values are captured on the exact 15m
     // publication decision that changed state, so later pivots/BOS events do
     // not rewrite the evidence behind the displayed transition.
@@ -2004,6 +2020,7 @@ f_renderAllTables(table dashboard, table diagnosticDashboard, table transitionAu
     else
         table.clear(transitionAuditDashboard, 0, 0, 3, 4)
 
+f_renderPhase47Audit(table historicalAuditDashboard) =>
     if debugMode
         color auditHeader = color.rgb(40, 48, 65)
         color auditKey = color.rgb(58, 68, 88)
@@ -2074,6 +2091,7 @@ f_renderAllTables(table dashboard, table diagnosticDashboard, table transitionAu
     else
         table.clear(historicalAuditDashboard, 0, 0, 3, 13)
 
+f_renderPhase5ResearchSummary(table phase5ResearchDashboard) =>
     if showPhase5Research
         color researchHeader = color.rgb(34, 45, 62)
         color researchKey = color.rgb(52, 64, 84)
@@ -2134,6 +2152,21 @@ f_renderAllTables(table dashboard, table diagnosticDashboard, table transitionAu
             table.cell(phase5ResearchDashboard, 1, 11, str.tostring(researchRRBucket150) + " / " + str.tostring(researchRRBucket175), bgcolor = researchValue, text_color = researchText)
             table.cell(phase5ResearchDashboard, 2, 11, "R:R 2-2.49 / 2.5-2.99 / 3+", bgcolor = researchKey, text_color = researchText)
             table.cell(phase5ResearchDashboard, 3, 11, str.format("{0}/{1}/{2}", researchRRBucket200, researchRRBucket250, researchRRBucket300), bgcolor = researchValue, text_color = researchText)
+        else
+            table.cell(phase5ResearchDashboard, 0, 1, "STATUS", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 1, 1, "5m REQUIRED", bgcolor = color.rgb(155, 45, 55), text_color = researchText)
+            table.cell(phase5ResearchDashboard, 2, 1, "Research observations", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 3, 1, "NOT RUN", bgcolor = researchValue, text_color = researchText)
+    else
+        table.clear(phase5ResearchDashboard, 0, 0, 3, 27)
+
+f_renderPhase5ResearchDetails(table phase5ResearchDashboard) =>
+    if showPhase5Research and supportedTimeframe
+        color researchHeader = color.rgb(34, 45, 62)
+        color researchKey = color.rgb(52, 64, 84)
+        color researchValue = color.rgb(18, 24, 34)
+        color researchText = color.white
+        if true  // indentation scope only; no analytical condition
             table.cell(phase5ResearchDashboard, 0, 12, "Funnel A C/P/A/PLAN", bgcolor = researchKey, text_color = researchText)
             table.cell(phase5ResearchDashboard, 1, 12, str.format("{0}/{1}/{2}/{3}", researchACreated, researchAPullback, researchAArmed, researchAPlanCount), bgcolor = researchValue, text_color = researchText)
             table.cell(phase5ResearchDashboard, 2, 12, "A EXP/INV/MISS/SUP", bgcolor = researchKey, text_color = researchText)
@@ -2170,13 +2203,6 @@ f_renderAllTables(table dashboard, table diagnosticDashboard, table transitionAu
             table.cell(phase5ResearchDashboard, 1, 20, "NOT REALIZED PNL", bgcolor = researchHeader, text_color = researchText)
             table.cell(phase5ResearchDashboard, 2, 20, "OHLC / NO FILL KNOWLEDGE", bgcolor = researchHeader, text_color = researchText)
             table.cell(phase5ResearchDashboard, 3, 20, "AMBIGUOUS PRESERVED", bgcolor = researchHeader, text_color = researchText)
-        else
-            table.cell(phase5ResearchDashboard, 0, 1, "STATUS", bgcolor = researchKey, text_color = researchText)
-            table.cell(phase5ResearchDashboard, 1, 1, "5m REQUIRED", bgcolor = color.rgb(155, 45, 55), text_color = researchText)
-            table.cell(phase5ResearchDashboard, 2, 1, "Research observations", bgcolor = researchKey, text_color = researchText)
-            table.cell(phase5ResearchDashboard, 3, 1, "NOT RUN", bgcolor = researchValue, text_color = researchText)
-    else
-        table.clear(phase5ResearchDashboard, 0, 0, 3, 27)
 
 // END TABLE RENDER HELPERS.
 var table dashboard = table.new(position.top_right, 2, 13, border_width = 1)
@@ -2185,7 +2211,14 @@ var table transitionAuditDashboard = table.new(position.bottom_center, 4, 5, bor
 var table historicalAuditDashboard = table.new(position.top_left, 4, 14, border_width = 1)
 var table phase5ResearchDashboard = table.new(position.middle_left, 4, 28, border_width = 1)
 if barstate.islast
-    f_renderAllTables(dashboard, diagnosticDashboard, transitionAuditDashboard, historicalAuditDashboard, phase5ResearchDashboard)
+    f_renderMainDashboard(dashboard)
+    f_renderDiagnosticDashboard(diagnosticDashboard)
+    f_renderDiagnosticSetupA(diagnosticDashboard)
+    f_renderDiagnosticSetupB(diagnosticDashboard)
+    f_renderDirectionalDashboard(transitionAuditDashboard)
+    f_renderPhase47Audit(historicalAuditDashboard)
+    f_renderPhase5ResearchSummary(phase5ResearchDashboard)
+    f_renderPhase5ResearchDetails(phase5ResearchDashboard)
 
 // Phase 5 CSV/Data Window series. These series are observational exports only;
 // unsupported timeframes publish na instead of research-looking zeroes.
