@@ -2334,3 +2334,28 @@ without mismatch. No test failure is open.
   activation/rollback review sequence, separate from installation and still
   incapable of invoking systemd. Do not execute installation or activation
   until a purchased VPS passes admission and the user explicitly approves.
+
+## Latest handoff - staging activation and rollback are prepared-only
+
+- Added a versioned activation/rollback review policy, pure builder, CLI, and
+  deterministic tests. It accepts only a fresh hash-bound execution checklist
+  plus a future installation attestation that proves the exact revision, four
+  installed unit hashes, successful systemd verification/daemon reload, and
+  initially inactive/disabled services.
+- A ready review presents structured `argv` only. Activation is ordered as
+  derivatives, Forward Shadow, then the observability timer, with a read-only
+  state check before enablement. Rollback is the exact reverse, preserves data,
+  and contains no file/database deletion.
+- The runner cannot invoke commands or authorize service activation, canonical
+  role change, local shutdown, migration, strategy mutation, or paper/real
+  orders. The timer is activated; its oneshot observability service is not
+  directly enabled.
+- Real local proof correctly returned `CHECKLIST_BLOCKED` with zero activation
+  and rollback commands: no installation attestation exists, the prior
+  checklist itself was blocked/stale, and its revision differs from HEAD.
+- Full verification is **1039 passed**, with four existing FastAPI deprecation
+  warnings and no failures.
+- Next safe step is a read-only post-install attestation collector/validator.
+  It may inspect installed unit hashes and inactive/disabled systemd state on
+  an admitted VPS, but must not install, reload, start, enable, stop, disable,
+  migrate, or change any trading authority.

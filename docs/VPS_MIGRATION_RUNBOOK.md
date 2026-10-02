@@ -83,6 +83,25 @@ orphan-process failure mode seen with direct Windows task termination.
    - Any future execution of a listed mutating install command requires a
      separate explicit user approval on the admitted VPS. Generating the
      checklist is not that approval.
+   - Service activation is a third, separately hash-bound review. Run
+     `python -B scripts/prepare_vps_staging_service_activation_review.py`
+     only after an installation attestation reports the exact checklist hash,
+     Git revision, four installed unit hashes, successful `systemd-analyze`
+     verification and daemon reload, and all activatable units inactive and
+     disabled.
+   - Missing, stale, mismatched, already-active, or authority-unsafe evidence
+     emits no commands. `READY_FOR_EXPLICIT_ACTIVATION_REVIEW` only presents
+     structured, unexecuted `argv` arrays; it does not authorize or invoke
+     `systemctl`.
+   - The prepared activation order is derivatives, Forward Shadow, then the
+     observability timer. Each unit is started and checked before its enable
+     command is presented. The observability service itself is timer-driven
+     and is not enabled directly. The prepared rollback order is the exact
+     reverse and preserves every database and artifact.
+   - Activation, rollback, canonical-role change, stopping the local host,
+     data migration, strategy changes, and paper/real orders all require
+     later, explicit and separate authority. The current review runner cannot
+     perform any of them.
 3. **Non-canonical staging proof**
    - Copy only a verified database backup and its manifest/hash.
    - Keep the VPS lane explicitly non-canonical during the comparison window.

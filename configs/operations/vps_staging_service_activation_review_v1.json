@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "policy_version": "vps-staging-service-activation-review-v1",
+  "authority": "PREPARED_ONLY_ACTIVATION_AND_ROLLBACK_REVIEW",
+  "execution_checklist_path": "artifacts/vps/staging_execution_checklist_v1.json",
+  "installation_attestation_path": "artifacts/vps/staging_installation_attestation_v1.json",
+  "output_path": "artifacts/vps/staging_service_activation_review_v1.json",
+  "required_checklist_status": "READY_FOR_EXPLICIT_COMMAND_REVIEW",
+  "required_attestation_status": "INSTALLATION_VERIFIED_FOR_ACTIVATION_REVIEW",
+  "maximum_input_age_seconds": 900,
+  "maximum_future_skew_seconds": 60,
+  "installed_units": [
+    {
+      "unit": "ict-forward-shadow.service",
+      "target": "/etc/systemd/system/ict-forward-shadow.service"
+    },
+    {
+      "unit": "ict-derivatives-sidecar.service",
+      "target": "/etc/systemd/system/ict-derivatives-sidecar.service"
+    },
+    {
+      "unit": "ict-derivative-observability.service",
+      "target": "/etc/systemd/system/ict-derivative-observability.service"
+    },
+    {
+      "unit": "ict-derivative-observability.timer",
+      "target": "/etc/systemd/system/ict-derivative-observability.timer"
+    }
+  ],
+  "activation_order": [
+    "ict-derivatives-sidecar.service",
+    "ict-forward-shadow.service",
+    "ict-derivative-observability.timer"
+  ],
+  "rollback_order": [
+    "ict-derivative-observability.timer",
+    "ict-forward-shadow.service",
+    "ict-derivatives-sidecar.service"
+  ],
+  "commands_executed": false,
+  "service_activation_authorized": false,
+  "canonical_role_change_authorized": false,
+  "local_service_stop_authorized": false,
+  "data_migration_authorized": false,
+  "strategy_decisions_changed": false,
+  "paper_orders": false,
+  "real_orders": false
+}

@@ -2080,3 +2080,26 @@ later backtest is attractive.
   and rollback review order. It must contain no executor and cannot be used
   until the VPS passes admission, installation is explicitly approved, and
   post-install unit verification succeeds.
+
+## Latest checkpoint - non-executing VPS activation/rollback review
+
+- The staging service activation contract is now separately preregistered. It
+  requires a fresh execution checklist and a hash-bound installation
+  attestation proving the exact revision, all four unit hashes, systemd unit
+  verification, daemon reload, and inactive/disabled initial service state.
+- Even a fully ready result only renders structured `argv` with
+  `executed=false`. It grants no authority and invokes no process. Activation
+  order is derivatives, Forward Shadow, then observability timer; rollback is
+  the exact reverse and never deletes data. The timer-driven observability
+  service is installed but not directly enabled.
+- The real local report is correctly `CHECKLIST_BLOCKED`, with zero activation
+  and zero rollback commands because no VPS installation attestation exists
+  and the older blocked checklist is stale/revision-mismatched. No local or VPS
+  service, canonical role, database, strategy decision, or order authority was
+  changed.
+- Full verification is **1039 passed**, with four existing FastAPI deprecation
+  warnings and no failures.
+- Next safe checkpoint is a read-only post-install attestation
+  collector/validator. It must fail closed off Ubuntu/systemd or without exact
+  installed hashes, and it must remain incapable of installation, daemon
+  reload, start/enable/stop/disable, migration, or trading mutation.
