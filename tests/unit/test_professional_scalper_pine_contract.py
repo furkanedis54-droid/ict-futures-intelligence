@@ -34,6 +34,10 @@ def test_professional_scalper_preserves_causal_publication_contract() -> None:
     assert "barstate.isconfirmed" in source
     assert "ta.highest(high[1], microWindow)" in source
     assert "ta.lowest(low[1], microWindow)" in source
+    assert "high[flank] > high[flank + i] + TICK" in source
+    assert "high[flank] >= high[flank - i] - TICK" in source
+    assert "low[flank] < low[flank + i] - TICK" in source
+    assert "low[flank] <= low[flank - i] + TICK" in source
 
 
 def test_professional_scalper_contains_only_frozen_information_families() -> None:
@@ -93,6 +97,15 @@ def test_chart_and_alerts_share_exact_actionable_events() -> None:
     for event_name in event_names:
         assert f"bool {event_name} =" in source
         assert f"alertcondition({event_name}," in source
+        assert f"if {event_name}" in source
+
+
+def test_setup_a_identity_contains_causal_micro_anchor_and_target() -> None:
+    source = _source()
+    assert "int microAnchorWindowEnd = time_close[1]" in source
+    assert "int microAnchorTicks = math.round(aBrokenLevel / TICK)" in source
+    assert '"|M|" + str.tostring(microAnchorWindowEnd)' in source
+    assert '"|T|" + str.tostring(newTargetId)' in source
 
 
 def test_unsupported_timeframe_and_disabled_research_tracker_fail_closed() -> None:

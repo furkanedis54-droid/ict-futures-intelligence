@@ -1,5 +1,20 @@
 # Restart Handoff
 
+## Latest handoff - Professional Scalper Phase 4.5 audited
+
+- The standalone file
+  `tools/tradingview/PROFESSIONAL_SCALPER_RESEARCH_MVP_V0_1.pine` was audited
+  line by line against `docs/PRO_SCALPER_PHASE3_SPEC.md`.
+- Corrected only three contract defects: tick-aware pivot equality and
+  same-type replacement, Setup A micro-anchor fields in deterministic identity,
+  and exact actionable boolean reuse for both chart drawings and alerts.
+- No Phase 5 work, parameter optimization, new indicator, strategy/runtime
+  change, collector change, or trading authority change occurred.
+- Full tests: **1085 passed**; `git diff --check` clean. Pine compiler access was
+  unavailable because no browser surface was exposed. Next action is to paste
+  the complete audited source into TradingView Pine Editor, compile it, and
+  return the first exact compiler error (line and message) if any.
+
 Recorded: **2026-09-27 (Europe/Istanbul)**
 
 ## Latest handoff - Professional Scalper Phase 3 is implementation-ready

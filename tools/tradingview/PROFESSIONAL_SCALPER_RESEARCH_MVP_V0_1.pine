@@ -82,8 +82,11 @@ f_rawPivotHigh(int flank) =>
     bool rightOk = leftOk
     if leftOk
         for i = 1 to flank
-            leftOk := leftOk and high[flank] > high[flank + i]
-            rightOk := rightOk and high[flank] >= high[flank - i]
+            // Equality is defined within one tick. The event must be more than
+            // one tick above every left value; right-side plateaus within one
+            // tick remain eligible so the earliest equal plateau is retained.
+            leftOk := leftOk and high[flank] > high[flank + i] + TICK
+            rightOk := rightOk and high[flank] >= high[flank - i] - TICK
     leftOk and rightOk ? high[flank] : na
 
 f_rawPivotLow(int flank) =>
@@ -91,8 +94,8 @@ f_rawPivotLow(int flank) =>
     bool rightOk = leftOk
     if leftOk
         for i = 1 to flank
-            leftOk := leftOk and low[flank] < low[flank + i]
-            rightOk := rightOk and low[flank] <= low[flank - i]
+            leftOk := leftOk and low[flank] < low[flank + i] - TICK
+            rightOk := rightOk and low[flank] <= low[flank - i] + TICK
     leftOk and rightOk ? low[flank] : na
 
 f_rawPivotHighTime(int flank) => not na(f_rawPivotHigh(flank)) ? time_close[flank] : na
@@ -271,7 +274,7 @@ if supportedTimeframe and barstate.isconfirmed and new15Publication
         if not na(s15PH) and not na(s15PHEventTime)
             int newHighId = s15PHEventTime * 2 + 1
             if last15SwingType == 1
-                if s15PH > last15High
+                if s15PH > last15High + TICK
                     f_removeLevel(active15HighIds, active15HighPrices, last15HighId)
                     last15High := s15PH
                     last15HighId := newHighId
@@ -288,7 +291,7 @@ if supportedTimeframe and barstate.isconfirmed and new15Publication
         if not na(s15PL) and not na(s15PLEventTime)
             int newLowId = s15PLEventTime * 2
             if last15SwingType == -1
-                if s15PL < last15Low
+                if s15PL < last15Low - TICK
                     f_removeLevel(active15LowIds, active15LowPrices, last15LowId)
                     last15Low := s15PL
                     last15LowId := newLowId
@@ -371,7 +374,7 @@ if supportedTimeframe and barstate.isconfirmed and new1hPublication
         if not na(s1hPH) and not na(s1hPHEventTime)
             int newHighId = s1hPHEventTime * 2 + 1
             if last1hSwingType == 1
-                if s1hPH > last1hHigh
+                if s1hPH > last1hHigh + TICK
                     f_removeLevel(active1hHighIds, active1hHighPrices, last1hHighId)
                     last1hHigh := s1hPH
                     last1hHighId := newHighId
@@ -384,7 +387,7 @@ if supportedTimeframe and barstate.isconfirmed and new1hPublication
         if not na(s1hPL) and not na(s1hPLEventTime)
             int newLowId = s1hPLEventTime * 2
             if last1hSwingType == -1
-                if s1hPL < last1hLow
+                if s1hPL < last1hLow - TICK
                     f_removeLevel(active1hLowIds, active1hLowPrices, last1hLowId)
                     last1hLow := s1hPL
                     last1hLowId := newLowId
@@ -586,7 +589,9 @@ if supportedTimeframe and barstate.isconfirmed
                     aResumptionAnchor := na
                     aArmedBar := na
                     aParticipationVote := f_vote(currentRvol, rvolPositive, rvolNegative)
-                    aSetupId := "A|" + syminfo.tickerid + "|5|" + str.tostring(direction) + "|" + str.tostring(time_close) + "|" + str.tostring(regimeEpoch) + "|" + str.tostring(newTargetId)
+                    int microAnchorWindowEnd = time_close[1]
+                    int microAnchorTicks = math.round(aBrokenLevel / TICK)
+                    aSetupId := "A|" + syminfo.tickerid + "|5|" + str.tostring(direction) + "|" + str.tostring(time_close) + "|" + str.tostring(regimeEpoch) + "|M|" + str.tostring(microAnchorWindowEnd) + "|" + str.tostring(microAnchorTicks) + "|T|" + str.tostring(newTargetId)
                     aTerminalReason := TERM_NONE
 
     // Setup B — Compression Breakout Retest
@@ -784,7 +789,6 @@ if aSelected
     latestParticipation := aCandidateParticipation
     latestContext := aCandidateContext
     latestTargetId := aCandidateTargetId
-    f_drawPlan(planLines, planLabels, aCandidateDirection, aCandidateEntry, aCandidateStop, aCandidateTarget, aCandidateNetRR, "Trend Pullback", aCandidateStrong, planProjectionBars, showPlans, showSignalLabels)
 if bSelected
     bState := SS_PLAN
     bTerminalBar := bar_index
@@ -801,7 +805,25 @@ if bSelected
     latestParticipation := bCandidateParticipation
     latestContext := bCandidateContext
     latestTargetId := bCandidateTargetId
-    f_drawPlan(planLines, planLabels, bCandidateDirection, bCandidateEntry, bCandidateStop, bCandidateTarget, bCandidateNetRR, "Compression Retest", bCandidateStrong, planProjectionBars, showPlans, showSignalLabels)
+
+// Each chart signal is driven by the exact same class-specific boolean used by
+// its alertcondition below. These branches are mutually exclusive per setup.
+if aValidLongEvent
+    f_drawPlan(planLines, planLabels, DIR_LONG, aCandidateEntry, aCandidateStop, aCandidateTarget, aCandidateNetRR, "Trend Pullback", false, planProjectionBars, showPlans, showSignalLabels)
+if aStrongLongEvent
+    f_drawPlan(planLines, planLabels, DIR_LONG, aCandidateEntry, aCandidateStop, aCandidateTarget, aCandidateNetRR, "Trend Pullback", true, planProjectionBars, showPlans, showSignalLabels)
+if aValidShortEvent
+    f_drawPlan(planLines, planLabels, DIR_SHORT, aCandidateEntry, aCandidateStop, aCandidateTarget, aCandidateNetRR, "Trend Pullback", false, planProjectionBars, showPlans, showSignalLabels)
+if aStrongShortEvent
+    f_drawPlan(planLines, planLabels, DIR_SHORT, aCandidateEntry, aCandidateStop, aCandidateTarget, aCandidateNetRR, "Trend Pullback", true, planProjectionBars, showPlans, showSignalLabels)
+if bValidLongEvent
+    f_drawPlan(planLines, planLabels, DIR_LONG, bCandidateEntry, bCandidateStop, bCandidateTarget, bCandidateNetRR, "Compression Retest", false, planProjectionBars, showPlans, showSignalLabels)
+if bStrongLongEvent
+    f_drawPlan(planLines, planLabels, DIR_LONG, bCandidateEntry, bCandidateStop, bCandidateTarget, bCandidateNetRR, "Compression Retest", true, planProjectionBars, showPlans, showSignalLabels)
+if bValidShortEvent
+    f_drawPlan(planLines, planLabels, DIR_SHORT, bCandidateEntry, bCandidateStop, bCandidateTarget, bCandidateNetRR, "Compression Retest", false, planProjectionBars, showPlans, showSignalLabels)
+if bStrongShortEvent
+    f_drawPlan(planLines, planLabels, DIR_SHORT, bCandidateEntry, bCandidateStop, bCandidateTarget, bCandidateNetRR, "Compression Retest", true, planProjectionBars, showPlans, showSignalLabels)
 f_trimVisuals(planLines, planLabels, visualHistory)
 
 // R. Each alert uses the exact boolean used for its chart plan.

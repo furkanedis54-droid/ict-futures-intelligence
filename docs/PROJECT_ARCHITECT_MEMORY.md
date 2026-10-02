@@ -6,6 +6,24 @@ memory may disappear; repository evidence must not.
 
 Last updated: **2026-10-02**
 
+## Standalone Professional Scalper - Phase 4.5 source audit complete
+
+- Phase 4.5 re-audited the executable Pine source against the frozen Phase 3
+  contract; it did not touch the ICT strategy, Forward Shadow, collectors,
+  risk/portfolio/execution layers, configuration, databases, or order authority.
+- Three source-level gaps were corrected without changing the architecture or
+  research defaults: confirmed-pivot equality/replacement now observes the
+  one-tick contract, Setup A's deterministic identity now includes its causal
+  micro-anchor window/price plus target, and every actionable drawing branch
+  uses the exact class-specific boolean consumed by its alertcondition.
+- Both HTF requests remain the canonical previous-source-bar `[1]` with
+  `lookahead_on`; there are exactly two requests. Setup B still freezes its
+  12-bar range before any later breakout, and concurrency still resolves before
+  actionable event booleans.
+- Static contract coverage is now seven tests and full verification is **1085
+  passed**. No controllable browser was exposed, so this remains source-audited,
+  not Pine-compiled. TradingView compilation and Bar Replay are still required.
+
 ## Standalone Professional Scalper architecture - Phase 3 frozen
 
 - The existing Pro Scalper v1 prototype is not the approved implementation
