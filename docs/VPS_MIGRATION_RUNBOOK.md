@@ -87,8 +87,8 @@ orphan-process failure mode seen with direct Windows task termination.
      `python -B scripts/prepare_vps_staging_service_activation_review.py`
      only after an installation attestation reports the exact checklist hash,
      Git revision, four installed unit hashes, successful `systemd-analyze`
-     verification and daemon reload, and all activatable units inactive and
-     disabled.
+     verification, no pending manager reload, and all activatable units
+     inactive and disabled.
    - Missing, stale, mismatched, already-active, or authority-unsafe evidence
      emits no commands. `READY_FOR_EXPLICIT_ACTIVATION_REVIEW` only presents
      structured, unexecuted `argv` arrays; it does not authorize or invoke
@@ -102,6 +102,17 @@ orphan-process failure mode seen with direct Windows task termination.
      data migration, strategy changes, and paper/real orders all require
      later, explicit and separate authority. The current review runner cannot
      perform any of them.
+   - Generate the prerequisite observation with
+     `python -B scripts/run_vps_staging_post_install_attestation.py`. It reads
+     and hashes the four installed unit files and uses only
+     `systemd-analyze verify`, `systemctl show`, `systemctl is-active`, and
+     `systemctl is-enabled`. It never calls install, daemon-reload, start,
+     enable, stop, or disable.
+   - `INSTALLATION_VERIFIED_FOR_ACTIVATION_REVIEW` requires the exact fresh
+     checklist hash/revision, matching installed hashes, successful unit
+     verification, no pending daemon reload, and every activatable unit still
+     inactive and disabled. Any other state fails closed and cannot feed the
+     activation review.
 3. **Non-canonical staging proof**
    - Copy only a verified database backup and its manifest/hash.
    - Keep the VPS lane explicitly non-canonical during the comparison window.

@@ -2359,3 +2359,26 @@ without mismatch. No test failure is open.
   It may inspect installed unit hashes and inactive/disabled systemd state on
   an admitted VPS, but must not install, reload, start, enable, stop, disable,
   migrate, or change any trading authority.
+
+## Latest handoff - post-install state is read-only attested
+
+- Added a versioned post-install policy, pure evaluator, Linux adapter, and
+  deterministic tests. It binds the fresh execution-checklist hash and exact
+  Git revision to all four installed systemd-unit hashes.
+- Its only permitted host observations are file reads/hashes,
+  `systemd-analyze verify`, `systemctl show NeedDaemonReload`,
+  `systemctl is-active`, and `systemctl is-enabled`. It invokes no mutating
+  systemd, installation, migration, strategy, Telegram, paper, or real-order
+  action.
+- A valid attestation additionally requires no pending manager reload and all
+  three activatable units inactive and disabled. The activation review now
+  consumes this truthful state rather than claiming proof that a particular
+  daemon-reload command ran.
+- Real local proof is correctly `PLATFORM_BLOCKED`: this host is Windows, no
+  installed VPS units exist, and the prior execution checklist is blocked,
+  stale, and pinned to an older revision. Installation remains incomplete.
+- Full verification is **1053 passed**, with four existing FastAPI deprecation
+  warnings and no failures.
+- Next safe parallel preparation is a read-only post-activation health
+  acceptance contract. After that, further VPS progress should wait for the
+  actual host rather than accumulating speculative orchestration layers.

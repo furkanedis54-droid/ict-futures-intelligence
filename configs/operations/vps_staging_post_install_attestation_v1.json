@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "policy_version": "vps-staging-post-install-attestation-v1",
+  "authority": "READ_ONLY_POST_INSTALL_ATTESTATION",
+  "execution_checklist_path": "artifacts/vps/staging_execution_checklist_v1.json",
+  "output_path": "artifacts/vps/staging_installation_attestation_v1.json",
+  "required_checklist_status": "READY_FOR_EXPLICIT_COMMAND_REVIEW",
+  "maximum_checklist_age_seconds": 900,
+  "maximum_future_skew_seconds": 60,
+  "units": [
+    {
+      "unit": "ict-forward-shadow.service",
+      "target": "/etc/systemd/system/ict-forward-shadow.service",
+      "activatable": true
+    },
+    {
+      "unit": "ict-derivatives-sidecar.service",
+      "target": "/etc/systemd/system/ict-derivatives-sidecar.service",
+      "activatable": true
+    },
+    {
+      "unit": "ict-derivative-observability.service",
+      "target": "/etc/systemd/system/ict-derivative-observability.service",
+      "activatable": false
+    },
+    {
+      "unit": "ict-derivative-observability.timer",
+      "target": "/etc/systemd/system/ict-derivative-observability.timer",
+      "activatable": true
+    }
+  ],
+  "commands_executed": false,
+  "installation_authorized": false,
+  "service_activation_authorized": false,
+  "canonical_role_change_authorized": false,
+  "local_service_stop_authorized": false,
+  "data_migration_authorized": false,
+  "strategy_decisions_changed": false,
+  "paper_orders": false,
+  "real_orders": false
+}

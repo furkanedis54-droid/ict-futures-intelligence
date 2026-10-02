@@ -143,8 +143,8 @@ def build_service_activation_review(
         and len(attested_by_target) == len(expected_units)
         and all(row["matches"] for row in unit_rows)
         and _nested(installation_attestation, "systemd", "verify_passed") is True
-        and _nested(installation_attestation, "systemd", "daemon_reload_performed")
-        is True
+        and _nested(installation_attestation, "systemd", "manager_reload_required")
+        is False
     )
 
     activatable = set(policy["activation_order"])

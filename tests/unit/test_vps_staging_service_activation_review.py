@@ -99,7 +99,7 @@ def attestation() -> dict:
         ],
         "systemd": {
             "verify_passed": True,
-            "daemon_reload_performed": True,
+            "manager_reload_required": False,
             "services": [
                 {"unit": unit, "active": False, "enabled": False}
                 for unit in ACTIVATION

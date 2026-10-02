@@ -2103,3 +2103,26 @@ later backtest is attractive.
   collector/validator. It must fail closed off Ubuntu/systemd or without exact
   installed hashes, and it must remain incapable of installation, daemon
   reload, start/enable/stop/disable, migration, or trading mutation.
+
+## Latest checkpoint - read-only VPS post-install attestation
+
+- A new policy/evaluator/CLI observes the installed staging state without
+  mutating it. It pins the fresh execution-checklist hash, exact Git revision,
+  and all four unit-file hashes, then permits only unit verification and
+  read-only systemd state queries.
+- `INSTALLATION_VERIFIED_FOR_ACTIVATION_REVIEW` requires
+  `systemd-analyze verify` success, `NeedDaemonReload=no`, and derivatives,
+  Forward Shadow, and the observability timer all inactive and disabled. The
+  oneshot observability service is hash-verified but not directly activated.
+- The activation review was corrected to consume the observable
+  `manager_reload_required=false` state instead of asserting that a historical
+  daemon-reload command was performed. No mutating command is introduced.
+- Real Windows proof is correctly `PLATFORM_BLOCKED`; the four VPS targets are
+  absent, the execution checklist is blocked/stale/revision-mismatched, and
+  installation remains false. No runtime or trading authority changed.
+- Full verification is **1053 passed**, with four existing FastAPI deprecation
+  warnings and no failures.
+- One useful offline VPS contract remains: read-only post-activation health
+  acceptance. After that, installation/activation/comparison work requires the
+  purchased VPS and explicit user approvals; do not create speculative layers
+  merely to stay busy.
