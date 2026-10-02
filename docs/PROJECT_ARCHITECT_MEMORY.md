@@ -6,6 +6,22 @@ memory may disappear; repository evidence must not.
 
 Last updated: **2026-10-02**
 
+## Standalone Professional Scalper - Phase 4.6 diagnostics implemented
+
+- The user confirmed the Phase 4.5 v0.1 source compiles and runs on BTCUSDT 5m.
+  The observed no-signal state is not interpreted as excessive strictness.
+- Phase 4.6 adds diagnostic instrumentation only: an A/B gate dashboard, raw
+  ATR/VR/DB and target facts, deterministic rejection codes, persistent
+  terminal subreasons, full 15m directional-state evidence, causal structure
+  plots, and a bounded default-30 decision-bar event history.
+- No threshold, setup rule, target, entry, stop, net-R calculation,
+  VALID/STRONG rule, concurrency rule, actionable boolean, or alert was changed.
+  Diagnostic facts are not inputs to trading logic and DEBUG OFF preserves the
+  actionable contract surface.
+- The updated diagnostic build still needs a new Pine compilation and Replay
+  inspection. Repository verification is **1087 passed**; no edge, frequency,
+  Phase 5, paper, live, or order authority follows from this checkpoint.
+
 ## Standalone Professional Scalper - Phase 4.5 source audit complete
 
 - Phase 4.5 re-audited the executable Pine source against the frozen Phase 3

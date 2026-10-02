@@ -2,7 +2,7 @@
 // Professional Scalper — Research MVP v0.1
 // RESEARCH SOFTWARE | NO PROFITABILITY CLAIM | CONFIRMED-BAR SIGNALS
 // NO EXCHANGE FILL KNOWLEDGE | RESEARCH DEFAULTS NOT VALIDATED
-indicator("Professional Scalper — Research MVP v0.1", overlay = true, max_lines_count = 180, max_labels_count = 120)
+indicator("Professional Scalper — Research MVP v0.1", overlay = true, max_lines_count = 180, max_labels_count = 250)
 
 // A/B. Constants and frozen research-default inputs
 int DS_UNCERTAIN = 0
@@ -63,6 +63,7 @@ bool showSignalLabels = input.bool(true, "Show signal labels", group = groupVisu
 int visualHistory = input.int(8, "Plan history", minval = 1, maxval = 20, group = groupVisual)
 int planProjectionBars = input.int(30, "Plan projection bars", minval = 5, maxval = 100, group = groupVisual)
 bool debugMode = input.bool(false, "DEBUG MODE", group = groupVisual)
+int diagnosticHistory = input.int(30, "Recent diagnostic events", minval = 10, maxval = 100, group = groupVisual)
 
 int slowAtrLength = atrLength * 4
 int rangeAge = microWindow * 2
@@ -125,6 +126,45 @@ f_setupStateName(int state) =>
         SS_PLAN => "PLAN_ISSUED"
         SS_TERMINAL => "TERMINAL"
         => "IDLE"
+
+f_boolName(bool value) => value ? "TRUE" : "FALSE"
+
+f_className(int value) => value == 1 ? "HIGHER" : value == -1 ? "LOWER" : value == 0 ? "EQUAL/UNKNOWN" : "N/A"
+
+f_aTerminalCode(string subreason) =>
+    switch subreason
+        "ORIGIN_BREACHED" => "A_ORIGIN_BREACHED"
+        "REGIME_LOST" => "A_REGIME_LOST"
+        "SHOCK" => "A_SHOCK"
+        "EXTREME_VOL" => "A_EXTREME_VOL"
+        "DATA_NOT_READY" => "A_WAIT_DATA"
+        "TARGET_DEACTIVATED" => "A_TARGET_DEACTIVATED"
+        "TARGET_CONSUMED" => "A_TARGET_CONSUMED"
+        "PULLBACK_NOT_FOUND" => "A_EXPIRED"
+        "RECLAIM_NOT_FOUND" => "A_EXPIRED"
+        "RESUMPTION_NOT_FOUND" => "A_EXPIRED"
+        "GEOMETRY_INVALID" => "A_GEOMETRY_INVALID"
+        "RR_TOO_LOW" => "A_RR_TOO_LOW"
+        "CONCURRENT_DUPLICATE" => "A_CONCURRENT_DUPLICATE_SUPPRESSED"
+        => "A_WAIT_DIRECTION"
+
+f_bTerminalCode(string subreason) =>
+    switch subreason
+        "BREAKOUT_NOT_FOUND" => "B_EXPIRED"
+        "NO_CAUSAL_TARGET" => "B_NO_CAUSAL_TARGET"
+        "TARGET_CONSUMED" => "B_TARGET_CONSUMED"
+        "RANGE_FAILED" => "B_RANGE_FAILED"
+        "SHOCK" => "B_SHOCK"
+        "EXTREME_VOL" => "B_EXTREME_VOL"
+        "DATA_NOT_READY" => "B_WAIT_DATA"
+        "REGIME_LOST" => "B_REGIME_LOST"
+        "TARGET_DEACTIVATED" => "B_TARGET_DEACTIVATED"
+        "RETEST_NOT_FOUND" => "B_EXPIRED"
+        "RETEST_NOT_CONFIRMED" => "B_EXPIRED"
+        "GEOMETRY_INVALID" => "B_GEOMETRY_INVALID"
+        "RR_TOO_LOW" => "B_RR_TOO_LOW"
+        "CONCURRENT_DUPLICATE" => "B_CONCURRENT_DUPLICATE_SUPPRESSED"
+        => "B_WAIT_COMPRESSION"
 
 f_vote(float value, float positiveBoundary, float negativeBoundary) => na(value) ? 0 : value >= positiveBoundary ? 1 : value <= negativeBoundary ? -1 : 0
 
@@ -236,19 +276,34 @@ var int pendingBosId = na
 var int rangePersistenceCount = 0
 var int latest15BullBosId = na
 var int latest15BearBosId = na
+// Diagnostic-only publication facts. They are written beside authoritative
+// transitions but are never read by structure, setup, quality or alert logic.
+bool diagnostic15BullBosEvent = false
+bool diagnostic15BearBosEvent = false
+bool diagnosticDirectionalTransitionEvent = false
+var float diagnosticLastBullBosLevel = na
+var float diagnosticLastBearBosLevel = na
+var int diagnosticTransitionOldState = DS_UNCERTAIN
+var int diagnosticTransitionNewState = DS_UNCERTAIN
+var int diagnosticTransition15mTime = na
 
 if supportedTimeframe and barstate.isconfirmed and new15Publication
     bool bullBos = false
     bool bearBos = false
     int bullBosId = na
     int bearBosId = na
+    float bullBosLevel = na
+    float bearBosLevel = na
     int hiIndex = array.size(active15HighPrices) - 1
     while hiIndex >= 0
         float levelPrice = array.get(active15HighPrices, hiIndex)
         int levelId = array.get(active15HighIds, hiIndex)
         if s15Close > levelPrice + TICK
             bullBos := true
+            bool isNewestBullBos = na(bullBosId) or levelId > bullBosId
             bullBosId := na(bullBosId) or levelId > bullBosId ? levelId : bullBosId
+            if isNewestBullBos
+                bullBosLevel := levelPrice
             array.remove(active15HighPrices, hiIndex)
             array.remove(active15HighIds, hiIndex)
         hiIndex -= 1
@@ -258,14 +313,21 @@ if supportedTimeframe and barstate.isconfirmed and new15Publication
         int levelId = array.get(active15LowIds, loIndex)
         if s15Close < levelPrice - TICK
             bearBos := true
+            bool isNewestBearBos = na(bearBosId) or levelId > bearBosId
             bearBosId := na(bearBosId) or levelId > bearBosId ? levelId : bearBosId
+            if isNewestBearBos
+                bearBosLevel := levelPrice
             array.remove(active15LowPrices, loIndex)
             array.remove(active15LowIds, loIndex)
         loIndex -= 1
     if bullBos
         latest15BullBosId := bullBosId
+        diagnosticLastBullBosLevel := bullBosLevel
     if bearBos
         latest15BearBosId := bearBosId
+        diagnosticLastBearBosLevel := bearBosLevel
+    diagnostic15BullBosEvent := bullBos
+    diagnostic15BearBosEvent := bearBos
 
     bool simultaneousPivot = not na(s15PH) and not na(s15PL)
     if simultaneousPivot
@@ -346,6 +408,10 @@ if supportedTimeframe and barstate.isconfirmed and new15Publication
             directionalState := DS_RANGE
             pendingBosId := na
     if directionalState != oldDirectionalState
+        diagnosticDirectionalTransitionEvent := true
+        diagnosticTransitionOldState := oldDirectionalState
+        diagnosticTransitionNewState := directionalState
+        diagnosticTransition15mTime := s15CloseTime
         regimeEpoch += 1
         rangePersistenceCount := 0
 
@@ -438,6 +504,8 @@ var int aPullbackStartBar = na
 var int aTerminalBar = na
 var string aSetupId = ""
 var string aTerminalReason = TERM_NONE
+var string aTerminalSubreason = "NONE"
+var float aLastGeometryNetRR = na
 
 var int bState = SS_IDLE
 var int bDirection = DIR_NONE
@@ -457,6 +525,17 @@ var bool bRetestSeen = false
 var string bRangeCandidateId = ""
 var string bSetupId = ""
 var string bTerminalReason = TERM_NONE
+var string bTerminalSubreason = "NONE"
+var float bLastGeometryNetRR = na
+
+// Decision-bar event facts used only by bounded DEBUG labels.
+bool diagnosticACreationEvent = false
+bool diagnosticAArmedEvent = false
+bool diagnosticATerminalEvent = false
+bool diagnosticBRangeFreezeEvent = false
+bool diagnosticBBreakoutEvent = false
+bool diagnosticBRetestSeenEvent = false
+bool diagnosticBTerminalEvent = false
 
 // Per-decision candidate records; never persist unless selected and frozen.
 bool aPlanCandidate = false
@@ -504,17 +583,23 @@ if supportedTimeframe and barstate.isconfirmed
         if originBreached or stateLost or safetyInvalid or not targetActive
             aState := SS_TERMINAL
             aTerminalReason := TERM_INVALIDATED
+            aTerminalSubreason := originBreached ? "ORIGIN_BREACHED" : stateLost ? "REGIME_LOST" : shock ? "SHOCK" : volatilityState == VS_EXTREME ? "EXTREME_VOL" : not normalizedDataReady ? "DATA_NOT_READY" : "TARGET_DEACTIVATED"
             aTerminalBar := bar_index
+            diagnosticATerminalEvent := true
             anyInvalidatedEvent := true
         else if targetTouched
             aState := SS_TERMINAL
             aTerminalReason := TERM_MISSED
+            aTerminalSubreason := "TARGET_CONSUMED"
             aTerminalBar := bar_index
+            diagnosticATerminalEvent := true
             anyMissedEvent := true
         else if ttlElapsed
             aState := SS_TERMINAL
             aTerminalReason := TERM_EXPIRED
+            aTerminalSubreason := not na(aArmedBar) ? "RESUMPTION_NOT_FOUND" : na(aPullbackStartBar) ? "PULLBACK_NOT_FOUND" : "RECLAIM_NOT_FOUND"
             aTerminalBar := bar_index
+            diagnosticATerminalEvent := true
             anyExpiredEvent := true
         else if aState == SS_WATCH
             bool levelTouched = aDirection == DIR_LONG ? low <= aBrokenLevel : high >= aBrokenLevel
@@ -529,6 +614,7 @@ if supportedTimeframe and barstate.isconfirmed
                     aState := SS_ARMED
                     aArmedBar := bar_index
                     aResumptionAnchor := aDirection == DIR_LONG ? high : low
+                    diagnosticAArmedEvent := true
         else
             aPullbackExtreme := aDirection == DIR_LONG ? math.min(aPullbackExtreme, low) : math.max(aPullbackExtreme, high)
             bool resumption = bar_index > aArmedBar and not na(aResumptionAnchor) and (aDirection == DIR_LONG ? close > aResumptionAnchor + TICK : close < aResumptionAnchor - TICK)
@@ -538,6 +624,7 @@ if supportedTimeframe and barstate.isconfirmed
                 bool consumed = aDirection == DIR_LONG ? high >= aTarget : low <= aTarget
                 bool geometry = aDirection == DIR_LONG ? stop < entry and entry < aTarget : aTarget < entry and entry < stop
                 [aGR, aGW, aKT, aKS, aNW, aNR, aNRR] = f_costGeometry(aDirection, entry, stop, aTarget, entryCostRate, exitCostRate)
+                aLastGeometryNetRR := aNRR
                 if not consumed and geometry and not na(aNRR) and aNW > 0.0 and aNR > 0.0 and aNRR >= minimumNetRR
                     int momentum = f_momentumVote(aDirection, previousAtr, displacementMinimum)
                     int context = latest1hBosDirection == DIR_NONE ? 0 : latest1hBosDirection == aDirection ? 1 : -1
@@ -556,7 +643,9 @@ if supportedTimeframe and barstate.isconfirmed
                 else
                     aState := SS_TERMINAL
                     aTerminalReason := TERM_MISSED
+                    aTerminalSubreason := consumed ? "TARGET_CONSUMED" : not geometry or na(aNRR) or aNW <= 0.0 or aNR <= 0.0 ? "GEOMETRY_INVALID" : "RR_TOO_LOW"
                     aTerminalBar := bar_index
+                    diagnosticATerminalEvent := true
                     anyMissedEvent := true
             else
                 aResumptionAnchor := aDirection == DIR_LONG ? math.max(aResumptionAnchor, high) : math.min(aResumptionAnchor, low)
@@ -572,7 +661,9 @@ if supportedTimeframe and barstate.isconfirmed
                 if creationTargetConsumed
                     aState := SS_TERMINAL
                     aTerminalReason := TERM_MISSED
+                    aTerminalSubreason := "TARGET_CONSUMED"
                     aTerminalBar := bar_index
+                    diagnosticATerminalEvent := true
                     anyMissedEvent := true
                 else
                     aState := SS_WATCH
@@ -589,10 +680,13 @@ if supportedTimeframe and barstate.isconfirmed
                     aResumptionAnchor := na
                     aArmedBar := na
                     aParticipationVote := f_vote(currentRvol, rvolPositive, rvolNegative)
+                    aLastGeometryNetRR := na
                     int microAnchorWindowEnd = time_close[1]
                     int microAnchorTicks = math.round(aBrokenLevel / TICK)
                     aSetupId := "A|" + syminfo.tickerid + "|5|" + str.tostring(direction) + "|" + str.tostring(time_close) + "|" + str.tostring(regimeEpoch) + "|M|" + str.tostring(microAnchorWindowEnd) + "|" + str.tostring(microAnchorTicks) + "|T|" + str.tostring(newTargetId)
                     aTerminalReason := TERM_NONE
+                    aTerminalSubreason := "NONE"
+                    diagnosticACreationEvent := true
 
     // Setup B — Compression Breakout Retest
     if bState == SS_WATCH
@@ -604,7 +698,9 @@ if supportedTimeframe and barstate.isconfirmed
         if rangeTTL
             bState := SS_TERMINAL
             bTerminalReason := TERM_EXPIRED
+            bTerminalSubreason := "BREAKOUT_NOT_FOUND"
             bTerminalBar := bar_index
+            diagnosticBTerminalEvent := true
             anyExpiredEvent := true
         else if longBreakout or shortBreakout
             int direction = longBreakout ? DIR_LONG : DIR_SHORT
@@ -612,14 +708,18 @@ if supportedTimeframe and barstate.isconfirmed
             if na(newTarget) or na(newTargetId)
                 bState := SS_TERMINAL
                 bTerminalReason := TERM_INVALIDATED
+                bTerminalSubreason := "NO_CAUSAL_TARGET"
                 bTerminalBar := bar_index
+                diagnosticBTerminalEvent := true
                 anyInvalidatedEvent := true
             else
                 bool breakoutTargetConsumed = direction == DIR_LONG ? high >= newTarget : low <= newTarget
                 if breakoutTargetConsumed
                     bState := SS_TERMINAL
                     bTerminalReason := TERM_MISSED
+                    bTerminalSubreason := "TARGET_CONSUMED"
                     bTerminalBar := bar_index
+                    diagnosticBTerminalEvent := true
                     anyMissedEvent := true
                 else
                     float boundary = direction == DIR_LONG ? bRangeHigh : bRangeLow
@@ -634,7 +734,11 @@ if supportedTimeframe and barstate.isconfirmed
                     bRetestSeen := false
                     bRetestExtreme := na
                     bParticipationVote := f_vote(currentRvol, rvolPositive, rvolNegative)
+                    bLastGeometryNetRR := na
                     bSetupId := "B|" + syminfo.tickerid + "|5|" + str.tostring(direction) + "|" + str.tostring(time_close) + "|" + str.tostring(regimeEpoch) + "|" + bRangeCandidateId + "|" + str.tostring(newTargetId)
+                    bTerminalReason := TERM_NONE
+                    bTerminalSubreason := "NONE"
+                    diagnosticBBreakoutEvent := true
     else if bState == SS_ARMED
         bool targetActive = bDirection == DIR_LONG ? f_levelActive(active15HighIds, bTargetId) : f_levelActive(active15LowIds, bTargetId)
         bool failed = bDirection == DIR_LONG ? close <= bRangeLow : close >= bRangeHigh
@@ -646,26 +750,35 @@ if supportedTimeframe and barstate.isconfirmed
         if failed
             bState := SS_TERMINAL
             bTerminalReason := TERM_FAILED
+            bTerminalSubreason := "RANGE_FAILED"
             bTerminalBar := bar_index
+            diagnosticBTerminalEvent := true
             anyInvalidatedEvent := true
         else if targetTouched
             bState := SS_TERMINAL
             bTerminalReason := TERM_MISSED
+            bTerminalSubreason := "TARGET_CONSUMED"
             bTerminalBar := bar_index
+            diagnosticBTerminalEvent := true
             anyMissedEvent := true
         else if safetyInvalid or not targetActive
             bState := SS_TERMINAL
             bTerminalReason := TERM_INVALIDATED
+            bTerminalSubreason := shock ? "SHOCK" : volatilityState == VS_EXTREME ? "EXTREME_VOL" : not normalizedDataReady ? "DATA_NOT_READY" : invalidState or directionPermissionLost ? "REGIME_LOST" : "TARGET_DEACTIVATED"
             bTerminalBar := bar_index
+            diagnosticBTerminalEvent := true
             anyInvalidatedEvent := true
         else if ttlElapsed
             bState := SS_TERMINAL
             bTerminalReason := TERM_EXPIRED
+            bTerminalSubreason := bRetestSeen ? "RETEST_NOT_CONFIRMED" : "RETEST_NOT_FOUND"
             bTerminalBar := bar_index
+            diagnosticBTerminalEvent := true
             anyExpiredEvent := true
         else
             bool zoneIntersection = high >= bZoneLow and low <= bZoneHigh
             if zoneIntersection
+                diagnosticBRetestSeenEvent := not bRetestSeen
                 bRetestSeen := true
                 bRetestExtreme := na(bRetestExtreme) ? (bDirection == DIR_LONG ? low : high) : bDirection == DIR_LONG ? math.min(bRetestExtreme, low) : math.max(bRetestExtreme, high)
             else if bRetestSeen
@@ -677,6 +790,7 @@ if supportedTimeframe and barstate.isconfirmed
                 bool consumed = bDirection == DIR_LONG ? high >= bTarget : low <= bTarget
                 bool geometry = bDirection == DIR_LONG ? stop < entry and entry < bTarget : bTarget < entry and entry < stop
                 [bGR, bGW, bKT, bKS, bNW, bNR, bNRR] = f_costGeometry(bDirection, entry, stop, bTarget, entryCostRate, exitCostRate)
+                bLastGeometryNetRR := bNRR
                 if not consumed and geometry and not na(bNRR) and bNW > 0.0 and bNR > 0.0 and bNRR >= minimumNetRR
                     int momentum = f_momentumVote(bDirection, previousAtr, displacementMinimum)
                     int context = latest1hBosDirection == DIR_NONE ? 0 : latest1hBosDirection == bDirection ? 1 : -1
@@ -695,7 +809,9 @@ if supportedTimeframe and barstate.isconfirmed
                 else
                     bState := SS_TERMINAL
                     bTerminalReason := TERM_MISSED
+                    bTerminalSubreason := consumed ? "TARGET_CONSUMED" : not geometry or na(bNRR) or bNW <= 0.0 or bNR <= 0.0 ? "GEOMETRY_INVALID" : "RR_TOO_LOW"
                     bTerminalBar := bar_index
+                    diagnosticBTerminalEvent := true
                     anyMissedEvent := true
 
     if bState == SS_IDLE and normalizedDataReady and volatilityState == VS_COMPRESSED and bar_index >= rangeAge
@@ -708,6 +824,9 @@ if supportedTimeframe and barstate.isconfirmed
             bRangeLow := candidateLow
             bRangeCandidateId := "R|" + syminfo.tickerid + "|5|" + str.tostring(time_close) + "|" + str.tostring(math.round(candidateHigh / TICK)) + "|" + str.tostring(math.round(candidateLow / TICK))
             bTerminalReason := TERM_NONE
+            bTerminalSubreason := "NONE"
+            bLastGeometryNetRR := na
+            diagnosticBRangeFreezeEvent := true
 
 // N/O/P. Modifiers, quality and same-target concurrency manager
 bool sameTargetConflict = aPlanCandidate and bPlanCandidate and aCandidateDirection == bCandidateDirection and aCandidateTargetId == bCandidateTargetId
@@ -722,11 +841,15 @@ if sameTargetConflict
     if not aSelected
         aState := SS_TERMINAL
         aTerminalReason := TERM_SUPPRESSED
+        aTerminalSubreason := "CONCURRENT_DUPLICATE"
         aTerminalBar := bar_index
+        diagnosticATerminalEvent := true
     if not bSelected
         bState := SS_TERMINAL
         bTerminalReason := TERM_SUPPRESSED
+        bTerminalSubreason := "CONCURRENT_DUPLICATE"
         bTerminalBar := bar_index
+        diagnosticBTerminalEvent := true
 
 // Exact chart/alert event booleans; VALID and STRONG are mutually exclusive labels.
 bool aValidLongEvent = aSelected and aCandidateDirection == DIR_LONG and not aCandidateStrong
@@ -737,6 +860,76 @@ bool bValidLongEvent = bSelected and bCandidateDirection == DIR_LONG and not bCa
 bool bStrongLongEvent = bSelected and bCandidateDirection == DIR_LONG and bCandidateStrong
 bool bValidShortEvent = bSelected and bCandidateDirection == DIR_SHORT and not bCandidateStrong
 bool bStrongShortEvent = bSelected and bCandidateDirection == DIR_SHORT and bCandidateStrong
+
+// Phase 4.6 diagnostic projection. Everything below is read-only with respect
+// to trading state: no value declared here is consumed by an eligibility,
+// level, quality, concurrency or alert expression.
+bool diagnosticALongPermission = directionalState == DS_UP
+bool diagnosticAShortPermission = directionalState == DS_DOWN
+bool diagnosticAVolatilityPermission = volatilityState == VS_NORMAL or volatilityState == VS_EXPANDING
+[diagnosticActiveHigh, diagnosticActiveHighId] = f_nearestTarget(DIR_LONG, close, active15HighIds, active15HighPrices, active15LowIds, active15LowPrices)
+[diagnosticActiveLow, diagnosticActiveLowId] = f_nearestTarget(DIR_SHORT, close, active15HighIds, active15HighPrices, active15LowIds, active15LowPrices)
+bool diagnosticAHasFrozenTarget = not na(aTarget) and not na(aTargetId)
+bool diagnosticATargetAvailable = aState == SS_WATCH or aState == SS_ARMED or aState == SS_PLAN or aState == SS_TERMINAL ? diagnosticAHasFrozenTarget : diagnosticALongPermission ? not na(diagnosticActiveHighId) : diagnosticAShortPermission ? not na(diagnosticActiveLowId) : false
+bool diagnosticATargetActive = diagnosticAHasFrozenTarget and (aDirection == DIR_LONG ? f_levelActive(active15HighIds, aTargetId) : aDirection == DIR_SHORT ? f_levelActive(active15LowIds, aTargetId) : false)
+float diagnosticATargetPrice = diagnosticAHasFrozenTarget ? aTarget : diagnosticALongPermission ? diagnosticActiveHigh : diagnosticAShortPermission ? diagnosticActiveLow : na
+int diagnosticATTL = aState == SS_WATCH or aState == SS_ARMED ? setupTTL - (bar_index - aCreationBar) : na
+
+float diagnosticRangeHighNow = bar_index >= rangeAge ? ta.highest(high, rangeAge) : na
+float diagnosticRangeLowNow = bar_index >= rangeAge ? ta.lowest(low, rangeAge) : na
+bool diagnosticCompressionGate = normalizedDataReady and volatilityState == VS_COMPRESSED
+bool diagnosticRangeCandidate = diagnosticCompressionGate and not na(diagnosticRangeHighNow) and not na(diagnosticRangeLowNow) and diagnosticRangeHighNow > diagnosticRangeLowNow
+bool diagnosticBLongPermission = directionalState == DS_UP or directionalState == DS_RANGE
+bool diagnosticBShortPermission = directionalState == DS_DOWN or directionalState == DS_RANGE
+bool diagnosticBLongBoundaryBreak = bState == SS_WATCH and not na(bRangeHigh) and close > bRangeHigh + TICK
+bool diagnosticBShortBoundaryBreak = bState == SS_WATCH and not na(bRangeLow) and close < bRangeLow - TICK
+bool diagnosticBLongBreakout = diagnosticBLongBoundaryBreak and diagnosticBLongPermission and longDB >= displacementMinimum and diagnosticAVolatilityPermission and not shock
+bool diagnosticBShortBreakout = diagnosticBShortBoundaryBreak and diagnosticBShortPermission and shortDB >= displacementMinimum and diagnosticAVolatilityPermission and not shock
+bool diagnosticBHasFrozenTarget = not na(bTarget) and not na(bTargetId)
+bool diagnosticBTargetActive = diagnosticBHasFrozenTarget and (bDirection == DIR_LONG ? f_levelActive(active15HighIds, bTargetId) : bDirection == DIR_SHORT ? f_levelActive(active15LowIds, bTargetId) : false)
+bool diagnosticBRetestConfirmation = bState == SS_ARMED and bRetestSeen and (bDirection == DIR_LONG ? close > bRangeHigh and close > open : close < bRangeLow and close < open)
+int diagnosticBTTL = bState == SS_WATCH ? setupTTL - (bar_index - bRangeCreationBar) : bState == SS_ARMED ? setupTTL - (bar_index - bBreakoutBar) : na
+
+string aDiagnosticReason = "A_WAIT_DIRECTION"
+if aPlanCandidate
+    aDiagnosticReason := "A_PLAN_READY"
+else if aState == SS_TERMINAL
+    aDiagnosticReason := f_aTerminalCode(aTerminalSubreason)
+else if aState == SS_WATCH
+    aDiagnosticReason := na(aPullbackStartBar) ? "A_WATCH_PULLBACK" : "A_WAIT_RECLAIM"
+else if aState == SS_ARMED
+    aDiagnosticReason := "A_WAIT_RESUMPTION"
+else if not normalizedDataReady
+    aDiagnosticReason := "A_WAIT_DATA"
+else if shock
+    aDiagnosticReason := "A_SHOCK"
+else if volatilityState == VS_EXTREME
+    aDiagnosticReason := "A_EXTREME_VOL"
+else if not diagnosticALongPermission and not diagnosticAShortPermission
+    aDiagnosticReason := "A_WAIT_DIRECTION"
+else if not diagnosticAVolatilityPermission
+    aDiagnosticReason := "A_WAIT_VOLATILITY"
+else if (diagnosticALongPermission and not bullMicroBreak) or (diagnosticAShortPermission and not bearMicroBreak)
+    aDiagnosticReason := "A_WAIT_MICRO_BREAK"
+else if (diagnosticALongPermission and longDB < displacementMinimum) or (diagnosticAShortPermission and shortDB < displacementMinimum)
+    aDiagnosticReason := "A_DISPLACEMENT_TOO_WEAK"
+else if not diagnosticATargetAvailable
+    aDiagnosticReason := "A_NO_CAUSAL_TARGET"
+
+string bDiagnosticReason = "B_WAIT_COMPRESSION"
+if bPlanCandidate
+    bDiagnosticReason := "B_PLAN_READY"
+else if bState == SS_TERMINAL
+    bDiagnosticReason := f_bTerminalCode(bTerminalSubreason)
+else if bState == SS_ARMED
+    bDiagnosticReason := not bRetestSeen ? "B_WAIT_RETEST" : not diagnosticBRetestConfirmation ? "B_WAIT_RETEST_CONFIRM" : "B_PLAN_READY"
+else if bState == SS_WATCH
+    bool diagnosticWeakBreakout = (diagnosticBLongBoundaryBreak and diagnosticBLongPermission and longDB < displacementMinimum) or (diagnosticBShortBoundaryBreak and diagnosticBShortPermission and shortDB < displacementMinimum)
+    bDiagnosticReason := diagnosticBRangeFreezeEvent ? "B_RANGE_FROZEN" : diagnosticWeakBreakout ? "B_BREAKOUT_DISPLACEMENT_WEAK" : "B_WAIT_BREAKOUT"
+else if not diagnosticCompressionGate
+    bDiagnosticReason := "B_WAIT_COMPRESSION"
+else if diagnosticRangeCandidate
+    bDiagnosticReason := "B_RANGE_FROZEN"
 
 // Q/S. Immutable latest-plan record and bounded visual objects
 var string latestPlanId = "—"
@@ -754,6 +947,7 @@ var float latestTarget = na
 var float latestNetRR = na
 var array<line> planLines = array.new<line>()
 var array<label> planLabels = array.new<label>()
+var array<label> diagnosticLabels = array.new<label>()
 
 f_trimVisuals(array<line> lines, array<label> labels, int history) =>
     while array.size(lines) > history * 3
@@ -772,6 +966,11 @@ f_drawPlan(array<line> lines, array<label> labels, int direction, float entry, f
         array.push(labels, label.new(bar_index + projection, entry, "ENTRY " + str.tostring(entry, format.mintick), style = label.style_label_left, color = color.rgb(150, 115, 20), textcolor = color.white, size = size.tiny))
         array.push(labels, label.new(bar_index + projection, stop, "STOP " + str.tostring(stop, format.mintick), style = label.style_label_left, color = color.rgb(160, 45, 58), textcolor = color.white, size = size.tiny))
         array.push(labels, label.new(bar_index + projection, target, "TARGET " + str.tostring(target, format.mintick), style = label.style_label_left, color = color.rgb(20, 140, 95), textcolor = color.white, size = size.tiny))
+
+f_addDiagnosticEvent(array<label> labels, string text, float y, color eventColor, bool below, int history) =>
+    array.push(labels, label.new(bar_index, y, text, style = below ? label.style_label_up : label.style_label_down, color = color.new(eventColor, 15), textcolor = color.white, size = size.tiny))
+    while array.size(labels) > history
+        label.delete(array.shift(labels))
 
 if aSelected
     aState := SS_PLAN
@@ -826,6 +1025,32 @@ if bStrongShortEvent
     f_drawPlan(planLines, planLabels, DIR_SHORT, bCandidateEntry, bCandidateStop, bCandidateTarget, bCandidateNetRR, "Compression Retest", true, planProjectionBars, showPlans, showSignalLabels)
 f_trimVisuals(planLines, planLabels, visualHistory)
 
+// Bounded causal event markers. No marker is placed on an earlier pivot bar.
+if debugMode
+    if diagnostic15BullBosEvent
+        f_addDiagnosticEvent(diagnosticLabels, "15m BULL BOS", low, color.lime, true, diagnosticHistory)
+    if diagnostic15BearBosEvent
+        f_addDiagnosticEvent(diagnosticLabels, "15m BEAR BOS", high, color.red, false, diagnosticHistory)
+    if diagnosticDirectionalTransitionEvent
+        f_addDiagnosticEvent(diagnosticLabels, "STATE " + f_directionalStateName(diagnosticTransitionOldState) + " -> " + f_directionalStateName(diagnosticTransitionNewState), high, color.orange, false, diagnosticHistory)
+    if diagnosticACreationEvent
+        f_addDiagnosticEvent(diagnosticLabels, "A CREATE", low, color.aqua, true, diagnosticHistory)
+    if diagnosticAArmedEvent
+        f_addDiagnosticEvent(diagnosticLabels, "A ARMED", low, color.blue, true, diagnosticHistory)
+    if diagnosticATerminalEvent
+        f_addDiagnosticEvent(diagnosticLabels, "A " + aTerminalReason + " / " + aTerminalSubreason, high, color.gray, false, diagnosticHistory)
+    if diagnosticBRangeFreezeEvent
+        f_addDiagnosticEvent(diagnosticLabels, "B RANGE FREEZE", low, color.purple, true, diagnosticHistory)
+    if diagnosticBBreakoutEvent
+        f_addDiagnosticEvent(diagnosticLabels, "B BREAKOUT", bDirection == DIR_LONG ? low : high, color.yellow, bDirection == DIR_LONG, diagnosticHistory)
+    if diagnosticBRetestSeenEvent
+        f_addDiagnosticEvent(diagnosticLabels, "B RETEST", bDirection == DIR_LONG ? low : high, color.teal, bDirection == DIR_LONG, diagnosticHistory)
+    if diagnosticBTerminalEvent
+        f_addDiagnosticEvent(diagnosticLabels, "B " + bTerminalReason + " / " + bTerminalSubreason, high, color.gray, false, diagnosticHistory)
+else
+    while array.size(diagnosticLabels) > 0
+        label.delete(array.shift(diagnosticLabels))
+
 // R. Each alert uses the exact boolean used for its chart plan.
 alertcondition(aValidLongEvent, "VALID LONG — Trend Pullback", "Professional Scalper: VALID LONG — Trend Pullback")
 alertcondition(aStrongLongEvent, "STRONG LONG — Trend Pullback", "Professional Scalper: STRONG LONG — Trend Pullback")
@@ -871,11 +1096,163 @@ if barstate.islast
         table.cell(dashboard, 0, 10, "M / P / 1H", bgcolor = keyColor, text_color = textColor)
         table.cell(dashboard, 1, 10, str.tostring(latestMomentum) + " / " + str.tostring(latestParticipation) + " / " + str.tostring(latestContext), bgcolor = valueColor, text_color = textColor)
         table.cell(dashboard, 0, 11, "A terminal", bgcolor = keyColor, text_color = textColor)
-        table.cell(dashboard, 1, 11, aTerminalReason, bgcolor = valueColor, text_color = textColor)
+        table.cell(dashboard, 1, 11, aTerminalReason + " / " + aTerminalSubreason, bgcolor = valueColor, text_color = textColor)
         table.cell(dashboard, 0, 12, "B terminal", bgcolor = keyColor, text_color = textColor)
-        table.cell(dashboard, 1, 12, bTerminalReason, bgcolor = valueColor, text_color = textColor)
+        table.cell(dashboard, 1, 12, bTerminalReason + " / " + bTerminalSubreason, bgcolor = valueColor, text_color = textColor)
     else
         table.clear(dashboard, 0, 0, 1, 12)
+
+// Phase 4.6 gate dashboard. It is populated only on the last chart bar and its
+// values are projections of existing state, never inputs to the engine.
+var table diagnosticDashboard = table.new(position.bottom_right, 4, 33, border_width = 1)
+if barstate.islast
+    if debugMode
+        color diagnosticHeader = color.rgb(40, 48, 65)
+        color diagnosticKey = color.rgb(58, 68, 88)
+        color diagnosticValue = color.rgb(22, 27, 38)
+        color diagnosticText = color.white
+        string transitionText = f_directionalStateName(diagnosticTransitionOldState) + " -> " + f_directionalStateName(diagnosticTransitionNewState)
+        string transitionTimeText = na(diagnosticTransition15mTime) ? "NA" : str.format_time(diagnosticTransition15mTime, "yyyy-MM-dd HH:mm", "UTC")
+        string aDirectionText = diagnosticALongPermission ? "LONG" : diagnosticAShortPermission ? "SHORT" : "BLOCKED"
+        string aTargetText = na(diagnosticATargetPrice) ? "NONE" : str.tostring(diagnosticATargetPrice, format.mintick)
+        string aNrrText = na(aLastGeometryNetRR) ? "NOT_REACHED" : str.tostring(aLastGeometryNetRR, "#.###") + " / " + str.tostring(minimumNetRR, "#.##")
+        string bZoneText = na(bZoneLow) or na(bZoneHigh) ? "NONE" : str.tostring(bZoneLow, format.mintick) + " .. " + str.tostring(bZoneHigh, format.mintick)
+        string bTargetText = na(bTarget) ? "NONE" : str.tostring(bTarget, format.mintick)
+        string bNrrText = na(bLastGeometryNetRR) ? "NOT_REACHED" : str.tostring(bLastGeometryNetRR, "#.###") + " / " + str.tostring(minimumNetRR, "#.##")
+        table.cell(diagnosticDashboard, 0, 0, "PHASE 4.6 DIAGNOSTICS", bgcolor = diagnosticHeader, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 1, 0, "", bgcolor = diagnosticHeader, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 2, 0, "", bgcolor = diagnosticHeader, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 3, 0, "", bgcolor = diagnosticHeader, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 0, 1, "Last transition", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 1, 1, transitionText, bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 2, 1, "15m time UTC", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 3, 1, transitionTimeText, bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 0, 2, "Accepted H/L", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 1, 2, str.tostring(accepted15HighCount) + " / " + str.tostring(accepted15LowCount), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 2, 2, "State / epoch", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 3, 2, f_directionalStateName(directionalState) + " / " + str.tostring(regimeEpoch), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 0, 3, "Last / prev high", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 1, 3, (na(last15High) ? "NA" : str.tostring(last15High, format.mintick)) + " / " + (na(previous15High) ? "NA" : str.tostring(previous15High, format.mintick)), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 2, 3, "High class", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 3, 3, f_className(last15HighClass), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 0, 4, "Last / prev low", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 1, 4, (na(last15Low) ? "NA" : str.tostring(last15Low, format.mintick)) + " / " + (na(previous15Low) ? "NA" : str.tostring(previous15Low, format.mintick)), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 2, 4, "Low class", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 3, 4, f_className(last15LowClass), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 0, 5, "15m DE", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 1, 5, na(s15DE) ? "NA" : str.tostring(s15DE, "#.###"), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 2, 5, "DE required", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 3, 5, str.tostring(deBoundary, "#.##"), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 0, 6, "Bull / bear BOS ID", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 1, 6, (na(latest15BullBosId) ? "NA" : str.tostring(latest15BullBosId)) + " / " + (na(latest15BearBosId) ? "NA" : str.tostring(latest15BearBosId)), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 2, 6, "Pending BOS ID", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 3, 6, na(pendingBosId) ? "NA" : str.tostring(pendingBosId), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 0, 7, "Range persistence", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 1, 7, str.tostring(rangePersistenceCount) + " / " + str.tostring(rangePersistence), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 2, 7, "Active H / L", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 3, 7, (na(diagnosticActiveHigh) ? "NA" : str.tostring(diagnosticActiveHigh, format.mintick)) + " / " + (na(diagnosticActiveLow) ? "NA" : str.tostring(diagnosticActiveLow, format.mintick)), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 0, 8, "ATR fast / slow", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 1, 8, (na(atrFast) ? "NA" : str.tostring(atrFast, "#.#####")) + " / " + (na(atrSlow) ? "NA" : str.tostring(atrSlow, "#.#####")), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 2, 8, "VR / Shock", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 3, 8, (na(volatilityRatio) ? "NA" : str.tostring(volatilityRatio, "#.###")) + " / " + f_boolName(shock), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 0, 9, "SETUP A", bgcolor = diagnosticHeader, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 1, 9, "TREND PULLBACK", bgcolor = diagnosticHeader, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 2, 9, "", bgcolor = diagnosticHeader, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 3, 9, "", bgcolor = diagnosticHeader, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 0, 10, "A reason", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 1, 10, aDiagnosticReason, bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 2, 10, "A state", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 3, 10, f_setupStateName(aState), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 0, 11, "A direction", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 1, 11, aDirectionText, bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 2, 11, "Long / short perm", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 3, 11, f_boolName(diagnosticALongPermission) + " / " + f_boolName(diagnosticAShortPermission), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 0, 12, "Vol permission", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 1, 12, f_boolName(diagnosticAVolatilityPermission), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 2, 12, "Data ready", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 3, 12, f_boolName(normalizedDataReady), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 0, 13, "Bull / bear break", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 1, 13, f_boolName(bullMicroBreak) + " / " + f_boolName(bearMicroBreak), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 2, 13, "Shock gate", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 3, 13, shock ? "BLOCK" : "PASS", bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 0, 14, "Long DB", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 1, 14, (na(longDB) ? "NA" : str.tostring(longDB, "#.###")) + " / " + str.tostring(displacementMinimum, "#.##"), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 2, 14, "Short DB", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 3, 14, (na(shortDB) ? "NA" : str.tostring(shortDB, "#.###")) + " / " + str.tostring(displacementMinimum, "#.##"), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 0, 15, "Target avail / active", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 1, 15, f_boolName(diagnosticATargetAvailable) + " / " + f_boolName(diagnosticATargetActive), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 2, 15, "Target price", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 3, 15, aTargetText, bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 0, 16, "A net R:R", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 1, 16, aNrrText, bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 2, 16, "A TTL", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 3, 16, na(diagnosticATTL) ? "N/A" : str.tostring(diagnosticATTL), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 0, 17, "A terminal", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 1, 17, aTerminalReason + " / " + aTerminalSubreason, bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 2, 17, "Pullback / armed", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 3, 17, f_boolName(not na(aPullbackStartBar)) + " / " + f_boolName(not na(aArmedBar)), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 0, 18, "SETUP B", bgcolor = diagnosticHeader, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 1, 18, "COMPRESSION RETEST", bgcolor = diagnosticHeader, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 2, 18, "", bgcolor = diagnosticHeader, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 3, 18, "", bgcolor = diagnosticHeader, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 0, 19, "B reason", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 1, 19, bDiagnosticReason, bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 2, 19, "B state", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 3, 19, f_setupStateName(bState), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 0, 20, "Compression gate", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 1, 20, f_boolName(diagnosticCompressionGate), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 2, 20, "Current VR", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 3, 20, na(volatilityRatio) ? "NA" : str.tostring(volatilityRatio, "#.###"), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 0, 21, "Range candidate", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 1, 21, f_boolName(diagnosticRangeCandidate), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 2, 21, "Range age", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 3, 21, str.tostring(rangeAge), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 0, 22, "Frozen RH", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 1, 22, na(bRangeHigh) ? "NA" : str.tostring(bRangeHigh, format.mintick), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 2, 22, "Frozen RL", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 3, 22, na(bRangeLow) ? "NA" : str.tostring(bRangeLow, format.mintick), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 0, 23, "Range TTL", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 1, 23, na(diagnosticBTTL) ? "N/A" : str.tostring(diagnosticBTTL), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 2, 23, "Long / short perm", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 3, 23, f_boolName(diagnosticBLongPermission) + " / " + f_boolName(diagnosticBShortPermission), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 0, 24, "Long breakout", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 1, 24, f_boolName(diagnosticBLongBreakout), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 2, 24, "Short breakout", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 3, 24, f_boolName(diagnosticBShortBreakout), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 0, 25, "Long DB", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 1, 25, (na(longDB) ? "NA" : str.tostring(longDB, "#.###")) + " / " + str.tostring(displacementMinimum, "#.##"), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 2, 25, "Short DB", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 3, 25, (na(shortDB) ? "NA" : str.tostring(shortDB, "#.###")) + " / " + str.tostring(displacementMinimum, "#.##"), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 0, 26, "Target avail / active", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 1, 26, f_boolName(diagnosticBHasFrozenTarget) + " / " + f_boolName(diagnosticBTargetActive), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 2, 26, "Target", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 3, 26, bTargetText, bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 0, 27, "Retest seen", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 1, 27, f_boolName(bRetestSeen), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 2, 27, "Retest confirm", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 3, 27, f_boolName(diagnosticBRetestConfirmation), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 0, 28, "Retest zone", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 1, 28, bZoneText, bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 2, 28, "B net R:R", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 3, 28, bNrrText, bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 0, 29, "B terminal", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 1, 29, bTerminalReason + " / " + bTerminalSubreason, bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 2, 29, "Breakout bar", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 3, 29, na(bBreakoutBar) ? "NA" : str.tostring(bBreakoutBar), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 0, 30, "Frozen range ID", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 1, 30, bRangeCandidateId == "" ? "NONE" : bRangeCandidateId, bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 2, 30, "B shock / extreme", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 3, 30, f_boolName(shock) + " / " + f_boolName(volatilityState == VS_EXTREME), bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 0, 31, "A setup ID", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 1, 31, aSetupId == "" ? "NONE" : aSetupId, bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 2, 31, "B setup ID", bgcolor = diagnosticKey, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 3, 31, bSetupId == "" ? "NONE" : bSetupId, bgcolor = diagnosticValue, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 0, 32, "DEBUG ONLY", bgcolor = diagnosticHeader, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 1, 32, "NO LOGIC AUTHORITY", bgcolor = diagnosticHeader, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 2, 32, "Events retained", bgcolor = diagnosticHeader, text_color = diagnosticText)
+        table.cell(diagnosticDashboard, 3, 32, str.tostring(diagnosticHistory), bgcolor = diagnosticHeader, text_color = diagnosticText)
+    else
+        table.clear(diagnosticDashboard, 0, 0, 3, 32)
 
 plot(debugMode ? atrFast : na, "DEBUG ATR14", display = display.data_window)
 plot(debugMode ? atrSlow : na, "DEBUG ATR56", display = display.data_window)
@@ -883,10 +1260,14 @@ plot(debugMode ? volatilityRatio : na, "DEBUG VR", display = display.data_window
 plot(debugMode ? (shock ? 1.0 : 0.0) : na, "DEBUG SHOCK", display = display.data_window)
 plot(debugMode ? microUpper : na, "DEBUG Micro Upper", color = color.new(color.aqua, 25), style = plot.style_linebr)
 plot(debugMode ? microLower : na, "DEBUG Micro Lower", color = color.new(color.orange, 25), style = plot.style_linebr)
-plot(debugMode and bState != SS_IDLE ? bRangeHigh : na, "DEBUG Frozen RH", color = color.new(color.blue, 30), style = plot.style_linebr)
-plot(debugMode and bState != SS_IDLE ? bRangeLow : na, "DEBUG Frozen RL", color = color.new(color.purple, 30), style = plot.style_linebr)
-plot(debugMode and aState != SS_IDLE ? aTarget : na, "DEBUG A Target", display = display.data_window)
-plot(debugMode and bState != SS_IDLE ? bTarget : na, "DEBUG B Target", display = display.data_window)
+plot(debugMode ? diagnosticActiveHigh : na, "DEBUG Active 15m Swing High", color = color.new(color.lime, 5), linewidth = 2, style = plot.style_linebr)
+plot(debugMode ? diagnosticActiveLow : na, "DEBUG Active 15m Swing Low", color = color.new(color.red, 5), linewidth = 2, style = plot.style_linebr)
+plot(debugMode ? diagnosticLastBullBosLevel : na, "DEBUG Consumed Bull BOS Level", color = color.new(color.green, 55), style = plot.style_stepline)
+plot(debugMode ? diagnosticLastBearBosLevel : na, "DEBUG Consumed Bear BOS Level", color = color.new(color.maroon, 55), style = plot.style_stepline)
+plot(debugMode and bState != SS_IDLE ? bRangeHigh : na, "DEBUG Frozen RH", color = color.new(color.blue, 20), linewidth = 2, style = plot.style_linebr)
+plot(debugMode and bState != SS_IDLE ? bRangeLow : na, "DEBUG Frozen RL", color = color.new(color.purple, 20), linewidth = 2, style = plot.style_linebr)
+plot(debugMode and aState != SS_IDLE ? aTarget : na, "DEBUG A Target", color = color.new(color.aqua, 10), linewidth = 2, style = plot.style_linebr)
+plot(debugMode and bState != SS_IDLE ? bTarget : na, "DEBUG B Target", color = color.new(color.yellow, 10), linewidth = 2, style = plot.style_linebr)
 plot(debugMode ? directionalState : na, "DEBUG 15m State Code", display = display.data_window)
 plot(debugMode ? latest1hBosDirection : na, "DEBUG 1H BOS Direction", display = display.data_window)
 plot(debugMode ? aState : na, "DEBUG Setup A State", display = display.data_window)

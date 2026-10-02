@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -114,3 +115,65 @@ def test_unsupported_timeframe_and_disabled_research_tracker_fail_closed() -> No
     assert '"UNSUPPORTED TF"' in source
     assert "HYPOTHETICAL_ACTIVE" not in source
     assert "ENTRY_TOUCHED_UNVERIFIED" not in source
+
+
+def test_phase46_diagnostics_are_bounded_and_observation_only() -> None:
+    source = _source()
+    for token in (
+        "aDiagnosticReason",
+        "bDiagnosticReason",
+        "aTerminalSubreason",
+        "bTerminalSubreason",
+        "diagnosticDirectionalTransitionEvent",
+        "diagnosticTransition15mTime",
+        "diagnosticActiveHigh",
+        "diagnosticActiveLow",
+        "diagnosticDashboard",
+        "diagnosticLabels",
+        "diagnosticHistory",
+    ):
+        assert token in source
+    for reason in (
+        "A_WAIT_DIRECTION",
+        "A_WAIT_VOLATILITY",
+        "A_WAIT_MICRO_BREAK",
+        "A_DISPLACEMENT_TOO_WEAK",
+        "A_NO_CAUSAL_TARGET",
+        "A_WAIT_RESUMPTION",
+        "A_RR_TOO_LOW",
+        "B_WAIT_COMPRESSION",
+        "B_WAIT_BREAKOUT",
+        "B_BREAKOUT_DISPLACEMENT_WEAK",
+        "B_NO_CAUSAL_TARGET",
+        "B_WAIT_RETEST",
+        "B_WAIT_RETEST_CONFIRM",
+        "B_RR_TOO_LOW",
+    ):
+        assert reason in source
+    assert "while array.size(labels) > history" in source
+    assert "max_labels_count = 250" in source
+
+    # Diagnostic facts may be assigned beside authoritative events, but no
+    # pre-projection state transition or eligibility branch may depend on them.
+    logic_prefix = source.split("// Phase 4.6 diagnostic projection", maxsplit=1)[0]
+    for line in logic_prefix.splitlines():
+        stripped = line.strip()
+        if re.match(r"(?:if|else if)\b", stripped):
+            assert "diagnostic" not in stripped.lower()
+
+
+def test_phase46_does_not_change_actionable_contract_surface() -> None:
+    source = _source()
+    assert source.count("request.security(") == 2
+    assert source.count("alertcondition(") == 11
+    assert source.count("bool aValidLongEvent =") == 1
+    assert source.count("bool aStrongLongEvent =") == 1
+    assert source.count("bool aValidShortEvent =") == 1
+    assert source.count("bool aStrongShortEvent =") == 1
+    assert source.count("bool bValidLongEvent =") == 1
+    assert source.count("bool bStrongLongEvent =") == 1
+    assert source.count("bool bValidShortEvent =") == 1
+    assert source.count("bool bStrongShortEvent =") == 1
+    assert "sameTargetConflict = aPlanCandidate and bPlanCandidate" in source
+    assert "aNRR >= minimumNetRR" in source
+    assert "bNRR >= minimumNetRR" in source

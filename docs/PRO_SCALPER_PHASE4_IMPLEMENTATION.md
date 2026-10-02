@@ -182,3 +182,29 @@ Repository static contract tests pass but cannot prove Pine syntax/runtime.
 20. Confirm old visual cleanup does not change new signals.
 
 Compilation proves syntax only; acceptance requires every relevant replay check.
+
+## Phase 4.6 diagnostic instrumentation
+
+The user confirmed that the audited v0.1 source compiles and runs on BTCUSDT
+5m. Phase 4.6 adds observation only; it does not change Phase 3 eligibility,
+state transitions, thresholds, setup levels, costs, classification,
+concurrency, or alerts.
+
+- A separate DEBUG dashboard exposes 15m structure/state facts plus the full A
+  and B eligibility chains, raw DB/VR/ATR values, frozen levels, target status,
+  TTLs, last reached net R:R, and deterministic reason codes.
+- Terminal records now retain diagnostic subreasons such as `REGIME_LOST`,
+  `TARGET_DEACTIVATED`, `BREAKOUT_NOT_FOUND`, `RETEST_NOT_CONFIRMED`,
+  `GEOMETRY_INVALID`, and `RR_TOO_LOW` alongside the authoritative terminal
+  class.
+- The latest 15m transition stores old/new state and source publication time.
+  Active confirmed levels, most recently consumed BOS levels, frozen targets,
+  and B range boundaries are visible only in DEBUG mode.
+- Causal event labels are placed on the actual decision/publication bar and
+  retained in a bounded diagnostic queue (default 30). No pivot is backpainted.
+- Diagnostic variables are never consumed by authoritative setup, target,
+  quality, concurrency, or alert expressions. DEBUG OFF retains the same eight
+  actionable event booleans and eleven alert conditions.
+
+The Phase 4.6 source still requires a fresh TradingView compilation and Bar
+Replay inspection; repository tests cannot substitute for the Pine compiler.

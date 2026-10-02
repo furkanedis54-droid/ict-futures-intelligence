@@ -13,10 +13,13 @@ Continuation and Compression Breakout Retest on a five-minute chart. It is an
 indicator, not a TradingView strategy, and its close-price entry is an
 analytical reference rather than an exchange fill.
 
-The script has been source-audited in the repository but must still compile in
-TradingView and pass Bar Replay, HTF-publication, duplicate, state-transition,
-and immutable-plan checks before alert use. Compilation alone is not evidence
-of edge or profitability.
+The user confirmed that the Phase 4.5 source compiles and runs in TradingView
+on BTCUSDT 5m. Phase 4.6 adds DEBUG-only gate-chain, directional-state,
+structural-level, terminal-subreason, and bounded causal-event instrumentation.
+The diagnostic patch must be compiled again and pass Bar Replay,
+HTF-publication, duplicate, state-transition, immutable-plan, and DEBUG-OFF
+parity checks before alert use. Compilation alone is not evidence of edge or
+profitability.
 
 `PRO_SCALPER_SUITE_V1.pine` is retained only as the rejected pre-architecture
 prototype. Do not extend it as the approved MVP.

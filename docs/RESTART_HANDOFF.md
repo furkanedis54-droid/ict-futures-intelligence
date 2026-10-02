@@ -1,5 +1,20 @@
 # Restart Handoff
 
+## Latest handoff - Professional Scalper Phase 4.6 diagnostics only
+
+- Phase 4.5 compiled successfully in TradingView on BTCUSDT 5m. Phase 4.6 was
+  then implemented solely to explain why A/B opportunities wait or terminate.
+- DEBUG now exposes directional structure internals, gate booleans/raw values,
+  frozen ranges/targets, TTLs, last geometry NRR, explicit reason codes,
+  persistent terminal subreasons, current causal levels, consumed BOS levels,
+  and 30 bounded event markers on actual knowledge bars.
+- Trading logic remains frozen: no parameter, eligibility, target, geometry,
+  quality, concurrency, or actionable alert change. Do not infer that a quiet
+  chart requires looser rules.
+- Full repository verification is **1087 passed** and diff validation is clean.
+  Next action is TradingView compilation of the Phase 4.6 source followed by
+  DEBUG-OFF parity and Bar Replay inspection. Phase 5 remains closed.
+
 ## Latest handoff - Professional Scalper Phase 4.5 audited
 
 - The standalone file
