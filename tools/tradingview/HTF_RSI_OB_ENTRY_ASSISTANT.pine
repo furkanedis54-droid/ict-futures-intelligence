@@ -1,5 +1,5 @@
 //@version=6
-indicator("HTF RSI + OB Entry Assistant v1.2 [Non-Repainting]", overlay = true, scale = scale.none, max_lines_count = 50, max_labels_count = 200)
+indicator("HTF RSI Structure Assistant v2.0 [Non-Repainting]", overlay = true, scale = scale.none, max_lines_count = 10)
 
 // Standalone discretionary research tool. It is intentionally independent from
 // the repository's production strategy/runtime and never places orders.
@@ -41,10 +41,9 @@ obDisplayMode = input.string("Context only", "Order Block display", options = ["
 obMaxAtrDistance = input.float(6.0, "Maximum OB distance (4H ATR)", minval = 0.5, step = 0.5, group = groupDisplay)
 showPlan      = input.bool(true, "Show latest entry / stop / target", group = groupDisplay)
 showTable     = input.bool(true, "Show status table", group = groupDisplay)
-showTrendlines = input.bool(true, "Show automatic chart-TF trendlines", group = groupDisplay)
-trendPivotLeft = input.int(5, "Trend pivot bars left", minval = 2, maxval = 20, group = groupDisplay)
-trendPivotRight = input.int(5, "Trend pivot bars right", minval = 2, maxval = 20, group = groupDisplay)
-showContextShade = input.bool(true, "Show subtle context background", group = groupDisplay)
+showTrendlines = input.bool(true, "Show confirmed 4H structural trendlines", group = groupDisplay)
+trendPivotLeft = input.int(4, "4H trend pivot bars left", minval = 2, maxval = 12, group = groupDisplay)
+trendPivotRight = input.int(4, "4H trend pivot bars right", minval = 2, maxval = 12, group = groupDisplay)
 
 // ── Causal RSI divergence ────────────────────────────────────────────────────
 // A divergence is published on the pivot-confirmation bar, never backdated to
@@ -70,14 +69,23 @@ f_bear_div() =>
 f_bull_age() => ta.barssince(f_bull_div())
 f_bear_age() => ta.barssince(f_bear_div())
 
+f_trend_pivot_low() => ta.pivotlow(low, trendPivotLeft, trendPivotRight)
+f_trend_pivot_high() => ta.pivothigh(high, trendPivotLeft, trendPivotRight)
+f_trend_pivot_low_time() =>
+    float pivot = f_trend_pivot_low()
+    not na(pivot) ? time[trendPivotRight] : na
+f_trend_pivot_high_time() =>
+    float pivot = f_trend_pivot_high()
+    not na(pivot) ? time[trendPivotRight] : na
+
 [d1Close, d1Bias, d1BullAge, d1BearAge, d1BullEvent, d1BearEvent] = request.security(
      syminfo.tickerid, "1D",
      [close[1], ta.ema(close, biasLength)[1], f_bull_age()[1], f_bear_age()[1], f_bull_div()[1], f_bear_div()[1]],
      lookahead = barmerge.lookahead_on)
 
-[h4BullAge, h4BearAge, h4BullEvent, h4BearEvent, h4Atr] = request.security(
+[h4BullAge, h4BearAge, h4BullEvent, h4BearEvent, h4Atr, h4Close, h4TrendLow, h4TrendLowTime, h4TrendHigh, h4TrendHighTime] = request.security(
      syminfo.tickerid, "240",
-     [f_bull_age()[1], f_bear_age()[1], f_bull_div()[1], f_bear_div()[1], ta.atr(atrLength)[1]],
+     [f_bull_age()[1], f_bear_age()[1], f_bull_div()[1], f_bear_div()[1], ta.atr(atrLength)[1], close[1], f_trend_pivot_low()[1], f_trend_pivot_low_time()[1], f_trend_pivot_high()[1], f_trend_pivot_high_time()[1]],
      lookahead = barmerge.lookahead_on)
 
 bool newD1 = ta.change(time("1D")) != 0
@@ -181,62 +189,64 @@ f_zone_visible(bool context, bool nearby) =>
 bool showBullOb = f_zone_visible(bullContext, bullObNearby)
 bool showBearOb = f_zone_visible(bearContext, bearObNearby)
 
-// ── Confirmed chart-timeframe trendlines ────────────────────────────────────
-// Only confirmed pivots are connected. The line appears trendPivotRight bars
-// after the swing itself, which is the unavoidable causal confirmation delay.
-float trendPivotLow = ta.pivotlow(low, trendPivotLeft, trendPivotRight)
-float trendPivotHigh = ta.pivothigh(high, trendPivotLeft, trendPivotRight)
-var int previousLowIndex = na
-var int latestLowIndex = na
+// ── Confirmed 4H structural trendlines ──────────────────────────────────────
+// The anchors come from closed 4H bars, not 15m micro-noise. Publication is one
+// closed 4H bar after pivot confirmation because HTF requests are offset for
+// non-repainting behavior. Only the latest support and resistance survive.
+var int previousLowTime = na
+var int latestLowTime = na
 var float previousLowPrice = na
 var float latestLowPrice = na
-var int previousHighIndex = na
-var int latestHighIndex = na
+var int previousHighTime = na
+var int latestHighTime = na
 var float previousHighPrice = na
 var float latestHighPrice = na
-var line supportGlow = na
+var int processedLowTime = na
+var int processedHighTime = na
 var line supportLine = na
-var line resistanceGlow = na
 var line resistanceLine = na
 
-if not na(trendPivotLow)
-    previousLowIndex := latestLowIndex
+bool newStructuralLow = not na(h4TrendLowTime) and h4TrendLowTime != processedLowTime
+bool newStructuralHigh = not na(h4TrendHighTime) and h4TrendHighTime != processedHighTime
+
+if newStructuralLow
+    processedLowTime := h4TrendLowTime
+    previousLowTime := latestLowTime
     previousLowPrice := latestLowPrice
-    latestLowIndex := bar_index - trendPivotRight
-    latestLowPrice := trendPivotLow
-    if showTrendlines and not na(previousLowIndex)
-        if not na(supportGlow)
-            line.delete(supportGlow)
-        if not na(supportLine)
-            line.delete(supportLine)
-        color supportColor = latestLowPrice > previousLowPrice ? color.lime : color.orange
-        supportGlow := line.new(previousLowIndex, previousLowPrice, latestLowIndex, latestLowPrice, xloc = xloc.bar_index, extend = extend.right, color = color.new(supportColor, 78), width = 6)
-        supportLine := line.new(previousLowIndex, previousLowPrice, latestLowIndex, latestLowPrice, xloc = xloc.bar_index, extend = extend.right, color = supportColor, width = 2)
-
-if not na(trendPivotHigh)
-    previousHighIndex := latestHighIndex
-    previousHighPrice := latestHighPrice
-    latestHighIndex := bar_index - trendPivotRight
-    latestHighPrice := trendPivotHigh
-    if showTrendlines and not na(previousHighIndex)
-        if not na(resistanceGlow)
-            line.delete(resistanceGlow)
-        if not na(resistanceLine)
-            line.delete(resistanceLine)
-        color resistanceColor = latestHighPrice < previousHighPrice ? color.red : color.aqua
-        resistanceGlow := line.new(previousHighIndex, previousHighPrice, latestHighIndex, latestHighPrice, xloc = xloc.bar_index, extend = extend.right, color = color.new(resistanceColor, 78), width = 6)
-        resistanceLine := line.new(previousHighIndex, previousHighPrice, latestHighIndex, latestHighPrice, xloc = xloc.bar_index, extend = extend.right, color = resistanceColor, width = 2)
-
-if not showTrendlines
-    if not na(supportGlow)
-        line.delete(supportGlow)
-        supportGlow := na
+    latestLowTime := h4TrendLowTime
+    latestLowPrice := h4TrendLow
     if not na(supportLine)
         line.delete(supportLine)
         supportLine := na
-    if not na(resistanceGlow)
-        line.delete(resistanceGlow)
-        resistanceGlow := na
+    if showTrendlines and not na(previousLowTime) and latestLowTime > previousLowTime
+        supportLine := line.new(previousLowTime, previousLowPrice, latestLowTime, latestLowPrice, xloc = xloc.bar_time, extend = extend.right, color = color.rgb(24, 170, 118), width = 2)
+
+if newStructuralHigh
+    processedHighTime := h4TrendHighTime
+    previousHighTime := latestHighTime
+    previousHighPrice := latestHighPrice
+    latestHighTime := h4TrendHighTime
+    latestHighPrice := h4TrendHigh
+    if not na(resistanceLine)
+        line.delete(resistanceLine)
+        resistanceLine := na
+    if showTrendlines and not na(previousHighTime) and latestHighTime > previousHighTime
+        resistanceLine := line.new(previousHighTime, previousHighPrice, latestHighTime, latestHighPrice, xloc = xloc.bar_time, extend = extend.right, color = color.rgb(220, 74, 74), width = 2)
+
+float supportProjection = not na(previousLowTime) and latestLowTime > previousLowTime ? latestLowPrice + (latestLowPrice - previousLowPrice) * (time - latestLowTime) / (latestLowTime - previousLowTime) : na
+float resistanceProjection = not na(previousHighTime) and latestHighTime > previousHighTime ? latestHighPrice + (latestHighPrice - previousHighPrice) * (time - latestHighTime) / (latestHighTime - previousHighTime) : na
+bool supportBroken = newH4 and not na(supportProjection) and h4Close < supportProjection
+bool resistanceBroken = newH4 and not na(resistanceProjection) and h4Close > resistanceProjection
+if supportBroken and not na(supportLine)
+    line.delete(supportLine)
+    supportLine := na
+if resistanceBroken and not na(resistanceLine)
+    line.delete(resistanceLine)
+    resistanceLine := na
+if not showTrendlines
+    if not na(supportLine)
+        line.delete(supportLine)
+        supportLine := na
     if not na(resistanceLine)
         line.delete(resistanceLine)
         resistanceLine := na
@@ -245,7 +255,7 @@ bool higherLow = not na(previousLowPrice) and latestLowPrice > previousLowPrice
 bool lowerLow = not na(previousLowPrice) and latestLowPrice < previousLowPrice
 bool higherHigh = not na(previousHighPrice) and latestHighPrice > previousHighPrice
 bool lowerHigh = not na(previousHighPrice) and latestHighPrice < previousHighPrice
-string trendText = higherLow and higherHigh ? "UPTREND" : lowerLow and lowerHigh ? "DOWNTREND" : not na(previousLowPrice) and not na(previousHighPrice) ? "MIXED / RANGE" : "BUILDING"
+string trendText = higherLow and higherHigh ? "4H UPTREND" : lowerLow and lowerHigh ? "4H DOWNTREND" : not na(previousLowPrice) and not na(previousHighPrice) ? "4H RANGE / TRANSITION" : "4H BUILDING"
 
 // ── 15m execution state machine ─────────────────────────────────────────────
 var int planDirection = 0
@@ -269,8 +279,6 @@ var float bullSweepExtreme = na
 var float bearSweepExtreme = na
 var float bullMssLevel = na
 var float bearMssLevel = na
-bool bullWatchEvent = bullContext and not bullContext[1]
-bool bearWatchEvent = bearContext and not bearContext[1]
 bool bullArmEvent = bullTouch and not bullArmed and planDirection == 0
 bool bearArmEvent = bearTouch and not bearArmed and planDirection == 0
 bool bullSweepEvent = false
@@ -385,20 +393,13 @@ plotshape(newD1 and d1BullEvent, "Confirmed D1 bullish RSI divergence", shape.tr
 plotshape(newD1 and d1BearEvent, "Confirmed D1 bearish RSI divergence", shape.triangledown, location.abovebar, color.red, size = size.tiny, text = "D1 DIV")
 plotshape(newH4 and h4BullEvent, "Confirmed 4H bullish RSI divergence", shape.triangleup, location.belowbar, color.aqua, size = size.tiny, text = "4H DIV")
 plotshape(newH4 and h4BearEvent, "Confirmed 4H bearish RSI divergence", shape.triangledown, location.abovebar, color.orange, size = size.tiny, text = "4H DIV")
-plotshape(bullWatchEvent, "Bullish watchlist started", shape.labelup, location.belowbar, color = color.new(color.teal, 15), text = "WATCH\nBULL", textcolor = color.white, size = size.tiny)
-plotshape(bearWatchEvent, "Bearish watchlist started", shape.labeldown, location.abovebar, color = color.new(color.red, 15), text = "WATCH\nBEAR", textcolor = color.white, size = size.tiny)
 plotshape(bullArmEvent, "Bullish OB touched", shape.labelup, location.belowbar, color = color.new(color.blue, 5), text = "BULL\nARMED", textcolor = color.white, size = size.tiny)
 plotshape(bearArmEvent, "Bearish OB touched", shape.labeldown, location.abovebar, color = color.new(color.purple, 5), text = "BEAR\nARMED", textcolor = color.white, size = size.tiny)
 plotshape(bullSweepEvent, "Bullish liquidity sweep", shape.labelup, location.belowbar, color = color.new(color.aqua, 5), text = "SWEEP\nWAIT MSS", textcolor = color.black, size = size.tiny)
 plotshape(bearSweepEvent, "Bearish liquidity sweep", shape.labeldown, location.abovebar, color = color.new(color.orange, 5), text = "SWEEP\nWAIT MSS", textcolor = color.black, size = size.tiny)
 plotshape(bullActionable, "Actionable long plan", shape.labelup, location.belowbar, color.teal, text = "LONG\nPLAN", textcolor = color.white)
 plotshape(bearActionable, "Actionable short plan", shape.labeldown, location.abovebar, color.maroon, text = "SHORT\nPLAN", textcolor = color.white)
-plotshape(bullRrVeto, "Bullish plan RR veto", shape.labelup, location.belowbar, color = color.gray, text = "NO TRADE\nRR VETO", textcolor = color.white, size = size.tiny)
-plotshape(bearRrVeto, "Bearish plan RR veto", shape.labeldown, location.abovebar, color = color.gray, text = "NO TRADE\nRR VETO", textcolor = color.white, size = size.tiny)
 plotshape(entryTriggered, "Pending entry touched", shape.circle, location.belowbar, color.yellow, size = size.small, text = "ENTRY")
-
-bgcolor(showContextShade ? (bullContext ? color.new(color.teal, 96) : bearContext ? color.new(color.red, 96) : na) : na, title = "HTF context shade")
-barcolor(bullArmed or planDirection == 1 ? color.new(color.aqua, 15) : bearArmed or planDirection == -1 ? color.new(color.orange, 15) : na, title = "Active setup candles")
 
 plot(showPlan and planDirection != 0 ? planEntry : na, "Active planned entry", color = color.yellow, linewidth = 2, style = plot.style_linebr)
 plot(showPlan and planDirection != 0 ? planStop : na, "Active structural stop", color = color.red, linewidth = 2, style = plot.style_linebr)
@@ -427,7 +428,7 @@ if barstate.islast
         table.cell(statusTable, 0, 4, "4H OB", bgcolor = labelBg, text_color = color.white)
         table.cell(statusTable, 1, 4, obText, bgcolor = panelBg, text_color = color.white)
         table.cell(statusTable, 0, 5, "Trend", bgcolor = labelBg, text_color = color.white)
-        table.cell(statusTable, 1, 5, trendText, bgcolor = panelBg, text_color = trendText == "UPTREND" ? color.lime : trendText == "DOWNTREND" ? color.red : color.orange)
+        table.cell(statusTable, 1, 5, trendText, bgcolor = panelBg, text_color = trendText == "4H UPTREND" ? color.lime : trendText == "4H DOWNTREND" ? color.red : color.orange)
         table.cell(statusTable, 0, 6, "Next", bgcolor = labelBg, text_color = color.white)
         table.cell(statusTable, 1, 6, nextText, bgcolor = color.rgb(70, 58, 20), text_color = color.yellow)
         table.cell(statusTable, 0, 7, "Plan R:R", bgcolor = labelBg, text_color = color.white)

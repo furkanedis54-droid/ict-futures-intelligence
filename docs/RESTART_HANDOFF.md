@@ -2446,6 +2446,12 @@ without mismatch. No test failure is open.
   table to one-time event-candle labels. The table now reports causal trend
   state instead. This remains a standalone visual aid with no strategy/runtime
   authority; full verification is still 1078 passing tests.
+- Real chart feedback rejected that v1.2 presentation. Version 2.0 is a clean
+  replacement: two bounded, confirmed-4H structural lines anchored with
+  `xloc.bar_time`, deleted after confirmed projection breaks, and no glow,
+  context tint, WATCH spam, or setup candle recoloring. Only ARMED, SWEEP,
+  actionable PLAN, and ENTRY labels remain. Repository tests are 1078/1078;
+  TradingView compilation and visual acceptance are still user-side gates.
 
 ## Latest handoff - consolidated VPS contract audit is complete
 

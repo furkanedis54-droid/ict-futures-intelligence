@@ -2191,6 +2191,13 @@ later backtest is attractive.
   PLAN, or RR VETO. The table replaces its setup row with causal swing-trend
   classification. These visuals do not change eligibility, alerts, execution,
   Forward Shadow, research evidence, or order authority.
+- User chart review correctly rejected v1.2's two-pivot 15m/glow treatment as
+  noisy and amateur. Version 2.0 replaces it rather than tuning it: only the
+  latest confirmed 4H swing-low support and swing-high resistance are drawn at
+  their real HTF event times, and confirmed 4H projection breaks remove them.
+  Glow, context shading, WATCH labels, and candle recoloring were removed;
+  candle labels are limited to ARMED, SWEEP, PLAN, and ENTRY. This remains an
+  unvalidated discretionary visualization with no research/runtime authority.
 
 ## Latest checkpoint - consolidated VPS operational contract audit
 

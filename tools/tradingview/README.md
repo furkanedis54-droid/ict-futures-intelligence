@@ -42,14 +42,13 @@ baseline, and order path.
 - The top-right table names the next missing condition. Seeing no LONG/SHORT
   marker while it says `WAIT RSI DIVERGENCE` or `WAIT OB TOUCH` is expected,
   not a rendering failure.
-- Version 1.2 connects the last two confirmed chart-timeframe swing lows and
-  highs with glow-backed automatic trendlines. Green/aqua slopes are rising;
-  orange/red slopes are falling. These are structural guides, not entries, and
-  they appear only after the configured right-side pivot confirmation delay.
-- Setup lifecycle transitions now print on their event candles as `WATCH`,
-  `ARMED`, `SWEEP / WAIT MSS`, `LONG/SHORT PLAN`, or `NO TRADE / RR VETO`.
-  The table no longer duplicates setup state; it retains context, divergence
-  ages, OB proximity, trend classification, next gate, and planned R:R.
+- Version 2.0 replaces noisy chart-timeframe/glow lines with two restrained 4H
+  structural lines. Confirmed 4H swing lows form support; confirmed 4H swing
+  highs form resistance. A confirmed 4H close through a projected line removes
+  it. The required pivot and HTF publication delays are intentional.
+- Only meaningful setup transitions print on their event candles: `ARMED`,
+  `SWEEP / WAIT MSS`, `LONG/SHORT PLAN`, and `ENTRY`. The table retains context,
+  divergence ages, OB proximity, 4H trend classification, next gate, and R:R.
 
 ### Causality limits
 
