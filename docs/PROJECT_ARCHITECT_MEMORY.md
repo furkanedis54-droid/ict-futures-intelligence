@@ -2161,6 +2161,20 @@ later backtest is attractive.
   or order authority changed. One immediate data-independent task remains: a
   consolidated end-to-end deployment/authority/rollback contract audit.
 
+## Standalone TradingView aid - isolated from project decisions
+
+- At the user's request, `tools/tradingview/HTF_RSI_OB_ENTRY_ASSISTANT.pine`
+  was added as an independent discretionary charting aid with its own README.
+- It uses confirmed D1/4H regular RSI divergence as context, a confirmed 4H
+  displacement-derived Order Block as location, and a chart-timeframe sweep,
+  MSS, FVG, and minimum structural R:R as the entry-plan sequence.
+- Higher-timeframe requests use previous closed source bars, pivot signals are
+  published only when confirmed, and entry plans are alerts rather than orders.
+  It has no strategy, baseline, Forward Shadow, paper, live, or order authority.
+- Repository diff validation passed. Pine Editor compilation and Bar Replay
+  visual validation remain required before personal alert use; no performance
+  or profitability evidence exists.
+
 ## Latest checkpoint - consolidated VPS operational contract audit
 
 - Nine versioned staging policies are now evaluated as one read-only graph by

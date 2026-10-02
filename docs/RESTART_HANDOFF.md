@@ -2421,6 +2421,17 @@ without mismatch. No test failure is open.
   After that, do not expand the offline VPS orchestration surface without a
   real host or new evidence.
 
+## Standalone TradingView indicator checkpoint
+
+- Added `tools/tradingview/HTF_RSI_OB_ENTRY_ASSISTANT.pine` and usage notes.
+  This is explicitly isolated from the ICT research baseline and runtime.
+- Workflow: confirmed D1/4H regular RSI divergence -> confirmed 4H OB touch ->
+  15m sweep -> closed MSS plus FVG -> pending FVG-midpoint entry, structural
+  sweep stop, prior-liquidity target, and configurable minimum R:R veto.
+- The script is source-reviewed and `git diff --check` clean but still requires
+  compilation in TradingView Pine Editor and visual Bar Replay validation. It
+  places no orders and carries no evidence of edge.
+
 ## Latest handoff - consolidated VPS contract audit is complete
 
 - Added a versioned, read-only cross-policy audit covering nine policies from

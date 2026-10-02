@@ -1,0 +1,311 @@
+//@version=6
+indicator("HTF RSI + OB Entry Assistant [Non-Repainting]", overlay = true, max_labels_count = 200, max_lines_count = 50)
+
+// Standalone discretionary research tool. It is intentionally independent from
+// the repository's production strategy/runtime and never places orders.
+
+// ── Inputs ────────────────────────────────────────────────────────────────────
+groupContext = "1. Higher-timeframe context"
+rsiLength     = input.int(14, "RSI length", minval = 2, group = groupContext)
+pivotLeft     = input.int(3, "Pivot bars left", minval = 1, group = groupContext)
+pivotRight    = input.int(3, "Pivot bars right (confirmation delay)", minval = 1, group = groupContext)
+d1FreshBars   = input.int(10, "D1 divergence freshness (daily bars)", minval = 1, group = groupContext)
+h4FreshBars   = input.int(18, "4H divergence freshness (4H bars)", minval = 1, group = groupContext)
+divMode       = input.string("D1 or 4H", "Required divergence", options = ["D1 only", "4H only", "D1 or 4H", "D1 and 4H"], group = groupContext)
+useBias       = input.bool(false, "Require confirmed D1 bias", group = groupContext)
+biasLength    = input.int(20, "D1 EMA bias length", minval = 2, group = groupContext,
+     tooltip = "An objective bias proxy, not a claim that an EMA defines market structure.")
+
+groupOb       = "2. Confirmed 4H Order Block"
+bosLookback   = input.int(6, "4H displacement break lookback", minval = 2, group = groupOb)
+obSearch      = input.int(6, "Last opposite candle search", minval = 1, maxval = 20, group = groupOb)
+atrLength     = input.int(14, "4H ATR length", minval = 2, group = groupOb)
+dispAtr       = input.float(0.8, "Minimum displacement body / ATR", minval = 0.1, step = 0.1, group = groupOb)
+
+groupTrigger  = "3. Chart-timeframe trigger (15m recommended)"
+sweepLookback = input.int(8, "Liquidity sweep lookback", minval = 2, group = groupTrigger)
+mssLookback   = input.int(6, "MSS reference lookback", minval = 2, group = groupTrigger)
+setupExpiry   = input.int(32, "OB-touch setup expiry (chart bars)", minval = 2, group = groupTrigger)
+entryExpiry   = input.int(8, "Pending FVG entry expiry (chart bars)", minval = 1, group = groupTrigger)
+targetLookback = input.int(96, "Liquidity target lookback", minval = 10, group = groupTrigger)
+minRR         = input.float(2.0, "Minimum structural reward/risk", minval = 0.5, step = 0.1, group = groupTrigger)
+stopBufferTicks = input.int(2, "Stop buffer (minimum ticks)", minval = 0, group = groupTrigger)
+
+groupDisplay  = "4. Display"
+showOb        = input.bool(true, "Show active 4H Order Blocks", group = groupDisplay)
+showPlan      = input.bool(true, "Show latest entry / stop / target", group = groupDisplay)
+showTable     = input.bool(true, "Show status table", group = groupDisplay)
+
+// ── Causal RSI divergence ────────────────────────────────────────────────────
+// A divergence is published on the pivot-confirmation bar, never backdated to
+// the visual pivot. request.security() then exposes only the previous, fully
+// closed HTF bar, avoiding live HTF repainting.
+f_bull_div() =>
+    float rsi = ta.rsi(close, rsiLength)
+    float pivot = ta.pivotlow(low, pivotLeft, pivotRight)
+    float previousPrice = ta.valuewhen(not na(pivot), pivot, 1)
+    float previousRsi = ta.valuewhen(not na(pivot), rsi[pivotRight], 1)
+    not na(pivot) and not na(previousPrice) and pivot < previousPrice and rsi[pivotRight] > previousRsi
+
+f_bear_div() =>
+    float rsi = ta.rsi(close, rsiLength)
+    float pivot = ta.pivothigh(high, pivotLeft, pivotRight)
+    float previousPrice = ta.valuewhen(not na(pivot), pivot, 1)
+    float previousRsi = ta.valuewhen(not na(pivot), rsi[pivotRight], 1)
+    not na(pivot) and not na(previousPrice) and pivot > previousPrice and rsi[pivotRight] < previousRsi
+
+f_bull_age() => ta.barssince(f_bull_div())
+f_bear_age() => ta.barssince(f_bear_div())
+
+[d1Close, d1Bias, d1BullAge, d1BearAge, d1BullEvent, d1BearEvent] = request.security(
+     syminfo.tickerid, "1D",
+     [close[1], ta.ema(close, biasLength)[1], f_bull_age()[1], f_bear_age()[1], f_bull_div()[1], f_bear_div()[1]],
+     lookahead = barmerge.lookahead_on)
+
+[h4BullAge, h4BearAge, h4BullEvent, h4BearEvent] = request.security(
+     syminfo.tickerid, "240",
+     [f_bull_age()[1], f_bear_age()[1], f_bull_div()[1], f_bear_div()[1]],
+     lookahead = barmerge.lookahead_on)
+
+bool newD1 = ta.change(time("1D")) != 0
+bool newH4 = ta.change(time("240")) != 0
+bool d1BullFresh = not na(d1BullAge) and d1BullAge <= d1FreshBars
+bool d1BearFresh = not na(d1BearAge) and d1BearAge <= d1FreshBars
+bool h4BullFresh = not na(h4BullAge) and h4BullAge <= h4FreshBars
+bool h4BearFresh = not na(h4BearAge) and h4BearAge <= h4FreshBars
+
+f_div_ok(bool d1Fresh, bool h4Fresh) =>
+    switch divMode
+        "D1 only"  => d1Fresh
+        "4H only"  => h4Fresh
+        "D1 and 4H" => d1Fresh and h4Fresh
+        => d1Fresh or h4Fresh
+
+bool bullContext = f_div_ok(d1BullFresh, h4BullFresh) and (not useBias or d1Close > d1Bias)
+bool bearContext = f_div_ok(d1BearFresh, h4BearFresh) and (not useBias or d1Close < d1Bias)
+
+// ── Objective 4H Order Block proxy ──────────────────────────────────────────
+// The last opposite candle is accepted only when followed by a confirmed 4H
+// displacement body that closes through preceding structure. A close through
+// the distal edge invalidates the zone permanently until a new one forms.
+f_last_bear_high() =>
+    float result = na
+    for i = 1 to obSearch
+        if na(result) and close[i] < open[i]
+            result := high[i]
+    result
+
+f_last_bear_low() =>
+    float result = na
+    for i = 1 to obSearch
+        if na(result) and close[i] < open[i]
+            result := low[i]
+    result
+
+f_last_bull_high() =>
+    float result = na
+    for i = 1 to obSearch
+        if na(result) and close[i] > open[i]
+            result := high[i]
+    result
+
+f_last_bull_low() =>
+    float result = na
+    for i = 1 to obSearch
+        if na(result) and close[i] > open[i]
+            result := low[i]
+    result
+
+f_bull_ob(bool returnTop) =>
+    var float zoneTop = na
+    var float zoneBottom = na
+    bool displaced = close > ta.highest(high[1], bosLookback) and close > open and math.abs(close - open) >= ta.atr(atrLength) * dispAtr
+    if not na(zoneBottom) and close < zoneBottom
+        zoneTop := na
+        zoneBottom := na
+    if displaced
+        float candidateTop = f_last_bear_high()
+        float candidateBottom = f_last_bear_low()
+        if not na(candidateTop) and not na(candidateBottom)
+            zoneTop := candidateTop
+            zoneBottom := candidateBottom
+    returnTop ? zoneTop : zoneBottom
+
+f_bear_ob(bool returnTop) =>
+    var float zoneTop = na
+    var float zoneBottom = na
+    bool displaced = close < ta.lowest(low[1], bosLookback) and close < open and math.abs(close - open) >= ta.atr(atrLength) * dispAtr
+    if not na(zoneTop) and close > zoneTop
+        zoneTop := na
+        zoneBottom := na
+    if displaced
+        float candidateTop = f_last_bull_high()
+        float candidateBottom = f_last_bull_low()
+        if not na(candidateTop) and not na(candidateBottom)
+            zoneTop := candidateTop
+            zoneBottom := candidateBottom
+    returnTop ? zoneTop : zoneBottom
+
+[bullObTop, bullObBottom, bearObTop, bearObBottom] = request.security(
+     syminfo.tickerid, "240",
+     [f_bull_ob(true)[1], f_bull_ob(false)[1], f_bear_ob(true)[1], f_bear_ob(false)[1]],
+     lookahead = barmerge.lookahead_on)
+
+// ── 15m execution state machine ─────────────────────────────────────────────
+var int planDirection = 0
+var int planBar = na
+var float planEntry = na
+var float planStop = na
+var float planTarget = na
+var float planRR = na
+var string planState = "WAIT"
+
+bool bullTouch = bullContext and not na(bullObTop) and low <= bullObTop and high >= bullObBottom
+bool bearTouch = bearContext and not na(bearObTop) and high >= bearObBottom and low <= bearObTop
+
+var bool bullArmed = false
+var bool bearArmed = false
+var bool bullSwept = false
+var bool bearSwept = false
+var int bullArmedBar = na
+var int bearArmedBar = na
+var float bullSweepExtreme = na
+var float bearSweepExtreme = na
+var float bullMssLevel = na
+var float bearMssLevel = na
+
+if bullTouch and not bullArmed and planDirection == 0
+    bullArmed := true
+    bullSwept := false
+    bullArmedBar := bar_index
+    bearArmed := false
+if bearTouch and not bearArmed and planDirection == 0
+    bearArmed := true
+    bearSwept := false
+    bearArmedBar := bar_index
+    bullArmed := false
+
+if bullArmed and (bar_index - bullArmedBar > setupExpiry or not bullContext or na(bullObBottom) or close < bullObBottom)
+    bullArmed := false
+    bullSwept := false
+if bearArmed and (bar_index - bearArmedBar > setupExpiry or not bearContext or na(bearObTop) or close > bearObTop)
+    bearArmed := false
+    bearSwept := false
+
+float priorLow = ta.lowest(low[1], sweepLookback)
+float priorHigh = ta.highest(high[1], sweepLookback)
+if bullArmed and not bullSwept and low < priorLow and close > priorLow
+    bullSwept := true
+    bullSweepExtreme := low
+    bullMssLevel := ta.highest(high[1], mssLookback)
+if bearArmed and not bearSwept and high > priorHigh and close < priorHigh
+    bearSwept := true
+    bearSweepExtreme := high
+    bearMssLevel := ta.lowest(low[1], mssLookback)
+
+bool bullFvg = bar_index >= 2 and low > high[2]
+bool bearFvg = bar_index >= 2 and high < low[2]
+bool bullMss = bullSwept and close > bullMssLevel and close > open
+bool bearMss = bearSwept and close < bearMssLevel and close < open
+
+float bullEntryCandidate = (low + high[2]) / 2.0
+float bearEntryCandidate = (high + low[2]) / 2.0
+float bullStopCandidate = bullSweepExtreme - syminfo.mintick * stopBufferTicks
+float bearStopCandidate = bearSweepExtreme + syminfo.mintick * stopBufferTicks
+float bullTargetCandidate = ta.highest(high[1], targetLookback)
+float bearTargetCandidate = ta.lowest(low[1], targetLookback)
+float bullRisk = bullEntryCandidate - bullStopCandidate
+float bearRisk = bearStopCandidate - bearEntryCandidate
+float bullRR = bullRisk > 0 ? (bullTargetCandidate - bullEntryCandidate) / bullRisk : na
+float bearRR = bearRisk > 0 ? (bearEntryCandidate - bearTargetCandidate) / bearRisk : na
+
+bool bullActionable = barstate.isconfirmed and bullMss and bullFvg and bullRR >= minRR
+bool bearActionable = barstate.isconfirmed and bearMss and bearFvg and bearRR >= minRR
+bool bullRrVeto = barstate.isconfirmed and bullMss and bullFvg and (na(bullRR) or bullRR < minRR)
+bool bearRrVeto = barstate.isconfirmed and bearMss and bearFvg and (na(bearRR) or bearRR < minRR)
+
+if bullRrVeto
+    planState := "NO TRADE: RR VETO"
+    bullArmed := false
+    bullSwept := false
+if bearRrVeto
+    planState := "NO TRADE: RR VETO"
+    bearArmed := false
+    bearSwept := false
+
+if bullActionable
+    planDirection := 1
+    planBar := bar_index
+    planEntry := bullEntryCandidate
+    planStop := bullStopCandidate
+    planTarget := bullTargetCandidate
+    planRR := bullRR
+    planState := "ACTIONABLE LONG"
+    bullArmed := false
+    bullSwept := false
+if bearActionable
+    planDirection := -1
+    planBar := bar_index
+    planEntry := bearEntryCandidate
+    planStop := bearStopCandidate
+    planTarget := bearTargetCandidate
+    planRR := bearRR
+    planState := "ACTIONABLE SHORT"
+    bearArmed := false
+    bearSwept := false
+
+bool entryTriggered = false
+bool planInvalidated = false
+if planDirection != 0 and bar_index > planBar
+    bool expired = bar_index - planBar > entryExpiry
+    bool stopCrossed = planDirection == 1 ? low <= planStop : high >= planStop
+    bool entryTouched = low <= planEntry and high >= planEntry
+    if stopCrossed or expired
+        planState := stopCrossed ? "INVALIDATED" : "MISSED"
+        planDirection := 0
+        planInvalidated := true
+    else if entryTouched
+        planState := planDirection == 1 ? "ENTRY LONG" : "ENTRY SHORT"
+        planDirection := 0
+        entryTriggered := true
+
+// ── Visuals and alerts ───────────────────────────────────────────────────────
+pBullTop = plot(showOb ? bullObTop : na, "Bullish 4H OB top", color = color.new(color.teal, 20), style = plot.style_linebr)
+pBullBottom = plot(showOb ? bullObBottom : na, "Bullish 4H OB bottom", color = color.new(color.teal, 20), style = plot.style_linebr)
+fill(pBullTop, pBullBottom, color = color.new(color.teal, 88), title = "Bullish 4H OB")
+pBearTop = plot(showOb ? bearObTop : na, "Bearish 4H OB top", color = color.new(color.red, 20), style = plot.style_linebr)
+pBearBottom = plot(showOb ? bearObBottom : na, "Bearish 4H OB bottom", color = color.new(color.red, 20), style = plot.style_linebr)
+fill(pBearTop, pBearBottom, color = color.new(color.red, 88), title = "Bearish 4H OB")
+
+plotshape(newD1 and d1BullEvent, "Confirmed D1 bullish RSI divergence", shape.triangleup, location.belowbar, color.lime, size = size.tiny, text = "D1 DIV")
+plotshape(newD1 and d1BearEvent, "Confirmed D1 bearish RSI divergence", shape.triangledown, location.abovebar, color.red, size = size.tiny, text = "D1 DIV")
+plotshape(newH4 and h4BullEvent, "Confirmed 4H bullish RSI divergence", shape.triangleup, location.belowbar, color.aqua, size = size.tiny, text = "4H DIV")
+plotshape(newH4 and h4BearEvent, "Confirmed 4H bearish RSI divergence", shape.triangledown, location.abovebar, color.orange, size = size.tiny, text = "4H DIV")
+plotshape(bullActionable, "Actionable long plan", shape.labelup, location.belowbar, color.teal, text = "LONG\nPLAN", textcolor = color.white)
+plotshape(bearActionable, "Actionable short plan", shape.labeldown, location.abovebar, color.maroon, text = "SHORT\nPLAN", textcolor = color.white)
+plotshape(entryTriggered, "Pending entry touched", shape.circle, location.belowbar, color.yellow, size = size.small, text = "ENTRY")
+
+plot(showPlan and planDirection != 0 ? planEntry : na, "Active planned entry", color = color.yellow, linewidth = 2, style = plot.style_linebr)
+plot(showPlan and planDirection != 0 ? planStop : na, "Active structural stop", color = color.red, linewidth = 2, style = plot.style_linebr)
+plot(showPlan and planDirection != 0 ? planTarget : na, "Active liquidity target", color = color.lime, linewidth = 2, style = plot.style_linebr)
+
+string contextText = bullContext ? "BULLISH" : bearContext ? "BEARISH" : "NONE"
+string setupText = bullArmed ? (bullSwept ? "BULL SWEEP / WAIT MSS" : "BULL ARMED") : bearArmed ? (bearSwept ? "BEAR SWEEP / WAIT MSS" : "BEAR ARMED") : planState
+string tfText = timeframe.period == "15" ? "15m OK" : "15m RECOMMENDED"
+var table statusTable = table.new(position.top_right, 2, 5, border_width = 1)
+if barstate.islast and showTable
+    table.cell(statusTable, 0, 0, "HTF RSI + OB", bgcolor = color.new(color.blue, 65), text_color = color.white)
+    table.cell(statusTable, 1, 0, tfText, bgcolor = timeframe.period == "15" ? color.new(color.green, 70) : color.new(color.orange, 60))
+    table.cell(statusTable, 0, 1, "Context")
+    table.cell(statusTable, 1, 1, contextText)
+    table.cell(statusTable, 0, 2, "Setup")
+    table.cell(statusTable, 1, 2, setupText)
+    table.cell(statusTable, 0, 3, "Plan R:R")
+    table.cell(statusTable, 1, 3, na(planRR) ? "—" : str.tostring(planRR, "#.##") + "R")
+    table.cell(statusTable, 0, 4, "Rule")
+    table.cell(statusTable, 1, 4, "Close-confirmed")
+
+alertcondition(bullActionable, "ACTIONABLE LONG", "Confirmed bullish RSI/4H-OB/sweep/MSS/FVG plan. Review entry, structural stop and liquidity target.")
+alertcondition(bearActionable, "ACTIONABLE SHORT", "Confirmed bearish RSI/4H-OB/sweep/MSS/FVG plan. Review entry, structural stop and liquidity target.")
+alertcondition(entryTriggered, "ENTRY ZONE TOUCHED", "The pending FVG midpoint entry was touched. This is an alert, not an order.")
+alertcondition(planInvalidated, "PLAN MISSED OR INVALIDATED", "The pending plan expired or its structural stop was crossed before entry.")
