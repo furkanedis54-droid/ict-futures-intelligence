@@ -238,3 +238,18 @@ SHOCK/EXTREME blockers accurately. A reserved-looking custom parameter named
 Static regression coverage is 21 focused Pine-contract tests and 1,099 full
 repository tests. These checks do not replace a fresh TradingView compile and
 Bar Replay validation of the updated source.
+
+## Phase 4.7B no-Replay historical self-audit
+
+When DEBUG is enabled, ordinary historical chart evaluation now builds an
+independent Setup A shadow from the frozen break level and raw OHLC. It derives
+pullback start, reclaim, the prior-bar resumption anchor, and expected trigger
+without seeding from authoritative pullback/armed/anchor variables. It compares
+the shadow and authoritative values at every eligible decision point.
+
+The same downstream audit also verifies pending BOS identity/order, transition
+evidence, and unique 15m/1H source-close publication. A top-left table reports
+cumulative checks/failures plus the latest completed Setup A record. All audit
+variables occur after actionable booleans and alerts and have no decision
+authority. Focused coverage is 25 tests and the full suite is 1,103 passing.
+TradingView compilation and a normal loaded-history run remain external gates.

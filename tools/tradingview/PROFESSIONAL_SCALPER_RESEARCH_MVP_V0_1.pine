@@ -551,6 +551,7 @@ var float bLastGeometryNetRR = na
 // Decision-bar event facts used only by bounded DEBUG labels.
 bool diagnosticACreationEvent = false
 bool diagnosticAArmedEvent = false
+bool diagnosticAResumptionTriggerEvent = false
 bool diagnosticATerminalEvent = false
 bool diagnosticBRangeFreezeEvent = false
 bool diagnosticBBreakoutEvent = false
@@ -643,6 +644,7 @@ if supportedTimeframe and barstate.isconfirmed
             aPullbackExtreme := aDirection == DIR_LONG ? math.min(aPullbackExtreme, low) : math.max(aPullbackExtreme, high)
             bool resumption = bar_index > aArmedBar and not na(aResumptionAnchor) and (aDirection == DIR_LONG ? close > aResumptionAnchor + TICK : close < aResumptionAnchor - TICK)
             if resumption
+                diagnosticAResumptionTriggerEvent := true
                 float entry = close
                 float stop = aDirection == DIR_LONG ? aPullbackExtreme - TICK : aPullbackExtreme + TICK
                 bool consumed = aDirection == DIR_LONG ? high >= aTarget : low <= aTarget
@@ -1093,6 +1095,226 @@ alertcondition(anyInvalidatedEvent, "Setup invalidated", "Professional Scalper: 
 alertcondition(anyMissedEvent, "Setup missed", "Professional Scalper: setup MISSED")
 alertcondition(anyExpiredEvent, "Setup expired", "Professional Scalper: setup EXPIRED")
 
+// Phase 4.7B DEBUG-only historical self-audit. This section executes after all
+// actionable booleans, concurrency resolution, plan freezing, chart events and
+// alert declarations. Its variables are never read by the trading engine.
+// The Setup A shadow derives pullback/reclaim/anchor state independently from
+// frozen public setup facts and raw OHLC; it never seeds from aPullbackExtreme,
+// aPullbackStartBar, aArmedBar or aResumptionAnchor.
+var bool auditAActive = false
+var bool auditAPullbackStarted = false
+var bool auditAArmed = false
+var bool auditASetupFailed = false
+var string auditASetupId = ""
+var int auditADirection = DIR_NONE
+var int auditACreationBar = na
+var int auditACreationTime = na
+var int auditAPullbackBar = na
+var int auditAPullbackTime = na
+var int auditAArmedBar = na
+var int auditAArmedTime = na
+var int auditATriggerBar = na
+var int auditATriggerTime = na
+var float auditABrokenLevel = na
+var float auditAExpectedAnchor = na
+var float auditALastExpectedAnchor = na
+var float auditALastActualAnchor = na
+var bool auditATriggerOnArmedBar = false
+var string auditALastStatus = "A_ANCHOR_NOT_RUN"
+var string auditALastSetupId = ""
+var string auditALastDirection = "NONE"
+var int auditALastCreationBar = na
+var int auditALastCreationTime = na
+var int auditALastPullbackBar = na
+var int auditALastPullbackTime = na
+var int auditALastArmedBar = na
+var int auditALastArmedTime = na
+var int auditALastTriggerBar = na
+var int auditALastTriggerTime = na
+var bool auditALastTriggerOnArmedBar = false
+var string auditALastTerminalReason = "NONE"
+var int auditACompletedSetups = 0
+var int auditAPassedSetups = 0
+var int auditAFailedSetups = 0
+var int auditAAnchorChecks = 0
+var int auditAAnchorFailures = 0
+var int auditASameBarReclaimTriggerFailures = 0
+var int auditATriggerParityFailures = 0
+
+var int auditPreviousDirectionalState = DS_UNCERTAIN
+var int auditPreviousPendingBosId = na
+var int auditLast15PublicationTime = na
+var int auditLast1hPublicationTime = na
+var int auditDirectionalChecks = 0
+var int auditDirectionalFailures = 0
+var int auditDuplicateBosConfirmationFailures = 0
+var int auditInvalidBosOrderingFailures = 0
+var int auditDuplicateHtfPublicationFailures = 0
+
+if debugMode and supportedTimeframe and barstate.isconfirmed
+    // Publication uniqueness is checked from source-close identity, separately
+    // from new15Publication/new1hPublication's own change-detection expression.
+    if new15Publication
+        if not na(auditLast15PublicationTime) and s15CloseTime == auditLast15PublicationTime
+            auditDuplicateHtfPublicationFailures += 1
+        auditLast15PublicationTime := s15CloseTime
+    if new1hPublication
+        if not na(auditLast1hPublicationTime) and s1hCloseTime == auditLast1hPublicationTime
+            auditDuplicateHtfPublicationFailures += 1
+        auditLast1hPublicationTime := s1hCloseTime
+
+    // Independently inspect any BOS arriving while the previously observed
+    // state was pending. A second confirmation must use a distinct newer ID.
+    if new15Publication and auditPreviousDirectionalState == DS_PENDING_DOWN and diagnostic15BearBosEvent
+        auditDirectionalChecks += 1
+        if latest15BearBosId == auditPreviousPendingBosId
+            auditDuplicateBosConfirmationFailures += 1
+        if na(auditPreviousPendingBosId) or na(latest15BearBosId) or latest15BearBosId <= auditPreviousPendingBosId
+            auditInvalidBosOrderingFailures += 1
+    if new15Publication and auditPreviousDirectionalState == DS_PENDING_UP and diagnostic15BullBosEvent
+        auditDirectionalChecks += 1
+        if latest15BullBosId == auditPreviousPendingBosId
+            auditDuplicateBosConfirmationFailures += 1
+        if na(auditPreviousPendingBosId) or na(latest15BullBosId) or latest15BullBosId <= auditPreviousPendingBosId
+            auditInvalidBosOrderingFailures += 1
+
+    if diagnosticDirectionalTransitionEvent
+        auditDirectionalChecks += 1
+        bool auditTransitionValid = true
+        if diagnosticTransitionOldState == DS_UP and diagnosticTransitionNewState == DS_PENDING_DOWN
+            auditTransitionValid := diagnosticTransitionBosDirection == DIR_SHORT and not na(diagnosticTransitionBosId) and diagnosticTransitionPendingAfter == diagnosticTransitionBosId
+        else if diagnosticTransitionOldState == DS_DOWN and diagnosticTransitionNewState == DS_PENDING_UP
+            auditTransitionValid := diagnosticTransitionBosDirection == DIR_LONG and not na(diagnosticTransitionBosId) and diagnosticTransitionPendingAfter == diagnosticTransitionBosId
+        else if diagnosticTransitionOldState == DS_PENDING_DOWN and diagnosticTransitionNewState == DS_DOWN
+            auditTransitionValid := diagnosticTransitionBosDirection == DIR_SHORT and not na(diagnosticTransitionPendingBefore) and not na(diagnosticTransitionBosId) and diagnosticTransitionBosId > diagnosticTransitionPendingBefore
+            auditTransitionValid := auditTransitionValid and not na(diagnosticTransitionDE) and (diagnosticTransitionHighClass == -1 or diagnosticTransitionHighClass == 0) and diagnosticTransitionDE >= deBoundary
+        else if diagnosticTransitionOldState == DS_PENDING_UP and diagnosticTransitionNewState == DS_UP
+            auditTransitionValid := diagnosticTransitionBosDirection == DIR_LONG and not na(diagnosticTransitionPendingBefore) and not na(diagnosticTransitionBosId) and diagnosticTransitionBosId > diagnosticTransitionPendingBefore
+            auditTransitionValid := auditTransitionValid and not na(diagnosticTransitionDE) and (diagnosticTransitionLowClass == 1 or diagnosticTransitionLowClass == 0) and diagnosticTransitionDE >= deBoundary
+        else if diagnosticTransitionNewState == DS_DOWN
+            auditTransitionValid := diagnosticTransitionOldState == DS_UNCERTAIN or diagnosticTransitionOldState == DS_RANGE or diagnosticTransitionOldState == DS_PENDING_UP
+            auditTransitionValid := auditTransitionValid and diagnosticTransitionBosDirection == DIR_SHORT and not na(diagnosticTransitionBosId)
+            auditTransitionValid := auditTransitionValid and not na(diagnosticTransitionDE) and (diagnosticTransitionHighClass == -1 or diagnosticTransitionHighClass == 0) and diagnosticTransitionDE >= deBoundary
+        else if diagnosticTransitionNewState == DS_UP
+            auditTransitionValid := diagnosticTransitionOldState == DS_UNCERTAIN or diagnosticTransitionOldState == DS_RANGE or diagnosticTransitionOldState == DS_PENDING_DOWN
+            auditTransitionValid := auditTransitionValid and diagnosticTransitionBosDirection == DIR_LONG and not na(diagnosticTransitionBosId)
+            auditTransitionValid := auditTransitionValid and not na(diagnosticTransitionDE) and (diagnosticTransitionLowClass == 1 or diagnosticTransitionLowClass == 0) and diagnosticTransitionDE >= deBoundary
+        else if diagnosticTransitionNewState == DS_RANGE
+            auditTransitionValid := diagnosticTransitionRangePersistence >= rangePersistence
+        if not auditTransitionValid
+            auditDirectionalFailures += 1
+
+    auditPreviousDirectionalState := directionalState
+    auditPreviousPendingBosId := pendingBosId
+
+    if diagnosticACreationEvent
+        auditAActive := true
+        auditAPullbackStarted := false
+        auditAArmed := false
+        auditASetupFailed := false
+        auditASetupId := aSetupId
+        auditADirection := aDirection
+        auditACreationBar := bar_index
+        auditACreationTime := time_close
+        auditAPullbackBar := na
+        auditAPullbackTime := na
+        auditAArmedBar := na
+        auditAArmedTime := na
+        auditATriggerBar := na
+        auditATriggerTime := na
+        auditABrokenLevel := aBrokenLevel
+        auditAExpectedAnchor := na
+        auditALastExpectedAnchor := na
+        auditALastActualAnchor := na
+        auditATriggerOnArmedBar := false
+    else if auditAActive
+        bool auditTerminalWithoutTrigger = diagnosticATerminalEvent and not diagnosticAResumptionTriggerEvent
+        bool auditWasArmed = auditAArmed
+        float auditPriorExpectedAnchor = auditAExpectedAnchor
+        bool auditExpectedTrigger = false
+
+        if not auditTerminalWithoutTrigger
+            if auditWasArmed
+                // The decision reference excludes the current bar. Reading
+                // authoritative [1] here observes its value before this bar's
+                // post-decision update, while the shadow retains its own prior.
+                float auditActualDecisionAnchor = aResumptionAnchor[1]
+                auditAAnchorChecks += 1
+                auditALastExpectedAnchor := auditPriorExpectedAnchor
+                auditALastActualAnchor := auditActualDecisionAnchor
+                bool auditAnchorMatch = not na(auditPriorExpectedAnchor) and not na(auditActualDecisionAnchor) and auditPriorExpectedAnchor == auditActualDecisionAnchor
+                if not auditAnchorMatch
+                    auditAAnchorFailures += 1
+                    auditASetupFailed := true
+                auditExpectedTrigger := not na(auditPriorExpectedAnchor) and (auditADirection == DIR_LONG ? close > auditPriorExpectedAnchor + TICK : close < auditPriorExpectedAnchor - TICK)
+                if auditExpectedTrigger != diagnosticAResumptionTriggerEvent
+                    auditATriggerParityFailures += 1
+                    auditASetupFailed := true
+                if not diagnosticAResumptionTriggerEvent
+                    auditAExpectedAnchor := auditADirection == DIR_LONG ? math.max(auditAExpectedAnchor, high) : math.min(auditAExpectedAnchor, low)
+                    auditAAnchorChecks += 1
+                    auditALastExpectedAnchor := auditAExpectedAnchor
+                    auditALastActualAnchor := aResumptionAnchor
+                    bool auditPostDecisionAnchorMatch = not na(auditAExpectedAnchor) and not na(aResumptionAnchor) and auditAExpectedAnchor == aResumptionAnchor
+                    if not auditPostDecisionAnchorMatch
+                        auditAAnchorFailures += 1
+                        auditASetupFailed := true
+            else
+                bool auditLevelTouched = auditADirection == DIR_LONG ? low <= auditABrokenLevel : high >= auditABrokenLevel
+                if not auditAPullbackStarted and auditLevelTouched
+                    auditAPullbackStarted := true
+                    auditAPullbackBar := bar_index
+                    auditAPullbackTime := time_close
+                    auditAExpectedAnchor := auditADirection == DIR_LONG ? high : low
+                else if auditAPullbackStarted
+                    auditAExpectedAnchor := auditADirection == DIR_LONG ? math.max(auditAExpectedAnchor, high) : math.min(auditAExpectedAnchor, low)
+                if auditAPullbackStarted
+                    auditAAnchorChecks += 1
+                    auditALastExpectedAnchor := auditAExpectedAnchor
+                    auditALastActualAnchor := aResumptionAnchor
+                    bool auditAnchorMatch = not na(auditAExpectedAnchor) and not na(aResumptionAnchor) and auditAExpectedAnchor == aResumptionAnchor
+                    if not auditAnchorMatch
+                        auditAAnchorFailures += 1
+                        auditASetupFailed := true
+                    bool auditReclaimed = auditADirection == DIR_LONG ? close > auditABrokenLevel : close < auditABrokenLevel
+                    if auditReclaimed != diagnosticAArmedEvent
+                        auditATriggerParityFailures += 1
+                        auditASetupFailed := true
+                    if auditReclaimed
+                        auditAArmed := true
+                        auditAArmedBar := bar_index
+                        auditAArmedTime := time_close
+
+        if diagnosticAResumptionTriggerEvent
+            auditATriggerBar := bar_index
+            auditATriggerTime := time_close
+            auditATriggerOnArmedBar := bar_index == auditAArmedBar or bar_index == aArmedBar
+            if auditATriggerOnArmedBar
+                auditASameBarReclaimTriggerFailures += 1
+                auditASetupFailed := true
+
+        if diagnosticATerminalEvent or diagnosticAResumptionTriggerEvent
+            auditACompletedSetups += 1
+            if auditASetupFailed
+                auditAFailedSetups += 1
+                auditALastStatus := "A_ANCHOR_FAIL"
+            else
+                auditAPassedSetups += 1
+                auditALastStatus := "A_ANCHOR_PASS"
+            auditALastSetupId := auditASetupId
+            auditALastDirection := auditADirection == DIR_LONG ? "LONG" : auditADirection == DIR_SHORT ? "SHORT" : "NONE"
+            auditALastCreationBar := auditACreationBar
+            auditALastCreationTime := auditACreationTime
+            auditALastPullbackBar := auditAPullbackBar
+            auditALastPullbackTime := auditAPullbackTime
+            auditALastArmedBar := auditAArmedBar
+            auditALastArmedTime := auditAArmedTime
+            auditALastTriggerBar := auditATriggerBar
+            auditALastTriggerTime := auditATriggerTime
+            auditALastTriggerOnArmedBar := auditATriggerOnArmedBar
+            auditALastTerminalReason := diagnosticATerminalEvent ? aTerminalReason + " / " + aTerminalSubreason : "PLAN_ISSUED"
+            auditAActive := false
+
 // T. Compact dashboard and debug layer. Debug outputs never alter eligibility.
 var table dashboard = table.new(position.top_right, 2, 13, border_width = 1)
 if barstate.islast
@@ -1135,6 +1357,7 @@ if barstate.islast
 // values are projections of existing state, never inputs to the engine.
 var table diagnosticDashboard = table.new(position.bottom_right, 4, 33, border_width = 1)
 var table transitionAuditDashboard = table.new(position.bottom_center, 4, 5, border_width = 1)
+var table historicalAuditDashboard = table.new(position.top_left, 4, 14, border_width = 1)
 if barstate.islast
     if debugMode
         color diagnosticHeader = color.rgb(40, 48, 65)
@@ -1318,6 +1541,76 @@ if barstate.islast
         table.cell(transitionAuditDashboard, 3, 4, "CAUSAL / READ ONLY", bgcolor = transitionValue, text_color = transitionTextColor)
     else
         table.clear(transitionAuditDashboard, 0, 0, 3, 4)
+
+    if debugMode
+        color auditHeader = color.rgb(40, 48, 65)
+        color auditKey = color.rgb(58, 68, 88)
+        color auditValue = color.rgb(22, 27, 38)
+        color auditTextColor = color.white
+        string auditCreationTimeText = na(auditALastCreationTime) ? "NA" : str.format_time(auditALastCreationTime, "yyyy-MM-dd HH:mm", "UTC")
+        string auditPullbackTimeText = na(auditALastPullbackTime) ? "NA" : str.format_time(auditALastPullbackTime, "yyyy-MM-dd HH:mm", "UTC")
+        string auditArmedTimeText = na(auditALastArmedTime) ? "NA" : str.format_time(auditALastArmedTime, "yyyy-MM-dd HH:mm", "UTC")
+        string auditTriggerTimeText = na(auditALastTriggerTime) ? "NA" : str.format_time(auditALastTriggerTime, "yyyy-MM-dd HH:mm", "UTC")
+        string auditExpectedAnchorText = na(auditALastExpectedAnchor) ? "NA" : str.tostring(auditALastExpectedAnchor, format.mintick)
+        string auditActualAnchorText = na(auditALastActualAnchor) ? "NA" : str.tostring(auditALastActualAnchor, format.mintick)
+        table.cell(historicalAuditDashboard, 0, 0, "PHASE 4.7B SELF-AUDIT", bgcolor = auditHeader, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 1, 0, auditALastStatus, bgcolor = auditHeader, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 2, 0, "Expected", bgcolor = auditHeader, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 3, 0, "ALL FAILURES = 0", bgcolor = auditHeader, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 0, 1, "A complete / pass / fail", bgcolor = auditKey, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 1, 1, str.tostring(auditACompletedSetups) + " / " + str.tostring(auditAPassedSetups) + " / " + str.tostring(auditAFailedSetups), bgcolor = auditValue, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 2, 1, "Anchor checks / fail", bgcolor = auditKey, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 3, 1, str.tostring(auditAAnchorChecks) + " / " + str.tostring(auditAAnchorFailures), bgcolor = auditValue, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 0, 2, "Last setup ID", bgcolor = auditKey, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 1, 2, auditALastSetupId == "" ? "NONE" : auditALastSetupId, bgcolor = auditValue, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 2, 2, "Direction", bgcolor = auditKey, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 3, 2, auditALastDirection, bgcolor = auditValue, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 0, 3, "Creation bar", bgcolor = auditKey, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 1, 3, na(auditALastCreationBar) ? "NA" : str.tostring(auditALastCreationBar), bgcolor = auditValue, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 2, 3, "Creation UTC", bgcolor = auditKey, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 3, 3, auditCreationTimeText, bgcolor = auditValue, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 0, 4, "Pullback bar", bgcolor = auditKey, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 1, 4, na(auditALastPullbackBar) ? "NA" : str.tostring(auditALastPullbackBar), bgcolor = auditValue, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 2, 4, "Pullback UTC", bgcolor = auditKey, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 3, 4, auditPullbackTimeText, bgcolor = auditValue, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 0, 5, "Armed bar", bgcolor = auditKey, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 1, 5, na(auditALastArmedBar) ? "NA" : str.tostring(auditALastArmedBar), bgcolor = auditValue, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 2, 5, "Armed UTC", bgcolor = auditKey, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 3, 5, auditArmedTimeText, bgcolor = auditValue, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 0, 6, "Expected anchor", bgcolor = auditKey, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 1, 6, auditExpectedAnchorText, bgcolor = auditValue, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 2, 6, "Actual anchor", bgcolor = auditKey, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 3, 6, auditActualAnchorText, bgcolor = auditValue, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 0, 7, "Trigger bar", bgcolor = auditKey, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 1, 7, na(auditALastTriggerBar) ? "NA" : str.tostring(auditALastTriggerBar), bgcolor = auditValue, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 2, 7, "Trigger UTC", bgcolor = auditKey, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 3, 7, auditTriggerTimeText, bgcolor = auditValue, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 0, 8, "Trigger on ARMED", bgcolor = auditKey, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 1, 8, f_boolName(auditALastTriggerOnArmedBar), bgcolor = auditValue, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 2, 8, "Terminal", bgcolor = auditKey, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 3, 8, auditALastTerminalReason, bgcolor = auditValue, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 0, 9, "Same-bar failures", bgcolor = auditKey, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 1, 9, str.tostring(auditASameBarReclaimTriggerFailures), bgcolor = auditValue, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 2, 9, "Trigger parity fail", bgcolor = auditKey, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 3, 9, str.tostring(auditATriggerParityFailures), bgcolor = auditValue, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 0, 10, "Duplicate BOS confirm", bgcolor = auditKey, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 1, 10, str.tostring(auditDuplicateBosConfirmationFailures), bgcolor = auditValue, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 2, 10, "Invalid BOS ordering", bgcolor = auditKey, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 3, 10, str.tostring(auditInvalidBosOrderingFailures), bgcolor = auditValue, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 0, 11, "Duplicate HTF publish", bgcolor = auditKey, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 1, 11, str.tostring(auditDuplicateHtfPublicationFailures), bgcolor = auditValue, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 2, 11, "Directional fail", bgcolor = auditKey, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 3, 11, str.tostring(auditDirectionalFailures), bgcolor = auditValue, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 0, 12, "Directional checks", bgcolor = auditKey, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 1, 12, str.tostring(auditDirectionalChecks), bgcolor = auditValue, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 2, 12, "Audit active", bgcolor = auditKey, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 3, 12, f_boolName(auditAActive), bgcolor = auditValue, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 0, 13, "DEBUG ONLY", bgcolor = auditHeader, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 1, 13, "READ ONLY", bgcolor = auditHeader, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 2, 13, "Actionable authority", bgcolor = auditHeader, text_color = auditTextColor)
+        table.cell(historicalAuditDashboard, 3, 13, "NONE", bgcolor = auditHeader, text_color = auditTextColor)
+    else
+        table.clear(historicalAuditDashboard, 0, 0, 3, 13)
 
 plot(debugMode ? atrFast : na, "DEBUG ATR14", display = display.data_window)
 plot(debugMode ? atrSlow : na, "DEBUG ATR56", display = display.data_window)

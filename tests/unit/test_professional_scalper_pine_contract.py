@@ -371,3 +371,71 @@ def test_phase47_static_pine_safety_guards() -> None:
         if line.strip().startswith("//"):
             continue
         assert not suspicious.search(line), f"suspicious continuation at line {line_number}: {line}"
+
+
+def test_phase47b_historical_audit_is_downstream_and_observation_only() -> None:
+    source = _source()
+    audit_marker = "// Phase 4.7B DEBUG-only historical self-audit"
+    audit_position = source.index(audit_marker)
+    assert audit_position > source.index("bool bStrongShortEvent =")
+    assert audit_position > source.index("alertcondition(bStrongShortEvent,")
+    authoritative_prefix = source[:audit_position]
+    audit_suffix = source[audit_position:]
+    assert "auditAExpectedAnchor" not in authoritative_prefix
+    assert "auditDirectionalFailures" not in authoritative_prefix
+    for event_name in (
+        "aValidLongEvent",
+        "aStrongLongEvent",
+        "aValidShortEvent",
+        "aStrongShortEvent",
+        "bValidLongEvent",
+        "bStrongLongEvent",
+        "bValidShortEvent",
+        "bStrongShortEvent",
+    ):
+        assert f"bool {event_name} =" in authoritative_prefix
+        assert f"{event_name} :=" not in audit_suffix
+
+
+def test_phase47b_expected_anchor_is_independently_derived() -> None:
+    source = _source()
+    audit = source[source.index("// Phase 4.7B DEBUG-only historical self-audit") : source.index("// T. Compact dashboard")]
+    assert "auditAExpectedAnchor := auditADirection == DIR_LONG ? high : low" in audit
+    assert "auditAExpectedAnchor := auditADirection == DIR_LONG ? math.max(auditAExpectedAnchor, high) : math.min(auditAExpectedAnchor, low)" in audit
+    assert "auditLevelTouched = auditADirection == DIR_LONG ? low <= auditABrokenLevel : high >= auditABrokenLevel" in audit
+    assert "auditReclaimed = auditADirection == DIR_LONG ? close > auditABrokenLevel : close < auditABrokenLevel" in audit
+    assert "auditAExpectedAnchor := aResumptionAnchor" not in audit
+    assert "auditAExpectedAnchor := aPullbackExtreme" not in audit
+    assert "auditAPullbackStarted := not na(aPullbackStartBar)" not in audit
+    assert "auditAArmed := not na(aArmedBar)" not in audit
+
+
+def test_phase47b_anchor_pass_and_fail_fixtures() -> None:
+    def audit_anchor(direction: int, highs: list[float], lows: list[float], actual: float) -> str:
+        expected = max(highs) if direction == 1 else min(lows)
+        return "A_ANCHOR_PASS" if actual == expected else "A_ANCHOR_FAIL"
+
+    assert audit_anchor(1, [103.0, 105.0, 104.0], [99.0, 98.0, 100.0], 105.0) == "A_ANCHOR_PASS"
+    assert audit_anchor(1, [103.0, 105.0, 104.0], [99.0, 98.0, 100.0], 104.0) == "A_ANCHOR_FAIL"
+    assert audit_anchor(-1, [101.0, 102.0, 100.0], [97.0, 95.0, 96.0], 95.0) == "A_ANCHOR_PASS"
+    assert audit_anchor(-1, [101.0, 102.0, 100.0], [97.0, 95.0, 96.0], 96.0) == "A_ANCHOR_FAIL"
+
+
+def test_phase47b_same_bar_and_bos_confirmation_fixtures() -> None:
+    def resumption_is_causal(armed_bar: int, trigger_bar: int) -> bool:
+        return trigger_bar > armed_bar
+
+    def second_bos_is_valid(pending_bos_id: int, candidate_bos_id: int) -> bool:
+        return candidate_bos_id > pending_bos_id
+
+    assert not resumption_is_causal(100, 100)
+    assert resumption_is_causal(100, 101)
+    assert not second_bos_is_valid(200, 200)
+    assert not second_bos_is_valid(200, 199)
+    assert second_bos_is_valid(200, 201)
+
+    source = _source()
+    assert "auditATriggerOnArmedBar := bar_index == auditAArmedBar or bar_index == aArmedBar" in source
+    assert "auditDuplicateBosConfirmationFailures += 1" in source
+    assert "auditInvalidBosOrderingFailures += 1" in source
+    assert "diagnosticTransitionBosId > diagnosticTransitionPendingBefore" in source

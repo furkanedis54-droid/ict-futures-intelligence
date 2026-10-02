@@ -1,5 +1,17 @@
 # Restart Handoff
 
+## Latest checkpoint - Professional Scalper Phase 4.7B
+
+- Added a DEBUG-only historical self-audit to the authoritative Pine file for
+  users without Bar Replay. It independently reconstructs Setup A anchor and
+  trigger causality and audits directional BOS ordering/publication uniqueness.
+- Inspect the top-left `PHASE 4.7B SELF-AUDIT` table on an ordinary BTCUSDT 5m
+  historical chart. Anchor, same-bar, trigger-parity, duplicate-BOS,
+  invalid-order, duplicate-HTF, and directional failure counters must be zero.
+- Trading logic is byte-preserved apart from one read-only resumption-event
+  observation flag. Full verification is 1103 passing tests. TradingView must
+  still compile and execute this revision on normal loaded history.
+
 ## Latest checkpoint - Professional Scalper Phase 4.7
 
 - The standalone Pine source remains

@@ -6,6 +6,24 @@ memory may disappear; repository evidence must not.
 
 Last updated: **2026-10-02**
 
+## Standalone Professional Scalper - Phase 4.7B historical self-audit
+
+- Because user-side Bar Replay is unavailable, the Pine indicator now has a
+  DEBUG-only ordinary-history self-audit. It runs strictly after actionable
+  booleans, concurrency, plan freezing, chart events, and alert declarations.
+- Setup A's shadow audit independently reconstructs pullback start, reclaim,
+  pre-decision long-max/short-min anchor and expected trigger from raw OHLC plus
+  the frozen broken level. It never seeds from authoritative pullback/armed/
+  anchor state. It records cumulative PASS/FAIL counts and the latest completed
+  setup's ID, direction, times, expected/actual anchor, trigger and terminal.
+- Directional audit counters cover same-BOS reuse, non-increasing second BOS
+  IDs, invalid state transitions, and duplicate 15m/1H publication identity.
+  The normal-chart dashboard expects every failure counter to remain zero.
+- No strategy threshold, setup, cost, state transition, target, concurrency,
+  signal, or alert expression changed. Verification is **1103 passed**. Static
+  Pine v6 checks pass, but a real TradingView compile and normal historical
+  chart run remain required.
+
 ## Standalone Professional Scalper - Phase 4.7 contract audit
 
 - Phase 4.6 was confirmed compiling/running by the user. Phase 4.7 made no
