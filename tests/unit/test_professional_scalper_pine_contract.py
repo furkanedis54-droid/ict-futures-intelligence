@@ -710,3 +710,20 @@ def test_phase5_actionable_alerts_and_research_defaults_are_frozen() -> None:
     assert 'input.int(6, "Causal micro window"' in source
     assert "int rangeAge = microWindow * 2" in source
     assert 'input.int(48, "Research outcome horizon (5m bars)"' in source
+
+
+def test_phase51_table_rendering_is_extracted_from_pine_main_body() -> None:
+    source = _source()
+    helper_start = source.index("// BEGIN TABLE RENDER HELPERS")
+    helper_end = source.index("// END TABLE RENDER HELPERS")
+    helper = source[helper_start:helper_end]
+    main_without_helper = source[:helper_start] + source[helper_end:]
+
+    assert "f_renderAllTables(" in helper
+    assert helper.count("table.cell(") >= 300
+    assert "table.cell(" not in main_without_helper
+    assert "alertcondition(" not in helper
+    assert re.search(r"(?m)^plot(?:shape)?\(", helper) is None
+    assert ":=" not in helper
+    assert source.count("f_renderAllTables(dashboard, diagnosticDashboard, transitionAuditDashboard, historicalAuditDashboard, phase5ResearchDashboard)") == 1
+    assert helper_end < source.index("var table dashboard = table.new")

@@ -1780,8 +1780,10 @@ if debugMode and supportedTimeframe and barstate.isconfirmed
             auditAActive := false
 
 // T. Compact dashboard and debug layer. Debug outputs never alter eligibility.
-var table dashboard = table.new(position.top_right, 2, 13, border_width = 1)
-if barstate.islast
+// BEGIN TABLE RENDER HELPERS. Keeping all table-cell execution inside this
+// presentation-only function materially reduces Pine's compiled main body.
+// All analytical inputs are read-only; only the table objects are mutated.
+f_renderAllTables(table dashboard, table diagnosticDashboard, table transitionAuditDashboard, table historicalAuditDashboard, table phase5ResearchDashboard) =>
     if showDashboard
         color header = color.rgb(28, 35, 48)
         color keyColor = color.rgb(45, 55, 72)
@@ -1817,13 +1819,8 @@ if barstate.islast
     else
         table.clear(dashboard, 0, 0, 1, 12)
 
-// Phase 4.6 gate dashboard. It is populated only on the last chart bar and its
-// values are projections of existing state, never inputs to the engine.
-var table diagnosticDashboard = table.new(position.bottom_right, 4, 33, border_width = 1)
-var table transitionAuditDashboard = table.new(position.bottom_center, 4, 5, border_width = 1)
-var table historicalAuditDashboard = table.new(position.top_left, 4, 14, border_width = 1)
-var table phase5ResearchDashboard = table.new(position.middle_left, 4, 28, border_width = 1)
-if barstate.islast
+    // Phase 4.6 gate dashboard. It is populated only on the last chart bar and
+    // its values are projections of existing state, never engine inputs.
     if debugMode
         color diagnosticHeader = color.rgb(40, 48, 65)
         color diagnosticKey = color.rgb(58, 68, 88)
@@ -2180,6 +2177,15 @@ if barstate.islast
             table.cell(phase5ResearchDashboard, 3, 1, "NOT RUN", bgcolor = researchValue, text_color = researchText)
     else
         table.clear(phase5ResearchDashboard, 0, 0, 3, 27)
+
+// END TABLE RENDER HELPERS.
+var table dashboard = table.new(position.top_right, 2, 13, border_width = 1)
+var table diagnosticDashboard = table.new(position.bottom_right, 4, 33, border_width = 1)
+var table transitionAuditDashboard = table.new(position.bottom_center, 4, 5, border_width = 1)
+var table historicalAuditDashboard = table.new(position.top_left, 4, 14, border_width = 1)
+var table phase5ResearchDashboard = table.new(position.middle_left, 4, 28, border_width = 1)
+if barstate.islast
+    f_renderAllTables(dashboard, diagnosticDashboard, transitionAuditDashboard, historicalAuditDashboard, phase5ResearchDashboard)
 
 // Phase 5 CSV/Data Window series. These series are observational exports only;
 // unsupported timeframes publish na instead of research-looking zeroes.

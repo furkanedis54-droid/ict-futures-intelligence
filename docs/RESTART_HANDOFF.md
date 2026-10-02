@@ -2588,3 +2588,19 @@ without mismatch. No test failure is open.
   compiler is locally available. Next action is TradingView compilation and a
   normal loaded-history screenshot/counter return; do not optimize from the
   first empirical sample.
+
+## Phase 5.1 CE10295 structural refactor
+
+- The first real Phase 5 compilation failed with TradingView CE10295 (main body
+  too long). This is a compiler-architecture issue, not strategy evidence.
+- The surgical fix moves all 322 existing `table.cell` executions for the main,
+  diagnostics, transition, Phase 4.7B and Phase 5 dashboards into one
+  presentation-only function. Global scope retains table construction, one
+  last-bar call, every plot and all eleven alerts.
+- The helper performs no `:=` scalar mutation and has no path into trading or
+  research accounting. The Pine diff changes only the rendering wrapper;
+  Phase 5 ledger/outcomes/funnels/statistics and Phase 4.7B counters are intact.
+- Structural estimate: main-body executable lines 1,886 -> 1,502; global
+  `table.cell` calls 322 -> 0. Tests are 46 focused and 1,124 full, all passing.
+- Next action: paste/refresh the authoritative file in TradingView and compile.
+  Do not claim CE10295 resolved until that real compiler pass succeeds.

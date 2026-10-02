@@ -275,3 +275,18 @@ are not fills, realized PnL, or evidence of profitability. Focused source and
 independent semantic fixtures total 45 passing tests; the full repository has
 1,123 passing tests. Static Pine verification is clean, but TradingView
 compilation and ordinary-chart validation are still required.
+
+## Phase 5.1 compiler-architecture refactor
+
+TradingView reported CE10295 because the Phase 5 build expanded 322 table-cell
+calls in the global executable body. The five table renderers were wrapped as
+one presentation-only Pine function. Table allocation and invocation remain in
+global scope; plots and alert conditions were not moved. The helper receives
+the table IDs, reads existing state, and mutates no global scalar.
+
+This reduces the structural main-body estimate from 1,886 executable lines to
+1,502 and leaves no `table.cell` call in the estimated main body. The source
+diff contains no trading-engine, audit-accounting, ledger, outcome, funnel,
+statistics, threshold, plot, or alert changes. Verification is 46 focused and
+1,124 full tests passing. A real TradingView compilation is still required to
+confirm that CE10295 no longer occurs.

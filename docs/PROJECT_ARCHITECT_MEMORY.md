@@ -2364,3 +2364,21 @@ later backtest is attractive.
 - Verification is **45 focused Pine-contract tests and 1,123 full repository
   tests passing**. Static Pine v6 checks are clean; a real TradingView compile
   and normal-chart Phase 5 counter review remain required.
+
+## Latest checkpoint - Phase 5.1 Pine main-body refactor
+
+- TradingView returned confirmed compiler error CE10295 after Phase 5. The
+  source had 322 table-cell calls expanded through global `barstate.islast`
+  blocks, making presentation code part of Pine's compiled main body.
+- All five existing dashboards now render through one presentation-only helper
+  receiving their table IDs. The helper reads analytical state, mutates only
+  table objects, contains no scalar reassignment, alert or plot primitive, and
+  preserves every displayed value. Required table allocation and the single
+  render call remain global.
+- The estimated main-body executable count fell from 1,886 to 1,502 (-384);
+  main-body `table.cell` calls fell from 322 to zero. Phase 5 accounting,
+  Phase 4.7B audit logic, trading decisions, plots and alerts are byte-for-byte
+  unchanged outside the wrapper boundary.
+- Focused verification is **46/46** and the full suite is **1,124/1,124**.
+  Static syntax/resource checks are clean. No local Pine compiler exists, so
+  TradingView compilation remains the required proof that CE10295 is cleared.
