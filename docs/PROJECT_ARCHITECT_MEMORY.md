@@ -2174,6 +2174,11 @@ later backtest is attractive.
 - Repository diff validation passed. Pine Editor compilation and Bar Replay
   visual validation remain required before personal alert use; no performance
   or profitability evidence exists.
+- Follow-up review rejected blanket 500-object limits because this build uses
+  `plot`/`fill`, not `box.new`/`line.new`. Any future object history requires a
+  bounded queue with explicit deletion. It also retained the documented Pine
+  v6 `[1] + lookahead_on` HTF pattern; an offset plus `lookahead_off` wrapper
+  does not provide the same historical/realtime publication behavior.
 
 ## Latest checkpoint - consolidated VPS operational contract audit
 

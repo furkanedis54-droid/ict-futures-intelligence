@@ -47,6 +47,15 @@ baseline, and order path.
 - The Order Block definition and Daily EMA bias are explicit proxies. They are
   configurable hypotheses, not proof of institutional activity or trend.
 
+### Drawing limits
+
+This version does not create `box` or `line` objects. Active Order Blocks and
+entry-plan levels use bounded `plot`/`fill` calls, so setting
+`max_boxes_count=500` or `max_lines_count=500` would not increase its capacity.
+If historical OB/FVG objects are introduced later, they must be stored in
+bounded queues and explicitly deleted when the configured history limit is
+exceeded.
+
 This indicator should be visually audited in Bar Replay before alerts are used.
 Its output is educational/research information, not a promise of performance or
 personalized financial advice.

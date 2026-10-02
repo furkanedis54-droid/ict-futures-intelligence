@@ -1,8 +1,12 @@
 //@version=6
-indicator("HTF RSI + OB Entry Assistant [Non-Repainting]", overlay = true, max_labels_count = 200, max_lines_count = 50)
+indicator("HTF RSI + OB Entry Assistant [Non-Repainting]", overlay = true)
 
 // Standalone discretionary research tool. It is intentionally independent from
 // the repository's production strategy/runtime and never places orders.
+// OB zones and plan levels use plot()/fill(), not box.new()/line.new(). Raising
+// drawing-object ceilings to 500 would therefore add no capacity to this build.
+// If historical drawing objects are added later, they must use bounded queues
+// with explicit deletion rather than relying on the platform garbage collector.
 
 // ── Inputs ────────────────────────────────────────────────────────────────────
 groupContext = "1. Higher-timeframe context"
@@ -39,7 +43,10 @@ showTable     = input.bool(true, "Show status table", group = groupDisplay)
 // ── Causal RSI divergence ────────────────────────────────────────────────────
 // A divergence is published on the pivot-confirmation bar, never backdated to
 // the visual pivot. request.security() then exposes only the previous, fully
-// closed HTF bar, avoiding live HTF repainting.
+// closed HTF bar. The [1] offset + barmerge.lookahead_on combination is the
+// documented Pine v6 non-repainting HTF pattern. Do not replace it with an
+// offset + lookahead_off wrapper, whose publication timing differs between
+// historical and realtime bars.
 f_bull_div() =>
     float rsi = ta.rsi(close, rsiLength)
     float pivot = ta.pivotlow(low, pivotLeft, pivotRight)

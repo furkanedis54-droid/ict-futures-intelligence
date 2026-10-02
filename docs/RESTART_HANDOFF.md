@@ -2431,6 +2431,11 @@ without mismatch. No test failure is open.
 - The script is source-reviewed and `git diff --check` clean but still requires
   compilation in TradingView Pine Editor and visual Bar Replay validation. It
   places no orders and carries no evidence of edge.
+- A follow-up external suggestion was reviewed: 500 box/line ceilings were not
+  added because this version creates no drawing objects, and the proposed
+  `[1] + lookahead_off` wrapper was rejected in favor of TradingView's current
+  non-repainting HTF pattern, `[1] + lookahead_on`. Browser installation is
+  still pending because no controllable browser surface was available.
 
 ## Latest handoff - consolidated VPS contract audit is complete
 
