@@ -2441,6 +2441,11 @@ without mismatch. No test failure is open.
   a dark-theme-safe eight-row table that states the next missing gate. Full
   repository verification remains 1078 passing tests; Pine Editor compilation
   must still be confirmed by the user after replacing the prior script text.
+- Version 1.2 adds confirmed chart-timeframe automatic swing trendlines with a
+  bounded four-line implementation and moves setup lifecycle wording from the
+  table to one-time event-candle labels. The table now reports causal trend
+  state instead. This remains a standalone visual aid with no strategy/runtime
+  authority; full verification is still 1078 passing tests.
 
 ## Latest handoff - consolidated VPS contract audit is complete
 

@@ -2185,6 +2185,12 @@ later backtest is attractive.
   `scale.none`, defaults to context-matching OBs within six confirmed 4H ATRs,
   and renders an explicit high-contrast diagnostic table with divergence ages,
   OB proximity, current state, and the next missing condition.
+- Version 1.2 adds only discretionary visualization: the two latest confirmed
+  chart-timeframe swing highs/lows form glow-backed, right-extended trendlines;
+  setup transitions print once on their event candles as WATCH, ARMED, SWEEP,
+  PLAN, or RR VETO. The table replaces its setup row with causal swing-trend
+  classification. These visuals do not change eligibility, alerts, execution,
+  Forward Shadow, research evidence, or order authority.
 
 ## Latest checkpoint - consolidated VPS operational contract audit
 

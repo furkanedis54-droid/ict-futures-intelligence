@@ -1,5 +1,5 @@
 //@version=6
-indicator("HTF RSI + OB Entry Assistant v1.1 [Non-Repainting]", overlay = true, scale = scale.none)
+indicator("HTF RSI + OB Entry Assistant v1.2 [Non-Repainting]", overlay = true, scale = scale.none, max_lines_count = 50, max_labels_count = 200)
 
 // Standalone discretionary research tool. It is intentionally independent from
 // the repository's production strategy/runtime and never places orders.
@@ -41,6 +41,10 @@ obDisplayMode = input.string("Context only", "Order Block display", options = ["
 obMaxAtrDistance = input.float(6.0, "Maximum OB distance (4H ATR)", minval = 0.5, step = 0.5, group = groupDisplay)
 showPlan      = input.bool(true, "Show latest entry / stop / target", group = groupDisplay)
 showTable     = input.bool(true, "Show status table", group = groupDisplay)
+showTrendlines = input.bool(true, "Show automatic chart-TF trendlines", group = groupDisplay)
+trendPivotLeft = input.int(5, "Trend pivot bars left", minval = 2, maxval = 20, group = groupDisplay)
+trendPivotRight = input.int(5, "Trend pivot bars right", minval = 2, maxval = 20, group = groupDisplay)
+showContextShade = input.bool(true, "Show subtle context background", group = groupDisplay)
 
 // ── Causal RSI divergence ────────────────────────────────────────────────────
 // A divergence is published on the pivot-confirmation bar, never backdated to
@@ -177,6 +181,72 @@ f_zone_visible(bool context, bool nearby) =>
 bool showBullOb = f_zone_visible(bullContext, bullObNearby)
 bool showBearOb = f_zone_visible(bearContext, bearObNearby)
 
+// ── Confirmed chart-timeframe trendlines ────────────────────────────────────
+// Only confirmed pivots are connected. The line appears trendPivotRight bars
+// after the swing itself, which is the unavoidable causal confirmation delay.
+float trendPivotLow = ta.pivotlow(low, trendPivotLeft, trendPivotRight)
+float trendPivotHigh = ta.pivothigh(high, trendPivotLeft, trendPivotRight)
+var int previousLowIndex = na
+var int latestLowIndex = na
+var float previousLowPrice = na
+var float latestLowPrice = na
+var int previousHighIndex = na
+var int latestHighIndex = na
+var float previousHighPrice = na
+var float latestHighPrice = na
+var line supportGlow = na
+var line supportLine = na
+var line resistanceGlow = na
+var line resistanceLine = na
+
+if not na(trendPivotLow)
+    previousLowIndex := latestLowIndex
+    previousLowPrice := latestLowPrice
+    latestLowIndex := bar_index - trendPivotRight
+    latestLowPrice := trendPivotLow
+    if showTrendlines and not na(previousLowIndex)
+        if not na(supportGlow)
+            line.delete(supportGlow)
+        if not na(supportLine)
+            line.delete(supportLine)
+        color supportColor = latestLowPrice > previousLowPrice ? color.lime : color.orange
+        supportGlow := line.new(previousLowIndex, previousLowPrice, latestLowIndex, latestLowPrice, xloc = xloc.bar_index, extend = extend.right, color = color.new(supportColor, 78), width = 6)
+        supportLine := line.new(previousLowIndex, previousLowPrice, latestLowIndex, latestLowPrice, xloc = xloc.bar_index, extend = extend.right, color = supportColor, width = 2)
+
+if not na(trendPivotHigh)
+    previousHighIndex := latestHighIndex
+    previousHighPrice := latestHighPrice
+    latestHighIndex := bar_index - trendPivotRight
+    latestHighPrice := trendPivotHigh
+    if showTrendlines and not na(previousHighIndex)
+        if not na(resistanceGlow)
+            line.delete(resistanceGlow)
+        if not na(resistanceLine)
+            line.delete(resistanceLine)
+        color resistanceColor = latestHighPrice < previousHighPrice ? color.red : color.aqua
+        resistanceGlow := line.new(previousHighIndex, previousHighPrice, latestHighIndex, latestHighPrice, xloc = xloc.bar_index, extend = extend.right, color = color.new(resistanceColor, 78), width = 6)
+        resistanceLine := line.new(previousHighIndex, previousHighPrice, latestHighIndex, latestHighPrice, xloc = xloc.bar_index, extend = extend.right, color = resistanceColor, width = 2)
+
+if not showTrendlines
+    if not na(supportGlow)
+        line.delete(supportGlow)
+        supportGlow := na
+    if not na(supportLine)
+        line.delete(supportLine)
+        supportLine := na
+    if not na(resistanceGlow)
+        line.delete(resistanceGlow)
+        resistanceGlow := na
+    if not na(resistanceLine)
+        line.delete(resistanceLine)
+        resistanceLine := na
+
+bool higherLow = not na(previousLowPrice) and latestLowPrice > previousLowPrice
+bool lowerLow = not na(previousLowPrice) and latestLowPrice < previousLowPrice
+bool higherHigh = not na(previousHighPrice) and latestHighPrice > previousHighPrice
+bool lowerHigh = not na(previousHighPrice) and latestHighPrice < previousHighPrice
+string trendText = higherLow and higherHigh ? "UPTREND" : lowerLow and lowerHigh ? "DOWNTREND" : not na(previousLowPrice) and not na(previousHighPrice) ? "MIXED / RANGE" : "BUILDING"
+
 // ── 15m execution state machine ─────────────────────────────────────────────
 var int planDirection = 0
 var int planBar = na
@@ -199,13 +269,19 @@ var float bullSweepExtreme = na
 var float bearSweepExtreme = na
 var float bullMssLevel = na
 var float bearMssLevel = na
+bool bullWatchEvent = bullContext and not bullContext[1]
+bool bearWatchEvent = bearContext and not bearContext[1]
+bool bullArmEvent = bullTouch and not bullArmed and planDirection == 0
+bool bearArmEvent = bearTouch and not bearArmed and planDirection == 0
+bool bullSweepEvent = false
+bool bearSweepEvent = false
 
-if bullTouch and not bullArmed and planDirection == 0
+if bullArmEvent
     bullArmed := true
     bullSwept := false
     bullArmedBar := bar_index
     bearArmed := false
-if bearTouch and not bearArmed and planDirection == 0
+if bearArmEvent
     bearArmed := true
     bearSwept := false
     bearArmedBar := bar_index
@@ -222,10 +298,12 @@ float priorLow = ta.lowest(low[1], sweepLookback)
 float priorHigh = ta.highest(high[1], sweepLookback)
 if bullArmed and not bullSwept and low < priorLow and close > priorLow
     bullSwept := true
+    bullSweepEvent := true
     bullSweepExtreme := low
     bullMssLevel := ta.highest(high[1], mssLookback)
 if bearArmed and not bearSwept and high > priorHigh and close < priorHigh
     bearSwept := true
+    bearSweepEvent := true
     bearSweepExtreme := high
     bearMssLevel := ta.lowest(low[1], mssLookback)
 
@@ -307,16 +385,26 @@ plotshape(newD1 and d1BullEvent, "Confirmed D1 bullish RSI divergence", shape.tr
 plotshape(newD1 and d1BearEvent, "Confirmed D1 bearish RSI divergence", shape.triangledown, location.abovebar, color.red, size = size.tiny, text = "D1 DIV")
 plotshape(newH4 and h4BullEvent, "Confirmed 4H bullish RSI divergence", shape.triangleup, location.belowbar, color.aqua, size = size.tiny, text = "4H DIV")
 plotshape(newH4 and h4BearEvent, "Confirmed 4H bearish RSI divergence", shape.triangledown, location.abovebar, color.orange, size = size.tiny, text = "4H DIV")
+plotshape(bullWatchEvent, "Bullish watchlist started", shape.labelup, location.belowbar, color = color.new(color.teal, 15), text = "WATCH\nBULL", textcolor = color.white, size = size.tiny)
+plotshape(bearWatchEvent, "Bearish watchlist started", shape.labeldown, location.abovebar, color = color.new(color.red, 15), text = "WATCH\nBEAR", textcolor = color.white, size = size.tiny)
+plotshape(bullArmEvent, "Bullish OB touched", shape.labelup, location.belowbar, color = color.new(color.blue, 5), text = "BULL\nARMED", textcolor = color.white, size = size.tiny)
+plotshape(bearArmEvent, "Bearish OB touched", shape.labeldown, location.abovebar, color = color.new(color.purple, 5), text = "BEAR\nARMED", textcolor = color.white, size = size.tiny)
+plotshape(bullSweepEvent, "Bullish liquidity sweep", shape.labelup, location.belowbar, color = color.new(color.aqua, 5), text = "SWEEP\nWAIT MSS", textcolor = color.black, size = size.tiny)
+plotshape(bearSweepEvent, "Bearish liquidity sweep", shape.labeldown, location.abovebar, color = color.new(color.orange, 5), text = "SWEEP\nWAIT MSS", textcolor = color.black, size = size.tiny)
 plotshape(bullActionable, "Actionable long plan", shape.labelup, location.belowbar, color.teal, text = "LONG\nPLAN", textcolor = color.white)
 plotshape(bearActionable, "Actionable short plan", shape.labeldown, location.abovebar, color.maroon, text = "SHORT\nPLAN", textcolor = color.white)
+plotshape(bullRrVeto, "Bullish plan RR veto", shape.labelup, location.belowbar, color = color.gray, text = "NO TRADE\nRR VETO", textcolor = color.white, size = size.tiny)
+plotshape(bearRrVeto, "Bearish plan RR veto", shape.labeldown, location.abovebar, color = color.gray, text = "NO TRADE\nRR VETO", textcolor = color.white, size = size.tiny)
 plotshape(entryTriggered, "Pending entry touched", shape.circle, location.belowbar, color.yellow, size = size.small, text = "ENTRY")
+
+bgcolor(showContextShade ? (bullContext ? color.new(color.teal, 96) : bearContext ? color.new(color.red, 96) : na) : na, title = "HTF context shade")
+barcolor(bullArmed or planDirection == 1 ? color.new(color.aqua, 15) : bearArmed or planDirection == -1 ? color.new(color.orange, 15) : na, title = "Active setup candles")
 
 plot(showPlan and planDirection != 0 ? planEntry : na, "Active planned entry", color = color.yellow, linewidth = 2, style = plot.style_linebr)
 plot(showPlan and planDirection != 0 ? planStop : na, "Active structural stop", color = color.red, linewidth = 2, style = plot.style_linebr)
 plot(showPlan and planDirection != 0 ? planTarget : na, "Active liquidity target", color = color.lime, linewidth = 2, style = plot.style_linebr)
 
 string contextText = bullContext ? "BULLISH" : bearContext ? "BEARISH" : "NONE"
-string setupText = bullArmed ? (bullSwept ? "BULL SWEEP / WAIT MSS" : "BULL ARMED") : bearArmed ? (bearSwept ? "BEAR SWEEP / WAIT MSS" : "BEAR ARMED") : planState
 string tfText = timeframe.period == "15" ? "15m OK" : "15m RECOMMENDED"
 string d1AgeText = "B " + (na(d1BullAge) ? "-" : str.tostring(d1BullAge)) + " / S " + (na(d1BearAge) ? "-" : str.tostring(d1BearAge))
 string h4AgeText = "B " + (na(h4BullAge) ? "-" : str.tostring(h4BullAge)) + " / S " + (na(h4BearAge) ? "-" : str.tostring(h4BearAge))
@@ -338,8 +426,8 @@ if barstate.islast
         table.cell(statusTable, 1, 3, h4AgeText, bgcolor = panelBg, text_color = color.white)
         table.cell(statusTable, 0, 4, "4H OB", bgcolor = labelBg, text_color = color.white)
         table.cell(statusTable, 1, 4, obText, bgcolor = panelBg, text_color = color.white)
-        table.cell(statusTable, 0, 5, "Setup", bgcolor = labelBg, text_color = color.white)
-        table.cell(statusTable, 1, 5, setupText, bgcolor = panelBg, text_color = color.white)
+        table.cell(statusTable, 0, 5, "Trend", bgcolor = labelBg, text_color = color.white)
+        table.cell(statusTable, 1, 5, trendText, bgcolor = panelBg, text_color = trendText == "UPTREND" ? color.lime : trendText == "DOWNTREND" ? color.red : color.orange)
         table.cell(statusTable, 0, 6, "Next", bgcolor = labelBg, text_color = color.white)
         table.cell(statusTable, 1, 6, nextText, bgcolor = color.rgb(70, 58, 20), text_color = color.yellow)
         table.cell(statusTable, 0, 7, "Plan R:R", bgcolor = labelBg, text_color = color.white)
