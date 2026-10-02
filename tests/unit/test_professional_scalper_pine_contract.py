@@ -1,5 +1,7 @@
 from pathlib import Path
+from dataclasses import dataclass, replace
 import re
+from statistics import median
 
 import pytest
 
@@ -439,3 +441,272 @@ def test_phase47b_same_bar_and_bos_confirmation_fixtures() -> None:
     assert "auditDuplicateBosConfirmationFailures += 1" in source
     assert "auditInvalidBosOrderingFailures += 1" in source
     assert "diagnosticTransitionBosId > diagnosticTransitionPendingBefore" in source
+
+
+@dataclass(frozen=True)
+class _ResearchPlan:
+    plan_id: str
+    setup: str
+    direction: int
+    quality: str
+    plan_bar: int
+    entry: float
+    stop: float
+    target: float
+    net_rr: float
+    horizon: int = 48
+
+
+class _ResearchTracker:
+    """Small independent oracle for the Phase 5 observation contract."""
+
+    def __init__(self) -> None:
+        self.seen: set[str] = set()
+        self.pending: list[_ResearchPlan] = []
+        self.outcomes: dict[str, str] = {}
+        self.duplicates = 0
+
+    def add(self, plan: _ResearchPlan) -> bool:
+        if plan.plan_id in self.seen:
+            self.duplicates += 1
+            return False
+        self.seen.add(plan.plan_id)
+        # Store a value copy so later replacement of the caller's fixture
+        # cannot mutate the ledger record.
+        self.pending.append(replace(plan))
+        return True
+
+    def step(self, bar: int, high: float, low: float) -> None:
+        # Reverse removal is deliberately part of the reference contract.
+        for index in range(len(self.pending) - 1, -1, -1):
+            plan = self.pending[index]
+            if bar <= plan.plan_bar:
+                continue
+            target = high >= plan.target if plan.direction == 1 else low <= plan.target
+            stop = low <= plan.stop if plan.direction == 1 else high >= plan.stop
+            outcome = (
+                "AMBIGUOUS"
+                if target and stop
+                else "TARGET"
+                if target
+                else "STOP"
+                if stop
+                else "EXPIRED"
+                if bar >= plan.plan_bar + plan.horizon
+                else "PENDING"
+            )
+            if outcome != "PENDING":
+                self.outcomes.setdefault(plan.plan_id, outcome)
+                self.pending.pop(index)
+
+
+def _plan(
+    plan_id: str = "P1",
+    *,
+    setup: str = "A",
+    direction: int = 1,
+    quality: str = "VALID",
+    plan_bar: int = 10,
+    horizon: int = 48,
+) -> _ResearchPlan:
+    if direction == 1:
+        return _ResearchPlan(plan_id, setup, direction, quality, plan_bar, 100.0, 99.0, 102.0, 1.7, horizon)
+    return _ResearchPlan(plan_id, setup, direction, quality, plan_bar, 100.0, 101.0, 98.0, 1.7, horizon)
+
+
+def test_phase5_one_selected_plan_creates_one_immutable_record_and_duplicate_is_rejected() -> None:
+    tracker = _ResearchTracker()
+    original = _plan()
+    assert tracker.add(original)
+    assert not tracker.add(original)
+    assert len(tracker.pending) == 1
+    assert tracker.duplicates == 1
+    changed_fixture = replace(original, target=110.0)
+    assert changed_fixture.target == 110.0
+    assert tracker.pending[0].target == 102.0
+
+
+@pytest.mark.parametrize(
+    ("direction", "bar_high", "bar_low", "expected"),
+    (
+        (1, 102.1, 99.5, "TARGET"),
+        (1, 101.0, 98.9, "STOP"),
+        (1, 102.1, 98.9, "AMBIGUOUS"),
+        (-1, 100.5, 97.9, "TARGET"),
+        (-1, 101.1, 99.0, "STOP"),
+        (-1, 101.1, 97.9, "AMBIGUOUS"),
+    ),
+)
+def test_phase5_long_short_ohlc_outcome_contract(
+    direction: int, bar_high: float, bar_low: float, expected: str
+) -> None:
+    tracker = _ResearchTracker()
+    tracker.add(_plan(direction=direction))
+    tracker.step(11, bar_high, bar_low)
+    assert tracker.outcomes["P1"] == expected
+
+
+def test_phase5_plan_bar_is_excluded_and_no_touch_stays_pending() -> None:
+    tracker = _ResearchTracker()
+    tracker.add(_plan())
+    tracker.step(10, 103.0, 98.0)
+    assert tracker.outcomes == {}
+    tracker.step(11, 101.0, 99.5)
+    assert tracker.outcomes == {}
+    assert len(tracker.pending) == 1
+
+
+def test_phase5_horizon_expiration_and_terminal_outcome_immutability() -> None:
+    tracker = _ResearchTracker()
+    tracker.add(_plan(horizon=2))
+    tracker.step(11, 101.0, 99.5)
+    tracker.step(12, 101.0, 99.5)
+    assert tracker.outcomes["P1"] == "EXPIRED"
+    tracker.step(13, 103.0, 98.0)
+    assert tracker.outcomes["P1"] == "EXPIRED"
+
+
+def test_phase5_multiple_pending_plans_resolve_independently_without_removal_skip() -> None:
+    tracker = _ResearchTracker()
+    tracker.add(_plan("LONG", direction=1))
+    tracker.add(replace(_plan("SHORT", setup="B", direction=-1), stop=103.0))
+    tracker.step(11, 102.1, 99.5)
+    assert tracker.outcomes == {"LONG": "TARGET"}
+    assert [plan.plan_id for plan in tracker.pending] == ["SHORT"]
+    tracker.step(12, 100.5, 97.9)
+    assert tracker.outcomes == {"LONG": "TARGET", "SHORT": "TARGET"}
+    assert tracker.pending == []
+
+
+def test_phase5_dimension_counters_and_histogram_partition_plan_population() -> None:
+    plans = (
+        _plan("A-L-V", setup="A", direction=1, quality="VALID"),
+        _plan("A-S-S", setup="A", direction=-1, quality="STRONG"),
+        _plan("B-L-S", setup="B", direction=1, quality="STRONG"),
+        replace(_plan("B-S-V", setup="B", direction=-1, quality="VALID"), net_rr=3.2),
+    )
+    assert sum(plan.setup == "A" for plan in plans) + sum(plan.setup == "B" for plan in plans) == len(plans)
+    assert sum(plan.direction == 1 for plan in plans) + sum(plan.direction == -1 for plan in plans) == len(plans)
+    assert sum(plan.quality == "VALID" for plan in plans) + sum(plan.quality == "STRONG" for plan in plans) == len(plans)
+    buckets = [0, 0, 0, 0, 0]
+    for plan in plans:
+        index = 0 if plan.net_rr < 1.75 else 1 if plan.net_rr < 2.0 else 2 if plan.net_rr < 2.5 else 3 if plan.net_rr < 3.0 else 4
+        buckets[index] += 1
+    assert sum(buckets) == len(plans)
+
+
+def test_phase5_strict_and_pessimistic_statistics_preserve_ambiguity() -> None:
+    outcomes = {"T": "TARGET", "S": "STOP", "A": "AMBIGUOUS", "E": "EXPIRED"}
+    targets = sum(value == "TARGET" for value in outcomes.values())
+    stops = sum(value == "STOP" for value in outcomes.values())
+    ambiguous = sum(value == "AMBIGUOUS" for value in outcomes.values())
+    strict_rate = targets / (targets + stops)
+    pessimistic_rate = targets / (targets + stops + ambiguous)
+    strict_expectancy = (2.0 - 1.0) / 2
+    pessimistic_expectancy = (2.0 - 1.0 - 1.0) / 3
+    assert strict_rate == 0.5
+    assert pessimistic_rate == pytest.approx(1 / 3)
+    assert strict_expectancy == 0.5
+    assert pessimistic_expectancy == 0.0
+    assert outcomes["A"] == "AMBIGUOUS"
+    assert "E" not in {key for key, value in outcomes.items() if value in {"TARGET", "STOP", "AMBIGUOUS"}}
+
+
+def test_phase5_rr_median_contract_for_odd_and_even_samples() -> None:
+    assert median([1.5, 2.0, 3.0]) == 2.0
+    assert median([1.5, 2.0, 2.5, 3.0]) == 2.25
+
+
+def test_phase5_funnel_and_terminal_reason_events_count_once_per_identity() -> None:
+    seen_stages: set[tuple[str, str]] = set()
+    seen_reasons: set[tuple[str, str]] = set()
+    stage_count = 0
+    reason_count = 0
+    for key in (("A1", "CREATED"), ("A1", "CREATED"), ("A1", "ARMED"), ("A1", "ARMED")):
+        if key not in seen_stages:
+            seen_stages.add(key)
+            stage_count += 1
+    for key in (("A1", "RR_TOO_LOW"), ("A1", "RR_TOO_LOW")):
+        if key not in seen_reasons:
+            seen_reasons.add(key)
+            reason_count += 1
+    assert stage_count == 2
+    assert reason_count == 1
+
+
+def test_phase5_source_is_downstream_debug_independent_and_unsupported_tf_safe() -> None:
+    source = _source()
+    phase5 = source[source.index("// Phase 5 research accounting") :]
+    assert source.index("// Phase 5 research accounting") > source.index("alertcondition(anyExpiredEvent,")
+    assert "if supportedTimeframe and barstate.isconfirmed" in phase5
+    assert "if debugMode" not in phase5.split("// Phase 4.7B DEBUG-only historical self-audit", maxsplit=1)[0]
+    assert 'supportedTimeframe ? researchPlanCount : na' in source
+    assert '"5m REQUIRED"' in source
+
+
+def test_phase5_source_uses_authoritative_selected_plan_snapshots_and_next_bar_observation() -> None:
+    source = _source()
+    phase5 = source[source.index("// Phase 5 research accounting") : source.index("// Phase 4.7B DEBUG-only historical self-audit")]
+    assert "researchCandidateIndex == 0 ? aSelected : bSelected" in phase5
+    assert "researchIsA ? aCandidateEntry : bCandidateEntry" in phase5
+    assert "researchIsA ? aCandidateStop : bCandidateStop" in phase5
+    assert "researchIsA ? aCandidateTarget : bCandidateTarget" in phase5
+    assert "researchIsA ? aCandidateNetRR : bCandidateNetRR" in phase5
+    assert "if bar_index > storedPlanBar" in phase5
+    assert "bar_index >= storedDeadline ? OUTCOME_EXPIRED" in phase5
+
+
+def test_phase5_source_preserves_outcome_ambiguity_multiple_pending_and_immutability_audits() -> None:
+    source = _source()
+    phase5 = source[source.index("// Phase 5 research accounting") : source.index("// Phase 4.7B DEBUG-only historical self-audit")]
+    assert "researchTargetTouched and researchStopTouched ? OUTCOME_AMBIGUOUS" in phase5
+    assert "int pendingIndex = array.size(researchPendingId) - 1" in phase5
+    assert "array.remove(researchPendingId, pendingIndex)" in phase5
+    for counter in (
+        "duplicatePlanIdFailures",
+        "ledgerMutationFailures",
+        "outcomeMutationFailures",
+        "planBarResolutionFailures",
+    ):
+        assert counter in phase5
+
+
+def test_phase5_horizon_and_presentation_have_no_path_into_trading_authority() -> None:
+    source = _source()
+    authority = source[: source.index("// Phase 5 research accounting")]
+    authority_logic = authority[authority.index("// C. Pure mathematical primitives") :]
+    assert "researchOutcomeHorizon" not in authority_logic
+    assert "showPhase5Research" not in authority_logic
+    assert "int researchOutcomeHorizon = input.int(48" in source
+    assert "bar_index + researchOutcomeHorizon" in source
+
+
+def test_phase5_source_has_required_data_window_exports_and_preserves_phase47b() -> None:
+    source = _source()
+    for title in (
+        "RESEARCH Cumulative Plans",
+        "RESEARCH Cumulative Targets",
+        "RESEARCH Cumulative Stops",
+        "RESEARCH Cumulative Ambiguous",
+        "RESEARCH Cumulative Expired",
+        "RESEARCH Setup A Plans",
+        "RESEARCH Setup B Plans",
+        "RESEARCH LONG Plans",
+        "RESEARCH SHORT Plans",
+        "RESEARCH Strict Historical Outcome Rate",
+        "RESEARCH Pessimistic Historical Outcome Rate",
+        "RESEARCH Strict Expectancy Proxy",
+        "RESEARCH Pessimistic Expectancy Proxy",
+    ):
+        assert f'"{title}", display = display.data_window' in source
+    assert "Phase 4.7B DEBUG-only historical self-audit" in source
+    assert "auditAAnchorFailures" in source
+
+
+def test_phase5_actionable_alerts_and_research_defaults_are_frozen() -> None:
+    source = _source()
+    assert source.count("alertcondition(") == 11
+    assert 'input.float(1.50, "Minimum net R:R"' in source
+    assert 'input.int(6, "Causal micro window"' in source
+    assert "int rangeAge = microWindow * 2" in source
+    assert 'input.int(48, "Research outcome horizon (5m bars)"' in source

@@ -65,6 +65,10 @@ int planProjectionBars = input.int(30, "Plan projection bars", minval = 5, maxva
 bool debugMode = input.bool(false, "DEBUG MODE", group = groupVisual)
 int diagnosticHistory = input.int(30, "Recent diagnostic events", minval = 10, maxval = 100, group = groupVisual)
 
+string groupResearch = "Phase 5 research - observation only"
+bool showPhase5Research = input.bool(true, "Show Phase 5 Research", group = groupResearch)
+int researchOutcomeHorizon = input.int(48, "Research outcome horizon (5m bars)", minval = 1, maxval = 576, group = groupResearch)
+
 int slowAtrLength = atrLength * 4
 int rangeAge = microWindow * 2
 int rangePersistence = pivotFlank + 1
@@ -550,6 +554,7 @@ var float bLastGeometryNetRR = na
 
 // Decision-bar event facts used only by bounded DEBUG labels.
 bool diagnosticACreationEvent = false
+bool diagnosticAPullbackEvent = false
 bool diagnosticAArmedEvent = false
 bool diagnosticAResumptionTriggerEvent = false
 bool diagnosticATerminalEvent = false
@@ -626,6 +631,7 @@ if supportedTimeframe and barstate.isconfirmed
             bool levelTouched = aDirection == DIR_LONG ? low <= aBrokenLevel : high >= aBrokenLevel
             if na(aPullbackStartBar) and levelTouched
                 aPullbackStartBar := bar_index
+                diagnosticAPullbackEvent := true
                 aPullbackExtreme := aDirection == DIR_LONG ? low : high
                 // Phase 3 resumption threshold starts with the first pullback
                 // bar, not the later reclaim bar. This completed bar becomes
@@ -1095,6 +1101,464 @@ alertcondition(anyInvalidatedEvent, "Setup invalidated", "Professional Scalper: 
 alertcondition(anyMissedEvent, "Setup missed", "Professional Scalper: setup MISSED")
 alertcondition(anyExpiredEvent, "Setup expired", "Professional Scalper: setup EXPIRED")
 
+// Phase 5 research accounting. This section is downstream of every trading
+// decision and alert. It observes selected immutable plans; it has no path back
+// into structure, setups, quality, concurrency, drawings or alerts.
+int RESEARCH_SETUP_A = 1
+int RESEARCH_SETUP_B = 2
+int RESEARCH_QUALITY_VALID = 1
+int RESEARCH_QUALITY_STRONG = 2
+int OUTCOME_PENDING = 0
+int OUTCOME_TARGET = 1
+int OUTCOME_STOP = 2
+int OUTCOME_AMBIGUOUS = 3
+int OUTCOME_EXPIRED = 4
+
+f_incrementResearchBucket(array<int> bucketValues, int bucketIndex) =>
+    array.set(bucketValues, bucketIndex, array.get(bucketValues, bucketIndex) + 1)
+
+f_incrementResearchReason(array<string> reasonNames, array<int> reasonCounts, string reasonCode) =>
+    int reasonIndex = array.indexof(reasonNames, reasonCode)
+    if reasonIndex >= 0
+        array.set(reasonCounts, reasonIndex, array.get(reasonCounts, reasonIndex) + 1)
+
+f_researchMedian(array<float> sampleValues) =>
+    float medianValue = na
+    int sampleCount = array.size(sampleValues)
+    if sampleCount > 0
+        array<float> sortedValues = array.copy(sampleValues)
+        array.sort(sortedValues, order.ascending)
+        int middleIndex = int(math.floor(sampleCount / 2.0))
+        medianValue := sampleCount % 2 == 1 ? array.get(sortedValues, middleIndex) : (array.get(sortedValues, middleIndex - 1) + array.get(sortedValues, middleIndex)) / 2.0
+    medianValue
+
+f_researchSampleLabel(int sampleCount) =>
+    sampleCount < 30 ? "INSUFFICIENT SAMPLE" : sampleCount < 100 ? "SMALL SAMPLE" : sampleCount < 300 ? "DEVELOPING SAMPLE" : "LARGER SAMPLE"
+
+f_researchTerminalCount(array<int> outcomeCounts) =>
+    array.get(outcomeCounts, OUTCOME_TARGET) + array.get(outcomeCounts, OUTCOME_STOP) + array.get(outcomeCounts, OUTCOME_AMBIGUOUS) + array.get(outcomeCounts, OUTCOME_EXPIRED)
+
+f_researchPlanFingerprint(string planIdValue, int sequenceValue, int setupValue, int directionValue, int qualityValue, int planBarValue, int planTimeValue, float entryValue, float stopValue, float targetValue, int targetIdValue, float grossRewardValue, float grossRiskValue, float netRewardValue, float netRiskValue, float netRRValue, int momentumValue, int participationValue, int contextValue, int regimeValue, int volatilityValue, int epochValue, int creationBarValue, int creationTimeValue, int armedBarValue, int armedTimeValue, int deadlineValue) =>
+    str.format("{0}|{1}|{2}|{3}|{4}|{5}|{6}|{7}|{8}|{9}|{10}|{11}|{12}|{13}|{14}|{15}|{16}|{17}|{18}|{19}|{20}|{21}|{22}|{23}|{24}|{25}|{26}", planIdValue, sequenceValue, setupValue, directionValue, qualityValue, planBarValue, planTimeValue, entryValue, stopValue, targetValue, targetIdValue, grossRewardValue, grossRiskValue, netRewardValue, netRiskValue, netRRValue, momentumValue, participationValue, contextValue, regimeValue, volatilityValue, epochValue, creationBarValue, creationTimeValue, armedBarValue, armedTimeValue, deadlineValue)
+
+var array<string> researchSeenPlanIds = array.new<string>()
+var array<float> researchAllPlanNetRR = array.new<float>()
+var array<string> researchCompletedPlanIds = array.new<string>()
+var array<int> researchCompletedOutcomes = array.new<int>()
+
+var array<int> researchPendingSequence = array.new<int>()
+var array<string> researchPendingId = array.new<string>()
+var array<int> researchPendingSetup = array.new<int>()
+var array<int> researchPendingDirection = array.new<int>()
+var array<int> researchPendingQuality = array.new<int>()
+var array<int> researchPendingPlanBar = array.new<int>()
+var array<int> researchPendingPlanTime = array.new<int>()
+var array<float> researchPendingEntry = array.new<float>()
+var array<float> researchPendingStop = array.new<float>()
+var array<float> researchPendingTarget = array.new<float>()
+var array<int> researchPendingTargetId = array.new<int>()
+var array<float> researchPendingGrossReward = array.new<float>()
+var array<float> researchPendingGrossRisk = array.new<float>()
+var array<float> researchPendingNetReward = array.new<float>()
+var array<float> researchPendingNetRisk = array.new<float>()
+var array<float> researchPendingNetRR = array.new<float>()
+var array<int> researchPendingMomentum = array.new<int>()
+var array<int> researchPendingParticipation = array.new<int>()
+var array<int> researchPendingContext = array.new<int>()
+var array<int> researchPendingRegime = array.new<int>()
+var array<int> researchPendingVolatility = array.new<int>()
+var array<int> researchPendingEpoch = array.new<int>()
+var array<int> researchPendingCreationBar = array.new<int>()
+var array<int> researchPendingCreationTime = array.new<int>()
+var array<int> researchPendingArmedBar = array.new<int>()
+var array<int> researchPendingArmedTime = array.new<int>()
+var array<int> researchPendingDeadline = array.new<int>()
+var array<string> researchPendingFingerprint = array.new<string>()
+var array<bool> researchPendingMutationReported = array.new<bool>()
+
+var array<int> researchTotalOutcomes = array.new<int>(5, 0)
+var array<int> researchAOutcomes = array.new<int>(5, 0)
+var array<int> researchBOutcomes = array.new<int>(5, 0)
+var array<int> researchLongOutcomes = array.new<int>(5, 0)
+var array<int> researchShortOutcomes = array.new<int>(5, 0)
+var array<int> researchValidOutcomes = array.new<int>(5, 0)
+var array<int> researchStrongOutcomes = array.new<int>(5, 0)
+
+var array<string> researchATerminalNames = array.from("PULLBACK_NOT_FOUND", "RECLAIM_NOT_FOUND", "RESUMPTION_NOT_FOUND", "ORIGIN_BREACHED", "TARGET_CONSUMED", "TARGET_DEACTIVATED", "REGIME_LOST", "SHOCK", "EXTREME_VOL", "DATA_NOT_READY", "RR_TOO_LOW", "GEOMETRY_INVALID", "CONCURRENT_DUPLICATE")
+var array<int> researchATerminalCounts = array.new<int>(13, 0)
+var array<string> researchBTerminalNames = array.from("BREAKOUT_NOT_FOUND", "NO_CAUSAL_TARGET", "RETEST_NOT_FOUND", "RETEST_NOT_CONFIRMED", "RANGE_FAILED", "TARGET_CONSUMED", "TARGET_DEACTIVATED", "REGIME_LOST", "SHOCK", "EXTREME_VOL", "DATA_NOT_READY", "RR_TOO_LOW", "GEOMETRY_INVALID", "CONCURRENT_DUPLICATE")
+var array<int> researchBTerminalCounts = array.new<int>(14, 0)
+
+var int researchPlanSequence = 0
+var int researchPlanCount = 0
+var int researchAPlanCount = 0
+var int researchBPlanCount = 0
+var int researchLongPlanCount = 0
+var int researchShortPlanCount = 0
+var int researchValidPlanCount = 0
+var int researchStrongPlanCount = 0
+var float researchNetRRSum = 0.0
+var float researchNetRRMinimum = na
+var float researchNetRRMaximum = na
+var int researchRRBucket150 = 0
+var int researchRRBucket175 = 0
+var int researchRRBucket200 = 0
+var int researchRRBucket250 = 0
+var int researchRRBucket300 = 0
+var float researchTargetNetRRSum = 0.0
+var float researchStopNetRRSum = 0.0
+var int researchTargetBarsSum = 0
+var int researchStopBarsSum = 0
+var float researchStrictExpectancySum = 0.0
+var float researchPessimisticExpectancySum = 0.0
+var int researchStrictExpectancyCount = 0
+var int researchPessimisticExpectancyCount = 0
+
+var int researchACreated = 0
+var int researchAPullback = 0
+var int researchAArmed = 0
+var int researchAExpired = 0
+var int researchAInvalidated = 0
+var int researchAMissed = 0
+var int researchASuppressed = 0
+var int researchBRangeFrozen = 0
+var int researchBBreakout = 0
+var int researchBArmed = 0
+var int researchBRetest = 0
+var int researchBExpired = 0
+var int researchBInvalidatedOrFailed = 0
+var int researchBMissed = 0
+var int researchBSuppressed = 0
+
+var string researchActiveAId = ""
+var int researchActiveACreationBar = na
+var int researchActiveACreationTime = na
+var int researchActiveAArmedBar = na
+var int researchActiveAArmedTime = na
+var bool researchActiveAPullbackCounted = false
+var bool researchActiveAArmedCounted = false
+var string researchActiveBId = ""
+var int researchActiveBCreationBar = na
+var int researchActiveBCreationTime = na
+var int researchActiveBArmedBar = na
+var int researchActiveBArmedTime = na
+var bool researchActiveBBreakoutCounted = false
+var bool researchActiveBArmedCounted = false
+var bool researchActiveBRetestCounted = false
+
+var int duplicatePlanIdFailures = 0
+var int ledgerMutationFailures = 0
+var int outcomeMutationFailures = 0
+var int planBarResolutionFailures = 0
+
+if supportedTimeframe and barstate.isconfirmed
+    // Existing pending plans are evaluated before current-bar plans are added.
+    // Therefore plan bar X can never resolve; earliest observation is X + 1.
+    int pendingIndex = array.size(researchPendingId) - 1
+    while pendingIndex >= 0
+        int storedSequence = array.get(researchPendingSequence, pendingIndex)
+        string storedId = array.get(researchPendingId, pendingIndex)
+        int storedSetup = array.get(researchPendingSetup, pendingIndex)
+        int storedDirection = array.get(researchPendingDirection, pendingIndex)
+        int storedQuality = array.get(researchPendingQuality, pendingIndex)
+        int storedPlanBar = array.get(researchPendingPlanBar, pendingIndex)
+        int storedPlanTime = array.get(researchPendingPlanTime, pendingIndex)
+        float storedEntry = array.get(researchPendingEntry, pendingIndex)
+        float storedStop = array.get(researchPendingStop, pendingIndex)
+        float storedTarget = array.get(researchPendingTarget, pendingIndex)
+        int storedTargetId = array.get(researchPendingTargetId, pendingIndex)
+        float storedGrossReward = array.get(researchPendingGrossReward, pendingIndex)
+        float storedGrossRisk = array.get(researchPendingGrossRisk, pendingIndex)
+        float storedNetReward = array.get(researchPendingNetReward, pendingIndex)
+        float storedNetRisk = array.get(researchPendingNetRisk, pendingIndex)
+        float storedNetRR = array.get(researchPendingNetRR, pendingIndex)
+        int storedMomentum = array.get(researchPendingMomentum, pendingIndex)
+        int storedParticipation = array.get(researchPendingParticipation, pendingIndex)
+        int storedContext = array.get(researchPendingContext, pendingIndex)
+        int storedRegime = array.get(researchPendingRegime, pendingIndex)
+        int storedVolatility = array.get(researchPendingVolatility, pendingIndex)
+        int storedEpoch = array.get(researchPendingEpoch, pendingIndex)
+        int storedCreationBar = array.get(researchPendingCreationBar, pendingIndex)
+        int storedCreationTime = array.get(researchPendingCreationTime, pendingIndex)
+        int storedArmedBar = array.get(researchPendingArmedBar, pendingIndex)
+        int storedArmedTime = array.get(researchPendingArmedTime, pendingIndex)
+        int storedDeadline = array.get(researchPendingDeadline, pendingIndex)
+        string recomputedFingerprint = f_researchPlanFingerprint(storedId, storedSequence, storedSetup, storedDirection, storedQuality, storedPlanBar, storedPlanTime, storedEntry, storedStop, storedTarget, storedTargetId, storedGrossReward, storedGrossRisk, storedNetReward, storedNetRisk, storedNetRR, storedMomentum, storedParticipation, storedContext, storedRegime, storedVolatility, storedEpoch, storedCreationBar, storedCreationTime, storedArmedBar, storedArmedTime, storedDeadline)
+        if recomputedFingerprint != array.get(researchPendingFingerprint, pendingIndex) and not array.get(researchPendingMutationReported, pendingIndex)
+            ledgerMutationFailures += 1
+            array.set(researchPendingMutationReported, pendingIndex, true)
+
+        int observedOutcome = OUTCOME_PENDING
+        if bar_index > storedPlanBar
+            bool researchTargetTouched = storedDirection == DIR_LONG ? high >= storedTarget : low <= storedTarget
+            bool researchStopTouched = storedDirection == DIR_LONG ? low <= storedStop : high >= storedStop
+            observedOutcome := researchTargetTouched and researchStopTouched ? OUTCOME_AMBIGUOUS : researchTargetTouched ? OUTCOME_TARGET : researchStopTouched ? OUTCOME_STOP : bar_index >= storedDeadline ? OUTCOME_EXPIRED : OUTCOME_PENDING
+
+        if observedOutcome != OUTCOME_PENDING
+            if bar_index <= storedPlanBar
+                planBarResolutionFailures += 1
+            int completedIndex = array.indexof(researchCompletedPlanIds, storedId)
+            bool firstCompletion = completedIndex < 0
+            if firstCompletion
+                array.push(researchCompletedPlanIds, storedId)
+                array.push(researchCompletedOutcomes, observedOutcome)
+            else if array.get(researchCompletedOutcomes, completedIndex) != observedOutcome
+                outcomeMutationFailures += 1
+
+            if firstCompletion
+                f_incrementResearchBucket(researchTotalOutcomes, observedOutcome)
+                if storedSetup == RESEARCH_SETUP_A
+                    f_incrementResearchBucket(researchAOutcomes, observedOutcome)
+                else
+                    f_incrementResearchBucket(researchBOutcomes, observedOutcome)
+                if storedDirection == DIR_LONG
+                    f_incrementResearchBucket(researchLongOutcomes, observedOutcome)
+                else
+                    f_incrementResearchBucket(researchShortOutcomes, observedOutcome)
+                if storedQuality == RESEARCH_QUALITY_STRONG
+                    f_incrementResearchBucket(researchStrongOutcomes, observedOutcome)
+                else
+                    f_incrementResearchBucket(researchValidOutcomes, observedOutcome)
+                int barsToOutcome = bar_index - storedPlanBar
+                if observedOutcome == OUTCOME_TARGET
+                    researchTargetNetRRSum += storedNetRR
+                    researchTargetBarsSum += barsToOutcome
+                    researchStrictExpectancySum += storedNetRR
+                    researchPessimisticExpectancySum += storedNetRR
+                    researchStrictExpectancyCount += 1
+                    researchPessimisticExpectancyCount += 1
+                else if observedOutcome == OUTCOME_STOP
+                    researchStopNetRRSum += storedNetRR
+                    researchStopBarsSum += barsToOutcome
+                    researchStrictExpectancySum -= 1.0
+                    researchPessimisticExpectancySum -= 1.0
+                    researchStrictExpectancyCount += 1
+                    researchPessimisticExpectancyCount += 1
+                else if observedOutcome == OUTCOME_AMBIGUOUS
+                    researchPessimisticExpectancySum -= 1.0
+                    researchPessimisticExpectancyCount += 1
+
+            array.remove(researchPendingSequence, pendingIndex)
+            array.remove(researchPendingId, pendingIndex)
+            array.remove(researchPendingSetup, pendingIndex)
+            array.remove(researchPendingDirection, pendingIndex)
+            array.remove(researchPendingQuality, pendingIndex)
+            array.remove(researchPendingPlanBar, pendingIndex)
+            array.remove(researchPendingPlanTime, pendingIndex)
+            array.remove(researchPendingEntry, pendingIndex)
+            array.remove(researchPendingStop, pendingIndex)
+            array.remove(researchPendingTarget, pendingIndex)
+            array.remove(researchPendingTargetId, pendingIndex)
+            array.remove(researchPendingGrossReward, pendingIndex)
+            array.remove(researchPendingGrossRisk, pendingIndex)
+            array.remove(researchPendingNetReward, pendingIndex)
+            array.remove(researchPendingNetRisk, pendingIndex)
+            array.remove(researchPendingNetRR, pendingIndex)
+            array.remove(researchPendingMomentum, pendingIndex)
+            array.remove(researchPendingParticipation, pendingIndex)
+            array.remove(researchPendingContext, pendingIndex)
+            array.remove(researchPendingRegime, pendingIndex)
+            array.remove(researchPendingVolatility, pendingIndex)
+            array.remove(researchPendingEpoch, pendingIndex)
+            array.remove(researchPendingCreationBar, pendingIndex)
+            array.remove(researchPendingCreationTime, pendingIndex)
+            array.remove(researchPendingArmedBar, pendingIndex)
+            array.remove(researchPendingArmedTime, pendingIndex)
+            array.remove(researchPendingDeadline, pendingIndex)
+            array.remove(researchPendingFingerprint, pendingIndex)
+            array.remove(researchPendingMutationReported, pendingIndex)
+        pendingIndex -= 1
+
+    // Funnel transitions are event-counted once per active setup identity.
+    if diagnosticACreationEvent
+        researchActiveAId := aSetupId
+        researchActiveACreationBar := bar_index
+        researchActiveACreationTime := time_close
+        researchActiveAArmedBar := na
+        researchActiveAArmedTime := na
+        researchActiveAPullbackCounted := false
+        researchActiveAArmedCounted := false
+        researchACreated += 1
+    if diagnosticAPullbackEvent and researchActiveAId != "" and not researchActiveAPullbackCounted
+        researchAPullback += 1
+        researchActiveAPullbackCounted := true
+    if diagnosticAArmedEvent and researchActiveAId != "" and not researchActiveAArmedCounted
+        researchAArmed += 1
+        researchActiveAArmedCounted := true
+        researchActiveAArmedBar := bar_index
+        researchActiveAArmedTime := time_close
+
+    if diagnosticBRangeFreezeEvent
+        researchActiveBId := bRangeCandidateId
+        researchActiveBCreationBar := bar_index
+        researchActiveBCreationTime := time_close
+        researchActiveBArmedBar := na
+        researchActiveBArmedTime := na
+        researchActiveBBreakoutCounted := false
+        researchActiveBArmedCounted := false
+        researchActiveBRetestCounted := false
+        researchBRangeFrozen += 1
+    if diagnosticBBreakoutEvent and researchActiveBId != ""
+        if not researchActiveBBreakoutCounted
+            researchBBreakout += 1
+            researchActiveBBreakoutCounted := true
+        if not researchActiveBArmedCounted
+            researchBArmed += 1
+            researchActiveBArmedCounted := true
+            researchActiveBArmedBar := bar_index
+            researchActiveBArmedTime := time_close
+    if diagnosticBRetestSeenEvent and researchActiveBId != "" and not researchActiveBRetestCounted
+        researchBRetest += 1
+        researchActiveBRetestCounted := true
+
+    // At most two distinct plans can be selected on one bar (A and B). The
+    // loop shares one insertion path and preserves different-target plans.
+    for researchCandidateIndex = 0 to 1
+        bool researchCandidateSelected = researchCandidateIndex == 0 ? aSelected : bSelected
+        if researchCandidateSelected
+            bool researchIsA = researchCandidateIndex == 0
+            string planIdValue = researchIsA ? aCandidateId : bCandidateId
+            int setupValue = researchIsA ? RESEARCH_SETUP_A : RESEARCH_SETUP_B
+            int directionValue = researchIsA ? aCandidateDirection : bCandidateDirection
+            bool strongValue = researchIsA ? aCandidateStrong : bCandidateStrong
+            int qualityValue = strongValue ? RESEARCH_QUALITY_STRONG : RESEARCH_QUALITY_VALID
+            float entryValue = researchIsA ? aCandidateEntry : bCandidateEntry
+            float stopValue = researchIsA ? aCandidateStop : bCandidateStop
+            float targetValue = researchIsA ? aCandidateTarget : bCandidateTarget
+            float netRRValue = researchIsA ? aCandidateNetRR : bCandidateNetRR
+            int targetIdValue = researchIsA ? aCandidateTargetId : bCandidateTargetId
+            int momentumValue = researchIsA ? aCandidateMomentum : bCandidateMomentum
+            int participationValue = researchIsA ? aCandidateParticipation : bCandidateParticipation
+            int contextValue = researchIsA ? aCandidateContext : bCandidateContext
+            int creationBarValue = researchIsA ? researchActiveACreationBar : researchActiveBCreationBar
+            int creationTimeValue = researchIsA ? researchActiveACreationTime : researchActiveBCreationTime
+            int armedBarValue = researchIsA ? researchActiveAArmedBar : researchActiveBArmedBar
+            int armedTimeValue = researchIsA ? researchActiveAArmedTime : researchActiveBArmedTime
+            bool duplicatePlan = array.indexof(researchSeenPlanIds, planIdValue) >= 0
+            if duplicatePlan
+                duplicatePlanIdFailures += 1
+            else
+                [planGrossRisk, planGrossReward, planTargetCost, planStopCost, planNetReward, planNetRisk, recomputedNetRR] = f_costGeometry(directionValue, entryValue, stopValue, targetValue, entryCostRate, exitCostRate)
+                researchPlanSequence += 1
+                int deadlineValue = bar_index + researchOutcomeHorizon
+                string planFingerprint = f_researchPlanFingerprint(planIdValue, researchPlanSequence, setupValue, directionValue, qualityValue, bar_index, time_close, entryValue, stopValue, targetValue, targetIdValue, planGrossReward, planGrossRisk, planNetReward, planNetRisk, netRRValue, momentumValue, participationValue, contextValue, directionalState, volatilityState, regimeEpoch, creationBarValue, creationTimeValue, armedBarValue, armedTimeValue, deadlineValue)
+                array.push(researchSeenPlanIds, planIdValue)
+                array.push(researchAllPlanNetRR, netRRValue)
+                array.push(researchPendingSequence, researchPlanSequence)
+                array.push(researchPendingId, planIdValue)
+                array.push(researchPendingSetup, setupValue)
+                array.push(researchPendingDirection, directionValue)
+                array.push(researchPendingQuality, qualityValue)
+                array.push(researchPendingPlanBar, bar_index)
+                array.push(researchPendingPlanTime, time_close)
+                array.push(researchPendingEntry, entryValue)
+                array.push(researchPendingStop, stopValue)
+                array.push(researchPendingTarget, targetValue)
+                array.push(researchPendingTargetId, targetIdValue)
+                array.push(researchPendingGrossReward, planGrossReward)
+                array.push(researchPendingGrossRisk, planGrossRisk)
+                array.push(researchPendingNetReward, planNetReward)
+                array.push(researchPendingNetRisk, planNetRisk)
+                array.push(researchPendingNetRR, netRRValue)
+                array.push(researchPendingMomentum, momentumValue)
+                array.push(researchPendingParticipation, participationValue)
+                array.push(researchPendingContext, contextValue)
+                array.push(researchPendingRegime, directionalState)
+                array.push(researchPendingVolatility, volatilityState)
+                array.push(researchPendingEpoch, regimeEpoch)
+                array.push(researchPendingCreationBar, creationBarValue)
+                array.push(researchPendingCreationTime, creationTimeValue)
+                array.push(researchPendingArmedBar, armedBarValue)
+                array.push(researchPendingArmedTime, armedTimeValue)
+                array.push(researchPendingDeadline, deadlineValue)
+                array.push(researchPendingFingerprint, planFingerprint)
+                array.push(researchPendingMutationReported, false)
+
+                if na(recomputedNetRR) or recomputedNetRR != netRRValue or na(creationBarValue) or na(creationTimeValue) or na(armedBarValue) or na(armedTimeValue)
+                    ledgerMutationFailures += 1
+                    array.set(researchPendingMutationReported, array.size(researchPendingMutationReported) - 1, true)
+
+                researchPlanCount += 1
+                researchNetRRSum += netRRValue
+                researchNetRRMinimum := na(researchNetRRMinimum) ? netRRValue : math.min(researchNetRRMinimum, netRRValue)
+                researchNetRRMaximum := na(researchNetRRMaximum) ? netRRValue : math.max(researchNetRRMaximum, netRRValue)
+                if setupValue == RESEARCH_SETUP_A
+                    researchAPlanCount += 1
+                else
+                    researchBPlanCount += 1
+                if directionValue == DIR_LONG
+                    researchLongPlanCount += 1
+                else
+                    researchShortPlanCount += 1
+                if qualityValue == RESEARCH_QUALITY_STRONG
+                    researchStrongPlanCount += 1
+                else
+                    researchValidPlanCount += 1
+                if netRRValue < 1.75
+                    researchRRBucket150 += 1
+                else if netRRValue < 2.00
+                    researchRRBucket175 += 1
+                else if netRRValue < 2.50
+                    researchRRBucket200 += 1
+                else if netRRValue < 3.00
+                    researchRRBucket250 += 1
+                else
+                    researchRRBucket300 += 1
+
+    if aSelected
+        researchActiveAId := ""
+    if bSelected
+        researchActiveBId := ""
+
+    if diagnosticATerminalEvent and researchActiveAId != ""
+        f_incrementResearchReason(researchATerminalNames, researchATerminalCounts, aTerminalSubreason)
+        if aTerminalReason == TERM_EXPIRED
+            researchAExpired += 1
+        else if aTerminalReason == TERM_INVALIDATED
+            researchAInvalidated += 1
+        else if aTerminalReason == TERM_MISSED
+            researchAMissed += 1
+        else if aTerminalReason == TERM_SUPPRESSED
+            researchASuppressed += 1
+        researchActiveAId := ""
+    if diagnosticBTerminalEvent and researchActiveBId != ""
+        f_incrementResearchReason(researchBTerminalNames, researchBTerminalCounts, bTerminalSubreason)
+        if bTerminalReason == TERM_EXPIRED
+            researchBExpired += 1
+        else if bTerminalReason == TERM_INVALIDATED or bTerminalReason == TERM_FAILED
+            researchBInvalidatedOrFailed += 1
+        else if bTerminalReason == TERM_MISSED
+            researchBMissed += 1
+        else if bTerminalReason == TERM_SUPPRESSED
+            researchBSuppressed += 1
+        researchActiveBId := ""
+
+int researchTargetCount = array.get(researchTotalOutcomes, OUTCOME_TARGET)
+int researchStopCount = array.get(researchTotalOutcomes, OUTCOME_STOP)
+int researchAmbiguousCount = array.get(researchTotalOutcomes, OUTCOME_AMBIGUOUS)
+int researchExpiredCount = array.get(researchTotalOutcomes, OUTCOME_EXPIRED)
+int researchPendingCount = array.size(researchPendingId)
+int researchStrictResolvedCount = researchTargetCount + researchStopCount
+int researchPessimisticResolvedCount = researchStrictResolvedCount + researchAmbiguousCount
+float researchStrictOutcomeRate = researchStrictResolvedCount > 0 ? 100.0 * researchTargetCount / researchStrictResolvedCount : na
+float researchPessimisticOutcomeRate = researchPessimisticResolvedCount > 0 ? 100.0 * researchTargetCount / researchPessimisticResolvedCount : na
+float researchStrictExpectancyProxy = researchStrictExpectancyCount > 0 ? researchStrictExpectancySum / researchStrictExpectancyCount : na
+float researchPessimisticExpectancyProxy = researchPessimisticExpectancyCount > 0 ? researchPessimisticExpectancySum / researchPessimisticExpectancyCount : na
+float researchMeanNetRR = researchPlanCount > 0 ? researchNetRRSum / researchPlanCount : na
+float researchAverageTargetNetRR = researchTargetCount > 0 ? researchTargetNetRRSum / researchTargetCount : na
+float researchAverageStopNetRR = researchStopCount > 0 ? researchStopNetRRSum / researchStopCount : na
+float researchAverageTargetBars = researchTargetCount > 0 ? 1.0 * researchTargetBarsSum / researchTargetCount : na
+float researchAverageStopBars = researchStopCount > 0 ? 1.0 * researchStopBarsSum / researchStopCount : na
+int researchAPendingCount = researchAPlanCount - f_researchTerminalCount(researchAOutcomes)
+int researchBPendingCount = researchBPlanCount - f_researchTerminalCount(researchBOutcomes)
+int researchLongPendingCount = researchLongPlanCount - f_researchTerminalCount(researchLongOutcomes)
+int researchShortPendingCount = researchShortPlanCount - f_researchTerminalCount(researchShortOutcomes)
+int researchValidPendingCount = researchValidPlanCount - f_researchTerminalCount(researchValidOutcomes)
+int researchStrongPendingCount = researchStrongPlanCount - f_researchTerminalCount(researchStrongOutcomes)
+bool researchDimensionAccountingValid = researchAPlanCount + researchBPlanCount == researchPlanCount and researchLongPlanCount + researchShortPlanCount == researchPlanCount and researchValidPlanCount + researchStrongPlanCount == researchPlanCount
+bool researchOutcomeAccountingValid = researchTargetCount + researchStopCount + researchAmbiguousCount + researchExpiredCount + researchPendingCount == researchPlanCount
+bool researchHistogramAccountingValid = researchRRBucket150 + researchRRBucket175 + researchRRBucket200 + researchRRBucket250 + researchRRBucket300 == researchPlanCount
+
 // Phase 4.7B DEBUG-only historical self-audit. This section executes after all
 // actionable booleans, concurrency resolution, plan freezing, chart events and
 // alert declarations. Its variables are never read by the trading engine.
@@ -1358,6 +1822,7 @@ if barstate.islast
 var table diagnosticDashboard = table.new(position.bottom_right, 4, 33, border_width = 1)
 var table transitionAuditDashboard = table.new(position.bottom_center, 4, 5, border_width = 1)
 var table historicalAuditDashboard = table.new(position.top_left, 4, 14, border_width = 1)
+var table phase5ResearchDashboard = table.new(position.middle_left, 4, 28, border_width = 1)
 if barstate.islast
     if debugMode
         color diagnosticHeader = color.rgb(40, 48, 65)
@@ -1611,6 +2076,126 @@ if barstate.islast
         table.cell(historicalAuditDashboard, 3, 13, "NONE", bgcolor = auditHeader, text_color = auditTextColor)
     else
         table.clear(historicalAuditDashboard, 0, 0, 3, 13)
+
+    if showPhase5Research
+        color researchHeader = color.rgb(34, 45, 62)
+        color researchKey = color.rgb(52, 64, 84)
+        color researchValue = color.rgb(18, 24, 34)
+        color researchText = color.white
+        table.clear(phase5ResearchDashboard, 0, 0, 3, 27)
+        table.cell(phase5ResearchDashboard, 0, 0, "PHASE 5 RESEARCH", bgcolor = researchHeader, text_color = researchText)
+        table.cell(phase5ResearchDashboard, 1, 0, supportedTimeframe ? "LOADED BARS ONLY" : "5m REQUIRED", bgcolor = supportedTimeframe ? researchHeader : color.rgb(155, 45, 55), text_color = researchText)
+        table.cell(phase5ResearchDashboard, 2, 0, "Outcome horizon", bgcolor = researchHeader, text_color = researchText)
+        table.cell(phase5ResearchDashboard, 3, 0, str.tostring(researchOutcomeHorizon) + " x 5m", bgcolor = researchHeader, text_color = researchText)
+        if supportedTimeframe
+            float researchMedianNetRR = f_researchMedian(researchAllPlanNetRR)
+            string strictRateText = na(researchStrictOutcomeRate) ? "NA" : str.tostring(researchStrictOutcomeRate, "#.##") + "%"
+            string pessimisticRateText = na(researchPessimisticOutcomeRate) ? "NA" : str.tostring(researchPessimisticOutcomeRate, "#.##") + "%"
+            string strictExpectancyText = na(researchStrictExpectancyProxy) ? "NA" : str.tostring(researchStrictExpectancyProxy, "#.###") + "R"
+            string pessimisticExpectancyText = na(researchPessimisticExpectancyProxy) ? "NA" : str.tostring(researchPessimisticExpectancyProxy, "#.###") + "R"
+            table.cell(phase5ResearchDashboard, 0, 1, "Plans / sample", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 1, 1, str.tostring(researchPlanCount) + " / " + f_researchSampleLabel(researchPlanCount), bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 2, 1, "Pending / terminal", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 3, 1, str.tostring(researchPendingCount) + " / " + str.tostring(researchPlanCount - researchPendingCount), bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 0, 2, "Target / stop", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 1, 2, str.tostring(researchTargetCount) + " / " + str.tostring(researchStopCount), bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 2, 2, "Ambiguous / expired", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 3, 2, str.tostring(researchAmbiguousCount) + " / " + str.tostring(researchExpiredCount), bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 0, 3, "Strict outcome rate", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 1, 3, strictRateText, bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 2, 3, "Pessimistic rate", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 3, 3, pessimisticRateText, bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 0, 4, "Strict expectancy proxy", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 1, 4, strictExpectancyText, bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 2, 4, "Pessimistic proxy", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 3, 4, pessimisticExpectancyText, bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 0, 5, "Avg NRR target / stop", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 1, 5, (na(researchAverageTargetNetRR) ? "NA" : str.tostring(researchAverageTargetNetRR, "#.##")) + " / " + (na(researchAverageStopNetRR) ? "NA" : str.tostring(researchAverageStopNetRR, "#.##")), bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 2, 5, "Avg bars target / stop", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 3, 5, (na(researchAverageTargetBars) ? "NA" : str.tostring(researchAverageTargetBars, "#.##")) + " / " + (na(researchAverageStopBars) ? "NA" : str.tostring(researchAverageStopBars, "#.##")), bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 0, 6, "A outcome T/S/A/E", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 1, 6, str.format("{0}/{1}/{2}/{3}", array.get(researchAOutcomes, OUTCOME_TARGET), array.get(researchAOutcomes, OUTCOME_STOP), array.get(researchAOutcomes, OUTCOME_AMBIGUOUS), array.get(researchAOutcomes, OUTCOME_EXPIRED)), bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 2, 6, "A pending", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 3, 6, str.tostring(researchAPendingCount), bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 0, 7, "B outcome T/S/A/E", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 1, 7, str.format("{0}/{1}/{2}/{3}", array.get(researchBOutcomes, OUTCOME_TARGET), array.get(researchBOutcomes, OUTCOME_STOP), array.get(researchBOutcomes, OUTCOME_AMBIGUOUS), array.get(researchBOutcomes, OUTCOME_EXPIRED)), bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 2, 7, "B pending", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 3, 7, str.tostring(researchBPendingCount), bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 0, 8, "Plans A / B", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 1, 8, str.tostring(researchAPlanCount) + " / " + str.tostring(researchBPlanCount), bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 2, 8, "Plans LONG / SHORT", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 3, 8, str.tostring(researchLongPlanCount) + " / " + str.tostring(researchShortPlanCount), bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 0, 9, "Plans VALID / STRONG", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 1, 9, str.tostring(researchValidPlanCount) + " / " + str.tostring(researchStrongPlanCount), bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 2, 9, "Dim pending L/S V/S", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 3, 9, str.format("{0}/{1} {2}/{3}", researchLongPendingCount, researchShortPendingCount, researchValidPendingCount, researchStrongPendingCount), bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 0, 10, "Net R:R mean / median", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 1, 10, (na(researchMeanNetRR) ? "NA" : str.tostring(researchMeanNetRR, "#.###")) + " / " + (na(researchMedianNetRR) ? "NA" : str.tostring(researchMedianNetRR, "#.###")), bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 2, 10, "Net R:R min / max", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 3, 10, (na(researchNetRRMinimum) ? "NA" : str.tostring(researchNetRRMinimum, "#.###")) + " / " + (na(researchNetRRMaximum) ? "NA" : str.tostring(researchNetRRMaximum, "#.###")), bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 0, 11, "R:R 1.50-1.74 / 1.75-1.99", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 1, 11, str.tostring(researchRRBucket150) + " / " + str.tostring(researchRRBucket175), bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 2, 11, "R:R 2-2.49 / 2.5-2.99 / 3+", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 3, 11, str.format("{0}/{1}/{2}", researchRRBucket200, researchRRBucket250, researchRRBucket300), bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 0, 12, "Funnel A C/P/A/PLAN", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 1, 12, str.format("{0}/{1}/{2}/{3}", researchACreated, researchAPullback, researchAArmed, researchAPlanCount), bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 2, 12, "A EXP/INV/MISS/SUP", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 3, 12, str.format("{0}/{1}/{2}/{3}", researchAExpired, researchAInvalidated, researchAMissed, researchASuppressed), bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 0, 13, "Funnel B R/B/A/RET", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 1, 13, str.format("{0}/{1}/{2}/{3}", researchBRangeFrozen, researchBBreakout, researchBArmed, researchBRetest), bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 2, 13, "B PLAN/EXP/INV/MISS/SUP", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 3, 13, str.format("{0}/{1}/{2}/{3}/{4}", researchBPlanCount, researchBExpired, researchBInvalidatedOrFailed, researchBMissed, researchBSuppressed), bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 0, 14, "A timeout P/R/RSM", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 1, 14, str.format("{0}/{1}/{2}", array.get(researchATerminalCounts, 0), array.get(researchATerminalCounts, 1), array.get(researchATerminalCounts, 2)), bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 2, 14, "A origin/target/deact/regime", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 3, 14, str.format("{0}/{1}/{2}/{3}", array.get(researchATerminalCounts, 3), array.get(researchATerminalCounts, 4), array.get(researchATerminalCounts, 5), array.get(researchATerminalCounts, 6)), bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 0, 15, "A shock/ext/data", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 1, 15, str.format("{0}/{1}/{2}", array.get(researchATerminalCounts, 7), array.get(researchATerminalCounts, 8), array.get(researchATerminalCounts, 9)), bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 2, 15, "A RR/geo/duplicate", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 3, 15, str.format("{0}/{1}/{2}", array.get(researchATerminalCounts, 10), array.get(researchATerminalCounts, 11), array.get(researchATerminalCounts, 12)), bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 0, 16, "B break/no-target/retest", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 1, 16, str.format("{0}/{1}/{2}/{3}", array.get(researchBTerminalCounts, 0), array.get(researchBTerminalCounts, 1), array.get(researchBTerminalCounts, 2), array.get(researchBTerminalCounts, 3)), bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 2, 16, "B range/target/deact/regime", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 3, 16, str.format("{0}/{1}/{2}/{3}", array.get(researchBTerminalCounts, 4), array.get(researchBTerminalCounts, 5), array.get(researchBTerminalCounts, 6), array.get(researchBTerminalCounts, 7)), bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 0, 17, "B shock/ext/data", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 1, 17, str.format("{0}/{1}/{2}", array.get(researchBTerminalCounts, 8), array.get(researchBTerminalCounts, 9), array.get(researchBTerminalCounts, 10)), bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 2, 17, "B RR/geo/duplicate", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 3, 17, str.format("{0}/{1}/{2}", array.get(researchBTerminalCounts, 11), array.get(researchBTerminalCounts, 12), array.get(researchBTerminalCounts, 13)), bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 0, 18, "Ledger duplicate/mutation", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 1, 18, str.tostring(duplicatePlanIdFailures) + " / " + str.tostring(ledgerMutationFailures), bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 2, 18, "Outcome mutation/plan-bar", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 3, 18, str.tostring(outcomeMutationFailures) + " / " + str.tostring(planBarResolutionFailures), bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 0, 19, "Accounting D/O/H", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 1, 19, f_boolName(researchDimensionAccountingValid) + "/" + f_boolName(researchOutcomeAccountingValid) + "/" + f_boolName(researchHistogramAccountingValid), bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 2, 19, "Phase 4.7B A/D fail", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 3, 19, str.tostring(auditAAnchorFailures + auditASameBarReclaimTriggerFailures + auditATriggerParityFailures) + " / " + str.tostring(auditDuplicateBosConfirmationFailures + auditInvalidBosOrderingFailures + auditDuplicateHtfPublicationFailures + auditDirectionalFailures), bgcolor = researchValue, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 0, 20, "RESEARCH ONLY", bgcolor = researchHeader, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 1, 20, "NOT REALIZED PNL", bgcolor = researchHeader, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 2, 20, "OHLC / NO FILL KNOWLEDGE", bgcolor = researchHeader, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 3, 20, "AMBIGUOUS PRESERVED", bgcolor = researchHeader, text_color = researchText)
+        else
+            table.cell(phase5ResearchDashboard, 0, 1, "STATUS", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 1, 1, "5m REQUIRED", bgcolor = color.rgb(155, 45, 55), text_color = researchText)
+            table.cell(phase5ResearchDashboard, 2, 1, "Research observations", bgcolor = researchKey, text_color = researchText)
+            table.cell(phase5ResearchDashboard, 3, 1, "NOT RUN", bgcolor = researchValue, text_color = researchText)
+    else
+        table.clear(phase5ResearchDashboard, 0, 0, 3, 27)
+
+// Phase 5 CSV/Data Window series. These series are observational exports only;
+// unsupported timeframes publish na instead of research-looking zeroes.
+plot(supportedTimeframe ? researchPlanCount : na, "RESEARCH Cumulative Plans", display = display.data_window)
+plot(supportedTimeframe ? researchTargetCount : na, "RESEARCH Cumulative Targets", display = display.data_window)
+plot(supportedTimeframe ? researchStopCount : na, "RESEARCH Cumulative Stops", display = display.data_window)
+plot(supportedTimeframe ? researchAmbiguousCount : na, "RESEARCH Cumulative Ambiguous", display = display.data_window)
+plot(supportedTimeframe ? researchExpiredCount : na, "RESEARCH Cumulative Expired", display = display.data_window)
+plot(supportedTimeframe ? researchAPlanCount : na, "RESEARCH Setup A Plans", display = display.data_window)
+plot(supportedTimeframe ? researchBPlanCount : na, "RESEARCH Setup B Plans", display = display.data_window)
+plot(supportedTimeframe ? researchLongPlanCount : na, "RESEARCH LONG Plans", display = display.data_window)
+plot(supportedTimeframe ? researchShortPlanCount : na, "RESEARCH SHORT Plans", display = display.data_window)
+plot(supportedTimeframe ? researchStrictOutcomeRate : na, "RESEARCH Strict Historical Outcome Rate", display = display.data_window)
+plot(supportedTimeframe ? researchPessimisticOutcomeRate : na, "RESEARCH Pessimistic Historical Outcome Rate", display = display.data_window)
+plot(supportedTimeframe ? researchStrictExpectancyProxy : na, "RESEARCH Strict Expectancy Proxy", display = display.data_window)
+plot(supportedTimeframe ? researchPessimisticExpectancyProxy : na, "RESEARCH Pessimistic Expectancy Proxy", display = display.data_window)
 
 plot(debugMode ? atrFast : na, "DEBUG ATR14", display = display.data_window)
 plot(debugMode ? atrSlow : na, "DEBUG ATR56", display = display.data_window)

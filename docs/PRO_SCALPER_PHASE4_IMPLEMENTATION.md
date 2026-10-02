@@ -253,3 +253,25 @@ cumulative checks/failures plus the latest completed Setup A record. All audit
 variables occur after actionable booleans and alerts and have no decision
 authority. Focused coverage is 25 tests and the full suite is 1,103 passing.
 TradingView compilation and a normal loaded-history run remain external gates.
+
+## Phase 5 research evidence collection
+
+Phase 5 adds no trading authority. It observes the already concurrency-resolved
+`aSelected`/`bSelected` events after all eleven alert declarations and records
+one immutable research snapshot per unique plan ID. Active records retain all
+frozen plan fields and a fingerprint; completed records are compacted to ID and
+terminal outcome while cumulative one-pass statistics preserve their evidence.
+
+Outcome evaluation begins on the bar after issuance. LONG/SHORT target and stop
+touches use completed 5m OHLC, a bar touching both is permanently stored as
+`AMBIGUOUS`, and untouched plans expire after the configurable research-only
+48-bar default horizon. This layer supports multiple simultaneous pending plans
+and removes terminal records in reverse order.
+
+The Phase 5 dashboard and Data Window exports report loaded-history-only
+funnels, terminal reasons, plan mix, planned Net R:R distribution, strict and
+pessimistic outcome rates, expectancy proxies, and invariant counters. These
+are not fills, realized PnL, or evidence of profitability. Focused source and
+independent semantic fixtures total 45 passing tests; the full repository has
+1,123 passing tests. Static Pine verification is clean, but TradingView
+compilation and ordinary-chart validation are still required.

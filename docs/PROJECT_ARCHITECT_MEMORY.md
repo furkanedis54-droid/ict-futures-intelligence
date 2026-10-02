@@ -2337,3 +2337,30 @@ later backtest is attractive.
   promoted to errors. Offline VPS orchestration preparation is complete. Future
   active work must be driven by a real VPS, a completed evidence gate, or a
   concrete reliability defect—not by adding speculative layers.
+
+## Latest checkpoint - Professional Scalper Phase 5 evidence tracker
+
+- The user runtime-validated Phase 4.7B on an ordinary loaded TradingView chart:
+  235 Setup A anchor checks and 117 directional checks completed with every
+  reported failure counter at zero. This establishes contract/runtime evidence,
+  not profitability or edge.
+- The single authoritative Pine source now contains a downstream Phase 5
+  research ledger. Every concurrency-selected A/B plan is recorded once with
+  frozen plan geometry, quality, votes, regime/volatility context, target ID,
+  and setup timestamps. Duplicate IDs and immutable-field drift have explicit
+  failure counters.
+- Independent outcome observation begins on the next completed 5m bar. Target,
+  stop, same-bar ambiguous, and 48-bar research-horizon expiry remain separate;
+  no OHLC intrabar order or exchange fill is invented. Multiple pending plans
+  are evaluated independently and removed in reverse index order.
+- Cumulative A/B, direction, quality, funnel, terminal-reason and R:R summaries
+  are one-pass statistics. Strict views exclude ambiguous outcomes; pessimistic
+  views preserve the stored ambiguity but treat it as -1R only in sensitivity
+  math. The table and Data Window explicitly describe loaded-history research,
+  not realized PnL.
+- The research input, accounting, table, exports and tests have no path into
+  strategy state, target selection, concurrency, actionable booleans or alerts.
+  No thresholds, cost assumptions or setup definitions changed.
+- Verification is **45 focused Pine-contract tests and 1,123 full repository
+  tests passing**. Static Pine v6 checks are clean; a real TradingView compile
+  and normal-chart Phase 5 counter review remain required.

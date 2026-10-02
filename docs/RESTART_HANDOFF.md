@@ -2562,3 +2562,29 @@ without mismatch. No test failure is open.
 - Details are in `docs/VPS_OPERATIONAL_CONTRACT_AUDIT.md`. Offline VPS
   orchestration preparation is complete; do not create more speculative layers
   before a real host or concrete new evidence exists.
+
+## Phase 5 research outcome tracker
+
+- Phase 4.7B has now been runtime-observed by the user with all failures zero:
+  235 A-anchor checks, 117 directional checks, and zero same-bar, trigger-parity,
+  duplicate-BOS, invalid-order or duplicate-publication failures.
+- `tools/tradingview/PROFESSIONAL_SCALPER_RESEARCH_MVP_V0_1.pine` remains the
+  only production Pine source. Phase 5 was added strictly after authoritative
+  plan selection and alerts as an observational ledger/outcome layer.
+- Each unique selected plan stores frozen A/B, LONG/SHORT, VALID/STRONG,
+  entry/stop/target, target ID, gross/net geometry, votes, regime, volatility,
+  epoch and lifecycle timestamps. Duplicate, ledger-mutation,
+  outcome-mutation and plan-bar-resolution counters must remain zero.
+- Outcome observation starts at X+1, never plan bar X. Completed OHLC bars yield
+  TARGET, STOP, AMBIGUOUS, or (after the default 48-bar research horizon)
+  EXPIRED. Ambiguous outcomes are never silently wins; strict and pessimistic
+  summaries are both displayed.
+- The table covers loaded-history summary, funnels, plan mix, terminal reasons,
+  R:R distribution, proxies and self-audits. Data Window exports expose the
+  requested cumulative counts/rates. Non-5m charts report `5m REQUIRED` and
+  publish no research-looking zeros.
+- Current automated evidence: **45/45 focused Pine-contract tests and
+  1,123/1,123 repository tests pass**; `git diff --check` is clean. No Pine
+  compiler is locally available. Next action is TradingView compilation and a
+  normal loaded-history screenshot/counter return; do not optimize from the
+  first empirical sample.
