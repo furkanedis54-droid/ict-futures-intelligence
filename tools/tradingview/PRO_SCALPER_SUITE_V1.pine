@@ -1,0 +1,203 @@
+//@version=6
+indicator("Pro Scalper Suite v1.0 [5m Crypto]", overlay = true, scale = scale.none, max_boxes_count = 40, max_labels_count = 100)
+
+// Standalone discretionary research indicator. It does not place orders and
+// has no connection to the repository's research baseline or trading runtime.
+
+// ── Configuration ────────────────────────────────────────────────────────────
+groupBias = "1. Higher-timeframe bias"
+htf = input.timeframe("60", "Bias timeframe", group = groupBias)
+htfFastLength = input.int(50, "HTF fast EMA", minval = 5, group = groupBias)
+htfSlowLength = input.int(200, "HTF slow EMA", minval = 20, group = groupBias)
+
+groupValue = "2. Scalping value zone"
+fastLength = input.int(9, "Fast EMA", minval = 2, group = groupValue)
+slowLength = input.int(21, "Slow EMA", minval = 3, group = groupValue)
+valueToleranceAtr = input.float(0.20, "EMA/VWAP touch tolerance (ATR)", minval = 0.0, step = 0.05, group = groupValue)
+valueLife = input.int(6, "Value-touch validity (bars)", minval = 1, maxval = 20, group = groupValue)
+
+groupTrigger = "3. Liquidity and participation"
+sweepLookback = input.int(12, "Liquidity sweep lookback", minval = 4, group = groupTrigger)
+sweepLife = input.int(4, "Sweep validity (bars)", minval = 1, maxval = 12, group = groupTrigger)
+mssLookback = input.int(6, "Structure-break lookback", minval = 2, group = groupTrigger)
+atrLength = input.int(14, "ATR length", minval = 5, group = groupTrigger)
+bodyAtrMinimum = input.float(0.55, "Displacement body / ATR", minval = 0.1, step = 0.05, group = groupTrigger)
+rvolLength = input.int(20, "Relative-volume baseline", minval = 5, group = groupTrigger)
+rvolMinimum = input.float(1.25, "Minimum relative volume", minval = 0.5, step = 0.05, group = groupTrigger)
+
+groupRisk = "4. Plan and cost gate"
+rewardRisk = input.float(2.0, "Gross target R", minval = 1.0, step = 0.25, group = groupRisk)
+minimumNetR = input.float(1.80, "Minimum R after modeled costs", minval = 0.5, step = 0.05, group = groupRisk)
+roundTripCostBps = input.float(12.0, "Round-trip fee + slippage (bps)", minval = 0.0, step = 1.0, group = groupRisk)
+stopBufferAtr = input.float(0.08, "Stop buffer (ATR)", minval = 0.0, step = 0.01, group = groupRisk)
+minimumStopAtr = input.float(0.25, "Minimum stop distance (ATR)", minval = 0.05, step = 0.05, group = groupRisk)
+maximumStopAtr = input.float(1.50, "Maximum stop distance (ATR)", minval = 0.25, step = 0.05, group = groupRisk)
+cooldownBars = input.int(12, "Signal cooldown (bars)", minval = 1, group = groupRisk)
+planBars = input.int(18, "Plan projection (bars)", minval = 5, maxval = 100, group = groupRisk)
+
+groupSession = "5. Session filter"
+useSession = input.bool(true, "Use liquid-session filter", group = groupSession)
+tradeSession = input.session("0700-2100", "Trading session (UTC)", group = groupSession)
+
+groupVisual = "6. Professional display"
+showCloud = input.bool(true, "Show EMA trend cloud", group = groupVisual)
+showVwap = input.bool(true, "Show session VWAP", group = groupVisual)
+showHtfGuide = input.bool(true, "Show confirmed HTF fast EMA", group = groupVisual)
+showDashboard = input.bool(true, "Show decision dashboard", group = groupVisual)
+showHistory = input.int(6, "Visible historical plans", minval = 1, maxval = 12, group = groupVisual)
+
+// ── Confirmed HTF context ────────────────────────────────────────────────────
+[htfClose, htfFast, htfSlow] = request.security(
+     syminfo.tickerid, htf,
+     [close[1], ta.ema(close, htfFastLength)[1], ta.ema(close, htfSlowLength)[1]],
+     lookahead = barmerge.lookahead_on)
+
+bool htfBull = htfClose > htfFast and htfFast > htfSlow
+bool htfBear = htfClose < htfFast and htfFast < htfSlow
+
+// ── Local value, liquidity and participation ─────────────────────────────────
+float fastEma = ta.ema(close, fastLength)
+float slowEma = ta.ema(close, slowLength)
+float sessionVwap = ta.vwap(hlc3)
+float atr = ta.atr(atrLength)
+float volumeAverage = ta.sma(volume, rvolLength)
+float rvol = volumeAverage > 0 ? volume / volumeAverage : na
+bool inSession = not useSession or not na(time(timeframe.period, tradeSession, "UTC"))
+
+float valueHigh = math.max(slowEma, sessionVwap)
+float valueLow = math.min(slowEma, sessionVwap)
+bool longValueTouch = low <= valueHigh + atr * valueToleranceAtr and close >= valueLow
+bool shortValueTouch = high >= valueLow - atr * valueToleranceAtr and close <= valueHigh
+bool localBull = fastEma > slowEma and close >= sessionVwap
+bool localBear = fastEma < slowEma and close <= sessionVwap
+var int longValueBar = na
+var int shortValueBar = na
+if longValueTouch and htfBull
+    longValueBar := bar_index
+if shortValueTouch and htfBear
+    shortValueBar := bar_index
+bool longValueFresh = not na(longValueBar) and bar_index - longValueBar <= valueLife
+bool shortValueFresh = not na(shortValueBar) and bar_index - shortValueBar <= valueLife
+
+float priorLiquidityLow = ta.lowest(low[1], sweepLookback)
+float priorLiquidityHigh = ta.highest(high[1], sweepLookback)
+bool bullSweepNow = low < priorLiquidityLow and close > priorLiquidityLow
+bool bearSweepNow = high > priorLiquidityHigh and close < priorLiquidityHigh
+
+var int bullSweepBar = na
+var int bearSweepBar = na
+var float bullSweepLow = na
+var float bearSweepHigh = na
+if bullSweepNow
+    bullSweepBar := bar_index
+    bullSweepLow := low
+if bearSweepNow
+    bearSweepBar := bar_index
+    bearSweepHigh := high
+
+bool bullSweepFresh = not na(bullSweepBar) and bar_index - bullSweepBar <= sweepLife
+bool bearSweepFresh = not na(bearSweepBar) and bar_index - bearSweepBar <= sweepLife
+float body = math.abs(close - open)
+float candleRange = high - low
+bool bullDisplacement = close > open and body >= atr * bodyAtrMinimum and candleRange > 0 and (close - low) / candleRange >= 0.70
+bool bearDisplacement = close < open and body >= atr * bodyAtrMinimum and candleRange > 0 and (high - close) / candleRange >= 0.70
+bool bullMss = close > ta.highest(high[1], mssLookback)
+bool bearMss = close < ta.lowest(low[1], mssLookback)
+bool volumeReady = not na(rvol) and rvol >= rvolMinimum
+
+// ── Cost-aware structural plan ───────────────────────────────────────────────
+float longEntry = close
+float shortEntry = close
+float longStop = bullSweepLow - atr * stopBufferAtr
+float shortStop = bearSweepHigh + atr * stopBufferAtr
+float longRisk = longEntry - longStop
+float shortRisk = shortStop - shortEntry
+float longRiskAtr = atr > 0 ? longRisk / atr : na
+float shortRiskAtr = atr > 0 ? shortRisk / atr : na
+float longCostR = longRisk > 0 ? longEntry * roundTripCostBps / 10000.0 / longRisk : na
+float shortCostR = shortRisk > 0 ? shortEntry * roundTripCostBps / 10000.0 / shortRisk : na
+float longNetR = rewardRisk - longCostR
+float shortNetR = rewardRisk - shortCostR
+bool longGeometry = longRisk > 0 and longRiskAtr >= minimumStopAtr and longRiskAtr <= maximumStopAtr and longNetR >= minimumNetR
+bool shortGeometry = shortRisk > 0 and shortRiskAtr >= minimumStopAtr and shortRiskAtr <= maximumStopAtr and shortNetR >= minimumNetR
+
+var int lastSignalBar = na
+bool cooldownReady = na(lastSignalBar) or bar_index - lastSignalBar >= cooldownBars
+bool longSignal = barstate.isconfirmed and cooldownReady and inSession and htfBull and localBull and longValueFresh and bullSweepFresh and bullDisplacement and bullMss and volumeReady and longGeometry
+bool shortSignal = barstate.isconfirmed and cooldownReady and inSession and htfBear and localBear and shortValueFresh and bearSweepFresh and bearDisplacement and bearMss and volumeReady and shortGeometry
+
+float longTarget = longEntry + longRisk * rewardRisk
+float shortTarget = shortEntry - shortRisk * rewardRisk
+
+// ── Bounded plan drawings ────────────────────────────────────────────────────
+var array<box> riskBoxes = array.new<box>()
+var array<box> rewardBoxes = array.new<box>()
+var array<label> signalLabels = array.new<label>()
+
+f_trim_drawings() =>
+    while array.size(riskBoxes) > showHistory
+        box.delete(array.shift(riskBoxes))
+    while array.size(rewardBoxes) > showHistory
+        box.delete(array.shift(rewardBoxes))
+    while array.size(signalLabels) > showHistory
+        label.delete(array.shift(signalLabels))
+
+if longSignal
+    lastSignalBar := bar_index
+    array.push(riskBoxes, box.new(bar_index, longEntry, bar_index + planBars, longStop, border_color = color.new(color.red, 20), bgcolor = color.new(color.red, 86)))
+    array.push(rewardBoxes, box.new(bar_index, longTarget, bar_index + planBars, longEntry, border_color = color.new(color.lime, 15), bgcolor = color.new(color.teal, 82)))
+    array.push(signalLabels, label.new(bar_index, low, "LONG\n" + str.tostring(longNetR, "#.##") + "R NET", style = label.style_label_up, color = color.rgb(12, 166, 120), textcolor = color.white, size = size.small))
+    f_trim_drawings()
+
+if shortSignal
+    lastSignalBar := bar_index
+    array.push(riskBoxes, box.new(bar_index, shortStop, bar_index + planBars, shortEntry, border_color = color.new(color.red, 20), bgcolor = color.new(color.red, 86)))
+    array.push(rewardBoxes, box.new(bar_index, shortEntry, bar_index + planBars, shortTarget, border_color = color.new(color.lime, 15), bgcolor = color.new(color.teal, 82)))
+    array.push(signalLabels, label.new(bar_index, high, "SHORT\n" + str.tostring(shortNetR, "#.##") + "R NET", style = label.style_label_down, color = color.rgb(206, 64, 83), textcolor = color.white, size = size.small))
+    f_trim_drawings()
+
+// ── Visual system ────────────────────────────────────────────────────────────
+color fastColor = localBull ? color.rgb(41, 214, 157) : localBear ? color.rgb(241, 82, 102) : color.silver
+color slowColor = htfBull ? color.rgb(30, 137, 202) : htfBear ? color.rgb(183, 67, 143) : color.gray
+pFast = plot(showCloud ? fastEma : na, "Fast EMA", color = fastColor, linewidth = 2)
+pSlow = plot(showCloud ? slowEma : na, "Slow EMA", color = slowColor, linewidth = 2)
+fill(pFast, pSlow, color = showCloud ? (fastEma >= slowEma ? color.new(color.teal, 88) : color.new(color.red, 88)) : na, title = "Momentum cloud")
+plot(showVwap ? sessionVwap : na, "Session VWAP", color = color.new(color.yellow, 5), linewidth = 2)
+plot(showHtfGuide ? htfFast : na, "Confirmed HTF fast EMA", color = color.new(color.blue, 50), linewidth = 1, style = plot.style_stepline)
+
+plotshape(bullSweepNow and htfBull, "Bullish liquidity sweep", shape.diamond, location.belowbar, color = color.aqua, size = size.tiny, text = "SWP")
+plotshape(bearSweepNow and htfBear, "Bearish liquidity sweep", shape.diamond, location.abovebar, color = color.orange, size = size.tiny, text = "SWP")
+barcolor(longSignal ? color.lime : shortSignal ? color.red : na)
+
+// ── Decision dashboard ───────────────────────────────────────────────────────
+string biasText = htfBull ? "BULLISH" : htfBear ? "BEARISH" : "NEUTRAL"
+string localText = localBull ? "LONG ALIGNED" : localBear ? "SHORT ALIGNED" : "MIXED"
+string sweepText = bullSweepFresh ? "BULL FRESH" : bearSweepFresh ? "BEAR FRESH" : "NONE"
+string volumeText = na(rvol) ? "-" : str.tostring(rvol, "#.##") + "x"
+string sessionText = inSession ? "OPEN" : "FILTERED"
+string nextText = not inSession ? "WAIT SESSION" : not htfBull and not htfBear ? "WAIT 1H TREND" : not longValueFresh and not shortValueFresh ? "WAIT VALUE PULLBACK" : not bullSweepFresh and not bearSweepFresh ? "WAIT LIQUIDITY SWEEP" : not volumeReady ? "WAIT VOLUME" : "WAIT MSS + DISPLACEMENT"
+color panel = color.rgb(20, 25, 36)
+color head = color.rgb(31, 103, 158)
+color key = color.rgb(42, 49, 65)
+var table dashboard = table.new(position.top_right, 2, 7, border_width = 1, border_color = color.rgb(80, 90, 110))
+if barstate.islast
+    if showDashboard
+        table.cell(dashboard, 0, 0, "PRO SCALPER", bgcolor = head, text_color = color.white)
+        table.cell(dashboard, 1, 0, timeframe.period == "5" ? "5m READY" : "USE 5m", bgcolor = timeframe.period == "5" ? color.rgb(24, 130, 91) : color.rgb(177, 105, 28), text_color = color.white)
+        table.cell(dashboard, 0, 1, "1H Bias", bgcolor = key, text_color = color.white)
+        table.cell(dashboard, 1, 1, biasText, bgcolor = panel, text_color = htfBull ? color.lime : htfBear ? color.red : color.silver)
+        table.cell(dashboard, 0, 2, "5m State", bgcolor = key, text_color = color.white)
+        table.cell(dashboard, 1, 2, localText, bgcolor = panel, text_color = color.white)
+        table.cell(dashboard, 0, 3, "Sweep", bgcolor = key, text_color = color.white)
+        table.cell(dashboard, 1, 3, sweepText, bgcolor = panel, text_color = color.white)
+        table.cell(dashboard, 0, 4, "RVOL", bgcolor = key, text_color = color.white)
+        table.cell(dashboard, 1, 4, volumeText, bgcolor = panel, text_color = volumeReady ? color.lime : color.orange)
+        table.cell(dashboard, 0, 5, "Session", bgcolor = key, text_color = color.white)
+        table.cell(dashboard, 1, 5, sessionText, bgcolor = panel, text_color = inSession ? color.lime : color.orange)
+        table.cell(dashboard, 0, 6, "Next", bgcolor = key, text_color = color.white)
+        table.cell(dashboard, 1, 6, nextText, bgcolor = color.rgb(67, 54, 22), text_color = color.yellow)
+    else
+        table.clear(dashboard, 0, 0, 1, 6)
+
+alertcondition(longSignal, "PRO SCALPER LONG", "Closed-bar long setup: confirmed HTF trend, value pullback, liquidity sweep, displacement, MSS, RVOL and cost gate.")
+alertcondition(shortSignal, "PRO SCALPER SHORT", "Closed-bar short setup: confirmed HTF trend, value pullback, liquidity sweep, displacement, MSS, RVOL and cost gate.")

@@ -2452,6 +2452,13 @@ without mismatch. No test failure is open.
   context tint, WATCH spam, or setup candle recoloring. Only ARMED, SWEEP,
   actionable PLAN, and ENTRY labels remain. Repository tests are 1078/1078;
   TradingView compilation and visual acceptance are still user-side gates.
+- The user subsequently retired the RSI/OB assistant altogether. The active
+  standalone prototype is now `PRO_SCALPER_SUITE_V1.pine`, designed afresh for
+  five-minute crypto scalping with confirmed 1H bias, EMA/VWAP value pullback,
+  sweep/reclaim, displacement/MSS, RVOL, ATR/cost geometry, cooldown, bounded
+  plan boxes, dashboard, and closed-bar alerts. The old script remains only as
+  history. Pro Scalper has source/regression validation but still needs Pine
+  Editor compilation, Bar Replay, paper observation, and visual acceptance.
 
 ## Latest handoff - consolidated VPS contract audit is complete
 

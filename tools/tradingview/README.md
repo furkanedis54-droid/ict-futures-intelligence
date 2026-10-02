@@ -4,6 +4,16 @@ These scripts are discretionary charting aids. They are deliberately isolated
 from the repository's production strategy, Forward Shadow runtime, research
 baseline, and order path.
 
+## Active discretionary indicator
+
+`PRO_SCALPER_SUITE_V1.pine` is the current standalone five-minute crypto
+prototype. Its contract and default workflow are documented in
+`PRO_SCALPER_SUITE_V1.md`.
+
+The earlier `HTF_RSI_OB_ENTRY_ASSISTANT.pine` is retained only as development
+history. It failed the user's visual acceptance test and is retired; do not use
+or extend it as the current indicator.
+
 ## HTF RSI + OB Entry Assistant
 
 `HTF_RSI_OB_ENTRY_ASSISTANT.pine` implements one testable workflow:

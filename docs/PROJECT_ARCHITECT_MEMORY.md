@@ -2198,6 +2198,14 @@ later backtest is attractive.
   Glow, context shading, WATCH labels, and candle recoloring were removed;
   candle labels are limited to ARMED, SWEEP, PLAN, and ENTRY. This remains an
   unvalidated discretionary visualization with no research/runtime authority.
+- The user then rejected the entire RSI/OB assistant direction. It is retained
+  only as development history and explicitly retired. A clean independent
+  replacement now exists at `tools/tradingview/PRO_SCALPER_SUITE_V1.pine`:
+  confirmed prior-closed 1H EMA regime, 5m EMA/VWAP pullback, liquidity sweep
+  and reclaim, displacement/MSS, relative volume, ATR-bounded structural stop,
+  modeled-cost net-R gate, duplicate cooldown, bounded risk/reward drawings,
+  and closed-bar alerts. It is not compiled or visually accepted in TradingView
+  yet and has no profitability, research-baseline, runtime, or order authority.
 
 ## Latest checkpoint - consolidated VPS operational contract audit
 
