@@ -1,5 +1,18 @@
 # Restart Handoff
 
+## Latest checkpoint - Professional Scalper Phase 4.7
+
+- The standalone Pine source remains
+  `tools/tradingview/PROFESSIONAL_SCALPER_RESEARCH_MVP_V0_1.pine`; the main ICT
+  project/runtime was not changed.
+- Phase 4.7 fixed Setup A's Phase 3 resumption-anchor mismatch by accumulating
+  the causal high/low from pullback start through the preceding trigger bar.
+  It also stores Setup B's frozen range ATR and adds read-only transition
+  evidence for Replay auditing.
+- No threshold, setup family, cost assumption, target rule, TTL, quality rule,
+  concurrency rule or order authority changed. Verification is 1099 passing
+  tests; TradingView compilation and Replay remain the next validation gate.
+
 ## Latest handoff - Professional Scalper Phase 4.6 diagnostics only
 
 - Phase 4.5 compiled successfully in TradingView on BTCUSDT 5m. Phase 4.6 was

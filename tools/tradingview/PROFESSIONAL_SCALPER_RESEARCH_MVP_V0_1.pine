@@ -286,6 +286,15 @@ var float diagnosticLastBearBosLevel = na
 var int diagnosticTransitionOldState = DS_UNCERTAIN
 var int diagnosticTransitionNewState = DS_UNCERTAIN
 var int diagnosticTransition15mTime = na
+var int diagnosticTransitionBosDirection = DIR_NONE
+var int diagnosticTransitionBosId = na
+var int diagnosticTransitionPendingBefore = na
+var int diagnosticTransitionPendingAfter = na
+var float diagnosticTransitionDE = na
+var int diagnosticTransitionHighClass = 0
+var int diagnosticTransitionLowClass = 0
+var int diagnosticTransitionRangePersistence = 0
+var int diagnosticTransitionRegimeEpoch = 0
 
 if supportedTimeframe and barstate.isconfirmed and new15Publication
     bool bullBos = false
@@ -375,6 +384,7 @@ if supportedTimeframe and barstate.isconfirmed and new15Publication
     rangePersistenceCount := rangeCandidate ? rangePersistenceCount + 1 : 0
     bool persistentRange = rangePersistenceCount >= rangePersistence
     int oldDirectionalState = directionalState
+    int pendingBosBefore = pendingBosId
     if not structureReady
         directionalState := DS_UNCERTAIN
     else if directionalState == DS_UNCERTAIN
@@ -412,7 +422,16 @@ if supportedTimeframe and barstate.isconfirmed and new15Publication
         diagnosticTransitionOldState := oldDirectionalState
         diagnosticTransitionNewState := directionalState
         diagnosticTransition15mTime := s15CloseTime
+        diagnosticTransitionBosDirection := bullBos and (qualifiedBull or directionalState == DS_PENDING_UP or directionalState == DS_UP) ? DIR_LONG : bearBos and (qualifiedBear or directionalState == DS_PENDING_DOWN or directionalState == DS_DOWN) ? DIR_SHORT : DIR_NONE
+        diagnosticTransitionBosId := diagnosticTransitionBosDirection == DIR_LONG ? bullBosId : diagnosticTransitionBosDirection == DIR_SHORT ? bearBosId : na
+        diagnosticTransitionPendingBefore := pendingBosBefore
+        diagnosticTransitionPendingAfter := pendingBosId
+        diagnosticTransitionDE := s15DE
+        diagnosticTransitionHighClass := last15HighClass
+        diagnosticTransitionLowClass := last15LowClass
+        diagnosticTransitionRangePersistence := rangePersistenceCount
         regimeEpoch += 1
+        diagnosticTransitionRegimeEpoch := regimeEpoch
         rangePersistenceCount := 0
 
 // Confirmed 1H BOS context, using the same causal pivot/active-level mechanics.
@@ -513,6 +532,7 @@ var int bRangeCreationBar = na
 var int bBreakoutBar = na
 var float bRangeHigh = na
 var float bRangeLow = na
+var float bRangeAtr = na
 var float bBreakoutAtr = na
 var float bZoneLow = na
 var float bZoneHigh = na
@@ -606,14 +626,18 @@ if supportedTimeframe and barstate.isconfirmed
             if na(aPullbackStartBar) and levelTouched
                 aPullbackStartBar := bar_index
                 aPullbackExtreme := aDirection == DIR_LONG ? low : high
+                // Phase 3 resumption threshold starts with the first pullback
+                // bar, not the later reclaim bar. This completed bar becomes
+                // eligible only for a future decision bar's trigger.
+                aResumptionAnchor := aDirection == DIR_LONG ? high : low
             else if not na(aPullbackStartBar)
                 aPullbackExtreme := aDirection == DIR_LONG ? math.min(aPullbackExtreme, low) : math.max(aPullbackExtreme, high)
+                aResumptionAnchor := aDirection == DIR_LONG ? math.max(aResumptionAnchor, high) : math.min(aResumptionAnchor, low)
             if not na(aPullbackStartBar)
                 bool reclaimed = aDirection == DIR_LONG ? close > aBrokenLevel : close < aBrokenLevel
                 if reclaimed
                     aState := SS_ARMED
                     aArmedBar := bar_index
-                    aResumptionAnchor := aDirection == DIR_LONG ? high : low
                     diagnosticAArmedEvent := true
         else
             aPullbackExtreme := aDirection == DIR_LONG ? math.min(aPullbackExtreme, low) : math.max(aPullbackExtreme, high)
@@ -822,6 +846,7 @@ if supportedTimeframe and barstate.isconfirmed
             bRangeCreationBar := bar_index
             bRangeHigh := candidateHigh
             bRangeLow := candidateLow
+            bRangeAtr := previousAtr
             bRangeCandidateId := "R|" + syminfo.tickerid + "|5|" + str.tostring(time_close) + "|" + str.tostring(math.round(candidateHigh / TICK)) + "|" + str.tostring(math.round(candidateLow / TICK))
             bTerminalReason := TERM_NONE
             bTerminalSubreason := "NONE"
@@ -891,10 +916,10 @@ bool diagnosticBRetestConfirmation = bState == SS_ARMED and bRetestSeen and (bDi
 int diagnosticBTTL = bState == SS_WATCH ? setupTTL - (bar_index - bRangeCreationBar) : bState == SS_ARMED ? setupTTL - (bar_index - bBreakoutBar) : na
 
 string aDiagnosticReason = "A_WAIT_DIRECTION"
-if aPlanCandidate
-    aDiagnosticReason := "A_PLAN_READY"
-else if aState == SS_TERMINAL
+if aState == SS_TERMINAL
     aDiagnosticReason := f_aTerminalCode(aTerminalSubreason)
+else if aPlanCandidate
+    aDiagnosticReason := "A_PLAN_READY"
 else if aState == SS_WATCH
     aDiagnosticReason := na(aPullbackStartBar) ? "A_WATCH_PULLBACK" : "A_WAIT_RECLAIM"
 else if aState == SS_ARMED
@@ -917,15 +942,18 @@ else if not diagnosticATargetAvailable
     aDiagnosticReason := "A_NO_CAUSAL_TARGET"
 
 string bDiagnosticReason = "B_WAIT_COMPRESSION"
-if bPlanCandidate
-    bDiagnosticReason := "B_PLAN_READY"
-else if bState == SS_TERMINAL
+if bState == SS_TERMINAL
     bDiagnosticReason := f_bTerminalCode(bTerminalSubreason)
+else if bPlanCandidate
+    bDiagnosticReason := "B_PLAN_READY"
 else if bState == SS_ARMED
     bDiagnosticReason := not bRetestSeen ? "B_WAIT_RETEST" : not diagnosticBRetestConfirmation ? "B_WAIT_RETEST_CONFIRM" : "B_PLAN_READY"
 else if bState == SS_WATCH
-    bool diagnosticWeakBreakout = (diagnosticBLongBoundaryBreak and diagnosticBLongPermission and longDB < displacementMinimum) or (diagnosticBShortBoundaryBreak and diagnosticBShortPermission and shortDB < displacementMinimum)
-    bDiagnosticReason := diagnosticBRangeFreezeEvent ? "B_RANGE_FROZEN" : diagnosticWeakBreakout ? "B_BREAKOUT_DISPLACEMENT_WEAK" : "B_WAIT_BREAKOUT"
+    bool diagnosticLongBreakAttempt = diagnosticBLongBoundaryBreak and diagnosticBLongPermission
+    bool diagnosticShortBreakAttempt = diagnosticBShortBoundaryBreak and diagnosticBShortPermission
+    bool diagnosticWeakBreakout = (diagnosticLongBreakAttempt and longDB < displacementMinimum) or (diagnosticShortBreakAttempt and shortDB < displacementMinimum)
+    bool diagnosticQualifiedBodyBreakAttempt = (diagnosticLongBreakAttempt and longDB >= displacementMinimum) or (diagnosticShortBreakAttempt and shortDB >= displacementMinimum)
+    bDiagnosticReason := diagnosticBRangeFreezeEvent ? "B_RANGE_FROZEN" : diagnosticWeakBreakout ? "B_BREAKOUT_DISPLACEMENT_WEAK" : diagnosticQualifiedBodyBreakAttempt and shock ? "B_SHOCK" : diagnosticQualifiedBodyBreakAttempt and volatilityState == VS_EXTREME ? "B_EXTREME_VOL" : "B_WAIT_BREAKOUT"
 else if not diagnosticCompressionGate
     bDiagnosticReason := "B_WAIT_COMPRESSION"
 else if diagnosticRangeCandidate
@@ -967,8 +995,8 @@ f_drawPlan(array<line> lines, array<label> labels, int direction, float entry, f
         array.push(labels, label.new(bar_index + projection, stop, "STOP " + str.tostring(stop, format.mintick), style = label.style_label_left, color = color.rgb(160, 45, 58), textcolor = color.white, size = size.tiny))
         array.push(labels, label.new(bar_index + projection, target, "TARGET " + str.tostring(target, format.mintick), style = label.style_label_left, color = color.rgb(20, 140, 95), textcolor = color.white, size = size.tiny))
 
-f_addDiagnosticEvent(array<label> labels, string text, float y, color eventColor, bool below, int history) =>
-    array.push(labels, label.new(bar_index, y, text, style = below ? label.style_label_up : label.style_label_down, color = color.new(eventColor, 15), textcolor = color.white, size = size.tiny))
+f_addDiagnosticEvent(array<label> labels, string eventText, float y, color eventColor, bool below, int history) =>
+    array.push(labels, label.new(bar_index, y, eventText, style = below ? label.style_label_up : label.style_label_down, color = color.new(eventColor, 15), textcolor = color.white, size = size.tiny))
     while array.size(labels) > history
         label.delete(array.shift(labels))
 
@@ -1032,7 +1060,8 @@ if debugMode
     if diagnostic15BearBosEvent
         f_addDiagnosticEvent(diagnosticLabels, "15m BEAR BOS", high, color.red, false, diagnosticHistory)
     if diagnosticDirectionalTransitionEvent
-        f_addDiagnosticEvent(diagnosticLabels, "STATE " + f_directionalStateName(diagnosticTransitionOldState) + " -> " + f_directionalStateName(diagnosticTransitionNewState), high, color.orange, false, diagnosticHistory)
+        string transitionBosText = diagnosticTransitionBosDirection == DIR_LONG ? " BULL#" + str.tostring(diagnosticTransitionBosId) : diagnosticTransitionBosDirection == DIR_SHORT ? " BEAR#" + str.tostring(diagnosticTransitionBosId) : " NO_BOS"
+        f_addDiagnosticEvent(diagnosticLabels, "STATE " + f_directionalStateName(diagnosticTransitionOldState) + " -> " + f_directionalStateName(diagnosticTransitionNewState) + transitionBosText, high, color.orange, false, diagnosticHistory)
     if diagnosticACreationEvent
         f_addDiagnosticEvent(diagnosticLabels, "A CREATE", low, color.aqua, true, diagnosticHistory)
     if diagnosticAArmedEvent
@@ -1105,6 +1134,7 @@ if barstate.islast
 // Phase 4.6 gate dashboard. It is populated only on the last chart bar and its
 // values are projections of existing state, never inputs to the engine.
 var table diagnosticDashboard = table.new(position.bottom_right, 4, 33, border_width = 1)
+var table transitionAuditDashboard = table.new(position.bottom_center, 4, 5, border_width = 1)
 if barstate.islast
     if debugMode
         color diagnosticHeader = color.rgb(40, 48, 65)
@@ -1254,6 +1284,41 @@ if barstate.islast
     else
         table.clear(diagnosticDashboard, 0, 0, 3, 32)
 
+    // Latest transition snapshot. Values are captured on the exact 15m
+    // publication decision that changed state, so later pivots/BOS events do
+    // not rewrite the evidence behind the displayed transition.
+    if debugMode
+        color transitionHeader = color.rgb(40, 48, 65)
+        color transitionKey = color.rgb(58, 68, 88)
+        color transitionValue = color.rgb(22, 27, 38)
+        color transitionTextColor = color.white
+        string transitionBosDirectionText = diagnosticTransitionBosDirection == DIR_LONG ? "BULL" : diagnosticTransitionBosDirection == DIR_SHORT ? "BEAR" : "NONE"
+        string transitionBosIdText = na(diagnosticTransitionBosId) ? "NA" : str.tostring(diagnosticTransitionBosId)
+        string transitionPendingBeforeText = na(diagnosticTransitionPendingBefore) ? "NA" : str.tostring(diagnosticTransitionPendingBefore)
+        string transitionPendingAfterText = na(diagnosticTransitionPendingAfter) ? "NA" : str.tostring(diagnosticTransitionPendingAfter)
+        table.cell(transitionAuditDashboard, 0, 0, "LAST STATE TRANSITION", bgcolor = transitionHeader, text_color = transitionTextColor)
+        table.cell(transitionAuditDashboard, 1, 0, f_directionalStateName(diagnosticTransitionOldState) + " -> " + f_directionalStateName(diagnosticTransitionNewState), bgcolor = transitionHeader, text_color = transitionTextColor)
+        table.cell(transitionAuditDashboard, 2, 0, "Epoch", bgcolor = transitionHeader, text_color = transitionTextColor)
+        table.cell(transitionAuditDashboard, 3, 0, str.tostring(diagnosticTransitionRegimeEpoch), bgcolor = transitionHeader, text_color = transitionTextColor)
+        table.cell(transitionAuditDashboard, 0, 1, "Trigger BOS", bgcolor = transitionKey, text_color = transitionTextColor)
+        table.cell(transitionAuditDashboard, 1, 1, transitionBosDirectionText + " / " + transitionBosIdText, bgcolor = transitionValue, text_color = transitionTextColor)
+        table.cell(transitionAuditDashboard, 2, 1, "Pending before", bgcolor = transitionKey, text_color = transitionTextColor)
+        table.cell(transitionAuditDashboard, 3, 1, transitionPendingBeforeText, bgcolor = transitionValue, text_color = transitionTextColor)
+        table.cell(transitionAuditDashboard, 0, 2, "Pending after", bgcolor = transitionKey, text_color = transitionTextColor)
+        table.cell(transitionAuditDashboard, 1, 2, transitionPendingAfterText, bgcolor = transitionValue, text_color = transitionTextColor)
+        table.cell(transitionAuditDashboard, 2, 2, "15m DE", bgcolor = transitionKey, text_color = transitionTextColor)
+        table.cell(transitionAuditDashboard, 3, 2, na(diagnosticTransitionDE) ? "NA" : str.tostring(diagnosticTransitionDE, "#.###"), bgcolor = transitionValue, text_color = transitionTextColor)
+        table.cell(transitionAuditDashboard, 0, 3, "High / low class", bgcolor = transitionKey, text_color = transitionTextColor)
+        table.cell(transitionAuditDashboard, 1, 3, f_className(diagnosticTransitionHighClass) + " / " + f_className(diagnosticTransitionLowClass), bgcolor = transitionValue, text_color = transitionTextColor)
+        table.cell(transitionAuditDashboard, 2, 3, "Range count", bgcolor = transitionKey, text_color = transitionTextColor)
+        table.cell(transitionAuditDashboard, 3, 3, str.tostring(diagnosticTransitionRangePersistence), bgcolor = transitionValue, text_color = transitionTextColor)
+        table.cell(transitionAuditDashboard, 0, 4, "15m source close", bgcolor = transitionKey, text_color = transitionTextColor)
+        table.cell(transitionAuditDashboard, 1, 4, na(diagnosticTransition15mTime) ? "NA" : str.format_time(diagnosticTransition15mTime, "yyyy-MM-dd HH:mm", "UTC"), bgcolor = transitionValue, text_color = transitionTextColor)
+        table.cell(transitionAuditDashboard, 2, 4, "Snapshot", bgcolor = transitionKey, text_color = transitionTextColor)
+        table.cell(transitionAuditDashboard, 3, 4, "CAUSAL / READ ONLY", bgcolor = transitionValue, text_color = transitionTextColor)
+    else
+        table.clear(transitionAuditDashboard, 0, 0, 3, 4)
+
 plot(debugMode ? atrFast : na, "DEBUG ATR14", display = display.data_window)
 plot(debugMode ? atrSlow : na, "DEBUG ATR56", display = display.data_window)
 plot(debugMode ? volatilityRatio : na, "DEBUG VR", display = display.data_window)
@@ -1272,6 +1337,8 @@ plot(debugMode ? directionalState : na, "DEBUG 15m State Code", display = displa
 plot(debugMode ? latest1hBosDirection : na, "DEBUG 1H BOS Direction", display = display.data_window)
 plot(debugMode ? aState : na, "DEBUG Setup A State", display = display.data_window)
 plot(debugMode ? bState : na, "DEBUG Setup B State", display = display.data_window)
+plot(debugMode and (aState == SS_WATCH or aState == SS_ARMED) ? aResumptionAnchor : na, "DEBUG A Resumption Anchor", display = display.data_window)
+plot(debugMode and bState != SS_IDLE ? bRangeAtr : na, "DEBUG B Frozen Range ATR", display = display.data_window)
 plot(debugMode and aState != SS_IDLE ? setupTTL - (bar_index - aCreationBar) : na, "DEBUG A TTL", display = display.data_window)
 plot(debugMode and bState == SS_WATCH ? setupTTL - (bar_index - bRangeCreationBar) : debugMode and bState == SS_ARMED ? setupTTL - (bar_index - bBreakoutBar) : na, "DEBUG B TTL", display = display.data_window)
 plot(debugMode ? latestNetRR : na, "DEBUG Latest Net R:R", display = display.data_window)

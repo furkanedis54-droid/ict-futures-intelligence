@@ -208,3 +208,33 @@ concurrency, or alerts.
 
 The Phase 4.6 source still requires a fresh TradingView compilation and Bar
 Replay inspection; repository tests cannot substitute for the Pine compiler.
+
+## Phase 4.7 contract verification
+
+The user confirmed that Phase 4.6 compiles and runs in TradingView. A complete
+source audit against the frozen Phase 3 contract found one behavioral contract
+defect and one missing frozen-state field:
+
+- Setup A previously initialized its resumption anchor on the reclaim bar. It
+  now begins at the first pullback bar and accumulates the maximum high (long)
+  or minimum low (short) through every completed pre-trigger pullback bar. The
+  trigger remains strictly later than ARMED, so the current decision bar cannot
+  enter its own reference anchor.
+- Setup B now retains the range-creation `ATRprev` required by the frozen range
+  contract. This value is diagnostic/state evidence only; breakout, retest,
+  entry, stop, target and cost logic are unchanged.
+
+The two-BOS directional hysteresis, pivot/BOS lifecycle, confirmed HTF
+publication, both setup TTLs, target selection, cost formulas, modifiers,
+quality, concurrency and actionable alert booleans required no correction.
+The latest directional transition now snapshots its triggering BOS direction
+and ID, pending ID before/after, DE, swing classes, range count, epoch and 15m
+source close for deterministic Replay inspection. Suppressed concurrency
+candidates now display their persisted terminal reason instead of the earlier
+`PLAN_READY` projection, and qualified-body breakout attempts report
+SHOCK/EXTREME blockers accurately. A reserved-looking custom parameter named
+`text` was renamed to `eventText` as compiler-safety cleanup.
+
+Static regression coverage is 21 focused Pine-contract tests and 1,099 full
+repository tests. These checks do not replace a fresh TradingView compile and
+Bar Replay validation of the updated source.

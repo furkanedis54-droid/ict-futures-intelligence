@@ -6,6 +6,26 @@ memory may disappear; repository evidence must not.
 
 Last updated: **2026-10-02**
 
+## Standalone Professional Scalper - Phase 4.7 contract audit
+
+- Phase 4.6 was confirmed compiling/running by the user. Phase 4.7 made no
+  optimization or strategy redesign.
+- One causal implementation defect was fixed: Setup A's resumption anchor now
+  accumulates from the first pullback bar through the bar preceding the trigger,
+  rather than beginning only on the reclaim bar. Trigger timing, TTL, stop,
+  target, costs, modifiers and identity remain frozen.
+- Setup B now stores its contract-required range-creation ATR without using it
+  as a new gate. Transition diagnostics snapshot the causal BOS ID/direction,
+  pending IDs, DE, structure classes, range persistence and epoch.
+- Directional two-BOS hysteresis, pivot/BOS lifecycle, MTF publication, target
+  lifecycle, cost math, concurrency and alert/chart identity required no logic
+  repair. Two read-only reason projections were corrected: concurrency
+  suppression now outranks `PLAN_READY`, and qualified-body B break attempts
+  expose SHOCK/EXTREME blockers. Full repository verification is **1099
+  passed**. A real Pine compiler
+  was not available to the agent, so the Phase 4.7 file needs a fresh
+  TradingView compile and focused Bar Replay.
+
 ## Standalone Professional Scalper - Phase 4.6 diagnostics implemented
 
 - The user confirmed the Phase 4.5 v0.1 source compiles and runs on BTCUSDT 5m.

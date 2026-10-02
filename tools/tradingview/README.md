@@ -13,10 +13,12 @@ Continuation and Compression Breakout Retest on a five-minute chart. It is an
 indicator, not a TradingView strategy, and its close-price entry is an
 analytical reference rather than an exchange fill.
 
-The user confirmed that the Phase 4.5 source compiles and runs in TradingView
-on BTCUSDT 5m. Phase 4.6 adds DEBUG-only gate-chain, directional-state,
-structural-level, terminal-subreason, and bounded causal-event instrumentation.
-The diagnostic patch must be compiled again and pass Bar Replay,
+The user confirmed that the Phase 4.6 source compiles and runs in TradingView
+on BTCUSDT 5m. Phase 4.7 fixes the Setup A resumption anchor so it covers the
+entire causal pullback sequence required by Phase 3, stores the frozen Setup B
+range ATR, and adds a read-only directional-transition evidence snapshot. No
+threshold or setup design changed. This contract patch must be compiled again
+and pass Bar Replay,
 HTF-publication, duplicate, state-transition, immutable-plan, and DEBUG-OFF
 parity checks before alert use. Compilation alone is not evidence of edge or
 profitability.

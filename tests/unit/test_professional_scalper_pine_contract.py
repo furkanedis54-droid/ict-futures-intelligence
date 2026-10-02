@@ -1,6 +1,8 @@
 from pathlib import Path
 import re
 
+import pytest
+
 
 ROOT = Path(__file__).resolve().parents[2]
 PINE = ROOT / "tools" / "tradingview" / "PROFESSIONAL_SCALPER_RESEARCH_MVP_V0_1.pine"
@@ -177,3 +179,195 @@ def test_phase46_does_not_change_actionable_contract_surface() -> None:
     assert "sameTargetConflict = aPlanCandidate and bPlanCandidate" in source
     assert "aNRR >= minimumNetRR" in source
     assert "bNRR >= minimumNetRR" in source
+
+
+def test_phase47_setup_a_resumption_anchor_covers_pre_reclaim_pullback_history() -> None:
+    source = _source()
+    first_touch = "aResumptionAnchor := aDirection == DIR_LONG ? high : low"
+    pullback_update = "aResumptionAnchor := aDirection == DIR_LONG ? math.max(aResumptionAnchor, high) : math.min(aResumptionAnchor, low)"
+    assert source.count(first_touch) == 1
+    assert source.count(pullback_update) == 2
+    assert source.index(first_touch) < source.index("if reclaimed")
+    reclaim_block = source[source.index("if reclaimed") : source.index("// Setup B")]
+    assert first_touch not in reclaim_block
+    assert "bar_index > aArmedBar" in source
+
+    # A reclaim bar is not necessarily the most extreme bar in the pullback.
+    # The causal pre-trigger threshold must retain the earlier extreme.
+    long_pullback_highs = [103.0, 105.0, 104.0]
+    short_pullback_lows = [97.0, 95.0, 96.0]
+    assert max(long_pullback_highs) == 105.0
+    assert not (104.5 > max(long_pullback_highs))
+    assert 105.1 > max(long_pullback_highs)
+    assert min(short_pullback_lows) == 95.0
+    assert not (95.5 < min(short_pullback_lows))
+    assert 94.9 < min(short_pullback_lows)
+
+
+def test_phase47_setup_a_gate_order_and_immutability_contract() -> None:
+    source = _source()
+    a_block = source[source.index("// Setup A") : source.index("// Setup B")]
+    assert a_block.index("originBreached") < a_block.index("targetTouched") < a_block.index("ttlElapsed")
+    assert a_block.index("levelTouched") < a_block.index("if reclaimed") < a_block.index("bool resumption")
+    assert "aTarget := newTarget" in a_block
+    assert a_block.count("aTarget :=") == 1
+    assert "aOrigin := direction == DIR_LONG ? math.min(microLower, low) : math.max(microUpper, high)" in a_block
+    assert "aPullbackExtreme - TICK" in a_block
+    assert "aPullbackExtreme + TICK" in a_block
+    assert "bar_index - aCreationBar > setupTTL" in a_block
+
+
+def test_phase47_directional_hysteresis_requires_distinct_newer_bos() -> None:
+    source = _source()
+    assert "directionalState == DS_UP and bearBos" in source
+    assert "pendingBosId := bearBosId" in source
+    assert "bearBosId > pendingBosId" in source
+    assert "directionalState == DS_DOWN and bullBos" in source
+    assert "pendingBosId := bullBosId" in source
+    assert "bullBosId > pendingBosId" in source
+    assert "if qualifiedBull" in source
+    assert "if qualifiedBear" in source
+    assert "rangePersistenceCount >= rangePersistence" in source
+
+
+def test_phase47_bos_lifecycle_is_consume_once_and_pivot_is_added_after_scan() -> None:
+    source = _source()
+    structure = source[source.index("if supportedTimeframe and barstate.isconfirmed and new15Publication") : source.index("// Confirmed 1H BOS context")]
+    assert structure.index("if s15Close > levelPrice + TICK") < structure.index("if not na(s15PH)")
+    assert structure.index("if s15Close < levelPrice - TICK") < structure.index("if not na(s15PL)")
+    assert "array.remove(active15HighPrices, hiIndex)" in structure
+    assert "array.remove(active15HighIds, hiIndex)" in structure
+    assert "array.remove(active15LowPrices, loIndex)" in structure
+    assert "array.remove(active15LowIds, loIndex)" in structure
+    assert "if s15PH > last15High + TICK" in structure
+    assert "f_removeLevel(active15HighIds, active15HighPrices, last15HighId)" in structure
+    assert "if s15PL < last15Low - TICK" in structure
+    assert "f_removeLevel(active15LowIds, active15LowPrices, last15LowId)" in structure
+
+
+def test_phase47_setup_b_range_breakout_retest_contract_is_causal_and_symmetric() -> None:
+    source = _source()
+    b_block = source[source.index("// Setup B") : source.index("// N/O/P")]
+    assert b_block.index("if bState == SS_WATCH") < b_block.index("if bState == SS_IDLE")
+    assert "bar_index - bRangeCreationBar > setupTTL" in b_block
+    assert "bar_index - bBreakoutBar > setupTTL" in b_block
+    assert "bZoneLow := boundary - retestToleranceATR * previousAtr" in b_block
+    assert "bZoneHigh := boundary + retestToleranceATR * previousAtr" in b_block
+    assert "bool zoneIntersection = high >= bZoneLow and low <= bZoneHigh" in b_block
+    assert "close > bRangeHigh and close > open" in b_block
+    assert "close < bRangeLow and close < open" in b_block
+    assert "close <= bRangeLow" in b_block
+    assert "close >= bRangeHigh" in b_block
+    assert b_block.count("bRangeHigh :=") == 1
+    assert b_block.count("bRangeLow :=") == 1
+    assert b_block.count("bRangeAtr := previousAtr") == 1
+    assert b_block.count("bTarget :=") == 1
+
+
+def test_phase47_target_selection_is_nearest_by_price_and_directionally_symmetric() -> None:
+    source = _source()
+    target_fn = source[source.index("f_nearestTarget") : source.index("f_bracketed")]
+    assert "candidate > referencePrice and (na(bestPrice) or candidate < bestPrice)" in target_fn
+    assert "candidate < referencePrice and (na(bestPrice) or candidate > bestPrice)" in target_fn
+    assert "bestId := array.get(highIds, i)" in target_fn
+    assert "bestId := array.get(lowIds, i)" in target_fn
+    assert "f_levelActive(active15HighIds, aTargetId)" in source
+    assert "f_levelActive(active15LowIds, aTargetId)" in source
+    assert "f_levelActive(active15HighIds, bTargetId)" in source
+    assert "f_levelActive(active15LowIds, bTargetId)" in source
+
+
+def test_phase47_transaction_cost_math_is_symmetric_and_single_application() -> None:
+    source = _source()
+    assert "(entryFeePct + entrySlippagePct + roundTripSpreadPct / 2.0) / 100.0" in source
+    assert "(exitFeePct + exitSlippagePct + roundTripSpreadPct / 2.0) / 100.0" in source
+
+    entry_rate = exit_rate = 0.001
+
+    def net_rr(direction: int, entry: float, stop: float, target: float) -> float:
+        gross_risk = entry - stop if direction == 1 else stop - entry
+        gross_reward = target - entry if direction == 1 else entry - target
+        target_cost = entry * entry_rate + target * exit_rate
+        stop_cost = entry * entry_rate + stop * exit_rate
+        return (gross_reward - target_cost) / (gross_risk + stop_cost)
+
+    assert net_rr(1, 100.0, 99.0, 103.0) == pytest.approx(2.3327773144)
+    assert net_rr(-1, 100.0, 101.0, 97.0) == pytest.approx(2.3338884263)
+
+
+def test_phase47_concurrency_resolves_before_events_and_preserves_distinct_targets() -> None:
+    source = _source()
+    conflict_pos = source.index("bool sameTargetConflict")
+    event_pos = source.index("bool aValidLongEvent")
+    assert conflict_pos < event_pos
+    assert "aCandidateDirection == bCandidateDirection" in source
+    assert "aCandidateTargetId == bCandidateTargetId" in source
+    assert "aCandidateNetRR > bCandidateNetRR" in source
+    assert "keepA := false" in source
+    assert "bool aSelected = aPlanCandidate" in source
+    assert "bool bSelected = bPlanCandidate" in source
+
+
+def test_phase47_debug_projection_cannot_control_authoritative_logic() -> None:
+    source = _source()
+    logic_prefix, diagnostic_suffix = source.split("// Phase 4.6 diagnostic projection", maxsplit=1)
+    for line in logic_prefix.splitlines():
+        stripped = line.strip()
+        if re.match(r"(?:if|else if)\b", stripped):
+            assert "diagnostic" not in stripped.lower()
+    for event_name in (
+        "aValidLongEvent",
+        "aStrongLongEvent",
+        "aValidShortEvent",
+        "aStrongShortEvent",
+        "bValidLongEvent",
+        "bStrongLongEvent",
+        "bValidShortEvent",
+        "bStrongShortEvent",
+    ):
+        declaration = source.index(f"bool {event_name} =")
+        assert declaration < source.index("// Phase 4.6 diagnostic projection")
+        assert f"alertcondition({event_name}," in diagnostic_suffix
+
+
+def test_phase47_transition_diagnostics_snapshot_required_hysteresis_evidence() -> None:
+    source = _source()
+    for token in (
+        "diagnosticTransitionBosDirection",
+        "diagnosticTransitionBosId",
+        "diagnosticTransitionPendingBefore",
+        "diagnosticTransitionPendingAfter",
+        "diagnosticTransitionDE",
+        "diagnosticTransitionHighClass",
+        "diagnosticTransitionLowClass",
+        "diagnosticTransitionRangePersistence",
+        "diagnosticTransitionRegimeEpoch",
+        "transitionAuditDashboard",
+        "DEBUG A Resumption Anchor",
+    ):
+        assert token in source
+
+
+def test_phase47_reason_codes_prefer_persisted_terminal_and_match_breakout_gates() -> None:
+    source = _source()
+    a_reasons = source[source.index('string aDiagnosticReason') : source.index('string bDiagnosticReason')]
+    b_reasons = source[source.index('string bDiagnosticReason') : source.index('// Q/S.')]
+    assert a_reasons.index('if aState == SS_TERMINAL') < a_reasons.index('else if aPlanCandidate')
+    assert b_reasons.index('if bState == SS_TERMINAL') < b_reasons.index('else if bPlanCandidate')
+    assert 'diagnosticLongBreakAttempt' in b_reasons
+    assert 'diagnosticShortBreakAttempt' in b_reasons
+    assert 'diagnosticQualifiedBodyBreakAttempt and shock ? "B_SHOCK"' in b_reasons
+    assert 'diagnosticQualifiedBodyBreakAttempt and volatilityState == VS_EXTREME ? "B_EXTREME_VOL"' in b_reasons
+
+
+def test_phase47_static_pine_safety_guards() -> None:
+    source = _source()
+    assert source.count("(") == source.count(")")
+    assert source.count("[") == source.count("]")
+    assert source.count("request.security(") == 2
+    assert "string text," not in source
+    suspicious = re.compile(r"^\s*[+*/?:,]\s|[+*/?:]\s*$")
+    for line_number, line in enumerate(source.splitlines(), start=1):
+        if line.strip().startswith("//"):
+            continue
+        assert not suspicious.search(line), f"suspicious continuation at line {line_number}: {line}"
