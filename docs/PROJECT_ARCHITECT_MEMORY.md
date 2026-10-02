@@ -2160,3 +2160,22 @@ later backtest is attractive.
 - No route, report, journal, runtime collector, strategy decision, notification,
   or order authority changed. One immediate data-independent task remains: a
   consolidated end-to-end deployment/authority/rollback contract audit.
+
+## Latest checkpoint - consolidated VPS operational contract audit
+
+- Nine versioned staging policies are now evaluated as one read-only graph by
+  `run_vps_operational_contract_audit.py`. Thirteen checks cover artifact/hash
+  links, exact policy identities, unit sets, activation and reverse rollback,
+  48-hour panel math, universes, database paths, and fail-closed authorities.
+- The audit exposed a real bypass: the VPS host proposal did not depend on the
+  post-activation health result. It now requires a fresh exact-revision report,
+  records its SHA-256, and carries that proof into the pair plan. Local
+  canonical proposals mark the VPS-only proof not applicable.
+- The post-install observer now accepts only explicit `yes`/`no` output for
+  `NeedDaemonReload`; blank, failed, or unknown output blocks. Pair validation
+  also rechecks health age/readiness structure rather than trusting `safe`.
+- The real audit is `PASS`: 13/13 checks, zero blockers, no runtime mutation or
+  new authority. Full verification is **1078 passed** with deprecation warnings
+  promoted to errors. Offline VPS orchestration preparation is complete. Future
+  active work must be driven by a real VPS, a completed evidence gate, or a
+  concrete reliability defect—not by adding speculative layers.

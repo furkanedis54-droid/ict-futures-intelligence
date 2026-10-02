@@ -8,6 +8,11 @@ lanes to an Ubuntu VPS without changing strategy decisions, candidate
 eligibility, portfolio decisions, paper orders, Telegram mutation, or real
 order authority.
 
+The full prepared-policy graph is continuously checked by
+`python -B scripts/run_vps_operational_contract_audit.py`; see
+[`VPS_OPERATIONAL_CONTRACT_AUDIT.md`](VPS_OPERATIONAL_CONTRACT_AUDIT.md).
+The audit must be `PASS` before generating the final paired-host proposals.
+
 ## Host envelope
 
 The core collectors can run on a smaller disk, but the frozen microstructure
@@ -139,6 +144,9 @@ orphan-process failure mode seen with direct Windows task termination.
      exact same clean revision/window, fresh runtime proposals, and false
      mutation/order authority. It does not itself authorize or write either
      start attestation. Copy this exact hash-bound pair plan to both hosts.
+     The VPS proposal additionally requires a fresh exact-revision
+     `READY_FOR_NON_CANONICAL_STAGING_WINDOW_REVIEW` report and carries its
+     SHA-256 into the paired plan; the local proposal cannot substitute for it.
    - Then, still during the final 15 minutes, run
      `python -B scripts/start_vps_staging_window.py --role LOCAL_CANONICAL
      --window-start <UTC>` locally and the same command with

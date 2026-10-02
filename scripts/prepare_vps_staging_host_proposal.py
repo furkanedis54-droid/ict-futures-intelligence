@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -33,6 +34,14 @@ def _json(path: Path) -> dict[str, Any]:
     if not isinstance(payload, dict):
         raise ValueError(f"JSON object required: {path}")
     return payload
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def _git_revision() -> str:
@@ -77,6 +86,8 @@ def main(argv: list[str] | None = None) -> int:
     derivatives = _json(
         _resolve(window_policy["derivatives_supervisor_heartbeat_path"])
     )
+    health_path = _resolve(config["vps_post_activation_health_path"])
+    staging_health = _json(health_path) if args.role == "VPS_NON_CANONICAL" else None
     proposal = build_host_proposal(
         role=args.role,
         host_id=args.host_id,
@@ -88,11 +99,16 @@ def main(argv: list[str] | None = None) -> int:
         runtime=runtime_snapshot_from_heartbeats(shadow, derivatives),
         attestation_absent=not attestation_path.exists(),
         window_policy=window_policy,
+        staging_health=staging_health,
+        staging_health_sha256=(
+            _sha256(health_path) if args.role == "VPS_NON_CANONICAL" else None
+        ),
+        maximum_staging_health_age_seconds=config["maximum_vps_health_age_seconds"],
     )
     output = _resolve(config[f"{role_key}_proposal_path"])
     _write(output, proposal)
     print(json.dumps(proposal, indent=2, sort_keys=True))
-    return 0
+    return 0 if all(proposal["readiness"].values()) else 1
 
 
 if __name__ == "__main__":

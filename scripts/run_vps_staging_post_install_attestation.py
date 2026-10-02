@@ -87,13 +87,18 @@ def _observe_systemd(
         check=False, capture_output=True, text=True, timeout=60,
     )
     evidence["verify_return_code"] = verify.returncode
-    reload_flags: list[bool] = []
+    reload_states: list[bool | None] = []
     for item in config["units"]:
         show = subprocess.run(
             [systemctl, "show", item["unit"], "--property=NeedDaemonReload", "--value"],
             check=False, capture_output=True, text=True, timeout=15,
         )
-        reload_flags.append(show.returncode != 0 or show.stdout.strip().lower() == "yes")
+        raw_reload = show.stdout.strip().lower()
+        reload_states.append(
+            raw_reload == "yes"
+            if show.returncode == 0 and raw_reload in {"yes", "no"}
+            else None
+        )
         if item["activatable"]:
             active = subprocess.run(
                 [systemctl, "is-active", "--quiet", item["unit"]],
@@ -108,7 +113,9 @@ def _observe_systemd(
                 "active": active.returncode == 0,
                 "enabled": enabled.returncode == 0,
             })
-    evidence["manager_reload_required"] = any(reload_flags)
+    evidence["manager_reload_required"] = (
+        any(reload_states) if all(value is not None for value in reload_states) else None
+    )
     return platform_evidence, installed_units, evidence
 
 

@@ -2420,3 +2420,21 @@ without mismatch. No test failure is open.
   installation/activation/rollback/staging-window authority and contract audit.
   After that, do not expand the offline VPS orchestration surface without a
   real host or new evidence.
+
+## Latest handoff - consolidated VPS contract audit is complete
+
+- Added a versioned, read-only cross-policy audit covering nine policies from
+  install planning through 48-hour comparison. It checks 13 artifact-chain,
+  service-order, rollback, duration/panel-math, universe, database-path, and
+  authority invariants.
+- The audit found and closed two concrete gaps: VPS proposals now require and
+  hash-bind a fresh exact-revision post-activation health report; ambiguous
+  `NeedDaemonReload` output now fails closed instead of becoming `false`.
+- Pair validation independently checks the projected health age and exact
+  readiness keys. The real audit result is `PASS`, all 13 checks true, zero
+  blockers, and all mutation/order authorities false.
+- Full verification is **1078 passed** with deprecation warnings promoted to
+  errors and no failures.
+- Details are in `docs/VPS_OPERATIONAL_CONTRACT_AUDIT.md`. Offline VPS
+  orchestration preparation is complete; do not create more speculative layers
+  before a real host or concrete new evidence exists.

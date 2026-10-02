@@ -11,6 +11,7 @@ venv/
 *.egg-info/
 python-*-amd64.exe
 .pytest-tmp/
+.test-tmp/
 .vscode/
 .idea/
 *.csv

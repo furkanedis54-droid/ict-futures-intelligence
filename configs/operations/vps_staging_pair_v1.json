@@ -4,6 +4,8 @@
   "authority": "READ_ONLY_STAGING_PAIR_PLAN",
   "window_seconds": 172800,
   "maximum_proposal_age_seconds": 120,
+  "maximum_vps_health_age_seconds": 300,
+  "vps_post_activation_health_path": "artifacts/vps/staging_post_activation_health_v1.json",
   "local_proposal_path": "artifacts/vps/local_staging_host_proposal_v1.json",
   "vps_proposal_path": "artifacts/vps/vps_staging_host_proposal_v1.json",
   "pair_plan_path": "artifacts/vps/staging_pair_plan_v1.json",

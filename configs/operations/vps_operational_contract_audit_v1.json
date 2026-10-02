@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "policy_version": "vps-operational-contract-audit-v1",
+  "authority": "READ_ONLY_CONTRACT_AUDIT",
+  "policy_paths": [
+    "configs/operations/vps_staging_install_plan_v1.json",
+    "configs/operations/vps_staging_execution_checklist_v1.json",
+    "configs/operations/vps_staging_post_install_attestation_v1.json",
+    "configs/operations/vps_staging_service_activation_review_v1.json",
+    "configs/operations/vps_staging_post_activation_health_v1.json",
+    "configs/operations/vps_staging_pair_v1.json",
+    "configs/operations/vps_staging_window_v1.json",
+    "configs/operations/vps_staging_evidence_v1.json",
+    "configs/operations/vps_staging_comparison_v1.json"
+  ],
+  "output_path": "artifacts/vps/operational_contract_audit_v1.json",
+  "expected_window_seconds": 172800,
+  "expected_htf_panels": 48,
+  "expected_derivative_panels": 576,
+  "changes_runtime": false,
+  "canonical_role_change_authorized": false,
+  "service_mutation_authorized": false,
+  "data_migration_authorized": false,
+  "strategy_decisions_changed": false,
+  "paper_orders": false,
+  "real_orders": false
+}
