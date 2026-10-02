@@ -2,6 +2,31 @@
 
 Recorded: **2026-09-27 (Europe/Istanbul)**
 
+## Latest handoff - Professional Scalper Phase 3 is implementation-ready
+
+- The approved Phase 2 redesign is frozen in
+  `docs/PRO_SCALPER_PHASE3_SPEC.md`; no Pine Script was written.
+- Only Trend Pullback Continuation and Compression Breakout Retest are enabled.
+  `PRO_SCALPER_SUITE_V1.pine` is history, not the approved implementation base.
+- The spec freezes causal HTF access, formulas, state machines, targets,
+  immutable plans, costs, modifiers, identity, ambiguity, parameters,
+  invariants, and edge behavior. It makes no performance claim.
+- Next: wait for explicit Phase 4 instructions, implement without hidden
+  parameters/indicators, then pass TradingView compile and Bar Replay gates.
+
+## Latest handoff - Professional Scalper Phase 4 source is complete
+
+- The approved source is
+  `tools/tradingview/PROFESSIONAL_SCALPER_RESEARCH_MVP_V0_1.pine`; do not use
+  the older Pro Scalper v1 as the active implementation.
+- It implements only the two frozen setups, confirmed HTF/state logic,
+  immutable cost-aware plans, modifiers, concurrency, exact alerts, bounded
+  visuals and debug. Optional hypothetical outcomes are deliberately omitted.
+- Six static contract tests and the full 1084-test suite pass. TradingView was
+  not reachable through an open browser surface, so compile and Bar Replay are
+  still external acceptance gates. Use the exact checklist in
+  `docs/PRO_SCALPER_PHASE4_IMPLEMENTATION.md` next.
+
 Branch: **main**
 
 Pre-outcome replay seal: **4be07d4**

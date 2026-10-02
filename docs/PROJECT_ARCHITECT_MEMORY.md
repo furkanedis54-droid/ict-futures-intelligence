@@ -6,6 +6,39 @@ memory may disappear; repository evidence must not.
 
 Last updated: **2026-10-02**
 
+## Standalone Professional Scalper architecture - Phase 3 frozen
+
+- The existing Pro Scalper v1 prototype is not the approved implementation
+  basis. Phase 2 removed universal scoring, confirmation cascades, fake-fill
+  semantics, separate CHOP scoring, and over-authoritative HTF/volume gates.
+- `docs/PRO_SCALPER_PHASE3_SPEC.md` freezes Phase 3. MVP includes only
+  `TREND_PULLBACK_CONTINUATION` and `COMPRESSION_BREAKOUT_RETEST`; structural
+  level rejection remains disabled.
+- The spec defines causal availability, formulas, pivots/BOS, state machines,
+  both setup contracts, immutable net-of-cost geometry, modifiers, identity,
+  ambiguity, 15 research degrees, invariants, and edge behavior.
+- This is implementation-ready specification, not edge evidence. No Pine code
+  was written. Wait for explicit Phase 4 instructions and then require compile,
+  Bar Replay, repaint/prefix, duplicate, immutable-plan, and visual gates.
+
+## Standalone Professional Scalper - Phase 4 implemented, validation open
+
+- `tools/tradingview/PROFESSIONAL_SCALPER_RESEARCH_MVP_V0_1.pine` implements
+  the frozen two-setup MVP as a Pine v6 indicator. The old Pro Scalper v1 is not
+  its implementation base.
+- The implementation includes confirmed HTF publication, exact pivot/BOS and
+  directional state, volatility/SHOCK, causal micro anchors, active causal
+  targets, independent A/B state machines, costs, immutable plans, three
+  modifiers, VALID/STRONG, concurrency, alerts, bounded visuals, and debug.
+- Phase 4 found two small specification ambiguities and closed them fail-safe:
+  B directions require UP/RANGE or DOWN/RANGE; simultaneous pivot-high/low bars
+  are ignored. These changes are recorded in the Phase 3 document.
+- Static contract coverage adds six tests; full verification is 1084 passed.
+  No browser surface was available, so Pine compilation and Bar Replay remain
+  mandatory and no syntax, edge, profitability, or acceptance claim is made.
+- Detailed traceability, audits and the replay checklist are in
+  `docs/PRO_SCALPER_PHASE4_IMPLEMENTATION.md`.
+
 ## Role and mandate
 
 The user has designated the primary agent as the project's **lead architect and

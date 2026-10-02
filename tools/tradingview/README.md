@@ -4,15 +4,26 @@ These scripts are discretionary charting aids. They are deliberately isolated
 from the repository's production strategy, Forward Shadow runtime, research
 baseline, and order path.
 
-## Active discretionary indicator
+## Active research indicator
 
-`PRO_SCALPER_SUITE_V1.pine` is the current standalone five-minute crypto
-prototype. Its contract and default workflow are documented in
-`PRO_SCALPER_SUITE_V1.md`.
+`PROFESSIONAL_SCALPER_RESEARCH_MVP_V0_1.pine` is the current Phase 4
+implementation. Its authoritative mathematical contract is
+`../../docs/PRO_SCALPER_PHASE3_SPEC.md`. It implements only Trend Pullback
+Continuation and Compression Breakout Retest on a five-minute chart. It is an
+indicator, not a TradingView strategy, and its close-price entry is an
+analytical reference rather than an exchange fill.
 
-The earlier `HTF_RSI_OB_ENTRY_ASSISTANT.pine` is retained only as development
-history. It failed the user's visual acceptance test and is retired; do not use
-or extend it as the current indicator.
+The script has been source-audited in the repository but must still compile in
+TradingView and pass Bar Replay, HTF-publication, duplicate, state-transition,
+and immutable-plan checks before alert use. Compilation alone is not evidence
+of edge or profitability.
+
+`PRO_SCALPER_SUITE_V1.pine` is retained only as the rejected pre-architecture
+prototype. Do not extend it as the approved MVP.
+
+The earlier `HTF_RSI_OB_ENTRY_ASSISTANT.pine` is also retained only as
+development history. It failed the user's visual acceptance test and is
+retired.
 
 ## HTF RSI + OB Entry Assistant
 

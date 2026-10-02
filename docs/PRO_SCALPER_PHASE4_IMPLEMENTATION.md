@@ -1,0 +1,184 @@
+# Professional Scalper - Phase 4 Implementation Record
+
+Date: 2026-10-02  
+Source: `tools/tradingview/PROFESSIONAL_SCALPER_RESEARCH_MVP_V0_1.pine`  
+Authority: standalone research indicator only.
+
+## Implementation notes
+
+- Pine v6 indicator, not strategy.
+- Implements only Trend Pullback Continuation and Compression Breakout Retest.
+- Uses confirmed-close 5m decisions and previous-closed 15m/1H publication.
+- Plans freeze analytical entry, structural stop, causal target, net R:R,
+  modifiers, quality and deterministic ID.
+- The optional hypothetical outcome tracker was omitted from v0.1 to protect
+  core signal correctness.
+- Two specification ambiguities were closed fail-safe: B-long is permitted only
+  in UP/RANGE and B-short in DOWN/RANGE; a source bar satisfying both pivot-high
+  and pivot-low is ignored as structurally ambiguous.
+
+## Traceability
+
+| Phase 3 requirement | Pine section |
+|---|---|
+| Defaults and parameters | A/B |
+| TR, ATR normalization, DE, displacement | C and I/J |
+| Exact transaction costs | D |
+| Confirmed 15m/1H publication | E |
+| Pivots, active levels, BOS | F/G |
+| Directional state/hysteresis | H |
+| Volatility and SHOCK | I/J |
+| Prior-bar micro anchors | I/J |
+| Nearest active target | `f_nearestTarget` |
+| Setup A lifecycle | L block |
+| Setup B lifecycle | M block |
+| Three modifiers and VALID/STRONG | N/O |
+| Same-target concurrency | P |
+| Immutable plan snapshot | Q |
+| Exact alert-event booleans | R |
+| Bounded drawings/dashboard/debug | S/T |
+
+## Repaint audit
+
+- Both HTFs use `[1]` inside `request.security` with `lookahead_on`.
+- A publication is processed once by its source `time_close` change.
+- Pivots are actionable only on their later availability publication.
+- BOS references only previously active pivots; new pivots are inserted after
+  the same source bar's BOS scan.
+- Micro anchors use `high[1]`/`low[1]`; the break bar cannot enter its anchor.
+- Every decision is under supported-5m plus `barstate.isconfirmed`.
+- Targets are selected from active arrays and frozen. Later HTF state cannot
+  mutate an issued plan.
+- Drawing deletion changes no analytical state.
+
+## State-machine audit
+
+- A and B have independent IDLE/WATCH/ARMED/PLAN/TERMINAL state.
+- PLAN and TERMINAL remain observable for one bar, then reset.
+- TTL admits differences 1..6 and expires when difference is greater than 6.
+- A remembers a pullback touch even when reclaim occurs on a later bar.
+- A resumption anchor is maintained incrementally, avoiding future/dynamic
+  lookback.
+- B freezes its 12-bar range before any later breakout and never expands it.
+- Target touch, target deactivation, regime loss, SHOCK/EXTREME, failure and
+  expiry have explicit terminal paths.
+- Same-direction/same-target candidates retain higher net R:R; exact ties use
+  lexical precedence (`COMPRESSION...` before `TREND...`).
+
+## Transaction-cost audit
+
+Defaults give `c_e=c_x=0.0010`.
+
+Long example, E=100, S=99, T=103:
+
+- gross risk 1; gross reward 3
+- target cost `100*.001 + 103*.001 = .203`
+- stop cost `100*.001 + 99*.001 = .199`
+- net reward 2.797; net risk 1.199; net R:R 2.3328
+
+Short example, E=100, S=101, T=97:
+
+- gross risk 1; gross reward 3
+- target cost `.100 + .097 = .197`
+- stop cost `.100 + .101 = .201`
+- net reward 2.803; net risk 1.201; net R:R 2.3339
+
+The code applies percentage-to-decimal conversion once and uses price-notional
+costs. It does not claim measured spread or slippage.
+
+## Conceptual prefix tests
+
+Trend Pullback:
+
+1. Before impulse: only closed HTF state, active target and six prior 5m bars
+   exist; state IDLE.
+2. Impulse close: prior anchor breaks with displacement; ID/origin/target/ATR
+   freeze; WATCH. No future pullback is assumed.
+3. Later level touch: pullback start/extreme freeze; no signal.
+4. Later reclaim: ARMED; resumption anchor is current known high/low.
+5. Later close breaks prior pullback anchor: entry/stop and costs are computed;
+   if gates pass, plan emits once.
+6. Deleting all suffix bars leaves identical ID, entry, stop, target and class.
+
+Compression Breakout:
+
+1. Compressed close freezes a twelve-bar range; WATCH.
+2. Only a later qualified close can break the already-frozen boundary; target,
+   breakout ATR and zone freeze; ARMED.
+3. Later zone intersection freezes/updates the retest extreme.
+4. Directional close back beyond boundary computes the immutable plan.
+5. Deleting suffix bars cannot change the frozen range, ID or plan.
+
+## Failure scenarios
+
+| Scenario | Expected behavior |
+|---|---|
+| Clean up/down trend | A may develop only with matching state |
+| RANGE + compression | B watches; A cannot create |
+| False breakout | Opposite range-boundary close -> FAILED |
+| SHOCK | No creation/promotion; active pre-plan setup invalidates |
+| Target consumed | MISSED, including creation/breakout candle |
+| TTL exceeded | EXPIRED after six eligible later bars |
+| Regime transition | Pre-plan setup invalidates |
+| Missing volume | Participation 0; eligibility unchanged |
+| Insufficient history | UNCERTAIN/no plan |
+| Same target A/B | Higher net R:R only; exact-tie lexical rule |
+| Non-5m chart | Warning and no actionable logic |
+
+## Known limitations
+
+- TradingView compilation and Bar Replay remain external validation gates.
+- The UI inventory exposed no browser tab during implementation, so no compile
+  result is claimed.
+- Entry is an analytical confirmed-close reference, not executable fill proof.
+- No hypothetical outcome tracker in v0.1.
+- Dashboard retains the latest plan while bounded drawings retain recent plans.
+- HTF publication is deliberately conservative and may add one execution-bar
+  observation delay.
+- Active structural arrays are data state, not visual objects; they are not
+  truncated because doing so could change target selection.
+- Simultaneous pivot-high/low source bars fail closed.
+
+## Compilation-risk review
+
+Highest-risk constructs to verify in Pine Editor:
+
+1. Tuple `request.security` expressions containing user functions and offsets.
+2. Typed arrays passed to helper functions.
+3. Tuple returns for target and cost calculations.
+4. User-input loop bound in exact pivot functions.
+5. Script-size/token limits.
+6. Unicode display strings on the current editor build.
+
+Repository static contract tests pass but cannot prove Pine syntax/runtime.
+
+## TradingView Bar Replay checklist
+
+1. Paste the complete v0.1 file into a new Pine indicator and compile.
+2. Confirm a non-5m chart says `UNSUPPORTED TF` and emits no signal.
+3. On 5m, enable DEBUG and verify ATR14/56 and prior-bar micro anchors.
+4. Stop replay immediately before a 15m close; confirm state does not update
+   from the forming bar.
+5. Advance until the first later 5m decision; confirm the 15m publication
+   updates once, not three times.
+6. Repeat for 1H BOS context.
+7. Find a confirmed pivot and verify no state/target used it before confirmation.
+8. For A, record ID/target at impulse; verify pullback, reclaim and resumption
+   states in order and only one label/alert.
+9. For B, record RH/RL before breakout; verify they never expand afterward.
+10. Trigger target consumption before entry and confirm MISSED/no plan.
+11. Trigger a SHOCK/EXTREME bar and confirm no new plan.
+12. Let both setup TTLs lapse and confirm expiration after the sixth allowed bar.
+13. Cause a directional transition during an active setup and confirm invalidation.
+14. Use an instrument with missing volume; eligibility remains, modifier is 0.
+15. Record an issued plan's ID, entry, stop, target, class and modifiers; advance
+    100 bars and verify all remain identical.
+16. Reload chart and compare every historical plan timestamp/level.
+17. Replay through a same-target A/B collision and confirm only the survivor
+    plots/alerts.
+18. Create each of the eight setup-specific actionable alerts and verify each
+    fires on the exact matching chart label only.
+19. Pan/zoom and verify plan levels remain attached to candles/prices.
+20. Confirm old visual cleanup does not change new signals.
+
+Compilation proves syntax only; acceptance requires every relevant replay check.

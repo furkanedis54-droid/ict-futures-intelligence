@@ -1,0 +1,876 @@
+//@version=6
+// Professional Scalper — Research MVP v0.1
+// RESEARCH SOFTWARE | NO PROFITABILITY CLAIM | CONFIRMED-BAR SIGNALS
+// NO EXCHANGE FILL KNOWLEDGE | RESEARCH DEFAULTS NOT VALIDATED
+indicator("Professional Scalper — Research MVP v0.1", overlay = true, max_lines_count = 180, max_labels_count = 120)
+
+// A/B. Constants and frozen research-default inputs
+int DS_UNCERTAIN = 0
+int DS_UP = 1
+int DS_DOWN = -1
+int DS_RANGE = 2
+int DS_PENDING_UP = 3
+int DS_PENDING_DOWN = -3
+int VS_UNAVAILABLE = 0
+int VS_COMPRESSED = 1
+int VS_NORMAL = 2
+int VS_EXPANDING = 3
+int VS_EXTREME = 4
+int SS_IDLE = 0
+int SS_WATCH = 1
+int SS_ARMED = 2
+int SS_PLAN = 3
+int SS_TERMINAL = 4
+int DIR_LONG = 1
+int DIR_SHORT = -1
+int DIR_NONE = 0
+string TERM_NONE = "—"
+string TERM_MISSED = "MISSED"
+string TERM_INVALIDATED = "INVALIDATED"
+string TERM_FAILED = "FAILED"
+string TERM_EXPIRED = "EXPIRED"
+string TERM_SUPPRESSED = "CONCURRENT_DUPLICATE_SUPPRESSED"
+float TICK = syminfo.mintick
+
+string groupModel = "Research defaults — NOT VALIDATED"
+int atrLength = input.int(14, "ATR length", minval = 2, group = groupModel)
+int deLength = input.int(12, "15m directional-efficiency length", minval = 2, group = groupModel)
+float deBoundary = input.float(0.20, "15m directional-efficiency boundary", minval = 0.0, maxval = 1.0, step = 0.01, group = groupModel)
+int pivotFlank = input.int(2, "15m / 1H pivot flank", minval = 1, maxval = 10, group = groupModel)
+float compressionVR = input.float(0.80, "Compression ATR ratio", minval = 0.1, step = 0.05, group = groupModel)
+float expansionVR = input.float(1.25, "Expansion ATR ratio", minval = 0.1, step = 0.05, group = groupModel)
+float extremeVR = input.float(2.00, "Extreme ATR ratio", minval = 0.1, step = 0.05, group = groupModel)
+float shockRatio = input.float(3.00, "Shock TR / previous ATR", minval = 0.1, step = 0.1, group = groupModel)
+int microWindow = input.int(6, "Causal micro window", minval = 2, group = groupModel)
+float displacementMinimum = input.float(0.60, "Directional body / previous ATR", minval = 0.0, step = 0.05, group = groupModel)
+int setupTTL = input.int(6, "Setup TTL (5m bars)", minval = 1, group = groupModel)
+float retestToleranceATR = input.float(0.15, "Setup B retest tolerance (ATR)", minval = 0.0, step = 0.01, group = groupModel)
+float minimumNetRR = input.float(1.50, "Minimum net R:R", minval = 0.01, step = 0.05, group = groupModel)
+float rvolPositive = input.float(1.20, "RVOL positive boundary", minval = 0.01, step = 0.05, group = groupModel)
+float rvolNegative = input.float(0.80, "RVOL negative boundary", minval = 0.0, step = 0.05, group = groupModel)
+
+string groupCosts = "Transaction-cost assumptions"
+float entryFeePct = input.float(0.06, "Entry fee (%)", minval = 0.0, step = 0.01, group = groupCosts)
+float exitFeePct = input.float(0.06, "Exit fee (%)", minval = 0.0, step = 0.01, group = groupCosts)
+float entrySlippagePct = input.float(0.03, "Entry slippage allowance (%)", minval = 0.0, step = 0.01, group = groupCosts)
+float exitSlippagePct = input.float(0.03, "Exit slippage allowance (%)", minval = 0.0, step = 0.01, group = groupCosts)
+float roundTripSpreadPct = input.float(0.02, "Round-trip spread allowance (%)", minval = 0.0, step = 0.01, group = groupCosts)
+
+string groupVisual = "Visuals"
+bool showDashboard = input.bool(true, "Show compact dashboard", group = groupVisual)
+bool showPlans = input.bool(true, "Show plan lines", group = groupVisual)
+bool showSignalLabels = input.bool(true, "Show signal labels", group = groupVisual)
+int visualHistory = input.int(8, "Plan history", minval = 1, maxval = 20, group = groupVisual)
+int planProjectionBars = input.int(30, "Plan projection bars", minval = 5, maxval = 100, group = groupVisual)
+bool debugMode = input.bool(false, "DEBUG MODE", group = groupVisual)
+
+int slowAtrLength = atrLength * 4
+int rangeAge = microWindow * 2
+int rangePersistence = pivotFlank + 1
+bool supportedTimeframe = timeframe.isminutes and timeframe.multiplier == 5
+
+// C. Pure mathematical primitives
+f_trueRange() => math.max(high - low, math.max(math.abs(high - close[1]), math.abs(low - close[1])))
+
+f_de(int length) =>
+    float path = ta.sma(math.abs(close - close[1]), length) * length
+    float net = math.abs(close - close[length])
+    na(path) ? na : path == 0.0 ? 0.0 : net / path
+
+f_rawPivotHigh(int flank) =>
+    bool leftOk = not na(high[flank])
+    bool rightOk = leftOk
+    if leftOk
+        for i = 1 to flank
+            leftOk := leftOk and high[flank] > high[flank + i]
+            rightOk := rightOk and high[flank] >= high[flank - i]
+    leftOk and rightOk ? high[flank] : na
+
+f_rawPivotLow(int flank) =>
+    bool leftOk = not na(low[flank])
+    bool rightOk = leftOk
+    if leftOk
+        for i = 1 to flank
+            leftOk := leftOk and low[flank] < low[flank + i]
+            rightOk := rightOk and low[flank] <= low[flank - i]
+    leftOk and rightOk ? low[flank] : na
+
+f_rawPivotHighTime(int flank) => not na(f_rawPivotHigh(flank)) ? time_close[flank] : na
+f_rawPivotLowTime(int flank) => not na(f_rawPivotLow(flank)) ? time_close[flank] : na
+
+f_directionalStateName(int state) =>
+    switch state
+        DS_UP => "UP"
+        DS_DOWN => "DOWN"
+        DS_RANGE => "RANGE"
+        DS_PENDING_UP => "TRANSITION → UP"
+        DS_PENDING_DOWN => "TRANSITION → DOWN"
+        => "UNCERTAIN"
+
+f_volatilityStateName(int state) =>
+    switch state
+        VS_COMPRESSED => "COMPRESSED"
+        VS_NORMAL => "NORMAL"
+        VS_EXPANDING => "EXPANDING"
+        VS_EXTREME => "EXTREME"
+        => "UNAVAILABLE"
+
+f_setupStateName(int state) =>
+    switch state
+        SS_WATCH => "WATCH"
+        SS_ARMED => "ARMED"
+        SS_PLAN => "PLAN_ISSUED"
+        SS_TERMINAL => "TERMINAL"
+        => "IDLE"
+
+f_vote(float value, float positiveBoundary, float negativeBoundary) => na(value) ? 0 : value >= positiveBoundary ? 1 : value <= negativeBoundary ? -1 : 0
+
+f_momentumVote(int direction, float previousAtr, float threshold) =>
+    float signedBody = direction == DIR_LONG ? close - open : open - close
+    na(previousAtr) or previousAtr <= TICK ? 0 : signedBody / previousAtr >= threshold ? 1 : signedBody <= 0.0 ? -1 : 0
+
+f_qualityStrong(int momentum, int participation, int context) =>
+    int positives = (momentum == 1 ? 1 : 0) + (participation == 1 ? 1 : 0) + (context == 1 ? 1 : 0)
+    positives >= 2 and momentum != -1 and participation != -1 and context != -1 and (momentum == 1 or participation == 1)
+
+// D. Transaction costs. Percent inputs become decimal notional rates.
+float entryCostRate = (entryFeePct + entrySlippagePct + roundTripSpreadPct / 2.0) / 100.0
+float exitCostRate = (exitFeePct + exitSlippagePct + roundTripSpreadPct / 2.0) / 100.0
+
+f_costGeometry(int direction, float entry, float stop, float target, float entryRate, float exitRate) =>
+    float grossRisk = direction == DIR_LONG ? entry - stop : stop - entry
+    float grossReward = direction == DIR_LONG ? target - entry : entry - target
+    float targetCost = entry * entryRate + target * exitRate
+    float stopCost = entry * entryRate + stop * exitRate
+    float netReward = grossReward - targetCost
+    float netRisk = grossRisk + stopCost
+    float netRR = netReward > 0.0 and netRisk > 0.0 ? netReward / netRisk : na
+    [grossRisk, grossReward, targetCost, stopCost, netReward, netRisk, netRR]
+
+// E. Confirmed HTF publication.
+// [1] inside request.security + lookahead_on publishes only the preceding CLOSED
+// source bar consistently on historical/realtime 5m bars. A forming HTF bar is
+// never consumed. Pivot event time remains distinct from publication time.
+[s15Close, s15CloseTime, s15DE, s15PH, s15PL, s15PHEventTime, s15PLEventTime] = request.security(syminfo.tickerid, "15", [close[1], time_close[1], f_de(deLength)[1], f_rawPivotHigh(pivotFlank)[1], f_rawPivotLow(pivotFlank)[1], f_rawPivotHighTime(pivotFlank)[1], f_rawPivotLowTime(pivotFlank)[1]], gaps = barmerge.gaps_off, lookahead = barmerge.lookahead_on)
+[s1hClose, s1hCloseTime, s1hPH, s1hPL, s1hPHEventTime, s1hPLEventTime] = request.security(syminfo.tickerid, "60", [close[1], time_close[1], f_rawPivotHigh(pivotFlank)[1], f_rawPivotLow(pivotFlank)[1], f_rawPivotHighTime(pivotFlank)[1], f_rawPivotLowTime(pivotFlank)[1]], gaps = barmerge.gaps_off, lookahead = barmerge.lookahead_on)
+bool new15Publication = not na(s15CloseTime) and (na(s15CloseTime[1]) or s15CloseTime != s15CloseTime[1])
+bool new1hPublication = not na(s1hCloseTime) and (na(s1hCloseTime[1]) or s1hCloseTime != s1hCloseTime[1])
+
+// F/G. Confirmed pivots, active structural levels and BOS helpers
+var array<float> active15HighPrices = array.new<float>()
+var array<float> active15LowPrices = array.new<float>()
+var array<int> active15HighIds = array.new<int>()
+var array<int> active15LowIds = array.new<int>()
+var int last15SwingType = 0
+var float last15High = na
+var float previous15High = na
+var float last15Low = na
+var float previous15Low = na
+var int last15HighId = na
+var int last15LowId = na
+var int last15HighClass = 0
+var int last15LowClass = 0
+var int accepted15HighCount = 0
+var int accepted15LowCount = 0
+var int ambiguous15PivotCount = 0
+
+var array<float> active1hHighPrices = array.new<float>()
+var array<float> active1hLowPrices = array.new<float>()
+var array<int> active1hHighIds = array.new<int>()
+var array<int> active1hLowIds = array.new<int>()
+var int last1hSwingType = 0
+var float last1hHigh = na
+var float last1hLow = na
+var int last1hHighId = na
+var int last1hLowId = na
+var int latest1hBosDirection = DIR_NONE
+var int ambiguous1hPivotCount = 0
+
+f_removeLevel(array<int> ids, array<float> prices, int levelId) =>
+    int index = array.indexof(ids, levelId)
+    if index >= 0
+        array.remove(ids, index)
+        array.remove(prices, index)
+
+f_addLevel(array<int> ids, array<float> prices, int levelId, float levelPrice) =>
+    array.push(ids, levelId)
+    array.push(prices, levelPrice)
+
+f_levelActive(array<int> ids, int levelId) => not na(levelId) and array.indexof(ids, levelId) >= 0
+
+f_nearestTarget(int direction, float referencePrice, array<int> highIds, array<float> highPrices, array<int> lowIds, array<float> lowPrices) =>
+    float bestPrice = na
+    int bestId = na
+    if direction == DIR_LONG and array.size(highPrices) > 0
+        for i = 0 to array.size(highPrices) - 1
+            float candidate = array.get(highPrices, i)
+            if candidate > referencePrice and (na(bestPrice) or candidate < bestPrice)
+                bestPrice := candidate
+                bestId := array.get(highIds, i)
+    if direction == DIR_SHORT and array.size(lowPrices) > 0
+        for i = 0 to array.size(lowPrices) - 1
+            float candidate = array.get(lowPrices, i)
+            if candidate < referencePrice and (na(bestPrice) or candidate > bestPrice)
+                bestPrice := candidate
+                bestId := array.get(lowIds, i)
+    [bestPrice, bestId]
+
+f_bracketed(float referencePrice, array<float> highPrices, array<float> lowPrices) =>
+    bool highAbove = false
+    bool lowBelow = false
+    if array.size(highPrices) > 0
+        for i = 0 to array.size(highPrices) - 1
+            highAbove := highAbove or array.get(highPrices, i) > referencePrice
+    if array.size(lowPrices) > 0
+        for i = 0 to array.size(lowPrices) - 1
+            lowBelow := lowBelow or array.get(lowPrices, i) < referencePrice
+    highAbove and lowBelow
+
+// H. 15m directional-state engine
+var int directionalState = DS_UNCERTAIN
+var int regimeEpoch = 0
+var int pendingBosId = na
+var int rangePersistenceCount = 0
+var int latest15BullBosId = na
+var int latest15BearBosId = na
+
+if supportedTimeframe and barstate.isconfirmed and new15Publication
+    bool bullBos = false
+    bool bearBos = false
+    int bullBosId = na
+    int bearBosId = na
+    int hiIndex = array.size(active15HighPrices) - 1
+    while hiIndex >= 0
+        float levelPrice = array.get(active15HighPrices, hiIndex)
+        int levelId = array.get(active15HighIds, hiIndex)
+        if s15Close > levelPrice + TICK
+            bullBos := true
+            bullBosId := na(bullBosId) or levelId > bullBosId ? levelId : bullBosId
+            array.remove(active15HighPrices, hiIndex)
+            array.remove(active15HighIds, hiIndex)
+        hiIndex -= 1
+    int loIndex = array.size(active15LowPrices) - 1
+    while loIndex >= 0
+        float levelPrice = array.get(active15LowPrices, loIndex)
+        int levelId = array.get(active15LowIds, loIndex)
+        if s15Close < levelPrice - TICK
+            bearBos := true
+            bearBosId := na(bearBosId) or levelId > bearBosId ? levelId : bearBosId
+            array.remove(active15LowPrices, loIndex)
+            array.remove(active15LowIds, loIndex)
+        loIndex -= 1
+    if bullBos
+        latest15BullBosId := bullBosId
+    if bearBos
+        latest15BearBosId := bearBosId
+
+    bool simultaneousPivot = not na(s15PH) and not na(s15PL)
+    if simultaneousPivot
+        ambiguous15PivotCount += 1
+    else
+        if not na(s15PH) and not na(s15PHEventTime)
+            int newHighId = s15PHEventTime * 2 + 1
+            if last15SwingType == 1
+                if s15PH > last15High
+                    f_removeLevel(active15HighIds, active15HighPrices, last15HighId)
+                    last15High := s15PH
+                    last15HighId := newHighId
+                    last15HighClass := na(previous15High) ? 0 : s15PH > previous15High + TICK ? 1 : s15PH < previous15High - TICK ? -1 : 0
+                    f_addLevel(active15HighIds, active15HighPrices, newHighId, s15PH)
+            else
+                previous15High := last15High
+                last15High := s15PH
+                last15HighId := newHighId
+                last15HighClass := na(previous15High) ? 0 : s15PH > previous15High + TICK ? 1 : s15PH < previous15High - TICK ? -1 : 0
+                last15SwingType := 1
+                accepted15HighCount += 1
+                f_addLevel(active15HighIds, active15HighPrices, newHighId, s15PH)
+        if not na(s15PL) and not na(s15PLEventTime)
+            int newLowId = s15PLEventTime * 2
+            if last15SwingType == -1
+                if s15PL < last15Low
+                    f_removeLevel(active15LowIds, active15LowPrices, last15LowId)
+                    last15Low := s15PL
+                    last15LowId := newLowId
+                    last15LowClass := na(previous15Low) ? 0 : s15PL > previous15Low + TICK ? 1 : s15PL < previous15Low - TICK ? -1 : 0
+                    f_addLevel(active15LowIds, active15LowPrices, newLowId, s15PL)
+            else
+                previous15Low := last15Low
+                last15Low := s15PL
+                last15LowId := newLowId
+                last15LowClass := na(previous15Low) ? 0 : s15PL > previous15Low + TICK ? 1 : s15PL < previous15Low - TICK ? -1 : 0
+                last15SwingType := -1
+                accepted15LowCount += 1
+                f_addLevel(active15LowIds, active15LowPrices, newLowId, s15PL)
+
+    bool structureReady = accepted15HighCount >= 2 and accepted15LowCount >= 2 and not na(s15DE)
+    bool qualifiedBull = structureReady and bullBos and (last15LowClass == 1 or last15LowClass == 0) and s15DE >= deBoundary
+    bool qualifiedBear = structureReady and bearBos and (last15HighClass == -1 or last15HighClass == 0) and s15DE >= deBoundary
+    bool rangeCandidate = structureReady and s15DE < deBoundary and f_bracketed(s15Close, active15HighPrices, active15LowPrices)
+    rangePersistenceCount := rangeCandidate ? rangePersistenceCount + 1 : 0
+    bool persistentRange = rangePersistenceCount >= rangePersistence
+    int oldDirectionalState = directionalState
+    if not structureReady
+        directionalState := DS_UNCERTAIN
+    else if directionalState == DS_UNCERTAIN
+        directionalState := qualifiedBull ? DS_UP : qualifiedBear ? DS_DOWN : persistentRange ? DS_RANGE : DS_UNCERTAIN
+    else if directionalState == DS_RANGE
+        directionalState := qualifiedBull ? DS_UP : qualifiedBear ? DS_DOWN : DS_RANGE
+    else if directionalState == DS_UP and bearBos
+        directionalState := DS_PENDING_DOWN
+        pendingBosId := bearBosId
+    else if directionalState == DS_DOWN and bullBos
+        directionalState := DS_PENDING_UP
+        pendingBosId := bullBosId
+    else if directionalState == DS_PENDING_DOWN
+        if qualifiedBull
+            directionalState := DS_UP
+            pendingBosId := na
+        else if bearBos and not na(pendingBosId) and bearBosId > pendingBosId and (last15HighClass == -1 or last15HighClass == 0) and s15DE >= deBoundary
+            directionalState := DS_DOWN
+            pendingBosId := na
+        else if persistentRange
+            directionalState := DS_RANGE
+            pendingBosId := na
+    else if directionalState == DS_PENDING_UP
+        if qualifiedBear
+            directionalState := DS_DOWN
+            pendingBosId := na
+        else if bullBos and not na(pendingBosId) and bullBosId > pendingBosId and (last15LowClass == 1 or last15LowClass == 0) and s15DE >= deBoundary
+            directionalState := DS_UP
+            pendingBosId := na
+        else if persistentRange
+            directionalState := DS_RANGE
+            pendingBosId := na
+    if directionalState != oldDirectionalState
+        regimeEpoch += 1
+        rangePersistenceCount := 0
+
+// Confirmed 1H BOS context, using the same causal pivot/active-level mechanics.
+if supportedTimeframe and barstate.isconfirmed and new1hPublication
+    bool bull1hBos = false
+    bool bear1hBos = false
+    int hi1hIndex = array.size(active1hHighPrices) - 1
+    while hi1hIndex >= 0
+        if s1hClose > array.get(active1hHighPrices, hi1hIndex) + TICK
+            bull1hBos := true
+            array.remove(active1hHighPrices, hi1hIndex)
+            array.remove(active1hHighIds, hi1hIndex)
+        hi1hIndex -= 1
+    int lo1hIndex = array.size(active1hLowPrices) - 1
+    while lo1hIndex >= 0
+        if s1hClose < array.get(active1hLowPrices, lo1hIndex) - TICK
+            bear1hBos := true
+            array.remove(active1hLowPrices, lo1hIndex)
+            array.remove(active1hLowIds, lo1hIndex)
+        lo1hIndex -= 1
+    bool simultaneous1hPivot = not na(s1hPH) and not na(s1hPL)
+    if simultaneous1hPivot
+        ambiguous1hPivotCount += 1
+    else
+        if not na(s1hPH) and not na(s1hPHEventTime)
+            int newHighId = s1hPHEventTime * 2 + 1
+            if last1hSwingType == 1
+                if s1hPH > last1hHigh
+                    f_removeLevel(active1hHighIds, active1hHighPrices, last1hHighId)
+                    last1hHigh := s1hPH
+                    last1hHighId := newHighId
+                    f_addLevel(active1hHighIds, active1hHighPrices, newHighId, s1hPH)
+            else
+                last1hHigh := s1hPH
+                last1hHighId := newHighId
+                last1hSwingType := 1
+                f_addLevel(active1hHighIds, active1hHighPrices, newHighId, s1hPH)
+        if not na(s1hPL) and not na(s1hPLEventTime)
+            int newLowId = s1hPLEventTime * 2
+            if last1hSwingType == -1
+                if s1hPL < last1hLow
+                    f_removeLevel(active1hLowIds, active1hLowPrices, last1hLowId)
+                    last1hLow := s1hPL
+                    last1hLowId := newLowId
+                    f_addLevel(active1hLowIds, active1hLowPrices, newLowId, s1hPL)
+            else
+                last1hLow := s1hPL
+                last1hLowId := newLowId
+                last1hSwingType := -1
+                f_addLevel(active1hLowIds, active1hLowPrices, newLowId, s1hPL)
+    if bull1hBos and not bear1hBos
+        latest1hBosDirection := DIR_LONG
+    else if bear1hBos and not bull1hBos
+        latest1hBosDirection := DIR_SHORT
+
+// I/J. 5m volatility, SHOCK and causal prior-bar micro anchors
+float tr5 = f_trueRange()
+float atrFast = ta.rma(tr5, atrLength)
+float atrSlow = ta.rma(tr5, slowAtrLength)
+float previousAtr = atrFast[1]
+float volatilityRatio = not na(atrFast) and not na(atrSlow) and atrSlow > 0.0 ? atrFast / atrSlow : na
+int volatilityState = na(volatilityRatio) ? VS_UNAVAILABLE : volatilityRatio <= compressionVR ? VS_COMPRESSED : volatilityRatio < expansionVR ? VS_NORMAL : volatilityRatio < extremeVR ? VS_EXPANDING : VS_EXTREME
+bool shock = not na(previousAtr) and previousAtr > TICK and tr5 / previousAtr >= shockRatio
+bool normalizedDataReady = supportedTimeframe and not na(previousAtr) and previousAtr > TICK and not na(atrSlow)
+float microUpper = ta.highest(high[1], microWindow)
+float microLower = ta.lowest(low[1], microWindow)
+bool bullMicroBreak = normalizedDataReady and not na(microUpper) and close > microUpper + TICK
+bool bearMicroBreak = normalizedDataReady and not na(microLower) and close < microLower - TICK
+float longDB = normalizedDataReady ? (close - open) / previousAtr : na
+float shortDB = normalizedDataReady ? (open - close) / previousAtr : na
+float priorVolumeBaseline = ta.sma(volume, atrLength)[1]
+float currentRvol = not na(volume) and volume > 0.0 and not na(priorVolumeBaseline) and priorVolumeBaseline > 0.0 ? volume / priorVolumeBaseline : na
+
+// L/M. Independent persistent setup state
+var int aState = SS_IDLE
+var int aDirection = DIR_NONE
+var int aCreationBar = na
+var int aArmedBar = na
+var int aRegimeEpoch = na
+var float aBrokenLevel = na
+var float aOrigin = na
+var float aFrozenAtr = na
+var float aTarget = na
+var float aPullbackExtreme = na
+var float aResumptionAnchor = na
+var int aTargetId = na
+var int aParticipationVote = 0
+var int aPullbackStartBar = na
+var int aTerminalBar = na
+var string aSetupId = ""
+var string aTerminalReason = TERM_NONE
+
+var int bState = SS_IDLE
+var int bDirection = DIR_NONE
+var int bRangeCreationBar = na
+var int bBreakoutBar = na
+var float bRangeHigh = na
+var float bRangeLow = na
+var float bBreakoutAtr = na
+var float bZoneLow = na
+var float bZoneHigh = na
+var float bTarget = na
+var float bRetestExtreme = na
+var int bTargetId = na
+var int bParticipationVote = 0
+var int bTerminalBar = na
+var bool bRetestSeen = false
+var string bRangeCandidateId = ""
+var string bSetupId = ""
+var string bTerminalReason = TERM_NONE
+
+// Per-decision candidate records; never persist unless selected and frozen.
+bool aPlanCandidate = false
+bool bPlanCandidate = false
+int aCandidateDirection = DIR_NONE
+int bCandidateDirection = DIR_NONE
+float aCandidateEntry = na
+float aCandidateStop = na
+float aCandidateTarget = na
+float aCandidateNetRR = na
+float bCandidateEntry = na
+float bCandidateStop = na
+float bCandidateTarget = na
+float bCandidateNetRR = na
+int aCandidateMomentum = 0
+int aCandidateParticipation = 0
+int aCandidateContext = 0
+int aCandidateTargetId = na
+int bCandidateMomentum = 0
+int bCandidateParticipation = 0
+int bCandidateContext = 0
+int bCandidateTargetId = na
+bool aCandidateStrong = false
+bool bCandidateStrong = false
+string aCandidateId = ""
+string bCandidateId = ""
+bool anyInvalidatedEvent = false
+bool anyMissedEvent = false
+bool anyExpiredEvent = false
+
+if supportedTimeframe and barstate.isconfirmed
+    if (aState == SS_PLAN or aState == SS_TERMINAL) and bar_index > aTerminalBar
+        aState := SS_IDLE
+    if (bState == SS_PLAN or bState == SS_TERMINAL) and bar_index > bTerminalBar
+        bState := SS_IDLE
+
+    // Setup A — Trend Pullback Continuation
+    if aState == SS_WATCH or aState == SS_ARMED
+        bool targetActive = aDirection == DIR_LONG ? f_levelActive(active15HighIds, aTargetId) : f_levelActive(active15LowIds, aTargetId)
+        bool originBreached = aDirection == DIR_LONG ? low <= aOrigin : high >= aOrigin
+        bool targetTouched = aDirection == DIR_LONG ? high >= aTarget : low <= aTarget
+        bool stateLost = aDirection == DIR_LONG ? directionalState != DS_UP : directionalState != DS_DOWN
+        bool safetyInvalid = shock or volatilityState == VS_EXTREME or not normalizedDataReady
+        bool ttlElapsed = bar_index - aCreationBar > setupTTL
+        if originBreached or stateLost or safetyInvalid or not targetActive
+            aState := SS_TERMINAL
+            aTerminalReason := TERM_INVALIDATED
+            aTerminalBar := bar_index
+            anyInvalidatedEvent := true
+        else if targetTouched
+            aState := SS_TERMINAL
+            aTerminalReason := TERM_MISSED
+            aTerminalBar := bar_index
+            anyMissedEvent := true
+        else if ttlElapsed
+            aState := SS_TERMINAL
+            aTerminalReason := TERM_EXPIRED
+            aTerminalBar := bar_index
+            anyExpiredEvent := true
+        else if aState == SS_WATCH
+            bool levelTouched = aDirection == DIR_LONG ? low <= aBrokenLevel : high >= aBrokenLevel
+            if na(aPullbackStartBar) and levelTouched
+                aPullbackStartBar := bar_index
+                aPullbackExtreme := aDirection == DIR_LONG ? low : high
+            else if not na(aPullbackStartBar)
+                aPullbackExtreme := aDirection == DIR_LONG ? math.min(aPullbackExtreme, low) : math.max(aPullbackExtreme, high)
+            if not na(aPullbackStartBar)
+                bool reclaimed = aDirection == DIR_LONG ? close > aBrokenLevel : close < aBrokenLevel
+                if reclaimed
+                    aState := SS_ARMED
+                    aArmedBar := bar_index
+                    aResumptionAnchor := aDirection == DIR_LONG ? high : low
+        else
+            aPullbackExtreme := aDirection == DIR_LONG ? math.min(aPullbackExtreme, low) : math.max(aPullbackExtreme, high)
+            bool resumption = bar_index > aArmedBar and not na(aResumptionAnchor) and (aDirection == DIR_LONG ? close > aResumptionAnchor + TICK : close < aResumptionAnchor - TICK)
+            if resumption
+                float entry = close
+                float stop = aDirection == DIR_LONG ? aPullbackExtreme - TICK : aPullbackExtreme + TICK
+                bool consumed = aDirection == DIR_LONG ? high >= aTarget : low <= aTarget
+                bool geometry = aDirection == DIR_LONG ? stop < entry and entry < aTarget : aTarget < entry and entry < stop
+                [aGR, aGW, aKT, aKS, aNW, aNR, aNRR] = f_costGeometry(aDirection, entry, stop, aTarget, entryCostRate, exitCostRate)
+                if not consumed and geometry and not na(aNRR) and aNW > 0.0 and aNR > 0.0 and aNRR >= minimumNetRR
+                    int momentum = f_momentumVote(aDirection, previousAtr, displacementMinimum)
+                    int context = latest1hBosDirection == DIR_NONE ? 0 : latest1hBosDirection == aDirection ? 1 : -1
+                    aPlanCandidate := true
+                    aCandidateDirection := aDirection
+                    aCandidateEntry := entry
+                    aCandidateStop := stop
+                    aCandidateTarget := aTarget
+                    aCandidateNetRR := aNRR
+                    aCandidateMomentum := momentum
+                    aCandidateParticipation := aParticipationVote
+                    aCandidateContext := context
+                    aCandidateStrong := f_qualityStrong(momentum, aParticipationVote, context)
+                    aCandidateId := aSetupId
+                    aCandidateTargetId := aTargetId
+                else
+                    aState := SS_TERMINAL
+                    aTerminalReason := TERM_MISSED
+                    aTerminalBar := bar_index
+                    anyMissedEvent := true
+            else
+                aResumptionAnchor := aDirection == DIR_LONG ? math.max(aResumptionAnchor, high) : math.min(aResumptionAnchor, low)
+
+    if aState == SS_IDLE and normalizedDataReady and not shock and (volatilityState == VS_NORMAL or volatilityState == VS_EXPANDING)
+        bool longCreation = directionalState == DS_UP and bullMicroBreak and longDB >= displacementMinimum
+        bool shortCreation = directionalState == DS_DOWN and bearMicroBreak and shortDB >= displacementMinimum
+        if longCreation or shortCreation
+            int direction = longCreation ? DIR_LONG : DIR_SHORT
+            [newTarget, newTargetId] = f_nearestTarget(direction, close, active15HighIds, active15HighPrices, active15LowIds, active15LowPrices)
+            if not na(newTarget) and not na(newTargetId)
+                bool creationTargetConsumed = direction == DIR_LONG ? high >= newTarget : low <= newTarget
+                if creationTargetConsumed
+                    aState := SS_TERMINAL
+                    aTerminalReason := TERM_MISSED
+                    aTerminalBar := bar_index
+                    anyMissedEvent := true
+                else
+                    aState := SS_WATCH
+                    aDirection := direction
+                    aCreationBar := bar_index
+                    aRegimeEpoch := regimeEpoch
+                    aBrokenLevel := direction == DIR_LONG ? microUpper : microLower
+                    aOrigin := direction == DIR_LONG ? math.min(microLower, low) : math.max(microUpper, high)
+                    aFrozenAtr := previousAtr
+                    aTarget := newTarget
+                    aTargetId := newTargetId
+                    aPullbackStartBar := na
+                    aPullbackExtreme := na
+                    aResumptionAnchor := na
+                    aArmedBar := na
+                    aParticipationVote := f_vote(currentRvol, rvolPositive, rvolNegative)
+                    aSetupId := "A|" + syminfo.tickerid + "|5|" + str.tostring(direction) + "|" + str.tostring(time_close) + "|" + str.tostring(regimeEpoch) + "|" + str.tostring(newTargetId)
+                    aTerminalReason := TERM_NONE
+
+    // Setup B — Compression Breakout Retest
+    if bState == SS_WATCH
+        bool rangeTTL = bar_index - bRangeCreationBar > setupTTL
+        bool longPermission = directionalState == DS_UP or directionalState == DS_RANGE
+        bool shortPermission = directionalState == DS_DOWN or directionalState == DS_RANGE
+        bool longBreakout = longPermission and close > bRangeHigh + TICK and longDB >= displacementMinimum and (volatilityState == VS_NORMAL or volatilityState == VS_EXPANDING) and not shock
+        bool shortBreakout = shortPermission and close < bRangeLow - TICK and shortDB >= displacementMinimum and (volatilityState == VS_NORMAL or volatilityState == VS_EXPANDING) and not shock
+        if rangeTTL
+            bState := SS_TERMINAL
+            bTerminalReason := TERM_EXPIRED
+            bTerminalBar := bar_index
+            anyExpiredEvent := true
+        else if longBreakout or shortBreakout
+            int direction = longBreakout ? DIR_LONG : DIR_SHORT
+            [newTarget, newTargetId] = f_nearestTarget(direction, close, active15HighIds, active15HighPrices, active15LowIds, active15LowPrices)
+            if na(newTarget) or na(newTargetId)
+                bState := SS_TERMINAL
+                bTerminalReason := TERM_INVALIDATED
+                bTerminalBar := bar_index
+                anyInvalidatedEvent := true
+            else
+                bool breakoutTargetConsumed = direction == DIR_LONG ? high >= newTarget : low <= newTarget
+                if breakoutTargetConsumed
+                    bState := SS_TERMINAL
+                    bTerminalReason := TERM_MISSED
+                    bTerminalBar := bar_index
+                    anyMissedEvent := true
+                else
+                    float boundary = direction == DIR_LONG ? bRangeHigh : bRangeLow
+                    bState := SS_ARMED
+                    bDirection := direction
+                    bBreakoutBar := bar_index
+                    bBreakoutAtr := previousAtr
+                    bZoneLow := boundary - retestToleranceATR * previousAtr
+                    bZoneHigh := boundary + retestToleranceATR * previousAtr
+                    bTarget := newTarget
+                    bTargetId := newTargetId
+                    bRetestSeen := false
+                    bRetestExtreme := na
+                    bParticipationVote := f_vote(currentRvol, rvolPositive, rvolNegative)
+                    bSetupId := "B|" + syminfo.tickerid + "|5|" + str.tostring(direction) + "|" + str.tostring(time_close) + "|" + str.tostring(regimeEpoch) + "|" + bRangeCandidateId + "|" + str.tostring(newTargetId)
+    else if bState == SS_ARMED
+        bool targetActive = bDirection == DIR_LONG ? f_levelActive(active15HighIds, bTargetId) : f_levelActive(active15LowIds, bTargetId)
+        bool failed = bDirection == DIR_LONG ? close <= bRangeLow : close >= bRangeHigh
+        bool targetTouched = bDirection == DIR_LONG ? high >= bTarget : low <= bTarget
+        bool invalidState = directionalState == DS_UNCERTAIN or directionalState == DS_PENDING_UP or directionalState == DS_PENDING_DOWN
+        bool directionPermissionLost = bDirection == DIR_LONG ? not (directionalState == DS_UP or directionalState == DS_RANGE) : not (directionalState == DS_DOWN or directionalState == DS_RANGE)
+        bool safetyInvalid = shock or volatilityState == VS_EXTREME or not normalizedDataReady or invalidState or directionPermissionLost
+        bool ttlElapsed = bar_index - bBreakoutBar > setupTTL
+        if failed
+            bState := SS_TERMINAL
+            bTerminalReason := TERM_FAILED
+            bTerminalBar := bar_index
+            anyInvalidatedEvent := true
+        else if targetTouched
+            bState := SS_TERMINAL
+            bTerminalReason := TERM_MISSED
+            bTerminalBar := bar_index
+            anyMissedEvent := true
+        else if safetyInvalid or not targetActive
+            bState := SS_TERMINAL
+            bTerminalReason := TERM_INVALIDATED
+            bTerminalBar := bar_index
+            anyInvalidatedEvent := true
+        else if ttlElapsed
+            bState := SS_TERMINAL
+            bTerminalReason := TERM_EXPIRED
+            bTerminalBar := bar_index
+            anyExpiredEvent := true
+        else
+            bool zoneIntersection = high >= bZoneLow and low <= bZoneHigh
+            if zoneIntersection
+                bRetestSeen := true
+                bRetestExtreme := na(bRetestExtreme) ? (bDirection == DIR_LONG ? low : high) : bDirection == DIR_LONG ? math.min(bRetestExtreme, low) : math.max(bRetestExtreme, high)
+            else if bRetestSeen
+                bRetestExtreme := bDirection == DIR_LONG ? math.min(bRetestExtreme, low) : math.max(bRetestExtreme, high)
+            bool retestConfirmed = bRetestSeen and (bDirection == DIR_LONG ? close > bRangeHigh and close > open : close < bRangeLow and close < open)
+            if retestConfirmed
+                float entry = close
+                float stop = bDirection == DIR_LONG ? bRetestExtreme - TICK : bRetestExtreme + TICK
+                bool consumed = bDirection == DIR_LONG ? high >= bTarget : low <= bTarget
+                bool geometry = bDirection == DIR_LONG ? stop < entry and entry < bTarget : bTarget < entry and entry < stop
+                [bGR, bGW, bKT, bKS, bNW, bNR, bNRR] = f_costGeometry(bDirection, entry, stop, bTarget, entryCostRate, exitCostRate)
+                if not consumed and geometry and not na(bNRR) and bNW > 0.0 and bNR > 0.0 and bNRR >= minimumNetRR
+                    int momentum = f_momentumVote(bDirection, previousAtr, displacementMinimum)
+                    int context = latest1hBosDirection == DIR_NONE ? 0 : latest1hBosDirection == bDirection ? 1 : -1
+                    bPlanCandidate := true
+                    bCandidateDirection := bDirection
+                    bCandidateEntry := entry
+                    bCandidateStop := stop
+                    bCandidateTarget := bTarget
+                    bCandidateNetRR := bNRR
+                    bCandidateMomentum := momentum
+                    bCandidateParticipation := bParticipationVote
+                    bCandidateContext := context
+                    bCandidateStrong := f_qualityStrong(momentum, bParticipationVote, context)
+                    bCandidateId := bSetupId
+                    bCandidateTargetId := bTargetId
+                else
+                    bState := SS_TERMINAL
+                    bTerminalReason := TERM_MISSED
+                    bTerminalBar := bar_index
+                    anyMissedEvent := true
+
+    if bState == SS_IDLE and normalizedDataReady and volatilityState == VS_COMPRESSED and bar_index >= rangeAge
+        float candidateHigh = ta.highest(high, rangeAge)
+        float candidateLow = ta.lowest(low, rangeAge)
+        if not na(candidateHigh) and not na(candidateLow) and candidateHigh > candidateLow
+            bState := SS_WATCH
+            bRangeCreationBar := bar_index
+            bRangeHigh := candidateHigh
+            bRangeLow := candidateLow
+            bRangeCandidateId := "R|" + syminfo.tickerid + "|5|" + str.tostring(time_close) + "|" + str.tostring(math.round(candidateHigh / TICK)) + "|" + str.tostring(math.round(candidateLow / TICK))
+            bTerminalReason := TERM_NONE
+
+// N/O/P. Modifiers, quality and same-target concurrency manager
+bool sameTargetConflict = aPlanCandidate and bPlanCandidate and aCandidateDirection == bCandidateDirection and aCandidateTargetId == bCandidateTargetId
+bool aSelected = aPlanCandidate
+bool bSelected = bPlanCandidate
+if sameTargetConflict
+    bool keepA = aCandidateNetRR > bCandidateNetRR
+    if aCandidateNetRR == bCandidateNetRR  // lexical precedence: COMPRESSION before TREND
+        keepA := false
+    aSelected := keepA
+    bSelected := not keepA
+    if not aSelected
+        aState := SS_TERMINAL
+        aTerminalReason := TERM_SUPPRESSED
+        aTerminalBar := bar_index
+    if not bSelected
+        bState := SS_TERMINAL
+        bTerminalReason := TERM_SUPPRESSED
+        bTerminalBar := bar_index
+
+// Exact chart/alert event booleans; VALID and STRONG are mutually exclusive labels.
+bool aValidLongEvent = aSelected and aCandidateDirection == DIR_LONG and not aCandidateStrong
+bool aStrongLongEvent = aSelected and aCandidateDirection == DIR_LONG and aCandidateStrong
+bool aValidShortEvent = aSelected and aCandidateDirection == DIR_SHORT and not aCandidateStrong
+bool aStrongShortEvent = aSelected and aCandidateDirection == DIR_SHORT and aCandidateStrong
+bool bValidLongEvent = bSelected and bCandidateDirection == DIR_LONG and not bCandidateStrong
+bool bStrongLongEvent = bSelected and bCandidateDirection == DIR_LONG and bCandidateStrong
+bool bValidShortEvent = bSelected and bCandidateDirection == DIR_SHORT and not bCandidateStrong
+bool bStrongShortEvent = bSelected and bCandidateDirection == DIR_SHORT and bCandidateStrong
+
+// Q/S. Immutable latest-plan record and bounded visual objects
+var string latestPlanId = "—"
+var string latestPlanType = "—"
+var string latestPlanDirection = "—"
+var string latestPlanQuality = "—"
+var int latestPlanTime = na
+var int latestMomentum = 0
+var int latestParticipation = 0
+var int latestContext = 0
+var int latestTargetId = na
+var float latestEntry = na
+var float latestStop = na
+var float latestTarget = na
+var float latestNetRR = na
+var array<line> planLines = array.new<line>()
+var array<label> planLabels = array.new<label>()
+
+f_trimVisuals(array<line> lines, array<label> labels, int history) =>
+    while array.size(lines) > history * 3
+        line.delete(array.shift(lines))
+    while array.size(labels) > history * 4
+        label.delete(array.shift(labels))
+
+f_drawPlan(array<line> lines, array<label> labels, int direction, float entry, float stop, float target, float netRR, string setupName, bool strong, int projection, bool drawLines, bool drawLabels) =>
+    color signalColor = direction == DIR_LONG ? color.rgb(15, 165, 118) : color.rgb(210, 67, 82)
+    if drawLines
+        array.push(lines, line.new(bar_index, entry, bar_index + projection, entry, color = color.rgb(230, 185, 55), width = 2, style = line.style_dashed))
+        array.push(lines, line.new(bar_index, stop, bar_index + projection, stop, color = color.rgb(225, 70, 82), width = 2))
+        array.push(lines, line.new(bar_index, target, bar_index + projection, target, color = color.rgb(30, 200, 135), width = 2))
+    if drawLabels
+        array.push(labels, label.new(bar_index, direction == DIR_LONG ? low : high, (strong ? "STRONG " : "VALID ") + (direction == DIR_LONG ? "LONG" : "SHORT") + "\n" + setupName + "\nNet " + str.tostring(netRR, "#.##") + "R", style = direction == DIR_LONG ? label.style_label_up : label.style_label_down, color = signalColor, textcolor = color.white, size = size.small))
+        array.push(labels, label.new(bar_index + projection, entry, "ENTRY " + str.tostring(entry, format.mintick), style = label.style_label_left, color = color.rgb(150, 115, 20), textcolor = color.white, size = size.tiny))
+        array.push(labels, label.new(bar_index + projection, stop, "STOP " + str.tostring(stop, format.mintick), style = label.style_label_left, color = color.rgb(160, 45, 58), textcolor = color.white, size = size.tiny))
+        array.push(labels, label.new(bar_index + projection, target, "TARGET " + str.tostring(target, format.mintick), style = label.style_label_left, color = color.rgb(20, 140, 95), textcolor = color.white, size = size.tiny))
+
+if aSelected
+    aState := SS_PLAN
+    aTerminalBar := bar_index
+    latestPlanId := aCandidateId
+    latestPlanType := "Trend Pullback"
+    latestPlanDirection := aCandidateDirection == DIR_LONG ? "LONG" : "SHORT"
+    latestPlanQuality := aCandidateStrong ? "STRONG" : "VALID"
+    latestPlanTime := time_close
+    latestEntry := aCandidateEntry
+    latestStop := aCandidateStop
+    latestTarget := aCandidateTarget
+    latestNetRR := aCandidateNetRR
+    latestMomentum := aCandidateMomentum
+    latestParticipation := aCandidateParticipation
+    latestContext := aCandidateContext
+    latestTargetId := aCandidateTargetId
+    f_drawPlan(planLines, planLabels, aCandidateDirection, aCandidateEntry, aCandidateStop, aCandidateTarget, aCandidateNetRR, "Trend Pullback", aCandidateStrong, planProjectionBars, showPlans, showSignalLabels)
+if bSelected
+    bState := SS_PLAN
+    bTerminalBar := bar_index
+    latestPlanId := bCandidateId
+    latestPlanType := "Compression Retest"
+    latestPlanDirection := bCandidateDirection == DIR_LONG ? "LONG" : "SHORT"
+    latestPlanQuality := bCandidateStrong ? "STRONG" : "VALID"
+    latestPlanTime := time_close
+    latestEntry := bCandidateEntry
+    latestStop := bCandidateStop
+    latestTarget := bCandidateTarget
+    latestNetRR := bCandidateNetRR
+    latestMomentum := bCandidateMomentum
+    latestParticipation := bCandidateParticipation
+    latestContext := bCandidateContext
+    latestTargetId := bCandidateTargetId
+    f_drawPlan(planLines, planLabels, bCandidateDirection, bCandidateEntry, bCandidateStop, bCandidateTarget, bCandidateNetRR, "Compression Retest", bCandidateStrong, planProjectionBars, showPlans, showSignalLabels)
+f_trimVisuals(planLines, planLabels, visualHistory)
+
+// R. Each alert uses the exact boolean used for its chart plan.
+alertcondition(aValidLongEvent, "VALID LONG — Trend Pullback", "Professional Scalper: VALID LONG — Trend Pullback")
+alertcondition(aStrongLongEvent, "STRONG LONG — Trend Pullback", "Professional Scalper: STRONG LONG — Trend Pullback")
+alertcondition(aValidShortEvent, "VALID SHORT — Trend Pullback", "Professional Scalper: VALID SHORT — Trend Pullback")
+alertcondition(aStrongShortEvent, "STRONG SHORT — Trend Pullback", "Professional Scalper: STRONG SHORT — Trend Pullback")
+alertcondition(bValidLongEvent, "VALID LONG — Compression Retest", "Professional Scalper: VALID LONG — Compression Retest")
+alertcondition(bStrongLongEvent, "STRONG LONG — Compression Retest", "Professional Scalper: STRONG LONG — Compression Retest")
+alertcondition(bValidShortEvent, "VALID SHORT — Compression Retest", "Professional Scalper: VALID SHORT — Compression Retest")
+alertcondition(bStrongShortEvent, "STRONG SHORT — Compression Retest", "Professional Scalper: STRONG SHORT — Compression Retest")
+alertcondition(anyInvalidatedEvent, "Setup invalidated", "Professional Scalper: setup INVALIDATED or FAILED")
+alertcondition(anyMissedEvent, "Setup missed", "Professional Scalper: setup MISSED")
+alertcondition(anyExpiredEvent, "Setup expired", "Professional Scalper: setup EXPIRED")
+
+// T. Compact dashboard and debug layer. Debug outputs never alter eligibility.
+var table dashboard = table.new(position.top_right, 2, 13, border_width = 1)
+if barstate.islast
+    if showDashboard
+        color header = color.rgb(28, 35, 48)
+        color keyColor = color.rgb(45, 55, 72)
+        color valueColor = color.rgb(20, 25, 35)
+        color textColor = color.white
+        string activeSetup = aState == SS_WATCH or aState == SS_ARMED ? "Trend Pullback / " + f_setupStateName(aState) : bState == SS_WATCH or bState == SS_ARMED ? "Compression / " + f_setupStateName(bState) : "NONE"
+        table.cell(dashboard, 0, 0, "PRO SCALPER", bgcolor = header, text_color = textColor)
+        table.cell(dashboard, 1, 0, supportedTimeframe ? "5m READY" : "UNSUPPORTED TF", bgcolor = supportedTimeframe ? color.rgb(20, 105, 80) : color.rgb(155, 45, 55), text_color = textColor)
+        table.cell(dashboard, 0, 1, "15m State", bgcolor = keyColor, text_color = textColor)
+        table.cell(dashboard, 1, 1, f_directionalStateName(directionalState), bgcolor = valueColor, text_color = textColor)
+        table.cell(dashboard, 0, 2, "Volatility", bgcolor = keyColor, text_color = textColor)
+        table.cell(dashboard, 1, 2, f_volatilityStateName(volatilityState) + (shock ? " / SHOCK" : ""), bgcolor = valueColor, text_color = textColor)
+        table.cell(dashboard, 0, 3, "Active setup", bgcolor = keyColor, text_color = textColor)
+        table.cell(dashboard, 1, 3, activeSetup, bgcolor = valueColor, text_color = textColor)
+        table.cell(dashboard, 0, 4, "Latest", bgcolor = keyColor, text_color = textColor)
+        table.cell(dashboard, 1, 4, latestPlanQuality + " " + latestPlanDirection, bgcolor = valueColor, text_color = textColor)
+        table.cell(dashboard, 0, 5, "Setup", bgcolor = keyColor, text_color = textColor)
+        table.cell(dashboard, 1, 5, latestPlanType, bgcolor = valueColor, text_color = textColor)
+        table.cell(dashboard, 0, 6, "Entry", bgcolor = keyColor, text_color = textColor)
+        table.cell(dashboard, 1, 6, na(latestEntry) ? "—" : str.tostring(latestEntry, format.mintick), bgcolor = valueColor, text_color = textColor)
+        table.cell(dashboard, 0, 7, "Stop", bgcolor = keyColor, text_color = textColor)
+        table.cell(dashboard, 1, 7, na(latestStop) ? "—" : str.tostring(latestStop, format.mintick), bgcolor = valueColor, text_color = textColor)
+        table.cell(dashboard, 0, 8, "Target", bgcolor = keyColor, text_color = textColor)
+        table.cell(dashboard, 1, 8, na(latestTarget) ? "—" : str.tostring(latestTarget, format.mintick), bgcolor = valueColor, text_color = textColor)
+        table.cell(dashboard, 0, 9, "Net R:R", bgcolor = keyColor, text_color = textColor)
+        table.cell(dashboard, 1, 9, na(latestNetRR) ? "—" : str.tostring(latestNetRR, "#.##"), bgcolor = valueColor, text_color = textColor)
+        table.cell(dashboard, 0, 10, "M / P / 1H", bgcolor = keyColor, text_color = textColor)
+        table.cell(dashboard, 1, 10, str.tostring(latestMomentum) + " / " + str.tostring(latestParticipation) + " / " + str.tostring(latestContext), bgcolor = valueColor, text_color = textColor)
+        table.cell(dashboard, 0, 11, "A terminal", bgcolor = keyColor, text_color = textColor)
+        table.cell(dashboard, 1, 11, aTerminalReason, bgcolor = valueColor, text_color = textColor)
+        table.cell(dashboard, 0, 12, "B terminal", bgcolor = keyColor, text_color = textColor)
+        table.cell(dashboard, 1, 12, bTerminalReason, bgcolor = valueColor, text_color = textColor)
+    else
+        table.clear(dashboard, 0, 0, 1, 12)
+
+plot(debugMode ? atrFast : na, "DEBUG ATR14", display = display.data_window)
+plot(debugMode ? atrSlow : na, "DEBUG ATR56", display = display.data_window)
+plot(debugMode ? volatilityRatio : na, "DEBUG VR", display = display.data_window)
+plot(debugMode ? (shock ? 1.0 : 0.0) : na, "DEBUG SHOCK", display = display.data_window)
+plot(debugMode ? microUpper : na, "DEBUG Micro Upper", color = color.new(color.aqua, 25), style = plot.style_linebr)
+plot(debugMode ? microLower : na, "DEBUG Micro Lower", color = color.new(color.orange, 25), style = plot.style_linebr)
+plot(debugMode and bState != SS_IDLE ? bRangeHigh : na, "DEBUG Frozen RH", color = color.new(color.blue, 30), style = plot.style_linebr)
+plot(debugMode and bState != SS_IDLE ? bRangeLow : na, "DEBUG Frozen RL", color = color.new(color.purple, 30), style = plot.style_linebr)
+plot(debugMode and aState != SS_IDLE ? aTarget : na, "DEBUG A Target", display = display.data_window)
+plot(debugMode and bState != SS_IDLE ? bTarget : na, "DEBUG B Target", display = display.data_window)
+plot(debugMode ? directionalState : na, "DEBUG 15m State Code", display = display.data_window)
+plot(debugMode ? latest1hBosDirection : na, "DEBUG 1H BOS Direction", display = display.data_window)
+plot(debugMode ? aState : na, "DEBUG Setup A State", display = display.data_window)
+plot(debugMode ? bState : na, "DEBUG Setup B State", display = display.data_window)
+plot(debugMode and aState != SS_IDLE ? setupTTL - (bar_index - aCreationBar) : na, "DEBUG A TTL", display = display.data_window)
+plot(debugMode and bState == SS_WATCH ? setupTTL - (bar_index - bRangeCreationBar) : debugMode and bState == SS_ARMED ? setupTTL - (bar_index - bBreakoutBar) : na, "DEBUG B TTL", display = display.data_window)
+plot(debugMode ? latestNetRR : na, "DEBUG Latest Net R:R", display = display.data_window)
+plot(debugMode ? ambiguous15PivotCount : na, "DEBUG Ambiguous 15m Pivots", display = display.data_window)
+plot(debugMode ? ambiguous1hPivotCount : na, "DEBUG Ambiguous 1H Pivots", display = display.data_window)
