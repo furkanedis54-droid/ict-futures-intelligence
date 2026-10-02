@@ -1,5 +1,5 @@
 //@version=6
-indicator("Pro Scalper Suite v1.0 [5m Crypto]", overlay = true, scale = scale.none, max_boxes_count = 40, max_labels_count = 100)
+indicator("Pro Scalper Suite v1.1 [5m Crypto]", overlay = true, max_boxes_count = 40, max_lines_count = 120, max_labels_count = 200)
 
 // Standalone discretionary research indicator. It does not place orders and
 // has no connection to the repository's research baseline or trading runtime.
@@ -26,6 +26,7 @@ rvolLength = input.int(20, "Relative-volume baseline", minval = 5, group = group
 rvolMinimum = input.float(1.25, "Minimum relative volume", minval = 0.5, step = 0.05, group = groupTrigger)
 
 groupRisk = "4. Plan and cost gate"
+entryMode = input.string("50% displacement retest", "Entry model", options = ["50% displacement retest", "Signal close"], group = groupRisk)
 rewardRisk = input.float(2.0, "Gross target R", minval = 1.0, step = 0.25, group = groupRisk)
 minimumNetR = input.float(1.80, "Minimum R after modeled costs", minval = 0.5, step = 0.05, group = groupRisk)
 roundTripCostBps = input.float(12.0, "Round-trip fee + slippage (bps)", minval = 0.0, step = 1.0, group = groupRisk)
@@ -106,8 +107,9 @@ bool bearMss = close < ta.lowest(low[1], mssLookback)
 bool volumeReady = not na(rvol) and rvol >= rvolMinimum
 
 // ── Cost-aware structural plan ───────────────────────────────────────────────
-float longEntry = close
-float shortEntry = close
+float displacementMidpoint = (open + close) / 2.0
+float longEntry = entryMode == "Signal close" ? close : displacementMidpoint
+float shortEntry = entryMode == "Signal close" ? close : displacementMidpoint
 float longStop = bullSweepLow - atr * stopBufferAtr
 float shortStop = bearSweepHigh + atr * stopBufferAtr
 float longRisk = longEntry - longStop
@@ -133,6 +135,12 @@ float shortTarget = shortEntry - shortRisk * rewardRisk
 var array<box> riskBoxes = array.new<box>()
 var array<box> rewardBoxes = array.new<box>()
 var array<label> signalLabels = array.new<label>()
+var array<line> planLines = array.new<line>()
+var array<label> priceLabels = array.new<label>()
+var float latestEntry = na
+var float latestStop = na
+var float latestTarget = na
+var string latestPlan = "NONE"
 
 f_trim_drawings() =>
     while array.size(riskBoxes) > showHistory
@@ -141,19 +149,43 @@ f_trim_drawings() =>
         box.delete(array.shift(rewardBoxes))
     while array.size(signalLabels) > showHistory
         label.delete(array.shift(signalLabels))
+    while array.size(planLines) > showHistory * 3
+        line.delete(array.shift(planLines))
+    while array.size(priceLabels) > showHistory * 3
+        label.delete(array.shift(priceLabels))
 
 if longSignal
     lastSignalBar := bar_index
+    latestEntry := longEntry
+    latestStop := longStop
+    latestTarget := longTarget
+    latestPlan := entryMode == "Signal close" ? "LONG ACTIVE" : "LONG PENDING RETEST"
     array.push(riskBoxes, box.new(bar_index, longEntry, bar_index + planBars, longStop, border_color = color.new(color.red, 20), bgcolor = color.new(color.red, 86)))
     array.push(rewardBoxes, box.new(bar_index, longTarget, bar_index + planBars, longEntry, border_color = color.new(color.lime, 15), bgcolor = color.new(color.teal, 82)))
-    array.push(signalLabels, label.new(bar_index, low, "LONG\n" + str.tostring(longNetR, "#.##") + "R NET", style = label.style_label_up, color = color.rgb(12, 166, 120), textcolor = color.white, size = size.small))
+    array.push(planLines, line.new(bar_index, longEntry, bar_index + planBars, longEntry, color = color.yellow, width = 2, style = line.style_dashed))
+    array.push(planLines, line.new(bar_index, longStop, bar_index + planBars, longStop, color = color.rgb(235, 70, 85), width = 2))
+    array.push(planLines, line.new(bar_index, longTarget, bar_index + planBars, longTarget, color = color.rgb(35, 210, 140), width = 2))
+    array.push(signalLabels, label.new(bar_index, low, "LONG SETUP\n" + str.tostring(longNetR, "#.##") + "R NET", style = label.style_label_up, color = color.rgb(12, 166, 120), textcolor = color.white, size = size.small))
+    array.push(priceLabels, label.new(bar_index + planBars, longEntry, "ENTRY " + str.tostring(longEntry, format.mintick), style = label.style_label_left, color = color.rgb(145, 115, 10), textcolor = color.white, size = size.small))
+    array.push(priceLabels, label.new(bar_index + planBars, longStop, "SL " + str.tostring(longStop, format.mintick), style = label.style_label_left, color = color.rgb(170, 45, 58), textcolor = color.white, size = size.small))
+    array.push(priceLabels, label.new(bar_index + planBars, longTarget, "TP " + str.tostring(longTarget, format.mintick), style = label.style_label_left, color = color.rgb(15, 145, 100), textcolor = color.white, size = size.small))
     f_trim_drawings()
 
 if shortSignal
     lastSignalBar := bar_index
+    latestEntry := shortEntry
+    latestStop := shortStop
+    latestTarget := shortTarget
+    latestPlan := entryMode == "Signal close" ? "SHORT ACTIVE" : "SHORT PENDING RETEST"
     array.push(riskBoxes, box.new(bar_index, shortStop, bar_index + planBars, shortEntry, border_color = color.new(color.red, 20), bgcolor = color.new(color.red, 86)))
     array.push(rewardBoxes, box.new(bar_index, shortEntry, bar_index + planBars, shortTarget, border_color = color.new(color.lime, 15), bgcolor = color.new(color.teal, 82)))
-    array.push(signalLabels, label.new(bar_index, high, "SHORT\n" + str.tostring(shortNetR, "#.##") + "R NET", style = label.style_label_down, color = color.rgb(206, 64, 83), textcolor = color.white, size = size.small))
+    array.push(planLines, line.new(bar_index, shortEntry, bar_index + planBars, shortEntry, color = color.yellow, width = 2, style = line.style_dashed))
+    array.push(planLines, line.new(bar_index, shortStop, bar_index + planBars, shortStop, color = color.rgb(235, 70, 85), width = 2))
+    array.push(planLines, line.new(bar_index, shortTarget, bar_index + planBars, shortTarget, color = color.rgb(35, 210, 140), width = 2))
+    array.push(signalLabels, label.new(bar_index, high, "SHORT SETUP\n" + str.tostring(shortNetR, "#.##") + "R NET", style = label.style_label_down, color = color.rgb(206, 64, 83), textcolor = color.white, size = size.small))
+    array.push(priceLabels, label.new(bar_index + planBars, shortEntry, "ENTRY " + str.tostring(shortEntry, format.mintick), style = label.style_label_left, color = color.rgb(145, 115, 10), textcolor = color.white, size = size.small))
+    array.push(priceLabels, label.new(bar_index + planBars, shortStop, "SL " + str.tostring(shortStop, format.mintick), style = label.style_label_left, color = color.rgb(170, 45, 58), textcolor = color.white, size = size.small))
+    array.push(priceLabels, label.new(bar_index + planBars, shortTarget, "TP " + str.tostring(shortTarget, format.mintick), style = label.style_label_left, color = color.rgb(15, 145, 100), textcolor = color.white, size = size.small))
     f_trim_drawings()
 
 // ── Visual system ────────────────────────────────────────────────────────────
@@ -179,7 +211,7 @@ string nextText = not inSession ? "WAIT SESSION" : not htfBull and not htfBear ?
 color panel = color.rgb(20, 25, 36)
 color head = color.rgb(31, 103, 158)
 color key = color.rgb(42, 49, 65)
-var table dashboard = table.new(position.top_right, 2, 7, border_width = 1, border_color = color.rgb(80, 90, 110))
+var table dashboard = table.new(position.top_right, 2, 11, border_width = 1, border_color = color.rgb(80, 90, 110))
 if barstate.islast
     if showDashboard
         table.cell(dashboard, 0, 0, "PRO SCALPER", bgcolor = head, text_color = color.white)
@@ -196,8 +228,16 @@ if barstate.islast
         table.cell(dashboard, 1, 5, sessionText, bgcolor = panel, text_color = inSession ? color.lime : color.orange)
         table.cell(dashboard, 0, 6, "Next", bgcolor = key, text_color = color.white)
         table.cell(dashboard, 1, 6, nextText, bgcolor = color.rgb(67, 54, 22), text_color = color.yellow)
+        table.cell(dashboard, 0, 7, "Latest plan", bgcolor = key, text_color = color.white)
+        table.cell(dashboard, 1, 7, latestPlan, bgcolor = panel, text_color = latestPlan == "NONE" ? color.silver : color.yellow)
+        table.cell(dashboard, 0, 8, "ENTRY", bgcolor = key, text_color = color.yellow)
+        table.cell(dashboard, 1, 8, na(latestEntry) ? "-" : str.tostring(latestEntry, format.mintick), bgcolor = panel, text_color = color.yellow)
+        table.cell(dashboard, 0, 9, "SL", bgcolor = key, text_color = color.rgb(255, 110, 120))
+        table.cell(dashboard, 1, 9, na(latestStop) ? "-" : str.tostring(latestStop, format.mintick), bgcolor = panel, text_color = color.rgb(255, 110, 120))
+        table.cell(dashboard, 0, 10, "TP", bgcolor = key, text_color = color.rgb(80, 235, 170))
+        table.cell(dashboard, 1, 10, na(latestTarget) ? "-" : str.tostring(latestTarget, format.mintick), bgcolor = panel, text_color = color.rgb(80, 235, 170))
     else
-        table.clear(dashboard, 0, 0, 1, 6)
+        table.clear(dashboard, 0, 0, 1, 10)
 
 alertcondition(longSignal, "PRO SCALPER LONG", "Closed-bar long setup: confirmed HTF trend, value pullback, liquidity sweep, displacement, MSS, RVOL and cost gate.")
 alertcondition(shortSignal, "PRO SCALPER SHORT", "Closed-bar short setup: confirmed HTF trend, value pullback, liquidity sweep, displacement, MSS, RVOL and cost gate.")

@@ -2459,6 +2459,11 @@ without mismatch. No test failure is open.
   plan boxes, dashboard, and closed-bar alerts. The old script remains only as
   history. Pro Scalper has source/regression validation but still needs Pine
   Editor compilation, Bar Replay, paper observation, and visual acceptance.
+- Pro Scalper v1.1 fixes initial chart usability: it removes `scale.none`, binds
+  plans to the main candle price scale/bar indexes, and explicitly renders
+  ENTRY/SL/TP lines, labels, and dashboard prices. Default entry is a pending
+  50% displacement-candle retest; signal-close entry is optional. Setup does
+  not imply fill. Pine compilation and user visual acceptance remain open.
 
 ## Latest handoff - consolidated VPS contract audit is complete
 

@@ -2206,6 +2206,13 @@ later backtest is attractive.
   modeled-cost net-R gate, duplicate cooldown, bounded risk/reward drawings,
   and closed-bar alerts. It is not compiled or visually accepted in TradingView
   yet and has no profitability, research-baseline, runtime, or order authority.
+- First Pro Scalper chart feedback found two concrete UX defects: `scale.none`
+  made the overlay feel detached during pan/zoom, and reward/risk boxes did not
+  identify an executable entry. Version 1.1 uses the main chart price scale and
+  anchors every plan to its signal bar. It adds an explicit entry model
+  (default closed displacement-body 50% retest; optional signal close), yellow
+  dashed ENTRY, red SL, green TP lines and price labels, plus the same exact
+  levels in the dashboard. A setup is not a fill; the default is pending.
 
 ## Latest checkpoint - consolidated VPS operational contract audit
 

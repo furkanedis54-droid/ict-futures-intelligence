@@ -18,9 +18,15 @@ A signal needs all of the following on a closed bar:
    configured reward after modeled round-trip costs.
 7. A cooldown after each signal to reduce clustered duplicates.
 
-Green/red rectangles show projected reward/risk, not filled orders. Signals
-should first be inspected in Bar Replay and paper observation across trend,
-range, high-volatility and low-liquidity regimes.
+Green/red rectangles show projected reward/risk, not filled orders. The dashed
+yellow line and `ENTRY` price label are the exact proposed entry; solid red and
+green lines are `SL` and `TP`. The default entry is a 50% retrace of the closed
+displacement candle. This is a pending limit concept, so a setup label does not
+mean that price actually filled it. `Signal close` is available as a more
+aggressive alternative in settings.
+
+All drawings share the chart's main price scale and use bar-index anchors, so
+they remain attached to their candles during pan and zoom.
 
 ## Defaults
 
