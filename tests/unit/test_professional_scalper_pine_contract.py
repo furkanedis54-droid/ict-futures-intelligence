@@ -978,3 +978,56 @@ def test_phase53_compiler_guards_keep_main_body_and_renderer_bounded() -> None:
         if not in_function and stripped and not stripped.startswith("//"):
             main_statements += 1
     assert main_statements <= 1700
+
+
+def test_phase5d_parity_export_is_observation_only_and_off_by_default() -> None:
+    source = _source()
+    authority_end = source.index("// Phase 5 research accounting")
+    decision_body = source[source.index("// C. Pure mathematical primitives") : authority_end]
+    assert 'input.string("OFF", "Parity Export Mode"' in source
+    assert "parityExportPage" not in decision_body
+    assert source.index("// Phase 5D parity export") > source.index("alertcondition(")
+    assert source.count("alertcondition(") == 11
+
+
+def test_phase5d_uses_twelve_multiplexed_data_window_slots_and_no_new_tables() -> None:
+    source = _source()
+    parity = source[source.index("// Phase 5D parity export") :]
+    for index in range(1, 13):
+        assert parity.count(f'"P5D_SLOT_{index:02d}"') == 1
+    assert parity.count("plot(") == 12
+    assert "table.cell(" not in parity
+    assert "request.security(" not in parity
+    assert source.count("P5D_SLOT_") == 12
+
+
+def test_phase5d_lossless_plan_outcome_metadata_and_terminal_records_exist() -> None:
+    source = _source()
+    assert "P5D_META|" in source
+    assert "P5D_PLAN|" in source
+    assert "P5D_OUTCOME|" in source
+    assert source.count("P5D_SETUP|") == 3
+    assert source.count("P5D_TERMINAL|") == 2
+    assert 'str.replace_all(storedId, "|", "~")' in source
+    assert 'str.replace_all(planIdValue, "|", "~")' in source
+
+
+def test_phase5d_compiler_budget_and_authoritative_surfaces_remain_bounded() -> None:
+    source = _source()
+    helper_start = source.index("// BEGIN TABLE RENDER HELPERS")
+    helper_end = source.index("// END TABLE RENDER HELPERS")
+    main_without_renderers = source[:helper_start] + source[helper_end:]
+    in_function = False
+    statements = 0
+    for line in main_without_renderers.splitlines():
+        if re.match(r"^f_\w+\(.*\)\s*=>\s*$", line):
+            in_function = True
+            continue
+        if in_function and line and not line[0].isspace():
+            in_function = False
+        stripped = line.strip()
+        if not in_function and stripped and not stripped.startswith("//"):
+            statements += 1
+    assert statements <= 1700
+    assert len(re.findall(r"(?m)^plot(?:shape)?\(", source)) + source.count("alertcondition(") <= 64
+    assert len(re.findall(r"request\.security\(", source)) == 2

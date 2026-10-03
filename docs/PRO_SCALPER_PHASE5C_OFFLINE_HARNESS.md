@@ -117,7 +117,7 @@ Generated files are:
 - `dataset_manifest.json`
 - `parity_report.json`
 
-## Real Pine golden-data workflow
+## Real Pine golden-data workflow (Phase 5D)
 
 The schema is documented in
 `docs/schemas/pro_scalper_pine_golden_v1.json`. Do not synthesize or hand-edit
@@ -125,14 +125,78 @@ golden evidence. Export real TradingView Data Window/CSV evidence using the
 same symbol, venue, interval, timezone, loaded-bar interval, tick size, and
 frozen inputs.
 
-Expected files:
+The authoritative indicator now has one presentation-only `Parity Export Mode`
+input. It multiplexes twelve hidden Data Window series into six pages:
+`CORE`, `STRUCTURE`, `ACTIVE`, `STATE`, `SETUP_A`, and `SETUP_B`. It also emits lossless
+`P5D_META`, `P5D_SETUP`, `P5D_PLAN`, `P5D_OUTCOME`, and `P5D_TERMINAL` records to Pine Logs.
+The exact mapping is frozen in the JSON schema and summarized in
+`docs/PRO_SCALPER_PHASE5D_EXPORT_COVERAGE.md`.
 
-- `pine_golden_series.csv`: primitives and per-bar state;
-- `pine_golden_events.csv`: HTF, pivot, BOS, state, setup and plan events;
-- `pine_golden_plans.csv`: immutable plan geometry and votes;
-- `pine_golden_outcomes.csv`: outcome and bars-to-outcome facts.
+### Normal-chart export procedure
 
-Example comparison:
+1. Compile the authoritative Pine file in TradingView and open the exact
+   Binance perpetual 5m chart used for the canonical OHLCV file. Record the
+   displayed `syminfo.tickerid` and minimum tick; do not infer them.
+2. Load at least 750 complete warm-up bars before the comparison interval and
+   target 500–1500 comparison bars. Record `DATA_START`, `COMPARISON_START`,
+   and `COMPARISON_END` in UTC.
+3. Select `CORE`, export chart data to
+   `btc_binance_perp_5m_golden_001/core.csv`, then repeat without changing the
+   chart/history for `STRUCTURE`, `ACTIVE`, `STATE`, `SETUP_A`, and `SETUP_B`.
+4. In Pine Logs, filter for `P5D_`, select/copy the resulting sparse records,
+   and save them unchanged as UTF-8 text at
+   `btc_binance_perp_5m_golden_001/pine.log`. One page may remain enabled while
+   saving; duplicate log records are accepted only when byte-equivalent after
+   TradingView's timestamp prefix is removed by the importer.
+5. The `CORE` chart export already contains the exact chart OHLCV. The importer
+   deterministically writes it as `ohlcv.csv` with schema
+   `timestamp_open,timestamp_close,open,high,low,close,volume,symbol,timeframe`.
+   Use `--ohlcv` only for an independently obtained file from the exact same
+   feed; a different venue/feed is invalid parity evidence.
+6. Return `Parity Export Mode` to `OFF`. OFF creates no new log text and does
+   not alter the engine under any mode.
+
+Create and normalize the fixture (replace dates, ticker ID, data symbol and
+tick with observed values):
+
+```powershell
+& '.\.venv\Scripts\python.exe' scripts/import_pine_golden.py `
+  --fixture-dir '.\artifacts\pine_golden\btc_binance_perp_5m_golden_001' `
+  --symbol-id 'BINANCE:BTCUSDT.P' --data-symbol 'BTCUSDT' --mintick 0.10 `
+  --pine-log '.\artifacts\pine_golden\btc_binance_perp_5m_golden_001\pine.log' `
+  --page 'CORE=.\artifacts\pine_golden\btc_binance_perp_5m_golden_001\core.csv' `
+  --page 'STRUCTURE=.\artifacts\pine_golden\btc_binance_perp_5m_golden_001\structure.csv' `
+  --page 'ACTIVE=.\artifacts\pine_golden\btc_binance_perp_5m_golden_001\active.csv' `
+  --page 'STATE=.\artifacts\pine_golden\btc_binance_perp_5m_golden_001\state.csv' `
+  --page 'SETUP_A=.\artifacts\pine_golden\btc_binance_perp_5m_golden_001\setup_a.csv' `
+  --page 'SETUP_B=.\artifacts\pine_golden\btc_binance_perp_5m_golden_001\setup_b.csv' `
+  --data-start '2026-01-01T00:00:00Z' `
+  --comparison-start '2026-01-03T14:30:00Z' `
+  --comparison-end '2026-01-07T02:00:00Z'
+```
+
+Run the Python engine on that exact OHLCV, with the Pine ticker mapping, then
+compare all six levels:
+
+```powershell
+& '.\.venv\Scripts\python.exe' scripts/run_scalper_research.py `
+  --data '.\artifacts\pine_golden\btc_binance_perp_5m_golden_001\ohlcv.csv' `
+  --output '.\artifacts\pine_golden\btc_binance_perp_5m_golden_001\python' `
+  --tick-size 'BTCUSDT=0.10' `
+  --pine-symbol-id 'BTCUSDT=BINANCE:BTCUSDT.P'
+
+& '.\.venv\Scripts\python.exe' scripts/compare_pine_python.py `
+  --fixture-manifest '.\artifacts\pine_golden\btc_binance_perp_5m_golden_001\fixture_manifest.json' `
+  --python-output '.\artifacts\pine_golden\btc_binance_perp_5m_golden_001\python' `
+  --output '.\artifacts\pine_golden\btc_binance_perp_5m_golden_001\parity_report.json'
+```
+
+The comparator reports observations, matches, mismatches, first timestamp,
+field, both values, tolerance, and nearby timestamps for every parity level.
+Missing plans/outcomes or any required page yields
+`REAL_PINE_PARITY_INCOMPLETE`, never a false pass.
+
+The legacy one-file comparator remains available for targeted diagnostics:
 
 ```powershell
 & '.\.venv\Scripts\python.exe' scripts/compare_pine_python.py `
@@ -151,6 +215,7 @@ Parity status vocabulary:
 - `UNIT_PARITY_PASS`
 - `SYNTHETIC_PARITY_PASS`
 - `REAL_PINE_PARITY_PENDING`
+- `REAL_PINE_PARITY_INCOMPLETE`
 - `REAL_PINE_PARITY_PASS`
 - `REAL_PINE_PARITY_FAIL`
 

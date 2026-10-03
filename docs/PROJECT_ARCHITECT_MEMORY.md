@@ -6,6 +6,30 @@ memory may disappear; repository evidence must not.
 
 Last updated: **2026-10-03**
 
+## Standalone Professional Scalper - Phase 5D real Pine export infrastructure
+
+- Phase 5D adds an observation-only `Parity Export Mode` to the authoritative
+  Pine file. Six selectable pages (`CORE`, `STRUCTURE`, `ACTIVE`, `STATE`,
+  `SETUP_A`, `SETUP_B`) reuse twelve Data Window slots; sparse Pine logs retain
+  exact setup, plan, terminal, outcome, symbol, tick, timeframe and config
+  identities without lossy float conversion.
+- The page selector defaults to `OFF`. It has no path into directional state,
+  Setup A/B, targets, stops, costs, quality, concurrency, plans, outcomes or
+  alerts. All eleven alertcondition expressions are byte-identical to the
+  Phase 5C parent revision.
+- `src/research/scalper/golden.py` and `scripts/import_pine_golden.py` validate
+  page/log/OHLCV hashes, exact symbol/feed metadata, 5m timing, minimum 750-bar
+  warm-up, enum/ID reconstruction and immutable fixture manifests. The six-level
+  comparator now distinguishes incomplete evidence from an actual mismatch and
+  reports the first causal divergence with category and tolerance.
+- Static Pine budget is 1,679 estimated main statements, 50 plot primitives,
+  11 alerts, two unchanged HTF requests, zero global table cells, and unchanged
+  renderer maximum 107. Full repository verification is 1,236 tests after the
+  final fixture test (re-run before commit). No local Pine compiler exists, so
+  patched-source compilation and real TradingView CSV/log evidence remain the
+  next gates. Status is still `REAL_PINE_PARITY_PENDING`; broad historical
+  research is not authorized.
+
 ## Standalone Professional Scalper - Phase 5C offline historical harness
 
 - The Pine contract remains authoritative and was not edited. Phase 5C adds an

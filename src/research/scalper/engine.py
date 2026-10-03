@@ -101,6 +101,7 @@ class Structure15:
     latest_bull_bos_id: int | None = None
     latest_bear_bos_id: int | None = None
     latest_de: float | None = None
+    latest_close: float | None = None
     latest_publication_time: datetime | None = None
 
 
@@ -253,6 +254,7 @@ class ScalperResearchEngine:
     def _process_15(self, publication: HtfPublication, index: int, bar: Candle) -> None:
         s = self.s15
         s.latest_de = publication.de
+        s.latest_close = publication.candle.close
         s.latest_publication_time = publication.candle.timestamp_close
         self._event(index, bar, "15M_PUBLISH", str(publication.candle.close_ms), event_time=publication.candle.timestamp_close, available_time=publication.candle.timestamp_close, close=publication.candle.close, de=publication.de)
         consumed_highs = [(level_id, price) for level_id, price in s.active_highs.items() if publication.candle.close > price + self.tick]
@@ -728,6 +730,8 @@ class ScalperResearchEngine:
                 state = self.a if candidate.setup == "A" else self.b
                 state.state, state.terminal_bar = SetupState.PLAN, index
                 self._register(candidate, index, bar, volatility)
+            nearest_active_high, nearest_active_high_id = nearest_target(Direction.LONG, bar.close, self.s15.active_highs, self.s15.active_lows)
+            nearest_active_low, nearest_active_low_id = nearest_target(Direction.SHORT, bar.close, self.s15.active_highs, self.s15.active_lows)
             self.result.series.append(
                 {
                     "symbol": self.symbol,
@@ -753,16 +757,35 @@ class ScalperResearchEngine:
                     "last_15m_low_class": self.s15.last_low_class,
                     "active_15m_highs": ";".join(f"{level_id}:{price:.12g}" for level_id, price in sorted(self.s15.active_highs.items())),
                     "active_15m_lows": ";".join(f"{level_id}:{price:.12g}" for level_id, price in sorted(self.s15.active_lows.items())),
+                    "s15_close": self.s15.latest_close,
+                    "nearest_active_high": nearest_active_high,
+                    "nearest_active_high_id": nearest_active_high_id,
+                    "nearest_active_low": nearest_active_low,
+                    "nearest_active_low_id": nearest_active_low_id,
+                    "active_high_count": len(self.s15.active_highs),
+                    "active_low_count": len(self.s15.active_lows),
                     "latest_bull_bos_id": self.s15.latest_bull_bos_id,
                     "latest_bear_bos_id": self.s15.latest_bear_bos_id,
+                    "pending_bos_id": self.s15.pending_bos_id,
+                    "accepted_high_count": self.s15.accepted_high_count,
+                    "accepted_low_count": self.s15.accepted_low_count,
+                    "range_persistence_count": self.s15.range_persistence_count,
                     "directional_state": self.s15.directional_state.name,
                     "regime_epoch": self.s15.regime_epoch,
                     "volatility_state": volatility.name,
                     "context": self.s1h.latest_bos_direction.name,
                     "setup_a_state": self.a.state.name,
                     "setup_a_id": self.a.setup_id,
+                    "setup_a_direction": int(self.a.direction),
+                    "setup_a_target_id": self.a.target_id,
+                    "setup_a_creation_bar": self.a.creation_bar,
+                    "setup_a_armed_bar": self.a.armed_bar,
                     "setup_b_state": self.b.state.name,
                     "setup_b_id": self.b.setup_id or self.b.range_id,
+                    "setup_b_direction": int(self.b.direction),
+                    "setup_b_target_id": self.b.target_id,
+                    "setup_b_range_creation_bar": self.b.range_creation_bar,
+                    "previous_atr": previous_atr,
                     "data_ready": previous_atr is not None and atr_slow[index] is not None,
                 }
             )

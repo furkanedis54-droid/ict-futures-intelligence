@@ -1,5 +1,27 @@
 # Restart Handoff
 
+## Latest checkpoint - Professional Scalper Phase 5D real Pine export
+
+- The authoritative Pine source has a minimal observation-only parity export:
+  twelve hidden Data Window slots multiplex six pages plus sparse exact-ID
+  `P5D_*` Pine log records. Default is `OFF`; no setup, threshold, plan,
+  outcome, alert, or authoritative event boolean changed.
+- The Python golden importer requires the same venue/feed OHLCV, exact Pine
+  ticker ID and mintick, all six page CSVs, Pine log, SHA-256-bound fixture
+  files, and at least 750 complete warm-up bars before comparison.
+- The comparator covers primitives, HTF/structure/active levels, state, setup
+  pulses and IDs, immutable plans/cost geometry, and X+1 outcomes. It reports
+  `REAL_PINE_PARITY_INCOMPLETE` for absent evidence and cannot emit PASS unless
+  every required layer and a terminal plan outcome are present.
+- Static safeguards: estimated Pine main body 1,679 <= 1,700; 50 plots + 11
+  alerts <= 64; two unchanged HTF requests; zero global table cells; renderer
+  external-element maximum remains 107 <= 180. Full test count should be 1,236
+  after final re-run. TradingView compilation is still required, followed by
+  the exact six-page/log/OHLCV procedure in
+  `docs/PRO_SCALPER_PHASE5C_OFFLINE_HARNESS.md`.
+- Do not run broad 2024-2026 research until the resulting real fixture reaches
+  `REAL_PINE_PARITY_PASS`.
+
 ## Latest checkpoint - Professional Scalper Phase 5C offline harness
 
 - Added an independent sequential Python research engine under

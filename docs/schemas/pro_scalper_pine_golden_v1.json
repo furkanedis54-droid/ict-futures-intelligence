@@ -1,32 +1,46 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "authority": "tools/tradingview/PROFESSIONAL_SCALPER_RESEARCH_MVP_V0_1.pine",
   "contract_fingerprint": "edb17e7676021e7e6b71951a4e4db2efbcc898c8ffbcfc9b04a550e1806a2e33",
+  "fixture_name": "btc_binance_perp_5m_golden_001",
   "rules": {
     "source": "REAL_TRADINGVIEW_EXPORT_ONLY",
-    "timestamps": "UTC_ISO8601",
-    "symbol": "MUST_MATCH_PINE_SYMINFO_TICKERID_FOR_ID_PARITY",
     "timeframe": "5m",
+    "comparison_bars": "500_TO_1500_RECOMMENDED",
+    "minimum_warmup_bars": 750,
+    "same_feed_required": true,
+    "no_manual_row_editing": true,
     "no_fabrication": true
   },
-  "files": {
-    "pine_golden_series.csv": {
-      "key": ["symbol", "bar_index", "time_close"],
-      "required": ["symbol", "bar_index", "time_close", "atr_fast", "atr_slow", "vr", "shock", "micro_upper", "micro_lower", "long_db", "short_db", "rvol", "s15_de", "s15_publication_time", "s1h_publication_time", "last_15m_high", "last_15m_high_id", "last_15m_high_class", "last_15m_low", "last_15m_low_id", "last_15m_low_class", "active_15m_highs", "active_15m_lows", "latest_bull_bos_id", "latest_bear_bos_id", "directional_state", "regime_epoch", "volatility_state", "context", "setup_a_state", "setup_a_id", "setup_b_state", "setup_b_id"]
-    },
-    "pine_golden_events.csv": {
-      "key": ["symbol", "decision_time", "event_type", "entity_id"],
-      "required": ["symbol", "bar_index", "event_time", "available_time", "decision_time", "event_type", "entity_id", "values_json", "config_fingerprint"]
-    },
-    "pine_golden_plans.csv": {
-      "key": ["symbol", "plan_id"],
-      "required": ["plan_id", "symbol", "setup", "direction", "quality", "creation_time", "armed_time", "plan_time", "entry", "stop", "target", "target_id", "gross_reward", "gross_risk", "net_reward", "net_risk", "net_rr", "momentum_vote", "participation_vote", "context_vote", "directional_state", "volatility_state", "regime_epoch", "config_fingerprint"]
-    },
-    "pine_golden_outcomes.csv": {
-      "key": ["symbol", "plan_id"],
-      "required": ["plan_id", "symbol", "status", "outcome_time", "bars_to_outcome", "planned_net_rr"]
-    }
+  "parity_pages": {
+    "CORE": ["time_close", "atr_fast", "atr_slow", "previous_atr", "vr", "s15_de", "long_db", "short_db", "rvol", "micro_upper", "micro_lower", "shock"],
+    "STRUCTURE": ["new_15m_publish", "s15_publication_time", "pivot_high_accepted", "last_15m_high_id", "last_15m_high", "last_15m_high_class", "pivot_low_accepted", "last_15m_low_id", "last_15m_low", "last_15m_low_class", "bull_bos", "bear_bos"],
+    "ACTIVE": ["active_new_15m_publish", "active_s15_publication_time", "s15_close", "nearest_active_high", "nearest_active_high_id", "nearest_active_low", "nearest_active_low_id", "active_high_count", "active_low_count", "state_transition", "active_directional_state", "active_regime_epoch"],
+    "STATE": ["latest_bull_bos_id", "latest_bear_bos_id", "pending_bos_id", "directional_state", "regime_epoch", "accepted_high_count", "accepted_low_count", "range_persistence_count", "volatility_state", "new_1h_publish", "s1h_publication_time", "context"],
+    "SETUP_A": ["a_created", "a_pullback", "a_armed", "a_trigger", "a_candidate", "a_selected", "a_terminal", "a_state", "a_direction", "a_target_id", "a_creation_bar", "a_armed_bar"],
+    "SETUP_B": ["b_range_frozen", "b_breakout_qualified", "b_armed", "b_retest", "b_confirm", "b_candidate", "b_selected", "b_terminal", "b_state", "b_direction", "b_target_id", "b_range_creation_bar"]
   },
+  "data_window_contract": {
+    "columns": ["Time", "P5D_SLOT_01", "P5D_SLOT_02", "P5D_SLOT_03", "P5D_SLOT_04", "P5D_SLOT_05", "P5D_SLOT_06", "P5D_SLOT_07", "P5D_SLOT_08", "P5D_SLOT_09", "P5D_SLOT_10", "P5D_SLOT_11", "P5D_SLOT_12"],
+    "note": "Interpret each TradingView CSV using its selected parity page. Keep authoritative numeric precision."
+  },
+  "pine_log_contract": {
+    "P5D_META": ["symbol", "mintick", "timeframe", "first_time", "config_fingerprint"],
+    "P5D_SETUP": ["event_type", "entity_id", "decision_time"],
+    "P5D_PLAN": ["sequence", "plan_id", "setup", "direction", "quality", "plan_bar", "plan_time", "entry", "stop", "target", "target_id", "gross_reward", "gross_risk", "net_reward", "net_risk", "net_rr", "momentum_vote", "participation_vote", "context_vote", "directional_state", "volatility_state", "regime_epoch", "creation_bar", "creation_time", "armed_bar", "armed_time"],
+    "P5D_OUTCOME": ["sequence", "plan_id", "status", "outcome_bar", "outcome_time", "bars_to_outcome"],
+    "P5D_TERMINAL": ["setup", "entity_id", "terminal", "reason", "time"],
+    "id_escape": "Pipe characters inside IDs are logged as tilde and restored by the importer."
+  },
+  "enum_codes": {
+    "directional_state": {"UNCERTAIN": 0, "UP": 1, "DOWN": -1, "RANGE": 2, "PENDING_UP": 3, "PENDING_DOWN": -3},
+    "volatility_state": {"UNAVAILABLE": 0, "COMPRESSED": 1, "NORMAL": 2, "EXPANDING": 3, "EXTREME": 4},
+    "setup_state": {"IDLE": 0, "WATCH": 1, "ARMED": 2, "PLAN": 3, "TERMINAL": 4},
+    "direction_context": {"SHORT_OR_BEAR": -1, "NONE": 0, "LONG_OR_BULL": 1},
+    "quality": {"VALID": 1, "STRONG": 2},
+    "outcome": {"PENDING": 0, "TARGET": 1, "STOP": 2, "AMBIGUOUS": 3, "EXPIRED": 4}
+  },
+  "manifest_required": ["fixture_name", "pine_symbol_id", "data_symbol", "market_type", "timeframe", "mintick", "config_fingerprint", "pine_source_commit", "python_engine_commit", "data_start", "comparison_start", "comparison_end", "source_bars", "warmup_bars", "compared_bars", "tradingview_export_hashes", "ohlcv_file", "ohlcv_file_hash", "page_files", "log_file", "pine_log_hash", "export_schema_version"],
   "tolerances": {
     "ids_states_timestamps_events": "EXACT",
     "integers": "EXACT",
