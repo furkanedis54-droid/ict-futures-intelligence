@@ -4,7 +4,7 @@ This file is the durable continuity source for a new Codex/agent session. Read
 it together with `AGENTS.md` and `RESTART_HANDOFF.md` before acting. Conversation
 memory may disappear; repository evidence must not.
 
-Last updated: **2026-10-02**
+Last updated: **2026-10-03**
 
 ## Standalone Professional Scalper - Phase 4.7B historical self-audit
 
@@ -2400,3 +2400,27 @@ later backtest is attractive.
   references. Trading/research/audit semantics are unchanged.
 - Verification is **47/47 focused** and **1,125/1,125 full** tests. Static Pine
   checks are clean; real TradingView compilation remains the acceptance gate.
+
+## Latest checkpoint - Phase 5.3 zero-plan bottleneck audit
+
+- The user confirmed the Phase 5.2 source compiles in TradingView; CE10295 and
+  CE10116 are closed by real compiler evidence. BTCUSDT 5m loaded history
+  showed zero plans despite Setup A progressing 101 created -> 64 pullbacks ->
+  42 armed. Phase 4.7B remained clean with 318 anchor checks and every failure
+  counter at zero. Exact Setup B funnel counts were not supplied.
+- No source-order defect was found between candidate construction, concurrency,
+  authoritative selected event, immutable plan freeze, chart/alert event,
+  Phase 5 registration, and later lifecycle reset. Phase 5.3 therefore adds a
+  downstream observer rather than changing the trading contract.
+- Unique-identity A/B funnels now expose trigger/retest confirmation, stop,
+  target, gross geometry, evaluated and passing net R:R, candidate, selected,
+  issued, and registered stages. Registration parity failures, one-shot terminal
+  reasons, R:R buckets/statistics, geometry subreasons, and latest deepest
+  candidate snapshots are shown in the existing Phase 5 table.
+- Compiler guards remain bounded: zero global table cells, approximate main
+  body 1,657 <= 1,700, maximum renderer external estimate 107 (Phase 5.3 is
+  97), two requests, and eleven alerts. Focused tests are **59/59** and the full
+  suite is **1,137/1,137**. Static verification is clean; TradingView compilation
+  and returned Phase 5.3 counters are the next evidence gate. The optional
+  display-mode selector was deferred to avoid unnecessary compiler-surface
+  change; existing display toggles remain unchanged.

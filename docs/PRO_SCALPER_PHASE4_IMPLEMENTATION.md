@@ -303,3 +303,32 @@ Conservative typed dependency estimates with margin are 54/65/59/86/44/72/
 All 322 table cells remain outside the main body, while plots, eleven alerts,
 accounting, audit and trading logic are unchanged. Verification is 47 focused
 and 1,125 full tests passing. TradingView compilation is still required.
+
+## Phase 5.3 zero-plan bottleneck audit
+
+TradingView accepted the Phase 5.2 build, but loaded BTCUSDT 5m history showed
+zero plans after a non-empty lifecycle funnel (Setup A: 101 created, 64
+pullbacks, 42 armed). Phase 5.3 does not alter this result. It instruments the
+remaining path with unique setup-identity stages for A resumption and B retest
+confirmation, stop/target/gross geometry, cost-adjusted R:R evaluation/pass,
+candidate construction, concurrency selection, authoritative plan issue, and
+Phase 5 registration.
+
+The observer also retains one primary terminal reason per identity, six R:R
+buckets, geometry failure components, registration parity counters, and the
+latest deepest A/B snapshot. A qualified B breakout is observed before target
+selection; the separate ARMED event remains post-target and therefore exposes
+target attrition without changing it. First-blocking authoritative target
+consumption is preserved instead of being overwritten by downstream geometry.
+
+Actual code order remains candidate -> concurrency -> selected event -> frozen
+plan and chart/alert -> research registration -> audit -> later reset. No
+implementation defect was proven. The four audit executors mutate only their
+own arrays and no audit value is read by trading or Phase 5 outcome authority.
+There are still two `request.security` calls and eleven alert conditions.
+
+The ninth renderer has a conservative external-element estimate of 97; the
+maximum across all renderers remains 107. Global table-cell count remains zero
+and the approximate main-body guard is 1,657 <= 1,700. Verification is 59
+focused and 1,137 full tests passing. A fresh TradingView compilation and
+normal-chart counter return remain required.

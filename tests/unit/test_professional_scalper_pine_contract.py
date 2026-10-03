@@ -728,6 +728,7 @@ def test_phase51_table_rendering_is_extracted_from_pine_main_body() -> None:
         "f_renderPhase47Audit",
         "f_renderPhase5ResearchSummary",
         "f_renderPhase5ResearchDetails",
+        "f_renderPhase53PlanAudit",
     )
     assert "f_renderAllTables(" not in source
     for renderer_name in renderer_names:
@@ -755,6 +756,7 @@ def test_phase52_each_presentation_helper_stays_below_external_element_guard() -
         "f_renderPhase47Audit",
         "f_renderPhase5ResearchSummary",
         "f_renderPhase5ResearchDetails",
+        "f_renderPhase53PlanAudit",
     )
 
     declaration_pattern = re.compile(
@@ -789,3 +791,190 @@ def test_phase52_each_presentation_helper_stays_below_external_element_guard() -
         assert conservative_estimate <= 180, (
             f"{renderer_name} external-element estimate {conservative_estimate} exceeds guard"
         )
+
+
+class _UniqueStageAudit:
+    """Independent oracle for unique setup-stage and rejection accounting."""
+
+    def __init__(self) -> None:
+        self.seen_stages: set[tuple[str, str, str]] = set()
+        self.counts: dict[tuple[str, str], int] = {}
+        self.seen_rejections: set[tuple[str, str]] = set()
+        self.rejections: dict[tuple[str, str], int] = {}
+
+    def stage(self, family: str, setup_id: str, stage: str) -> None:
+        key = (family, setup_id, stage)
+        if key not in self.seen_stages:
+            self.seen_stages.add(key)
+            count_key = (family, stage)
+            self.counts[count_key] = self.counts.get(count_key, 0) + 1
+
+    def reject(self, family: str, setup_id: str, reason: str) -> None:
+        identity = (family, setup_id)
+        if identity not in self.seen_rejections:
+            self.seen_rejections.add(identity)
+            reason_key = (family, reason)
+            self.rejections[reason_key] = self.rejections.get(reason_key, 0) + 1
+
+
+def test_phase53_unique_stage_and_rejection_oracle_counts_identities_not_bars() -> None:
+    audit = _UniqueStageAudit()
+    for _ in range(4):
+        audit.stage("A", "A1", "ARMED")
+        audit.stage("B", "B1", "RETEST")
+        audit.reject("A", "A1", "RR_TOO_LOW")
+    audit.stage("A", "A2", "ARMED")
+    audit.reject("A", "A2", "RR_TOO_LOW")
+    assert audit.counts[("A", "ARMED")] == 2
+    assert audit.counts[("B", "RETEST")] == 1
+    assert audit.rejections[("A", "RR_TOO_LOW")] == 2
+
+
+def test_phase53_source_contains_complete_a_and_b_final_funnels() -> None:
+    source = _source()
+    phase53 = source[source.index("// Phase 5.3 zero-plan bottleneck audit") : source.index("// Phase 4.7B DEBUG-only historical self-audit")]
+    for token in (
+        "PLAN_A_CREATED", "PLAN_A_PULLBACK", "PLAN_A_RECLAIM", "PLAN_A_ARMED",
+        "PLAN_A_TRIGGER", "PLAN_A_STOP_VALID", "PLAN_A_TARGET_VALID",
+        "PLAN_A_GEOMETRY_VALID", "PLAN_A_RR_EVALUATED", "PLAN_A_RR_PASS",
+        "PLAN_A_CANDIDATE", "PLAN_A_SELECTED", "PLAN_A_ISSUED", "PLAN_A_REGISTERED",
+        "PLAN_B_RANGE", "PLAN_B_BREAKOUT", "PLAN_B_ARMED", "PLAN_B_RETEST",
+        "PLAN_B_CONFIRM", "PLAN_B_STOP_VALID", "PLAN_B_TARGET_VALID",
+        "PLAN_B_GEOMETRY_VALID", "PLAN_B_RR_EVALUATED", "PLAN_B_RR_PASS",
+        "PLAN_B_CANDIDATE", "PLAN_B_SELECTED", "PLAN_B_ISSUED", "PLAN_B_REGISTERED",
+    ):
+        assert token in phase53
+    assert 'str.format("{0}|{1}|{2}", setupFamily, setupIdentity, stageIndex)' in phase53
+
+
+def test_phase53_funnel_order_invariants_are_structurally_preserved() -> None:
+    source = _source()
+    a_body = source[source.index("f_runPhase53AuditAStages() =>") : source.index("f_runPhase53AuditBStages() =>")]
+    b_body = source[source.index("f_runPhase53AuditBStages() =>") : source.index("f_runPhase53ParityAudit() =>")]
+    assert a_body.index("PLAN_A_ARMED") < a_body.index("PLAN_A_TRIGGER")
+    assert a_body.index("PLAN_A_RR_EVALUATED") < a_body.index("PLAN_A_RR_PASS")
+    assert a_body.index("PLAN_A_CANDIDATE") < a_body.index("PLAN_A_SELECTED") < a_body.index("PLAN_A_ISSUED") < a_body.index("PLAN_A_REGISTERED")
+    assert b_body.index("PLAN_B_RETEST") < b_body.index("PLAN_B_CONFIRM")
+    assert b_body.index("PLAN_B_RR_EVALUATED") < b_body.index("PLAN_B_RR_PASS")
+    assert b_body.index("PLAN_B_CANDIDATE") < b_body.index("PLAN_B_SELECTED") < b_body.index("PLAN_B_ISSUED") < b_body.index("PLAN_B_REGISTERED")
+    assert "if diagnosticBBreakoutQualifiedEvent" in b_body
+    assert "if diagnosticBBreakoutEvent" in b_body
+
+
+def test_phase53_breakout_qualified_is_observed_before_target_and_arming() -> None:
+    source = _source()
+    setup_b = source[source.index("// Setup B") : source.index("// N/O/P. Modifiers")]
+    qualified = setup_b.index("diagnosticBBreakoutQualifiedEvent := true")
+    target_lookup = setup_b.index("f_nearestTarget(direction, close")
+    armed = setup_b.index("bState := SS_ARMED")
+    assert qualified < target_lookup < armed
+
+
+def test_phase53_rr_buckets_partition_every_evaluated_numeric_nrr() -> None:
+    values = [-0.2, 0.0, 0.99, 1.0, 1.49, 1.5, 1.99, 2.0, 2.49, 2.5, 7.0]
+    buckets = [0] * 6
+    for value in values:
+        index = 0 if value < 0 else 1 if value < 1 else 2 if value < 1.5 else 3 if value < 2 else 4 if value < 2.5 else 5
+        buckets[index] += 1
+    assert sum(buckets) == len(values)
+    source = _source()
+    assert "evaluatedNRR < 0.0 ? 0 : evaluatedNRR < 1.0 ? 1 : evaluatedNRR < 1.5 ? 2 : evaluatedNRR < 2.0 ? 3 : evaluatedNRR < 2.5 ? 4 : 5" in source
+
+
+def test_phase53_geometry_audit_is_observational_and_complete() -> None:
+    source = _source()
+    authority_end = source.index("// Phase 5 research accounting")
+    phase53_start = source.index("// Phase 5.3 zero-plan bottleneck audit")
+    phase53_end = source.index("// Phase 4.7B DEBUG-only historical self-audit")
+    authority = source[:authority_end]
+    phase53 = source[phase53_start:phase53_end]
+    for token in (
+        "diagnosticAStopValidEvent", "diagnosticATargetValidEvent", "diagnosticAGeometryValidEvent",
+        "diagnosticANetReward", "diagnosticANetRisk", "diagnosticBStopValidEvent",
+        "diagnosticBTargetValidEvent", "diagnosticBGeometryValidEvent", "diagnosticBNetReward",
+        "diagnosticBNetRisk",
+    ):
+        assert token in authority
+        assert token in phase53
+    assert "planAuditAStageCounts" not in authority
+    assert "planAuditBStageCounts" not in authority
+
+
+def test_phase53_first_blocking_terminal_reason_preserves_target_consumption() -> None:
+    source = _source()
+    terminal = source[source.index("f_runPhase53TerminalAudit() =>") : source.index("if supportedTimeframe and barstate.isconfirmed", source.index("f_runPhase53TerminalAudit() =>"))]
+    assert 'aTerminalSubreason == "GEOMETRY_INVALID"' in terminal
+    assert 'bTerminalSubreason == "GEOMETRY_INVALID"' in terminal
+    assert 'aTerminalSubreason == "TARGET_CONSUMED"' not in terminal
+    assert 'bTerminalSubreason == "TARGET_CONSUMED"' not in terminal
+
+
+def test_phase53_plan_registration_parity_uses_authoritative_selected_events() -> None:
+    source = _source()
+    phase53 = source[source.index("f_runPhase53ParityAudit() =>") : source.index("// Phase 4.7B DEBUG-only historical self-audit")]
+    assert "aSelected == researchARegisteredEvent" in phase53
+    assert "bSelected == researchBRegisteredEvent" in phase53
+    assert "researchADuplicateRejectedEvent" in phase53
+    assert "researchBDuplicateRejectedEvent" in phase53
+    assert "researchPlanCount + duplicatePlanIdFailures" in phase53
+
+
+def test_phase53_event_order_candidate_concurrency_plan_registration_reset() -> None:
+    source = _source()
+    candidate = source.index("bool aPlanCandidate = false")
+    concurrency = source.index("bool sameTargetConflict = aPlanCandidate and bPlanCandidate")
+    selected_event = source.index("bool aValidLongEvent =")
+    frozen_plan = source.index("if aSelected\n")
+    alerts = source.index("alertcondition(aValidLongEvent,")
+    registration = source.index("// Phase 5 research accounting")
+    audit = source.index("// Phase 5.3 zero-plan bottleneck audit")
+    assert candidate < concurrency < selected_event < frozen_plan < alerts < registration < audit
+    assert "aState := SS_IDLE" not in source[concurrency:registration]
+    assert "bState := SS_IDLE" not in source[concurrency:registration]
+
+
+def test_phase53_plan_boolean_chart_alert_and_registration_dependencies_match() -> None:
+    source = _source()
+    assert "bool aSelected = aPlanCandidate" in source
+    assert "bool bSelected = bPlanCandidate" in source
+    assert "bool aValidLongEvent = aSelected" in source
+    assert "bool bValidLongEvent = bSelected" in source
+    assert "researchCandidateIndex == 0 ? aSelected : bSelected" in source
+    assert source.count("alertcondition(") == 11
+
+
+def test_phase53_display_is_presentation_only_and_phase47b_is_preserved() -> None:
+    source = _source()
+    authority = source[: source.index("// Phase 5 research accounting")]
+    render = source[source.index("// BEGIN TABLE RENDER HELPERS") : source.index("// END TABLE RENDER HELPERS")]
+    assert "showPhase5Research" not in authority[authority.index("// C. Pure mathematical primitives") :]
+    assert "f_renderPhase53PlanAudit" in render
+    assert ":=" not in render
+    assert "auditAAnchorFailures" in source
+    assert "auditDuplicateBosConfirmationFailures" in source
+    assert "auditDuplicateHtfPublicationFailures" in source
+
+
+def test_phase53_compiler_guards_keep_main_body_and_renderer_bounded() -> None:
+    source = _source()
+    helper_start = source.index("// BEGIN TABLE RENDER HELPERS")
+    helper_end = source.index("// END TABLE RENDER HELPERS")
+    main_without_renderers = source[:helper_start] + source[helper_end:]
+    assert "table.cell(" not in main_without_renderers
+    assert source.count("f_renderPhase53PlanAudit(") == 2
+    assert "f_renderAllTables(" not in source
+
+    # Approximate Pine's global-main pressure by excluding user-defined function
+    # bodies. The real Phase 5 failure was ~1886 statements; keep a margin.
+    in_function = False
+    main_statements = 0
+    for line in source.splitlines():
+        if re.match(r"^f_\w+\(.*\)\s*=>\s*$", line):
+            in_function = True
+            continue
+        if in_function and line and not line[0].isspace():
+            in_function = False
+        stripped = line.strip()
+        if not in_function and stripped and not stripped.startswith("//"):
+            main_statements += 1
+    assert main_statements <= 1700

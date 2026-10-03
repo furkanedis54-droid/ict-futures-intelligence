@@ -557,10 +557,38 @@ bool diagnosticACreationEvent = false
 bool diagnosticAPullbackEvent = false
 bool diagnosticAArmedEvent = false
 bool diagnosticAResumptionTriggerEvent = false
+bool diagnosticAStopValidEvent = false
+bool diagnosticATargetValidEvent = false
+bool diagnosticAGeometryValidEvent = false
+bool diagnosticARREvaluatedEvent = false
+bool diagnosticARRPassEvent = false
+float diagnosticAEvaluatedNRR = na
+float diagnosticAEntry = na
+float diagnosticAStop = na
+float diagnosticATarget = na
+float diagnosticAGrossReward = na
+float diagnosticAGrossRisk = na
+float diagnosticANetReward = na
+float diagnosticANetRisk = na
 bool diagnosticATerminalEvent = false
 bool diagnosticBRangeFreezeEvent = false
+bool diagnosticBBreakoutQualifiedEvent = false
 bool diagnosticBBreakoutEvent = false
 bool diagnosticBRetestSeenEvent = false
+bool diagnosticBRetestConfirmationEvent = false
+bool diagnosticBStopValidEvent = false
+bool diagnosticBTargetValidEvent = false
+bool diagnosticBGeometryValidEvent = false
+bool diagnosticBRREvaluatedEvent = false
+bool diagnosticBRRPassEvent = false
+float diagnosticBEvaluatedNRR = na
+float diagnosticBEntry = na
+float diagnosticBStop = na
+float diagnosticBTarget = na
+float diagnosticBGrossReward = na
+float diagnosticBGrossRisk = na
+float diagnosticBNetReward = na
+float diagnosticBNetRisk = na
 bool diagnosticBTerminalEvent = false
 
 // Per-decision candidate records; never persist unless selected and frozen.
@@ -654,9 +682,24 @@ if supportedTimeframe and barstate.isconfirmed
                 float entry = close
                 float stop = aDirection == DIR_LONG ? aPullbackExtreme - TICK : aPullbackExtreme + TICK
                 bool consumed = aDirection == DIR_LONG ? high >= aTarget : low <= aTarget
+                bool stopValid = aDirection == DIR_LONG ? stop < entry : entry < stop
+                bool targetValid = aDirection == DIR_LONG ? entry < aTarget : aTarget < entry
                 bool geometry = aDirection == DIR_LONG ? stop < entry and entry < aTarget : aTarget < entry and entry < stop
                 [aGR, aGW, aKT, aKS, aNW, aNR, aNRR] = f_costGeometry(aDirection, entry, stop, aTarget, entryCostRate, exitCostRate)
                 aLastGeometryNetRR := aNRR
+                diagnosticAStopValidEvent := stopValid
+                diagnosticATargetValidEvent := targetValid
+                diagnosticAGeometryValidEvent := geometry
+                diagnosticARREvaluatedEvent := not na(aNRR)
+                diagnosticARRPassEvent := not na(aNRR) and aNW > 0.0 and aNR > 0.0 and aNRR >= minimumNetRR
+                diagnosticAEvaluatedNRR := aNRR
+                diagnosticAEntry := entry
+                diagnosticAStop := stop
+                diagnosticATarget := aTarget
+                diagnosticAGrossReward := aGW
+                diagnosticAGrossRisk := aGR
+                diagnosticANetReward := aNW
+                diagnosticANetRisk := aNR
                 if not consumed and geometry and not na(aNRR) and aNW > 0.0 and aNR > 0.0 and aNRR >= minimumNetRR
                     int momentum = f_momentumVote(aDirection, previousAtr, displacementMinimum)
                     int context = latest1hBosDirection == DIR_NONE ? 0 : latest1hBosDirection == aDirection ? 1 : -1
@@ -735,6 +778,7 @@ if supportedTimeframe and barstate.isconfirmed
             diagnosticBTerminalEvent := true
             anyExpiredEvent := true
         else if longBreakout or shortBreakout
+            diagnosticBBreakoutQualifiedEvent := true
             int direction = longBreakout ? DIR_LONG : DIR_SHORT
             [newTarget, newTargetId] = f_nearestTarget(direction, close, active15HighIds, active15HighPrices, active15LowIds, active15LowPrices)
             if na(newTarget) or na(newTargetId)
@@ -817,12 +861,28 @@ if supportedTimeframe and barstate.isconfirmed
                 bRetestExtreme := bDirection == DIR_LONG ? math.min(bRetestExtreme, low) : math.max(bRetestExtreme, high)
             bool retestConfirmed = bRetestSeen and (bDirection == DIR_LONG ? close > bRangeHigh and close > open : close < bRangeLow and close < open)
             if retestConfirmed
+                diagnosticBRetestConfirmationEvent := true
                 float entry = close
                 float stop = bDirection == DIR_LONG ? bRetestExtreme - TICK : bRetestExtreme + TICK
                 bool consumed = bDirection == DIR_LONG ? high >= bTarget : low <= bTarget
+                bool stopValid = bDirection == DIR_LONG ? stop < entry : entry < stop
+                bool targetValid = bDirection == DIR_LONG ? entry < bTarget : bTarget < entry
                 bool geometry = bDirection == DIR_LONG ? stop < entry and entry < bTarget : bTarget < entry and entry < stop
                 [bGR, bGW, bKT, bKS, bNW, bNR, bNRR] = f_costGeometry(bDirection, entry, stop, bTarget, entryCostRate, exitCostRate)
                 bLastGeometryNetRR := bNRR
+                diagnosticBStopValidEvent := stopValid
+                diagnosticBTargetValidEvent := targetValid
+                diagnosticBGeometryValidEvent := geometry
+                diagnosticBRREvaluatedEvent := not na(bNRR)
+                diagnosticBRRPassEvent := not na(bNRR) and bNW > 0.0 and bNR > 0.0 and bNRR >= minimumNetRR
+                diagnosticBEvaluatedNRR := bNRR
+                diagnosticBEntry := entry
+                diagnosticBStop := stop
+                diagnosticBTarget := bTarget
+                diagnosticBGrossReward := bGW
+                diagnosticBGrossRisk := bGR
+                diagnosticBNetReward := bNW
+                diagnosticBNetRisk := bNR
                 if not consumed and geometry and not na(bNRR) and bNW > 0.0 and bNR > 0.0 and bNRR >= minimumNetRR
                     int momentum = f_momentumVote(bDirection, previousAtr, displacementMinimum)
                     int context = latest1hBosDirection == DIR_NONE ? 0 : latest1hBosDirection == bDirection ? 1 : -1
@@ -1250,6 +1310,10 @@ var int duplicatePlanIdFailures = 0
 var int ledgerMutationFailures = 0
 var int outcomeMutationFailures = 0
 var int planBarResolutionFailures = 0
+bool researchARegisteredEvent = false
+bool researchBRegisteredEvent = false
+bool researchADuplicateRejectedEvent = false
+bool researchBDuplicateRejectedEvent = false
 
 if supportedTimeframe and barstate.isconfirmed
     // Existing pending plans are evaluated before current-bar plans are added.
@@ -1437,6 +1501,10 @@ if supportedTimeframe and barstate.isconfirmed
             bool duplicatePlan = array.indexof(researchSeenPlanIds, planIdValue) >= 0
             if duplicatePlan
                 duplicatePlanIdFailures += 1
+                if researchIsA
+                    researchADuplicateRejectedEvent := true
+                else
+                    researchBDuplicateRejectedEvent := true
             else
                 [planGrossRisk, planGrossReward, planTargetCost, planStopCost, planNetReward, planNetRisk, recomputedNetRR] = f_costGeometry(directionValue, entryValue, stopValue, targetValue, entryCostRate, exitCostRate)
                 researchPlanSequence += 1
@@ -1484,8 +1552,10 @@ if supportedTimeframe and barstate.isconfirmed
                 researchNetRRMaximum := na(researchNetRRMaximum) ? netRRValue : math.max(researchNetRRMaximum, netRRValue)
                 if setupValue == RESEARCH_SETUP_A
                     researchAPlanCount += 1
+                    researchARegisteredEvent := true
                 else
                     researchBPlanCount += 1
+                    researchBRegisteredEvent := true
                 if directionValue == DIR_LONG
                     researchLongPlanCount += 1
                 else
@@ -1558,6 +1628,268 @@ int researchStrongPendingCount = researchStrongPlanCount - f_researchTerminalCou
 bool researchDimensionAccountingValid = researchAPlanCount + researchBPlanCount == researchPlanCount and researchLongPlanCount + researchShortPlanCount == researchPlanCount and researchValidPlanCount + researchStrongPlanCount == researchPlanCount
 bool researchOutcomeAccountingValid = researchTargetCount + researchStopCount + researchAmbiguousCount + researchExpiredCount + researchPendingCount == researchPlanCount
 bool researchHistogramAccountingValid = researchRRBucket150 + researchRRBucket175 + researchRRBucket200 + researchRRBucket250 + researchRRBucket300 == researchPlanCount
+
+// Phase 5.3 zero-plan bottleneck audit. This downstream observer records unique
+// setup-stage facts and never writes a value consumed by trading or research
+// authority. Composite keys prevent bars spent in a state from inflating counts.
+int PLAN_A_CREATED = 0
+int PLAN_A_PULLBACK = 1
+int PLAN_A_RECLAIM = 2
+int PLAN_A_ARMED = 3
+int PLAN_A_TRIGGER = 4
+int PLAN_A_STOP_VALID = 5
+int PLAN_A_TARGET_VALID = 6
+int PLAN_A_GEOMETRY_VALID = 7
+int PLAN_A_RR_EVALUATED = 8
+int PLAN_A_RR_PASS = 9
+int PLAN_A_CANDIDATE = 10
+int PLAN_A_SELECTED = 11
+int PLAN_A_ISSUED = 12
+int PLAN_A_REGISTERED = 13
+int PLAN_B_RANGE = 0
+int PLAN_B_BREAKOUT = 1
+int PLAN_B_ARMED = 2
+int PLAN_B_RETEST = 3
+int PLAN_B_CONFIRM = 4
+int PLAN_B_STOP_VALID = 5
+int PLAN_B_TARGET_VALID = 6
+int PLAN_B_GEOMETRY_VALID = 7
+int PLAN_B_RR_EVALUATED = 8
+int PLAN_B_RR_PASS = 9
+int PLAN_B_CANDIDATE = 10
+int PLAN_B_SELECTED = 11
+int PLAN_B_ISSUED = 12
+int PLAN_B_REGISTERED = 13
+
+f_planAuditRecordStage(array<string> stageKeys, array<int> stageCounts, string setupFamily, string setupIdentity, int stageIndex) =>
+    bool recorded = false
+    if setupIdentity != ""
+        string stageKey = str.format("{0}|{1}|{2}", setupFamily, setupIdentity, stageIndex)
+        if array.indexof(stageKeys, stageKey) < 0
+            array.push(stageKeys, stageKey)
+            array.set(stageCounts, stageIndex, array.get(stageCounts, stageIndex) + 1)
+            recorded := true
+    recorded
+
+f_planAuditRecordReason(array<string> seenSetups, array<string> reasonNames, array<int> reasonCounts, string setupIdentity, string reasonCode) =>
+    bool recorded = false
+    if setupIdentity != "" and array.indexof(seenSetups, setupIdentity) < 0
+        array.push(seenSetups, setupIdentity)
+        int reasonIndex = array.indexof(reasonNames, reasonCode)
+        int resolvedIndex = reasonIndex >= 0 ? reasonIndex : array.indexof(reasonNames, "OTHER")
+        if resolvedIndex >= 0
+            array.set(reasonCounts, resolvedIndex, array.get(reasonCounts, resolvedIndex) + 1)
+        recorded := true
+    recorded
+
+f_planAuditRecordRR(array<float> rrValues, array<int> rrBuckets, float evaluatedNRR) =>
+    if not na(evaluatedNRR)
+        array.push(rrValues, evaluatedNRR)
+        int bucketIndex = evaluatedNRR < 0.0 ? 0 : evaluatedNRR < 1.0 ? 1 : evaluatedNRR < 1.5 ? 2 : evaluatedNRR < 2.0 ? 3 : evaluatedNRR < 2.5 ? 4 : 5
+        array.set(rrBuckets, bucketIndex, array.get(rrBuckets, bucketIndex) + 1)
+
+f_planAuditSnapshot(array<string> snapshotText, array<float> snapshotGeometry, array<int> snapshotTimes, string setupIdentity, int directionValue, string stageName, string rejectionReason, float entryValue, float stopValue, float targetValue, float grossRewardValue, float grossRiskValue, float netRewardValue, float netRiskValue, float netRRValue, int creationBarValue, int creationTimeValue, int armedBarValue, int armedTimeValue, int triggerBarValue, int triggerTimeValue) =>
+    array.set(snapshotText, 0, setupIdentity)
+    array.set(snapshotText, 1, directionValue == DIR_LONG ? "LONG" : directionValue == DIR_SHORT ? "SHORT" : "NONE")
+    array.set(snapshotText, 2, stageName)
+    array.set(snapshotText, 3, rejectionReason)
+    array.set(snapshotGeometry, 0, entryValue)
+    array.set(snapshotGeometry, 1, stopValue)
+    array.set(snapshotGeometry, 2, targetValue)
+    array.set(snapshotGeometry, 3, grossRewardValue)
+    array.set(snapshotGeometry, 4, grossRiskValue)
+    array.set(snapshotGeometry, 5, netRewardValue)
+    array.set(snapshotGeometry, 6, netRiskValue)
+    array.set(snapshotGeometry, 7, netRRValue)
+    array.set(snapshotTimes, 0, creationBarValue)
+    array.set(snapshotTimes, 1, creationTimeValue)
+    array.set(snapshotTimes, 2, armedBarValue)
+    array.set(snapshotTimes, 3, armedTimeValue)
+    array.set(snapshotTimes, 4, triggerBarValue)
+    array.set(snapshotTimes, 5, triggerTimeValue)
+
+var array<string> planAuditAStageKeys = array.new<string>()
+var array<string> planAuditBStageKeys = array.new<string>()
+var array<int> planAuditAStageCounts = array.new<int>(14, 0)
+var array<int> planAuditBStageCounts = array.new<int>(14, 0)
+var array<float> planAuditARRValues = array.new<float>()
+var array<float> planAuditBRRValues = array.new<float>()
+var array<int> planAuditARRBuckets = array.new<int>(6, 0)
+var array<int> planAuditBRRBuckets = array.new<int>(6, 0)
+var array<int> planAuditAGeometryFailures = array.new<int>(5, 0)
+var array<int> planAuditBGeometryFailures = array.new<int>(5, 0)
+var array<string> planAuditAReasonNames = array.from("NO_RESUMPTION", "STOP_INVALID", "TARGET_INVALID", "GEOMETRY_INVALID", "RR_NOT_EVALUATED", "RR_TOO_LOW", "TARGET_CONSUMED", "TARGET_DEACTIVATED", "ORIGIN_BREACHED", "REGIME_LOST", "SHOCK", "EXTREME_VOL", "TTL_EXPIRED", "CONCURRENCY_SUPPRESSED", "OTHER")
+var array<string> planAuditBReasonNames = array.from("NO_RETEST", "RETEST_NOT_CONFIRMED", "STOP_INVALID", "TARGET_INVALID", "GEOMETRY_INVALID", "RR_NOT_EVALUATED", "RR_TOO_LOW", "TARGET_CONSUMED", "TARGET_DEACTIVATED", "RANGE_FAILED", "REGIME_LOST", "SHOCK", "EXTREME_VOL", "TTL_EXPIRED", "CONCURRENCY_SUPPRESSED", "OTHER")
+var array<int> planAuditAReasonCounts = array.new<int>(15, 0)
+var array<int> planAuditBReasonCounts = array.new<int>(16, 0)
+var array<string> planAuditAReasonSeen = array.new<string>()
+var array<string> planAuditBReasonSeen = array.new<string>()
+var array<string> planAuditALatestText = array.from("NONE", "NONE", "NONE", "NONE")
+var array<string> planAuditBLatestText = array.from("NONE", "NONE", "NONE", "NONE")
+var array<float> planAuditALatestGeometry = array.new<float>(8, na)
+var array<float> planAuditBLatestGeometry = array.new<float>(8, na)
+var array<int> planAuditALatestTimes = array.new<int>(6, na)
+var array<int> planAuditBLatestTimes = array.new<int>(6, na)
+var array<string> planAuditRuntimeText = array.from("", "", "NONE", "NONE")
+var array<int> planAuditRuntimeTimes = array.new<int>(8, na)
+var array<int> planAuditParityFailures = array.new<int>(3, 0)
+
+f_runPhase53AuditAStages() =>
+    if diagnosticACreationEvent
+        array.set(planAuditRuntimeText, 0, aSetupId)
+        array.set(planAuditRuntimeTimes, 0, bar_index)
+        array.set(planAuditRuntimeTimes, 1, time_close)
+        array.set(planAuditRuntimeTimes, 2, na)
+        array.set(planAuditRuntimeTimes, 3, na)
+        f_planAuditRecordStage(planAuditAStageKeys, planAuditAStageCounts, "A", array.get(planAuditRuntimeText, 0), PLAN_A_CREATED)
+        f_planAuditSnapshot(planAuditALatestText, planAuditALatestGeometry, planAuditALatestTimes, array.get(planAuditRuntimeText, 0), aDirection, "CREATED", "NONE", na, na, aTarget, na, na, na, na, na, array.get(planAuditRuntimeTimes, 0), array.get(planAuditRuntimeTimes, 1), na, na, na, na)
+    if diagnosticAPullbackEvent
+        f_planAuditRecordStage(planAuditAStageKeys, planAuditAStageCounts, "A", array.get(planAuditRuntimeText, 0), PLAN_A_PULLBACK)
+    if diagnosticAArmedEvent
+        array.set(planAuditRuntimeTimes, 2, bar_index)
+        array.set(planAuditRuntimeTimes, 3, time_close)
+        f_planAuditRecordStage(planAuditAStageKeys, planAuditAStageCounts, "A", array.get(planAuditRuntimeText, 0), PLAN_A_RECLAIM)
+        f_planAuditRecordStage(planAuditAStageKeys, planAuditAStageCounts, "A", array.get(planAuditRuntimeText, 0), PLAN_A_ARMED)
+    if diagnosticAResumptionTriggerEvent
+        f_planAuditRecordStage(planAuditAStageKeys, planAuditAStageCounts, "A", array.get(planAuditRuntimeText, 0), PLAN_A_TRIGGER)
+        if diagnosticAStopValidEvent
+            f_planAuditRecordStage(planAuditAStageKeys, planAuditAStageCounts, "A", array.get(planAuditRuntimeText, 0), PLAN_A_STOP_VALID)
+        else
+            array.set(planAuditAGeometryFailures, 0, array.get(planAuditAGeometryFailures, 0) + 1)
+        if diagnosticATargetValidEvent
+            f_planAuditRecordStage(planAuditAStageKeys, planAuditAStageCounts, "A", array.get(planAuditRuntimeText, 0), PLAN_A_TARGET_VALID)
+        else
+            array.set(planAuditAGeometryFailures, 1, array.get(planAuditAGeometryFailures, 1) + 1)
+        if diagnosticAGeometryValidEvent
+            f_planAuditRecordStage(planAuditAStageKeys, planAuditAStageCounts, "A", array.get(planAuditRuntimeText, 0), PLAN_A_GEOMETRY_VALID)
+        else
+            array.set(planAuditAGeometryFailures, 2, array.get(planAuditAGeometryFailures, 2) + 1)
+        if diagnosticANetReward <= 0.0
+            array.set(planAuditAGeometryFailures, 3, array.get(planAuditAGeometryFailures, 3) + 1)
+        if diagnosticANetRisk <= 0.0
+            array.set(planAuditAGeometryFailures, 4, array.get(planAuditAGeometryFailures, 4) + 1)
+        if diagnosticARREvaluatedEvent and f_planAuditRecordStage(planAuditAStageKeys, planAuditAStageCounts, "A", array.get(planAuditRuntimeText, 0), PLAN_A_RR_EVALUATED)
+            f_planAuditRecordRR(planAuditARRValues, planAuditARRBuckets, diagnosticAEvaluatedNRR)
+        if diagnosticARRPassEvent
+            f_planAuditRecordStage(planAuditAStageKeys, planAuditAStageCounts, "A", array.get(planAuditRuntimeText, 0), PLAN_A_RR_PASS)
+        f_planAuditSnapshot(planAuditALatestText, planAuditALatestGeometry, planAuditALatestTimes, array.get(planAuditRuntimeText, 0), aDirection, "RESUMPTION_TRIGGER", "NONE", diagnosticAEntry, diagnosticAStop, diagnosticATarget, diagnosticAGrossReward, diagnosticAGrossRisk, diagnosticANetReward, diagnosticANetRisk, diagnosticAEvaluatedNRR, array.get(planAuditRuntimeTimes, 0), array.get(planAuditRuntimeTimes, 1), array.get(planAuditRuntimeTimes, 2), array.get(planAuditRuntimeTimes, 3), bar_index, time_close)
+    if aPlanCandidate
+        f_planAuditRecordStage(planAuditAStageKeys, planAuditAStageCounts, "A", array.get(planAuditRuntimeText, 0), PLAN_A_CANDIDATE)
+    if aSelected
+        f_planAuditRecordStage(planAuditAStageKeys, planAuditAStageCounts, "A", array.get(planAuditRuntimeText, 0), PLAN_A_SELECTED)
+        f_planAuditRecordStage(planAuditAStageKeys, planAuditAStageCounts, "A", array.get(planAuditRuntimeText, 0), PLAN_A_ISSUED)
+    if researchARegisteredEvent
+        f_planAuditRecordStage(planAuditAStageKeys, planAuditAStageCounts, "A", array.get(planAuditRuntimeText, 0), PLAN_A_REGISTERED)
+
+f_runPhase53AuditBStages() =>
+    if diagnosticBRangeFreezeEvent
+        array.set(planAuditRuntimeText, 1, bRangeCandidateId)
+        array.set(planAuditRuntimeTimes, 4, bar_index)
+        array.set(planAuditRuntimeTimes, 5, time_close)
+        array.set(planAuditRuntimeTimes, 6, na)
+        array.set(planAuditRuntimeTimes, 7, na)
+        f_planAuditRecordStage(planAuditBStageKeys, planAuditBStageCounts, "B", array.get(planAuditRuntimeText, 1), PLAN_B_RANGE)
+        f_planAuditSnapshot(planAuditBLatestText, planAuditBLatestGeometry, planAuditBLatestTimes, array.get(planAuditRuntimeText, 1), DIR_NONE, "RANGE_FROZEN", "NONE", na, na, na, na, na, na, na, na, array.get(planAuditRuntimeTimes, 4), array.get(planAuditRuntimeTimes, 5), na, na, na, na)
+    if diagnosticBBreakoutQualifiedEvent
+        f_planAuditRecordStage(planAuditBStageKeys, planAuditBStageCounts, "B", array.get(planAuditRuntimeText, 1), PLAN_B_BREAKOUT)
+    if diagnosticBBreakoutEvent
+        array.set(planAuditRuntimeTimes, 6, bar_index)
+        array.set(planAuditRuntimeTimes, 7, time_close)
+        f_planAuditRecordStage(planAuditBStageKeys, planAuditBStageCounts, "B", array.get(planAuditRuntimeText, 1), PLAN_B_ARMED)
+    if diagnosticBRetestSeenEvent
+        f_planAuditRecordStage(planAuditBStageKeys, planAuditBStageCounts, "B", array.get(planAuditRuntimeText, 1), PLAN_B_RETEST)
+    if diagnosticBRetestConfirmationEvent
+        f_planAuditRecordStage(planAuditBStageKeys, planAuditBStageCounts, "B", array.get(planAuditRuntimeText, 1), PLAN_B_CONFIRM)
+        if diagnosticBStopValidEvent
+            f_planAuditRecordStage(planAuditBStageKeys, planAuditBStageCounts, "B", array.get(planAuditRuntimeText, 1), PLAN_B_STOP_VALID)
+        else
+            array.set(planAuditBGeometryFailures, 0, array.get(planAuditBGeometryFailures, 0) + 1)
+        if diagnosticBTargetValidEvent
+            f_planAuditRecordStage(planAuditBStageKeys, planAuditBStageCounts, "B", array.get(planAuditRuntimeText, 1), PLAN_B_TARGET_VALID)
+        else
+            array.set(planAuditBGeometryFailures, 1, array.get(planAuditBGeometryFailures, 1) + 1)
+        if diagnosticBGeometryValidEvent
+            f_planAuditRecordStage(planAuditBStageKeys, planAuditBStageCounts, "B", array.get(planAuditRuntimeText, 1), PLAN_B_GEOMETRY_VALID)
+        else
+            array.set(planAuditBGeometryFailures, 2, array.get(planAuditBGeometryFailures, 2) + 1)
+        if diagnosticBNetReward <= 0.0
+            array.set(planAuditBGeometryFailures, 3, array.get(planAuditBGeometryFailures, 3) + 1)
+        if diagnosticBNetRisk <= 0.0
+            array.set(planAuditBGeometryFailures, 4, array.get(planAuditBGeometryFailures, 4) + 1)
+        if diagnosticBRREvaluatedEvent and f_planAuditRecordStage(planAuditBStageKeys, planAuditBStageCounts, "B", array.get(planAuditRuntimeText, 1), PLAN_B_RR_EVALUATED)
+            f_planAuditRecordRR(planAuditBRRValues, planAuditBRRBuckets, diagnosticBEvaluatedNRR)
+        if diagnosticBRRPassEvent
+            f_planAuditRecordStage(planAuditBStageKeys, planAuditBStageCounts, "B", array.get(planAuditRuntimeText, 1), PLAN_B_RR_PASS)
+        f_planAuditSnapshot(planAuditBLatestText, planAuditBLatestGeometry, planAuditBLatestTimes, array.get(planAuditRuntimeText, 1), bDirection, "RETEST_CONFIRMED", "NONE", diagnosticBEntry, diagnosticBStop, diagnosticBTarget, diagnosticBGrossReward, diagnosticBGrossRisk, diagnosticBNetReward, diagnosticBNetRisk, diagnosticBEvaluatedNRR, array.get(planAuditRuntimeTimes, 4), array.get(planAuditRuntimeTimes, 5), array.get(planAuditRuntimeTimes, 6), array.get(planAuditRuntimeTimes, 7), bar_index, time_close)
+    if bPlanCandidate
+        f_planAuditRecordStage(planAuditBStageKeys, planAuditBStageCounts, "B", array.get(planAuditRuntimeText, 1), PLAN_B_CANDIDATE)
+    if bSelected
+        f_planAuditRecordStage(planAuditBStageKeys, planAuditBStageCounts, "B", array.get(planAuditRuntimeText, 1), PLAN_B_SELECTED)
+        f_planAuditRecordStage(planAuditBStageKeys, planAuditBStageCounts, "B", array.get(planAuditRuntimeText, 1), PLAN_B_ISSUED)
+    if researchBRegisteredEvent
+        f_planAuditRecordStage(planAuditBStageKeys, planAuditBStageCounts, "B", array.get(planAuditRuntimeText, 1), PLAN_B_REGISTERED)
+
+f_runPhase53ParityAudit() =>
+    bool aRegistrationMatched = aSelected == researchARegisteredEvent or aSelected and researchADuplicateRejectedEvent
+    bool bRegistrationMatched = bSelected == researchBRegisteredEvent or bSelected and researchBDuplicateRejectedEvent
+    if not aRegistrationMatched
+        array.set(planAuditParityFailures, 0, array.get(planAuditParityFailures, 0) + 1)
+    if not bRegistrationMatched
+        array.set(planAuditParityFailures, 1, array.get(planAuditParityFailures, 1) + 1)
+    if not (aRegistrationMatched and bRegistrationMatched)
+        array.set(planAuditParityFailures, 2, array.get(planAuditParityFailures, 2) + 1)
+
+f_runPhase53TerminalAudit() =>
+    if diagnosticATerminalEvent and array.get(planAuditRuntimeText, 0) != ""
+        string aAuditReason = aTerminalSubreason == "RESUMPTION_NOT_FOUND" ? "NO_RESUMPTION" : aTerminalSubreason == "PULLBACK_NOT_FOUND" or aTerminalSubreason == "RECLAIM_NOT_FOUND" ? "TTL_EXPIRED" : aTerminalSubreason == "CONCURRENT_DUPLICATE" ? "CONCURRENCY_SUPPRESSED" : aTerminalSubreason
+        if diagnosticAResumptionTriggerEvent and aTerminalSubreason == "GEOMETRY_INVALID"
+            aAuditReason := not diagnosticAStopValidEvent ? "STOP_INVALID" : not diagnosticATargetValidEvent ? "TARGET_INVALID" : not diagnosticAGeometryValidEvent ? "GEOMETRY_INVALID" : not diagnosticARREvaluatedEvent ? "RR_NOT_EVALUATED" : "GEOMETRY_INVALID"
+        array.set(planAuditRuntimeText, 2, aAuditReason)
+        f_planAuditRecordReason(planAuditAReasonSeen, planAuditAReasonNames, planAuditAReasonCounts, array.get(planAuditRuntimeText, 0), aAuditReason)
+        array.set(planAuditALatestText, 3, aAuditReason)
+        array.set(planAuditRuntimeText, 0, "")
+    else if aSelected
+        array.set(planAuditALatestText, 2, "PLAN_ISSUED")
+        array.set(planAuditRuntimeText, 0, "")
+    if diagnosticBTerminalEvent and array.get(planAuditRuntimeText, 1) != ""
+        string bAuditReason = bTerminalSubreason == "RETEST_NOT_FOUND" ? "NO_RETEST" : bTerminalSubreason == "BREAKOUT_NOT_FOUND" ? "TTL_EXPIRED" : bTerminalSubreason == "CONCURRENT_DUPLICATE" ? "CONCURRENCY_SUPPRESSED" : bTerminalSubreason
+        if diagnosticBRetestConfirmationEvent and bTerminalSubreason == "GEOMETRY_INVALID"
+            bAuditReason := not diagnosticBStopValidEvent ? "STOP_INVALID" : not diagnosticBTargetValidEvent ? "TARGET_INVALID" : not diagnosticBGeometryValidEvent ? "GEOMETRY_INVALID" : not diagnosticBRREvaluatedEvent ? "RR_NOT_EVALUATED" : "GEOMETRY_INVALID"
+        array.set(planAuditRuntimeText, 3, bAuditReason)
+        f_planAuditRecordReason(planAuditBReasonSeen, planAuditBReasonNames, planAuditBReasonCounts, array.get(planAuditRuntimeText, 1), bAuditReason)
+        array.set(planAuditBLatestText, 3, bAuditReason)
+        array.set(planAuditRuntimeText, 1, "")
+    else if bSelected
+        array.set(planAuditBLatestText, 2, "PLAN_ISSUED")
+        array.set(planAuditRuntimeText, 1, "")
+
+if supportedTimeframe and barstate.isconfirmed
+    f_runPhase53AuditAStages()
+    f_runPhase53AuditBStages()
+    f_runPhase53ParityAudit()
+    f_runPhase53TerminalAudit()
+
+string planAuditLatestARejection = array.get(planAuditRuntimeText, 2)
+string planAuditLatestBRejection = array.get(planAuditRuntimeText, 3)
+int aPlanRegistrationParityFailures = array.get(planAuditParityFailures, 0)
+int bPlanRegistrationParityFailures = array.get(planAuditParityFailures, 1)
+int totalPlanRegistrationParityFailures = array.get(planAuditParityFailures, 2)
+
+int planAuditATriggerCount = array.get(planAuditAStageCounts, PLAN_A_TRIGGER)
+int planAuditARRCount = array.get(planAuditAStageCounts, PLAN_A_RR_EVALUATED)
+int planAuditARRPassCount = array.get(planAuditAStageCounts, PLAN_A_RR_PASS)
+int planAuditBConfirmCount = array.get(planAuditBStageCounts, PLAN_B_CONFIRM)
+int planAuditBRRCount = array.get(planAuditBStageCounts, PLAN_B_RR_EVALUATED)
+int planAuditBRRPassCount = array.get(planAuditBStageCounts, PLAN_B_RR_PASS)
+float planAuditARRMean = array.size(planAuditARRValues) > 0 ? array.avg(planAuditARRValues) : na
+float planAuditARRMinimum = array.size(planAuditARRValues) > 0 ? array.min(planAuditARRValues) : na
+float planAuditARRMaximum = array.size(planAuditARRValues) > 0 ? array.max(planAuditARRValues) : na
+float planAuditBRRMean = array.size(planAuditBRRValues) > 0 ? array.avg(planAuditBRRValues) : na
+float planAuditBRRMinimum = array.size(planAuditBRRValues) > 0 ? array.min(planAuditBRRValues) : na
+float planAuditBRRMaximum = array.size(planAuditBRRValues) > 0 ? array.max(planAuditBRRValues) : na
+bool planAuditARegistrationParity = aPlanRegistrationParityFailures == 0
+bool planAuditBRegistrationParity = bPlanRegistrationParityFailures == 0
+bool planAuditTotalRegistrationParity = totalPlanRegistrationParityFailures == 0 and array.get(planAuditAStageCounts, PLAN_A_ISSUED) + array.get(planAuditBStageCounts, PLAN_B_ISSUED) == researchPlanCount + duplicatePlanIdFailures
 
 // Phase 4.7B DEBUG-only historical self-audit. This section executes after all
 // actionable booleans, concurrency resolution, plan freezing, chart events and
@@ -2097,7 +2429,7 @@ f_renderPhase5ResearchSummary(table phase5ResearchDashboard) =>
         color researchKey = color.rgb(52, 64, 84)
         color researchValue = color.rgb(18, 24, 34)
         color researchText = color.white
-        table.clear(phase5ResearchDashboard, 0, 0, 3, 27)
+        table.clear(phase5ResearchDashboard, 0, 0, 3, 37)
         table.cell(phase5ResearchDashboard, 0, 0, "PHASE 5 RESEARCH", bgcolor = researchHeader, text_color = researchText)
         table.cell(phase5ResearchDashboard, 1, 0, supportedTimeframe ? "LOADED BARS ONLY" : "5m REQUIRED", bgcolor = supportedTimeframe ? researchHeader : color.rgb(155, 45, 55), text_color = researchText)
         table.cell(phase5ResearchDashboard, 2, 0, "Outcome horizon", bgcolor = researchHeader, text_color = researchText)
@@ -2158,7 +2490,7 @@ f_renderPhase5ResearchSummary(table phase5ResearchDashboard) =>
             table.cell(phase5ResearchDashboard, 2, 1, "Research observations", bgcolor = researchKey, text_color = researchText)
             table.cell(phase5ResearchDashboard, 3, 1, "NOT RUN", bgcolor = researchValue, text_color = researchText)
     else
-        table.clear(phase5ResearchDashboard, 0, 0, 3, 27)
+        table.clear(phase5ResearchDashboard, 0, 0, 3, 37)
 
 f_renderPhase5ResearchDetails(table phase5ResearchDashboard) =>
     if showPhase5Research and supportedTimeframe
@@ -2204,12 +2536,91 @@ f_renderPhase5ResearchDetails(table phase5ResearchDashboard) =>
             table.cell(phase5ResearchDashboard, 2, 20, "OHLC / NO FILL KNOWLEDGE", bgcolor = researchHeader, text_color = researchText)
             table.cell(phase5ResearchDashboard, 3, 20, "AMBIGUOUS PRESERVED", bgcolor = researchHeader, text_color = researchText)
 
+f_renderPhase53PlanAudit(table phase5ResearchDashboard) =>
+    if showPhase5Research and supportedTimeframe
+        color auditHeader = color.rgb(45, 54, 74)
+        color auditKey = color.rgb(58, 68, 88)
+        color auditValue = color.rgb(22, 27, 38)
+        color auditText = color.white
+        string aBars = str.format("{0}/{1}/{2}", array.get(planAuditALatestTimes, 0), array.get(planAuditALatestTimes, 2), array.get(planAuditALatestTimes, 4))
+        string bBars = str.format("{0}/{1}/{2}", array.get(planAuditBLatestTimes, 0), array.get(planAuditBLatestTimes, 2), array.get(planAuditBLatestTimes, 4))
+        string aTimes = (na(array.get(planAuditALatestTimes, 1)) ? "NA" : str.format_time(array.get(planAuditALatestTimes, 1), "MM-dd HH:mm", "UTC")) + "/" + (na(array.get(planAuditALatestTimes, 3)) ? "NA" : str.format_time(array.get(planAuditALatestTimes, 3), "HH:mm", "UTC")) + "/" + (na(array.get(planAuditALatestTimes, 5)) ? "NA" : str.format_time(array.get(planAuditALatestTimes, 5), "HH:mm", "UTC"))
+        string bTimes = (na(array.get(planAuditBLatestTimes, 1)) ? "NA" : str.format_time(array.get(planAuditBLatestTimes, 1), "MM-dd HH:mm", "UTC")) + "/" + (na(array.get(planAuditBLatestTimes, 3)) ? "NA" : str.format_time(array.get(planAuditBLatestTimes, 3), "HH:mm", "UTC")) + "/" + (na(array.get(planAuditBLatestTimes, 5)) ? "NA" : str.format_time(array.get(planAuditBLatestTimes, 5), "HH:mm", "UTC"))
+        table.cell(phase5ResearchDashboard, 0, 21, "PHASE 5.3 PLAN AUDIT", bgcolor = auditHeader, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 1, 21, "UNIQUE SETUPS", bgcolor = auditHeader, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 2, 21, "OBSERVATION ONLY", bgcolor = auditHeader, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 3, 21, "NO LOGIC AUTHORITY", bgcolor = auditHeader, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 0, 22, "A armed/trigger/geom", bgcolor = auditKey, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 1, 22, str.format("{0}/{1}/{2}", array.get(planAuditAStageCounts, PLAN_A_ARMED), planAuditATriggerCount, array.get(planAuditAStageCounts, PLAN_A_GEOMETRY_VALID)), bgcolor = auditValue, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 2, 22, "A RR eval/pass/fail", bgcolor = auditKey, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 3, 22, str.format("{0}/{1}/{2}", planAuditARRCount, planAuditARRPassCount, planAuditARRCount - planAuditARRPassCount), bgcolor = auditValue, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 0, 23, "A cand/select/plan/reg", bgcolor = auditKey, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 1, 23, str.format("{0}/{1}/{2}/{3}", array.get(planAuditAStageCounts, PLAN_A_CANDIDATE), array.get(planAuditAStageCounts, PLAN_A_SELECTED), array.get(planAuditAStageCounts, PLAN_A_ISSUED), array.get(planAuditAStageCounts, PLAN_A_REGISTERED)), bgcolor = auditValue, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 2, 23, "A NRR min/mean/max", bgcolor = auditKey, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 3, 23, (na(planAuditARRMinimum) ? "NA" : str.tostring(planAuditARRMinimum, "#.##")) + "/" + (na(planAuditARRMean) ? "NA" : str.tostring(planAuditARRMean, "#.##")) + "/" + (na(planAuditARRMaximum) ? "NA" : str.tostring(planAuditARRMaximum, "#.##")), bgcolor = auditValue, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 0, 24, "B armed/retest/confirm/geom", bgcolor = auditKey, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 1, 24, str.format("{0}/{1}/{2}/{3}", array.get(planAuditBStageCounts, PLAN_B_ARMED), array.get(planAuditBStageCounts, PLAN_B_RETEST), planAuditBConfirmCount, array.get(planAuditBStageCounts, PLAN_B_GEOMETRY_VALID)), bgcolor = auditValue, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 2, 24, "B RR eval/pass/fail", bgcolor = auditKey, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 3, 24, str.format("{0}/{1}/{2}", planAuditBRRCount, planAuditBRRPassCount, planAuditBRRCount - planAuditBRRPassCount), bgcolor = auditValue, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 0, 25, "B cand/select/plan/reg", bgcolor = auditKey, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 1, 25, str.format("{0}/{1}/{2}/{3}", array.get(planAuditBStageCounts, PLAN_B_CANDIDATE), array.get(planAuditBStageCounts, PLAN_B_SELECTED), array.get(planAuditBStageCounts, PLAN_B_ISSUED), array.get(planAuditBStageCounts, PLAN_B_REGISTERED)), bgcolor = auditValue, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 2, 25, "B NRR min/mean/max", bgcolor = auditKey, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 3, 25, (na(planAuditBRRMinimum) ? "NA" : str.tostring(planAuditBRRMinimum, "#.##")) + "/" + (na(planAuditBRRMean) ? "NA" : str.tostring(planAuditBRRMean, "#.##")) + "/" + (na(planAuditBRRMaximum) ? "NA" : str.tostring(planAuditBRRMaximum, "#.##")), bgcolor = auditValue, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 0, 26, "Parity fail A/B/T", bgcolor = auditKey, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 1, 26, str.format("{0}/{1}/{2}", aPlanRegistrationParityFailures, bPlanRegistrationParityFailures, totalPlanRegistrationParityFailures), bgcolor = auditValue, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 2, 26, "Latest reject A/B", bgcolor = auditKey, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 3, 26, planAuditLatestARejection + "/" + planAuditLatestBRejection, bgcolor = auditValue, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 0, 27, "Geometry fail A S/T/G/NW/NR", bgcolor = auditKey, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 1, 27, str.format("{0}/{1}/{2}/{3}/{4}", array.get(planAuditAGeometryFailures, 0), array.get(planAuditAGeometryFailures, 1), array.get(planAuditAGeometryFailures, 2), array.get(planAuditAGeometryFailures, 3), array.get(planAuditAGeometryFailures, 4)), bgcolor = auditValue, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 2, 27, "Geometry fail B S/T/G/NW/NR", bgcolor = auditKey, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 3, 27, str.format("{0}/{1}/{2}/{3}/{4}", array.get(planAuditBGeometryFailures, 0), array.get(planAuditBGeometryFailures, 1), array.get(planAuditBGeometryFailures, 2), array.get(planAuditBGeometryFailures, 3), array.get(planAuditBGeometryFailures, 4)), bgcolor = auditValue, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 0, 28, "Latest A ID", bgcolor = auditKey, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 1, 28, array.get(planAuditALatestText, 0), bgcolor = auditValue, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 2, 28, "A direction/stage", bgcolor = auditKey, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 3, 28, array.get(planAuditALatestText, 1) + "/" + array.get(planAuditALatestText, 2), bgcolor = auditValue, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 0, 29, "A entry/stop/target", bgcolor = auditKey, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 1, 29, str.format("{0}/{1}/{2}", array.get(planAuditALatestGeometry, 0), array.get(planAuditALatestGeometry, 1), array.get(planAuditALatestGeometry, 2)), bgcolor = auditValue, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 2, 29, "A gross reward/risk", bgcolor = auditKey, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 3, 29, str.format("{0}/{1}", array.get(planAuditALatestGeometry, 3), array.get(planAuditALatestGeometry, 4)), bgcolor = auditValue, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 0, 30, "A net reward/risk", bgcolor = auditKey, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 1, 30, str.format("{0}/{1}", array.get(planAuditALatestGeometry, 5), array.get(planAuditALatestGeometry, 6)), bgcolor = auditValue, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 2, 30, "A NRR/required/reject", bgcolor = auditKey, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 3, 30, str.format("{0}/{1}/{2}", array.get(planAuditALatestGeometry, 7), minimumNetRR, array.get(planAuditALatestText, 3)), bgcolor = auditValue, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 0, 31, "A C/A/T bars", bgcolor = auditKey, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 1, 31, aBars, bgcolor = auditValue, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 2, 31, "A C/A/T UTC", bgcolor = auditKey, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 3, 31, aTimes, bgcolor = auditValue, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 0, 32, "Latest B ID", bgcolor = auditKey, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 1, 32, array.get(planAuditBLatestText, 0), bgcolor = auditValue, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 2, 32, "B direction/stage", bgcolor = auditKey, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 3, 32, array.get(planAuditBLatestText, 1) + "/" + array.get(planAuditBLatestText, 2), bgcolor = auditValue, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 0, 33, "B entry/stop/target", bgcolor = auditKey, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 1, 33, str.format("{0}/{1}/{2}", array.get(planAuditBLatestGeometry, 0), array.get(planAuditBLatestGeometry, 1), array.get(planAuditBLatestGeometry, 2)), bgcolor = auditValue, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 2, 33, "B gross reward/risk", bgcolor = auditKey, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 3, 33, str.format("{0}/{1}", array.get(planAuditBLatestGeometry, 3), array.get(planAuditBLatestGeometry, 4)), bgcolor = auditValue, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 0, 34, "B net reward/risk", bgcolor = auditKey, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 1, 34, str.format("{0}/{1}", array.get(planAuditBLatestGeometry, 5), array.get(planAuditBLatestGeometry, 6)), bgcolor = auditValue, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 2, 34, "B NRR/required/reject", bgcolor = auditKey, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 3, 34, str.format("{0}/{1}/{2}", array.get(planAuditBLatestGeometry, 7), minimumNetRR, array.get(planAuditBLatestText, 3)), bgcolor = auditValue, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 0, 35, "B C/A/T bars", bgcolor = auditKey, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 1, 35, bBars, bgcolor = auditValue, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 2, 35, "B C/A/T UTC", bgcolor = auditKey, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 3, 35, bTimes, bgcolor = auditValue, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 0, 36, "A RR buckets <0/0-1/1-1.5", bgcolor = auditKey, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 1, 36, str.format("{0}/{1}/{2}", array.get(planAuditARRBuckets, 0), array.get(planAuditARRBuckets, 1), array.get(planAuditARRBuckets, 2)), bgcolor = auditValue, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 2, 36, "A RR buckets 1.5-2/2-2.5/2.5+", bgcolor = auditKey, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 3, 36, str.format("{0}/{1}/{2}", array.get(planAuditARRBuckets, 3), array.get(planAuditARRBuckets, 4), array.get(planAuditARRBuckets, 5)), bgcolor = auditValue, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 0, 37, "B RR buckets <0/0-1/1-1.5", bgcolor = auditKey, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 1, 37, str.format("{0}/{1}/{2}", array.get(planAuditBRRBuckets, 0), array.get(planAuditBRRBuckets, 1), array.get(planAuditBRRBuckets, 2)), bgcolor = auditValue, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 2, 37, "B RR buckets 1.5-2/2-2.5/2.5+", bgcolor = auditKey, text_color = auditText)
+        table.cell(phase5ResearchDashboard, 3, 37, str.format("{0}/{1}/{2}", array.get(planAuditBRRBuckets, 3), array.get(planAuditBRRBuckets, 4), array.get(planAuditBRRBuckets, 5)), bgcolor = auditValue, text_color = auditText)
+
 // END TABLE RENDER HELPERS.
 var table dashboard = table.new(position.top_right, 2, 13, border_width = 1)
 var table diagnosticDashboard = table.new(position.bottom_right, 4, 33, border_width = 1)
 var table transitionAuditDashboard = table.new(position.bottom_center, 4, 5, border_width = 1)
 var table historicalAuditDashboard = table.new(position.top_left, 4, 14, border_width = 1)
-var table phase5ResearchDashboard = table.new(position.middle_left, 4, 28, border_width = 1)
+var table phase5ResearchDashboard = table.new(position.middle_left, 4, 38, border_width = 1)
 if barstate.islast
     f_renderMainDashboard(dashboard)
     f_renderDiagnosticDashboard(diagnosticDashboard)
@@ -2219,6 +2630,7 @@ if barstate.islast
     f_renderPhase47Audit(historicalAuditDashboard)
     f_renderPhase5ResearchSummary(phase5ResearchDashboard)
     f_renderPhase5ResearchDetails(phase5ResearchDashboard)
+    f_renderPhase53PlanAudit(phase5ResearchDashboard)
 
 // Phase 5 CSV/Data Window series. These series are observational exports only;
 // unsupported timeframes publish na instead of research-looking zeroes.

@@ -2621,3 +2621,25 @@ without mismatch. No test failure is open.
 - Next action is another real TradingView compile of the authoritative file.
   Return the complete next compiler message or, if accepted, the Phase 5 table
   and self-audit counters.
+
+## Phase 5.3 zero-plan bottleneck audit
+
+- Real TradingView compilation accepted Phase 5.2, closing both prior CE10295
+  and CE10116 errors. Current BTCUSDT 5m evidence is zero plans while Setup A
+  reached 101 created, 64 pullbacks, and 42 armed instances; Phase 4.7B reported
+  318 anchor checks and zero failures. Setup B was active but exact counts were
+  not supplied.
+- Source order is intact: candidate -> concurrency -> selected event -> frozen
+  plan/chart/alert -> Phase 5 registration -> later reset. No proven plan-event
+  or registration defect was found and no trading rule was changed.
+- Phase 5.3 adds unique setup-stage counters for the final A/B path, causal
+  trigger/retest-confirm observations, geometry and net-R:R decomposition,
+  candidate/selection/issue/registration parity, one-shot rejection reasons,
+  R:R histograms, and latest-candidate snapshots. These are read-only and render
+  inside the existing Phase 5 table.
+- Static limits remain guarded: estimated main body 1,657 <= 1,700, zero global
+  table cells, maximum renderer estimate 107 <= 180, two HTF requests, and
+  eleven unchanged alerts. Verification is **59 focused and 1,137 full tests**,
+  all passing. Next: compile the authoritative file in TradingView and return
+  the A/B Phase 5.3 funnel, R:R, geometry, parity, and latest-rejection rows.
+  Do not tune from these observations.
