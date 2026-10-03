@@ -6,6 +6,29 @@ memory may disappear; repository evidence must not.
 
 Last updated: **2026-10-03**
 
+## Standalone Professional Scalper - Phase 5C offline historical harness
+
+- The Pine contract remains authoritative and was not edited. Phase 5C adds an
+  independent deterministic Python port in `src/research/scalper/`, two CLIs,
+  a frozen JSON manifest, golden-data schema, tests and operating docs.
+- Config fingerprint is
+  `edb17e7676021e7e6b71951a4e4db2efbcc898c8ffbcfc9b04a550e1806a2e33`.
+  It freezes 5m/15m/1H timing, ATR14/56, DE12/0.20, flank2, micro6,
+  displacement0.60, range12, retest0.15 ATR, TTL6, costs, 1.50 minimum net R:R,
+  and the X+1/48-bar outcome contract.
+- The local provider rejects duplicate, missing, misaligned, invalid-duration,
+  invalid-OHLC, non-positive-price and negative-volume inputs. HTF buckets are
+  published only after all aligned 5m constituents close. Missing bars are
+  never synthesized.
+- The engine emits deterministic series, event, plan, outcome, funnel,
+  terminal-reason, summary, manifest and parity artifacts. Ambiguous OHLC
+  outcomes stay ambiguous; strict and pessimistic hypothetical model-R views
+  are separate and are not realized PnL.
+- Focused Phase 5C tests are 79 passing and the full repository suite is 1,216
+  passing. Unit/synthetic evidence does not establish Pine parity or
+  edge. Status remains `REAL_PINE_PARITY_PENDING` until real TradingView CSV
+  evidence passes all six parity layers.
+
 ## Standalone Professional Scalper - Phase 4.7B historical self-audit
 
 - Because user-side Bar Replay is unavailable, the Pine indicator now has a

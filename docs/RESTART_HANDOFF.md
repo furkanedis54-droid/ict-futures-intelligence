@@ -1,5 +1,29 @@
 # Restart Handoff
 
+## Latest checkpoint - Professional Scalper Phase 5C offline harness
+
+- Added an independent sequential Python research engine under
+  `src/research/scalper/` plus the frozen machine-readable manifest
+  `configs/pro_scalper_phase5c_v1.json`. The authoritative Pine file was not
+  modified.
+- The engine models completed 5m decisions, delayed 15m/1H publication,
+  confirmed pivots, one-use BOS levels, directional hysteresis, Setup A/B,
+  frozen cost-adjusted plans, concurrency, X+1 outcomes, and deterministic
+  event/funnel/terminal ledgers.
+- Frozen config fingerprint:
+  `edb17e7676021e7e6b71951a4e4db2efbcc898c8ffbcfc9b04a550e1806a2e33`.
+- Local CSV is the only implemented provider; it requires UTC-aligned,
+  contiguous canonical 5m OHLCV and explicit per-symbol tick sizes. It never
+  downloads or forward-fills data.
+- Phase 5C focused verification is 79 tests; the complete repository suite is
+  1,216 tests. Real TradingView golden CSVs are
+  not yet available, so status is `REAL_PINE_PARITY_PENDING`. Do not present
+  broad historical results as validated evidence until IDs, timing, states,
+  setups, plans, geometry and outcomes match real Pine bar for bar.
+- Next action: export the documented real Pine golden series/events/plans/
+  outcomes schema for one exact TradingView symbol and interval, then run
+  `scripts/compare_pine_python.py` at every parity layer.
+
 ## Latest checkpoint - Professional Scalper Phase 4.7B
 
 - Added a DEBUG-only historical self-audit to the authoritative Pine file for

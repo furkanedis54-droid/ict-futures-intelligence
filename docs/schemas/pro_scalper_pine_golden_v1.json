@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "authority": "tools/tradingview/PROFESSIONAL_SCALPER_RESEARCH_MVP_V0_1.pine",
+  "contract_fingerprint": "edb17e7676021e7e6b71951a4e4db2efbcc898c8ffbcfc9b04a550e1806a2e33",
+  "rules": {
+    "source": "REAL_TRADINGVIEW_EXPORT_ONLY",
+    "timestamps": "UTC_ISO8601",
+    "symbol": "MUST_MATCH_PINE_SYMINFO_TICKERID_FOR_ID_PARITY",
+    "timeframe": "5m",
+    "no_fabrication": true
+  },
+  "files": {
+    "pine_golden_series.csv": {
+      "key": ["symbol", "bar_index", "time_close"],
+      "required": ["symbol", "bar_index", "time_close", "atr_fast", "atr_slow", "vr", "shock", "micro_upper", "micro_lower", "long_db", "short_db", "rvol", "s15_de", "s15_publication_time", "s1h_publication_time", "last_15m_high", "last_15m_high_id", "last_15m_high_class", "last_15m_low", "last_15m_low_id", "last_15m_low_class", "active_15m_highs", "active_15m_lows", "latest_bull_bos_id", "latest_bear_bos_id", "directional_state", "regime_epoch", "volatility_state", "context", "setup_a_state", "setup_a_id", "setup_b_state", "setup_b_id"]
+    },
+    "pine_golden_events.csv": {
+      "key": ["symbol", "decision_time", "event_type", "entity_id"],
+      "required": ["symbol", "bar_index", "event_time", "available_time", "decision_time", "event_type", "entity_id", "values_json", "config_fingerprint"]
+    },
+    "pine_golden_plans.csv": {
+      "key": ["symbol", "plan_id"],
+      "required": ["plan_id", "symbol", "setup", "direction", "quality", "creation_time", "armed_time", "plan_time", "entry", "stop", "target", "target_id", "gross_reward", "gross_risk", "net_reward", "net_risk", "net_rr", "momentum_vote", "participation_vote", "context_vote", "directional_state", "volatility_state", "regime_epoch", "config_fingerprint"]
+    },
+    "pine_golden_outcomes.csv": {
+      "key": ["symbol", "plan_id"],
+      "required": ["plan_id", "symbol", "status", "outcome_time", "bars_to_outcome", "planned_net_rr"]
+    }
+  },
+  "tolerances": {
+    "ids_states_timestamps_events": "EXACT",
+    "integers": "EXACT",
+    "prices": "ONE_DECLARED_SYMBOL_TICK_MAXIMUM",
+    "dimensionless_ratios_absolute": 1e-09
+  }
+}
