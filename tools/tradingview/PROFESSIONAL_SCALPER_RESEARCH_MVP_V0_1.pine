@@ -70,8 +70,8 @@ bool showPhase5Research = input.bool(true, "Show Phase 5 Research", group = grou
 int researchOutcomeHorizon = input.int(48, "Research outcome horizon (5m bars)", minval = 1, maxval = 576, group = groupResearch)
 string groupParity = "Phase 5D parity export - observation only"
 string parityExportPage = input.string("OFF", "Parity Export Mode", options = ["OFF", "LOG"], group = groupParity)
-int parityWindowStart = input.time(timestamp("01 Sep 2026 00:00 +0000"), "LOG window start (UTC)", group = groupParity)
-int parityWindowEnd = input.time(timestamp("02 Sep 2026 00:00 +0000"), "LOG window end (UTC)", group = groupParity)
+int parityWindowStart = input.time(timestamp("01 Sep 2026 00:00 +0000"), "LOG window start (chart TZ)", group = groupParity)
+int parityWindowEnd = input.time(timestamp("02 Sep 2026 00:00 +0000"), "LOG window end (chart TZ)", group = groupParity)
 string P5D_CONFIG_FINGERPRINT = "edb17e7676021e7e6b71951a4e4db2efbcc898c8ffbcfc9b04a550e1806a2e33"
 
 int slowAtrLength = atrLength * 4
@@ -2712,6 +2712,7 @@ int P5D_LOG_MAX_BARS = 200
 var int p5dLoggedBars = 0
 var bool p5dLogOverflow = false
 var bool p5dLogEnded = false
+var int p5dWindowConfirmedBars = 0
 
 f_emitParityMarket(int sequence) =>
     log.info("P5D_CORE|{0}|{1}|{2}|{3}|{4}|{5}|{6}|{7}|{8}|{9}|{10}|{11}|{12}|{13}|{14}|{15}|{16}|{17}|{18}", sequence, time_close, bar_index, f_p5dNumber(open), f_p5dNumber(high), f_p5dNumber(low), f_p5dNumber(close), f_p5dNumber(volume), f_p5dNumber(atrFast), f_p5dNumber(atrSlow), f_p5dNumber(previousAtr), f_p5dNumber(volatilityRatio), f_p5dNumber(s15DE), f_p5dNumber(longDB), f_p5dNumber(shortDB), f_p5dNumber(currentRvol), f_p5dNumber(microUpper), f_p5dNumber(microLower), shock ? 1 : 0)
@@ -2745,3 +2746,11 @@ p5dLogOverflow := p5dNextOverflow
 p5dLogEnded := p5dNextEnded
 
 f_emitParityLifecycleLogs()
+
+// Phase 5D.4 observation only. This executes once on the last historical bar,
+// independently of parity mode, window, timeframe, debug, setup and outcome.
+if barstate.isconfirmed and time_close >= parityWindowStart and time_close <= parityWindowEnd
+    p5dWindowConfirmedBars += 1
+if barstate.islastconfirmedhistory
+    log.warning("P5D_HEARTBEAT|1.3.0|{0}|{1}|{2}", syminfo.tickerid, timeframe.period, time_close)
+    log.warning("P5D_GATE|mode={0}|isLog={1}|supported={2}|confirmed={3}|open={4}|close={5}|start={6}|end={7}|inWindow={8}|parityLogBar={9}|windowBars={10}|logged={11}|ended={12}|overflow={13}", parityExportPage, parityExportPage == "LOG" ? 1 : 0, supportedTimeframe ? 1 : 0, barstate.isconfirmed ? 1 : 0, time, time_close, parityWindowStart, parityWindowEnd, time_close >= parityWindowStart and time_close <= parityWindowEnd ? 1 : 0, parityLogBar ? 1 : 0, p5dWindowConfirmedBars, p5dLoggedBars, p5dLogEnded ? 1 : 0, p5dLogOverflow ? 1 : 0)

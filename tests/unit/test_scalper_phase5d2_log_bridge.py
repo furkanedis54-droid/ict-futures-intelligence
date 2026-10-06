@@ -213,3 +213,18 @@ def test_log_snapshot_format_placeholder_counts_match_arguments() -> None:
             elif not in_string and depth == 0 and character == ",":
                 count += 1
         assert placeholders == set(range(count)), line[:90]
+
+
+def test_runtime_heartbeat_is_independent_and_gate_reads_authoritative_values() -> None:
+    source = Path("tools/tradingview/PROFESSIONAL_SCALPER_RESEARCH_MVP_V0_1.pine").read_text(encoding="utf-8")
+    diagnostic = source.split("// Phase 5D.4 observation only.", 1)[1]
+    heartbeat = next(line for line in diagnostic.splitlines() if '"P5D_HEARTBEAT|' in line)
+    gate = next(line for line in diagnostic.splitlines() if '"P5D_GATE|' in line)
+    assert source.count('"P5D_HEARTBEAT|') == 1
+    assert source.count('"P5D_GATE|') == 1
+    assert "if barstate.islastconfirmedhistory\n    log.warning(\"P5D_HEARTBEAT|" in diagnostic
+    assert all(name not in heartbeat for name in ("parityExportPage", "parityLogBar", "supportedTimeframe", "debugMode", "parityWindowStart", "parityWindowEnd"))
+    assert all(name in gate for name in ("parityExportPage", "supportedTimeframe", "barstate.isconfirmed", "time_close", "parityWindowStart", "parityWindowEnd", "parityLogBar", "p5dWindowConfirmedBars", "p5dLoggedBars", "p5dLogEnded", "p5dLogOverflow"))
+    assert source.count("request.security(") == 2
+    assert source.count("alertcondition(") == 11
+    assert "parityLogBar" not in source[source.index("// C. Pure mathematical primitives"):source.index("// Phase 5 research accounting")]

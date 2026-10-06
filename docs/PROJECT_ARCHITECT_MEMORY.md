@@ -6,6 +6,28 @@ memory may disappear; repository evidence must not.
 
 Last updated: **2026-10-06**
 
+## Standalone Professional Scalper - Phase 5D.4 Pine Log runtime gate diagnostic
+
+- User reports Phase 5D.3 now compiles in real TradingView, resolving CE10117,
+  but the selected personal script's Pine Logs pane remains empty under `LOG`
+  mode across several historical windows. This does not establish which gate
+  failed. Source audit found no provable call-path defect: the global
+  `f_emitParityWindow` call is unconditional; `P5D_BEGIN` is deliberately
+  conditional on `parityLogBar`.
+- Added one `P5D_HEARTBEAT` and one `P5D_GATE` warning on the last confirmed
+  historical execution, independent of parity mode/window/timeframe/debug.
+  The gate record includes actual mode, 5m support, confirmation, bar open/close
+  times, absolute window bounds, `parityLogBar`, confirmed bars inside the
+  requested window, logged bar count, and END/overflow flags. The counter and
+  logs have no trading or research authority. The `input.time` labels now say
+  chart timezone: UI edits are chart-TZ dates converted to absolute Unix ms;
+  only the hard-coded defaults have explicit `+0000` UTC offset.
+- Static source comparison confirms core, both MTF requests, all 11 alerts and
+  38 plots unchanged. Lexical proxy +262 tokens (+0.76%), global main ~1,686
+  statements. Focused 79 and full repository 1,252 tests pass. The patch has
+  NOT been compiled or runtime-observed yet. Next: user recompiles, then sends
+  exact `P5D_HEARTBEAT` and `P5D_GATE` lines or reports continued empty logs.
+
 ## Standalone Professional Scalper - Phase 5D.3 CE10117 token refactor
 
 - Real TradingView compiled Phase 5D but rejected Phase 5D.2 at 103,661

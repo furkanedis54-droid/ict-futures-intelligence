@@ -1,5 +1,22 @@
 # Restart Handoff
 
+## Latest checkpoint - Professional Scalper Phase 5D.4 Pine Log heartbeat
+
+- User confirms Phase 5D.3 compiles in real TradingView (CE10117 resolved),
+  but Pine Logs shows no messages despite `LOG`, BTCUSDT perpetual 5m and
+  several tested historical windows. No source-level runtime gate failure is
+  proven; `f_emitParityWindow` is called globally, while its BEGIN record is
+  window-gated.
+- Phase 5D.4 adds exactly two last-historical-bar diagnostic `log.warning`
+  records, `P5D_HEARTBEAT` and `P5D_GATE`, plus a read-only count of confirmed
+  bars inside the requested input window. Heartbeat does not depend on LOG,
+  timeframe, debug, setup, plan or window gates. Corrected only the misleading
+  input labels from `UTC` to `chart TZ`; defaults still carry explicit +0000.
+- Trading core, `request.security` calls, 11 alerts, 38 plots, setup/research
+  semantics, schema 1.3.0 and Python bridge are unchanged. Focused tests: 79
+  passed; full suite: 1,252 passed. Current source still needs REAL TradingView
+  compile and runtime logs before diagnosing the root cause or starting parity.
+
 ## Latest checkpoint - Professional Scalper Phase 5D.3 compiler-token refactor
 
 - User-confirmed TradingView error: CE10117, 103,661 compiled tokens / 100,256

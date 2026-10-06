@@ -13,17 +13,25 @@ kurar; eski `1.2.0` logları yeni karşılaştırıcı bilinçli olarak reddeder
    perpetual) **5 dakika** grafikte açın. Depodaki tek yetkili `.pine` dosyasını
    kişisel Pine göstergesi olarak derleyip grafiğe ekleyin.
 2. Gösterge ayarlarında `Parity Export Mode = LOG` seçin. `LOG window start
-   (UTC)` ve `LOG window end (UTC)` alanlarında geçmişte kalmış, en fazla **200
+   (chart TZ)` ve `LOG window end (chart TZ)` alanlarında geçmişte kalmış, en fazla **200
    tamamlanmış 5m mum** içeren bir aralık seçin. Bitişten sonra en az **48 mum
    (4 saat)** kapanmış olmalı ki planların sonuç ufku da gözlenebilsin.
    Başlangıçtan önce grafiğin yüklediği en az 750 mum olmalı.
    Strateji bütün yüklenen tarihte normal hesaplanır; tarihler yalnızca logu
    sınırlar. Sonuç araştırması değil, tercihen plan ve sonuç içeren küçük bir
    teknik parite aralığı seçin.
+   Bu tarih/saat alanlarını TradingView grafiğinin saat diliminde girersiniz;
+   Pine bunları mutlak Unix milisaniyesi olarak karşılaştırır. Başlangıç
+   değerleri kaynak kodunda açık `+0000` ofsetiyle tanımlıdır.
 3. Pine Editor/indikatör menüsünden **Pine Logs** bölümünü açın. Bu kişisel
    scriptin loglarını seçin. Herhangi bir tarih veya metin filtresi açıksa
    kaldırın. `P5D_BEGIN` ile `P5D_END` dahil bütün `P5D_` satırlarını kopyalayın.
    TradingView'in satır başındaki tarih/metin öneki sorun değildir.
+   Phase 5D.4 derlemesinde önce `P5D_HEARTBEAT` ve `P5D_GATE` kayıtlarını
+   kontrol edin. `windowBars=0` ise seçilen aralıkta kapanmış ve yüklenmiş 5m
+   bar yoktur; `windowBars>0` ama `logged=0` ise mode/timeframe/confirmation
+   değerlerini bize iletin. Bu iki kayıt parite veri dosyasına alınabilir;
+   karşılaştırıcı bunları otomatik olarak yok sayar.
 4. Kopyaladığınız metni tek dosyaya, değişiklik yapmadan UTF-8 olarak kaydedin:
    `research_input/pine_golden/pine.log`. Diğer script loglarını araya
    karıştırmayın. CSV dosyası hazırlamayın.
