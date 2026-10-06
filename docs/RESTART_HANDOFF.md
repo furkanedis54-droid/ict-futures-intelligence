@@ -1,5 +1,21 @@
 # Restart Handoff
 
+## Latest checkpoint - Professional Scalper Phase 5D.2 no-Premium parity
+
+- One-file `pine.log` workflow is implemented. Set the authoritative Pine's
+  parity mode to `LOG`, choose a past UTC window of at most 200 completed 5m
+  bars, then copy all P5D Pine Logs. BEGIN/PARAMS/END and five sequenced
+  snapshots per bar make truncation and changed input defaults observable.
+- The one-command runner fetches/cache-hashes public Binance USD-M OHLCV from
+  the exact Pine-loaded first bar through 48 outcome bars after the window,
+  tests every logged OHLCV bar against TradingView, and only then runs the
+  unchanged Phase 5C engine and six-layer comparator. A local exact-feed CSV
+  remains an offline fallback. See `docs/PHASE5D_NO_PREMIUM_PARITY_GUIDE.md`.
+- Full repository tests: **1,250 passed**. Pine static budget: 1,691 estimated
+  main statements, 50 plots, 11 alerts, two HTF requests. No real Pine compiler
+  was available for this revision. Require fresh TradingView compilation and
+  actual `pine.log` before any real-parity or performance claim.
+
 ## Latest checkpoint - Professional Scalper Phase 5D real Pine export
 
 - The authoritative Pine source has a minimal observation-only parity export:

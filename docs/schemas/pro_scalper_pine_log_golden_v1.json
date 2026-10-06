@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.2.0",
+  "authority": "tools/tradingview/PROFESSIONAL_SCALPER_RESEARCH_MVP_V0_1.pine",
+  "mode": "LOG",
+  "maximum_snapshot_bars": 200,
+  "snapshot_records_per_bar": 5,
+  "record_separator": "|",
+  "records": {
+    "P5D_BEGIN": ["schema_version", "pine_symbol_id", "mintick", "timeframe", "config_fingerprint", "requested_start_ms", "requested_end_ms", "first_bar_index", "first_bar_close_ms"],
+    "P5D_PARAMS": ["atr_fast_length", "directional_efficiency_length", "directional_efficiency_threshold", "pivot_flank", "volatility_compressed_max", "volatility_normal_max_exclusive", "volatility_expanding_max_exclusive", "shock_ratio", "micro_window", "displacement_minimum", "setup_ttl_bars", "retest_tolerance_atr", "minimum_net_rr", "relative_volume_positive", "relative_volume_negative", "entry_fee_pct", "exit_fee_pct", "entry_slippage_pct", "exit_slippage_pct", "round_trip_spread_pct", "outcome_horizon_bars"],
+    "P5D_CORE": ["sequence", "time_close", "bar_index", "open", "high", "low", "close", "volume", "atr_fast", "atr_slow", "previous_atr", "vr", "s15_de", "long_db", "short_db", "rvol", "micro_upper", "micro_lower", "shock"],
+    "P5D_STRUCTURE": ["sequence", "time_close", "new_15m_publish", "s15_publication_time", "pivot_high_accepted", "last_15m_high_id", "last_15m_high", "last_15m_high_class", "pivot_low_accepted", "last_15m_low_id", "last_15m_low", "last_15m_low_class", "bull_bos", "bear_bos"],
+    "P5D_ACTIVE": ["sequence", "time_close", "active_new_15m_publish", "active_s15_publication_time", "s15_close", "nearest_active_high", "nearest_active_high_id", "nearest_active_low", "nearest_active_low_id", "active_high_count", "active_low_count", "state_transition", "active_directional_state", "active_regime_epoch"],
+    "P5D_STATE": ["sequence", "time_close", "latest_bull_bos_id", "latest_bear_bos_id", "pending_bos_id", "directional_state", "regime_epoch", "accepted_high_count", "accepted_low_count", "range_persistence_count", "volatility_state", "new_1h_publish", "s1h_publication_time", "context"],
+    "P5D_SETUPS": ["sequence", "time_close", "a_created", "a_pullback", "a_armed", "a_trigger", "a_candidate", "a_selected", "a_terminal", "a_state", "a_direction", "a_target_id", "a_creation_bar", "a_armed_bar", "b_range_frozen", "b_breakout_qualified", "b_armed", "b_retest", "b_confirm", "b_candidate", "b_selected", "b_terminal", "b_state", "b_direction", "b_target_id", "b_range_creation_bar"],
+    "P5D_END": ["schema_version", "snapshot_count", "overflow", "next_bar_close_ms", "requested_end_ms"]
+  },
+  "sparse_records": "P5D_SETUP, P5D_PLAN, P5D_OUTCOME, P5D_TERMINAL retain Phase 5D schema 1.1.0 fields and escaped IDs",
+  "time_unit": "Unix milliseconds UTC",
+  "warmup": "first bar_index determines the exact loaded-history origin; at least 750 prior bars are required",
+  "feed_gate": {
+    "checkpoints": "all logged 5m bars",
+    "prices_absolute_tolerance": "half the Pine mintick",
+    "volume_absolute_tolerance": "max(1e-8, abs(Pine volume) * 1e-9)"
+  },
+  "completion": "P5D_BEGIN, P5D_PARAMS and P5D_END required; five records at every 1..count sequence; overflow=0; contiguous 5m timestamps"
+}

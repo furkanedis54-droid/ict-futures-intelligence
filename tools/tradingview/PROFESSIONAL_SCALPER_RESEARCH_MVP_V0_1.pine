@@ -69,13 +69,17 @@ string groupResearch = "Phase 5 research - observation only"
 bool showPhase5Research = input.bool(true, "Show Phase 5 Research", group = groupResearch)
 int researchOutcomeHorizon = input.int(48, "Research outcome horizon (5m bars)", minval = 1, maxval = 576, group = groupResearch)
 string groupParity = "Phase 5D parity export - observation only"
-string parityExportPage = input.string("OFF", "Parity Export Mode", options = ["OFF", "CORE", "STRUCTURE", "ACTIVE", "STATE", "SETUP_A", "SETUP_B"], group = groupParity)
+string parityExportPage = input.string("OFF", "Parity Export Mode", options = ["OFF", "LOG", "CORE", "STRUCTURE", "ACTIVE", "STATE", "SETUP_A", "SETUP_B"], group = groupParity)
+int parityWindowStart = input.time(timestamp("01 Sep 2026 00:00 +0000"), "LOG window start (UTC)", group = groupParity)
+int parityWindowEnd = input.time(timestamp("02 Sep 2026 00:00 +0000"), "LOG window end (UTC)", group = groupParity)
 string P5D_CONFIG_FINGERPRINT = "edb17e7676021e7e6b71951a4e4db2efbcc898c8ffbcfc9b04a550e1806a2e33"
 
 int slowAtrLength = atrLength * 4
 int rangeAge = microWindow * 2
 int rangePersistence = pivotFlank + 1
 bool supportedTimeframe = timeframe.isminutes and timeframe.multiplier == 5
+bool parityLogBar = parityExportPage == "LOG" and supportedTimeframe and barstate.isconfirmed and time_close >= parityWindowStart and time_close <= parityWindowEnd
+bool paritySparseRecord = parityExportPage != "OFF" and (parityExportPage != "LOG" or parityLogBar)
 
 // C. Pure mathematical primitives
 f_trueRange() => math.max(high - low, math.max(math.abs(high - close[1]), math.abs(low - close[1])))
@@ -1369,7 +1373,7 @@ if supportedTimeframe and barstate.isconfirmed
             if firstCompletion
                 array.push(researchCompletedPlanIds, storedId)
                 array.push(researchCompletedOutcomes, observedOutcome)
-                if parityExportPage != "OFF"
+                if parityExportPage != "OFF" and (parityExportPage != "LOG" or (storedPlanTime >= parityWindowStart and storedPlanTime <= parityWindowEnd))
                     log.info("P5D_OUTCOME|{0}|{1}|{2}|{3}|{4}|{5}", storedSequence, str.replace_all(storedId, "|", "~"), observedOutcome, bar_index, time_close, bar_index - storedPlanBar)
             else if array.get(researchCompletedOutcomes, completedIndex) != observedOutcome
                 outcomeMutationFailures += 1
@@ -1546,8 +1550,8 @@ if supportedTimeframe and barstate.isconfirmed
                 array.push(researchPendingDeadline, deadlineValue)
                 array.push(researchPendingFingerprint, planFingerprint)
                 array.push(researchPendingMutationReported, false)
-                if parityExportPage != "OFF"
-                    log.info("P5D_PLAN|{0}|{1}|{2}|{3}|{4}|{5}|{6}|{7}|{8}|{9}|{10}|{11}|{12}|{13}|{14}|{15}|{16}|{17}|{18}|{19}|{20}|{21}|{22}|{23}|{24}|{25}", researchPlanSequence, str.replace_all(planIdValue, "|", "~"), setupValue, directionValue, qualityValue, bar_index, time_close, entryValue, stopValue, targetValue, targetIdValue, planGrossReward, planGrossRisk, planNetReward, planNetRisk, netRRValue, momentumValue, participationValue, contextValue, directionalState, volatilityState, regimeEpoch, creationBarValue, creationTimeValue, armedBarValue, armedTimeValue)
+                if paritySparseRecord
+                    log.info("P5D_PLAN|{0}|{1}|{2}|{3}|{4}|{5}|{6}|{7}|{8}|{9}|{10}|{11}|{12}|{13}|{14}|{15}|{16}|{17}|{18}|{19}|{20}|{21}|{22}|{23}|{24}|{25}", researchPlanSequence, str.replace_all(planIdValue, "|", "~"), setupValue, directionValue, qualityValue, bar_index, time_close, str.tostring(entryValue, "#.############"), str.tostring(stopValue, "#.############"), str.tostring(targetValue, "#.############"), targetIdValue, str.tostring(planGrossReward, "#.############"), str.tostring(planGrossRisk, "#.############"), str.tostring(planNetReward, "#.############"), str.tostring(planNetRisk, "#.############"), str.tostring(netRRValue, "#.############"), momentumValue, participationValue, contextValue, directionalState, volatilityState, regimeEpoch, creationBarValue, creationTimeValue, armedBarValue, armedTimeValue)
 
                 if na(recomputedNetRR) or recomputedNetRR != netRRValue or na(creationBarValue) or na(creationTimeValue) or na(armedBarValue) or na(armedTimeValue)
                     ledgerMutationFailures += 1
@@ -2698,17 +2702,56 @@ plot(parityExportPage == "CORE" ? microLower : parityExportPage == "STRUCTURE" ?
 plot(parityExportPage == "CORE" ? (shock ? 1 : 0) : parityExportPage == "STRUCTURE" ? (diagnostic15BearBosEvent ? 1 : 0) : parityExportPage == "ACTIVE" ? regimeEpoch : parityExportPage == "STATE" ? latest1hBosDirection : parityExportPage == "SETUP_A" ? aArmedBar : parityExportPage == "SETUP_B" ? bRangeCreationBar : na, "P5D_SLOT_12", display = display.data_window)
 
 f_emitParityLifecycleLogs() =>
-    if parityExportPage != "OFF" and barstate.isfirst
+    if parityExportPage != "OFF" and parityExportPage != "LOG" and barstate.isfirst
         log.info("P5D_META|{0}|{1}|{2}|{3}|{4}", syminfo.tickerid, syminfo.mintick, timeframe.period, time, P5D_CONFIG_FINGERPRINT)
-    if parityExportPage != "OFF" and diagnosticATerminalEvent
+    if paritySparseRecord and diagnosticATerminalEvent
         log.info("P5D_TERMINAL|A|{0}|{1}|{2}|{3}", str.replace_all(aSetupId, "|", "~"), aTerminalReason, aTerminalSubreason, time_close)
-    if parityExportPage != "OFF" and diagnosticBTerminalEvent
+    if paritySparseRecord and diagnosticBTerminalEvent
         log.info("P5D_TERMINAL|B|{0}|{1}|{2}|{3}", str.replace_all(bSetupId == "" ? bRangeCandidateId : bSetupId, "|", "~"), bTerminalReason, bTerminalSubreason, time_close)
-    if parityExportPage != "OFF" and diagnosticACreationEvent
+    if paritySparseRecord and diagnosticACreationEvent
         log.info("P5D_SETUP|A_CREATED|{0}|{1}", str.replace_all(aSetupId, "|", "~"), time_close)
-    if parityExportPage != "OFF" and diagnosticBRangeFreezeEvent
+    if paritySparseRecord and diagnosticBRangeFreezeEvent
         log.info("P5D_SETUP|B_RANGE_FROZEN|{0}|{1}", str.replace_all(bRangeCandidateId, "|", "~"), time_close)
-    if parityExportPage != "OFF" and diagnosticBBreakoutEvent
+    if paritySparseRecord and diagnosticBBreakoutEvent
         log.info("P5D_SETUP|B_ARMED|{0}|{1}", str.replace_all(bRangeCandidateId, "|", "~"), time_close)
+
+// LOG-only bridge: five compact records per completed bar, capped independently
+// of all trading/research state. A missing END, sequence, or complete flag blocks parity.
+int P5D_LOG_MAX_BARS = 200
+var int p5dLoggedBars = 0
+var bool p5dLogOverflow = false
+var bool p5dLogEnded = false
+
+f_emitParityMarket(int sequence) =>
+    log.info("P5D_CORE|{0}|{1}|{2}|{3}|{4}|{5}|{6}|{7}|{8}|{9}|{10}|{11}|{12}|{13}|{14}|{15}|{16}|{17}|{18}", sequence, time_close, bar_index, str.tostring(open, "#.############"), str.tostring(high, "#.############"), str.tostring(low, "#.############"), str.tostring(close, "#.############"), str.tostring(volume, "#.############"), str.tostring(atrFast, "#.############"), str.tostring(atrSlow, "#.############"), str.tostring(previousAtr, "#.############"), str.tostring(volatilityRatio, "#.############"), str.tostring(s15DE, "#.############"), str.tostring(longDB, "#.############"), str.tostring(shortDB, "#.############"), str.tostring(currentRvol, "#.############"), str.tostring(microUpper, "#.############"), str.tostring(microLower, "#.############"), shock ? 1 : 0)
+    log.info("P5D_STRUCTURE|{0}|{1}|{2}|{3}|{4}|{5}|{6}|{7}|{8}|{9}|{10}|{11}|{12}|{13}", sequence, time_close, new15Publication ? 1 : 0, s15CloseTime, not na(last15HighId) and (na(last15HighId[1]) or last15HighId != last15HighId[1]) ? 1 : 0, last15HighId, str.tostring(last15High, "#.############"), last15HighClass, not na(last15LowId) and (na(last15LowId[1]) or last15LowId != last15LowId[1]) ? 1 : 0, last15LowId, str.tostring(last15Low, "#.############"), last15LowClass, diagnostic15BullBosEvent ? 1 : 0, diagnostic15BearBosEvent ? 1 : 0)
+    log.info("P5D_ACTIVE|{0}|{1}|{2}|{3}|{4}|{5}|{6}|{7}|{8}|{9}|{10}|{11}|{12}|{13}", sequence, time_close, new15Publication ? 1 : 0, s15CloseTime, str.tostring(s15Close, "#.############"), str.tostring(diagnosticActiveHigh, "#.############"), diagnosticActiveHighId, str.tostring(diagnosticActiveLow, "#.############"), diagnosticActiveLowId, array.size(active15HighIds), array.size(active15LowIds), diagnosticDirectionalTransitionEvent ? 1 : 0, directionalState, regimeEpoch)
+f_emitParityDecision(int sequence) =>
+    log.info("P5D_STATE|{0}|{1}|{2}|{3}|{4}|{5}|{6}|{7}|{8}|{9}|{10}|{11}|{12}|{13}", sequence, time_close, latest15BullBosId, latest15BearBosId, pendingBosId, directionalState, regimeEpoch, accepted15HighCount, accepted15LowCount, rangePersistenceCount, volatilityState, new1hPublication ? 1 : 0, s1hCloseTime, latest1hBosDirection)
+    log.info("P5D_SETUPS|{0}|{1}|{2}|{3}|{4}|{5}|{6}|{7}|{8}|{9}|{10}|{11}|{12}|{13}|{14}|{15}|{16}|{17}|{18}|{19}|{20}|{21}|{22}|{23}|{24}|{25}", sequence, time_close, diagnosticACreationEvent ? 1 : 0, diagnosticAPullbackEvent ? 1 : 0, diagnosticAArmedEvent ? 1 : 0, diagnosticAResumptionTriggerEvent ? 1 : 0, aPlanCandidate ? 1 : 0, aSelected ? 1 : 0, diagnosticATerminalEvent ? 1 : 0, aState, aDirection, aTargetId, aCreationBar, aArmedBar, diagnosticBRangeFreezeEvent ? 1 : 0, diagnosticBBreakoutQualifiedEvent ? 1 : 0, diagnosticBBreakoutEvent ? 1 : 0, diagnosticBRetestSeenEvent ? 1 : 0, diagnosticBRetestConfirmationEvent ? 1 : 0, bPlanCandidate ? 1 : 0, bSelected ? 1 : 0, diagnosticBTerminalEvent ? 1 : 0, bState, bDirection, bTargetId, bRangeCreationBar)
+
+f_emitParityWindow(int loggedBars, bool overflow, bool ended) =>
+    int nextLogged = loggedBars
+    bool nextOverflow = overflow
+    bool nextEnded = ended
+    if parityLogBar
+        if nextLogged == 0
+            log.info("P5D_BEGIN|1.2.0|{0}|{1}|{2}|{3}|{4}|{5}|{6}|{7}", syminfo.tickerid, syminfo.mintick, timeframe.period, P5D_CONFIG_FINGERPRINT, parityWindowStart, parityWindowEnd, bar_index, time_close)
+            log.info("P5D_PARAMS|{0}|{1}|{2}|{3}|{4}|{5}|{6}|{7}|{8}|{9}|{10}|{11}|{12}|{13}|{14}|{15}|{16}|{17}|{18}|{19}|{20}", atrLength, deLength, deBoundary, pivotFlank, compressionVR, expansionVR, extremeVR, shockRatio, microWindow, displacementMinimum, setupTTL, retestToleranceATR, minimumNetRR, rvolPositive, rvolNegative, entryFeePct, exitFeePct, entrySlippagePct, exitSlippagePct, roundTripSpreadPct, researchOutcomeHorizon)
+        if nextLogged < P5D_LOG_MAX_BARS
+            nextLogged += 1
+            f_emitParityMarket(nextLogged)
+            f_emitParityDecision(nextLogged)
+        else
+            nextOverflow := true
+    if parityExportPage == "LOG" and supportedTimeframe and barstate.isconfirmed and not nextEnded and nextLogged > 0 and time_close > parityWindowEnd
+        log.info("P5D_END|1.2.0|{0}|{1}|{2}|{3}", nextLogged, nextOverflow ? 1 : 0, time_close, parityWindowEnd)
+        nextEnded := true
+    [nextLogged, nextOverflow, nextEnded]
+
+[p5dNextLogged, p5dNextOverflow, p5dNextEnded] = f_emitParityWindow(p5dLoggedBars, p5dLogOverflow, p5dLogEnded)
+p5dLoggedBars := p5dNextLogged
+p5dLogOverflow := p5dNextOverflow
+p5dLogEnded := p5dNextEnded
 
 f_emitParityLifecycleLogs()

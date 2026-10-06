@@ -4,7 +4,27 @@ This file is the durable continuity source for a new Codex/agent session. Read
 it together with `AGENTS.md` and `RESTART_HANDOFF.md` before acting. Conversation
 memory may disappear; repository evidence must not.
 
-Last updated: **2026-10-03**
+Last updated: **2026-10-06**
+
+## Standalone Professional Scalper - Phase 5D.2 no-Premium Pine Log bridge
+
+- Phase 5D.2 adds `Parity Export Mode = LOG` with a historical UTC window,
+  capped at 200 completed 5m bars. Five sequenced per-bar Pine Log snapshots,
+  BEGIN/PARAMS/END markers, existing exact-ID plan/outcome records and the
+  previous six CSV pages coexist. No strategy/alert expression or threshold
+  changes. The static estimate is 1,691 main statements, 50 plots, 11 alerts,
+  two unchanged HTF requests; the new snapshot helpers are split to avoid
+  CE10116 capture concentration.
+- `scripts/build_and_compare_pine_log_golden.py` consumes only
+  `research_input/pine_golden/pine.log` by default. It derives the exact Pine
+  loaded-history origin from first `bar_index`, obtains hash-cached Binance
+  USD-M 5m OHLCV (or exact-feed local CSV), checks every logged OHLCV bar before
+  strategy parity, runs the frozen Phase 5C engine, and compares six levels.
+  Missing marker/sequence, modified Pine inputs, overflow, wrong feed, or no
+  terminal plan outcome cannot produce PASS. CSV workflow remains optional.
+- Static/focused and full tests pass: 1,250 total. The revised Pine has NOT
+  been recompiled in TradingView and no real log has been compared. Real-Pine
+  parity remains PENDING; no performance conclusion or broad backtest is open.
 
 ## Standalone Professional Scalper - Phase 5D real Pine export infrastructure
 

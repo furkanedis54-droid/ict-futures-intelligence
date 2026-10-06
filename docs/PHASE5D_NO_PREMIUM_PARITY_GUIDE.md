@@ -1,0 +1,54 @@
+# Phase 5D.2: Premium olmadan gerçek Pine paritesi
+
+Bu işlem TradingView CSV dışa aktarımı veya Bar Replay istemez. Sonuçlar kâr
+kanıtı değildir. Pine kaynak kodunun **yeni sürümü TradingView'de yeniden
+derlenene kadar** bu yöntem kullanılmamalıdır.
+
+1. TradingView'de Binance USDT perpetual sözleşmesini (ilk deneme için BTCUSDT
+   perpetual) **5 dakika** grafikte açın. Depodaki tek yetkili `.pine` dosyasını
+   kişisel Pine göstergesi olarak derleyip grafiğe ekleyin.
+2. Gösterge ayarlarında `Parity Export Mode = LOG` seçin. `LOG window start
+   (UTC)` ve `LOG window end (UTC)` alanlarında geçmişte kalmış, en fazla **200
+   tamamlanmış 5m mum** içeren bir aralık seçin. Bitişten sonra en az **48 mum
+   (4 saat)** kapanmış olmalı ki planların sonuç ufku da gözlenebilsin.
+   Başlangıçtan önce grafiğin yüklediği en az 750 mum olmalı.
+   Strateji bütün yüklenen tarihte normal hesaplanır; tarihler yalnızca logu
+   sınırlar. Sonuç araştırması değil, tercihen plan ve sonuç içeren küçük bir
+   teknik parite aralığı seçin.
+3. Pine Editor/indikatör menüsünden **Pine Logs** bölümünü açın. Bu kişisel
+   scriptin loglarını seçin. Herhangi bir tarih veya metin filtresi açıksa
+   kaldırın. `P5D_BEGIN` ile `P5D_END` dahil bütün `P5D_` satırlarını kopyalayın.
+   TradingView'in satır başındaki tarih/metin öneki sorun değildir.
+4. Kopyaladığınız metni tek dosyaya, değişiklik yapmadan UTF-8 olarak kaydedin:
+   `research_input/pine_golden/pine.log`. Diğer script loglarını araya
+   karıştırmayın. CSV dosyası hazırlamayın.
+5. Proje kökünde PowerShell'de **tek komut** çalıştırın:
+
+   `& '.\.venv\Scripts\python.exe' scripts/build_and_compare_pine_log_golden.py --input '.\research_input\pine_golden'`
+
+6. Sonucu `artifacts/pine_log_golden/parity_report.json` dosyasında okuyun veya
+   bana gönderin. `REAL_PINE_PARITY_PASS` ancak aynı Binance feed'i doğrulanır,
+   bütün beş snapshot serisi kesintisizdir, altı parite katmanı eşleşir ve
+   pencere içinde en az bir planın terminal sonucu bulunursa mümkündür.
+
+## Önemli sınırlar
+
+- TradingView [Pine Logs kılavuzuna](https://www.tradingview.com/pine-script-docs/writing/debugging/)
+  göre tarihsel loglardan en çok 10.000 mesaj görüntüler. Biz en fazla 200 bar
+  × 5 snapshot = 1.000 snapshot mesajı artı seyrek plan/olay kayıtları üretiriz.
+  Yine de panodan kopyalamanın tüm satırları içerdiği garanti değildir;
+  `P5D_BEGIN`, `P5D_END` ve sıra denetimi eksik kopyayı reddeder.
+- Binance public OHLCV indirmesi başarısız olursa komut gereken **tam sembol ve
+  UTC tarih aralığını** söyler. Sonradan aynı Binance USD-M feed'inden alınmış
+  canonical CSV ile `--ohlcv path.csv` kullanılabilir. Dosya boşlukları
+  doldurulmaz. `--offline` önbellekten çalışır.
+- Logdaki ilk `bar_index`, TradingView'in gerçekten yüklediği tarih başlangıcını
+  belirler. Python bunu kullanarak başlangıçtan itibaren aynı sayıda bar indirir;
+  rastgele 1.000 barla başlamak plan kimliklerini kaydırır.
+- Binance ile TradingView OHLCV'nin **her karşılaştırma barındaki** açık/yüksek/
+  düşük/kapanış/hacim değerleri önce karşılaştırılır. Fark varsa strateji
+  uyuşmazlığı kararı verilmez: `DATA_FEED_MISMATCH`.
+- Plan bulunmayan veya terminal sonucu eksik pencere `INCOMPLETE` olur; parametre
+  gevşetilmez. Gerekirse başka bir küçük tarih penceresi seçilir.
+- Bu bir fill/PnL simülasyonu değildir. Geniş tarih araştırması ancak gerçek
+  Pine paritesi geçtikten sonra tartışılabilir.

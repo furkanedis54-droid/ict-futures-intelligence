@@ -119,6 +119,10 @@ Generated files are:
 
 ## Real Pine golden-data workflow (Phase 5D)
 
+**CSV dışa aktarımı olmayan hesaplar:** Phase 5D.2'nin tek `pine.log`
+iş akışını kullanın: [Premium gerektirmeyen kısa rehber](PHASE5D_NO_PREMIUM_PARITY_GUIDE.md).
+Bu bölümdeki altı CSV sayfası artık yalnızca isteğe bağlı eski iş akışıdır.
+
 The schema is documented in
 `docs/schemas/pro_scalper_pine_golden_v1.json`. Do not synthesize or hand-edit
 golden evidence. Export real TradingView Data Window/CSV evidence using the
