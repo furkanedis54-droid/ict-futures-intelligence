@@ -25,7 +25,7 @@ from .golden import (
 from .models import ParityStatus
 
 
-LOG_SCHEMA = "1.2.0"
+LOG_SCHEMA = "1.3.0"
 BAR_MS = 300_000
 MIN_WARMUP_BARS = 750
 MAX_LOG_BARS = 200
@@ -40,8 +40,7 @@ PARAM_KEYS = (
 )
 RECORD_FIELDS = {
     "P5D_CORE": ("sequence", "time_close", "bar_index", "open", "high", "low", "close", "volume") + PAGES["CORE"][1:],
-    "P5D_STRUCTURE": ("sequence", "time_close") + PAGES["STRUCTURE"],
-    "P5D_ACTIVE": ("sequence", "time_close") + PAGES["ACTIVE"],
+    "P5D_STRUCT": ("sequence", "time_close") + PAGES["STRUCTURE"] + PAGES["ACTIVE"][2:10],
     "P5D_STATE": ("sequence", "time_close") + PAGES["STATE"],
     "P5D_SETUPS": ("sequence", "time_close") + PAGES["SETUP_A"] + PAGES["SETUP_B"],
 }
@@ -64,7 +63,7 @@ def map_binance_perpetual(ticker_id: str) -> str:
 
 
 def parse_bounded_log(path: Path) -> dict[str, Any]:
-    """Require one complete LOG run with five sequential records per bar."""
+    """Require one complete LOG run with four sequential records per bar."""
     if not path.exists():
         raise GoldenDataError(f"Pine log not found: {path}")
     begin: dict[str, Any] | None = None
@@ -136,7 +135,12 @@ def parse_bounded_log(path: Path) -> dict[str, Any]:
         if rows[0]["bar_index"] != begin["first_bar_index"] + sequence - 1:
             raise GoldenDataError("Pine bar_index sequence differs from declared origin")
         previous_close = close_ms
-        merged.append({key: value for row in rows for key, value in row.items()})
+        snapshot = {key: value for row in rows for key, value in row.items()}
+        snapshot["active_new_15m_publish"] = snapshot["new_15m_publish"]
+        snapshot["active_s15_publication_time"] = snapshot["s15_publication_time"]
+        snapshot["active_directional_state"] = snapshot["directional_state"]
+        snapshot["active_regime_epoch"] = snapshot["regime_epoch"]
+        merged.append(snapshot)
     if merged[0]["time_close"] != begin["first_close"]:
         raise GoldenDataError("P5D_BEGIN does not match first snapshot")
     if end["next_close"] != merged[-1]["time_close"] + BAR_MS:

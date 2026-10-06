@@ -25,7 +25,7 @@ def _synthetic_log(path: Path, *, bars: int = 2, drop: str | None = None, duplic
     first = FIRST - FIRST % BAR_MS
     start = first
     finish = first + (bars - 1) * BAR_MS
-    lines = [f"2026 Pine: P5D_BEGIN|1.2.0|BINANCE:BTCUSDT.P|0.1|5|{CONFIG.fingerprint}|{start}|{finish}|1000|{first}"]
+    lines = [f"2026 Pine: P5D_BEGIN|1.3.0|BINANCE:BTCUSDT.P|0.1|5|{CONFIG.fingerprint}|{start}|{finish}|1000|{first}"]
     lines.append("P5D_PARAMS|" + "|".join(str(getattr(CONFIG, key)) for key in PARAM_KEYS))
     for sequence in range(1, bars + 1):
         stamp = first + (sequence - 1) * BAR_MS
@@ -41,7 +41,7 @@ def _synthetic_log(path: Path, *, bars: int = 2, drop: str | None = None, duplic
             if kind == duplicate and sequence == 1:
                 lines.append(line)
     if end:
-        lines.append(f"P5D_END|1.2.0|{bars}|0|{finish + BAR_MS}|{finish}")
+        lines.append(f"P5D_END|1.3.0|{bars}|0|{finish + BAR_MS}|{finish}")
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -53,7 +53,7 @@ def test_ticker_mapping_is_explicit() -> None:
 
 def test_machine_schema_matches_log_parser() -> None:
     schema = json.loads(Path("docs/schemas/pro_scalper_pine_log_golden_v1.json").read_text(encoding="utf-8"))
-    assert schema["schema_version"] == "1.2.0"
+    assert schema["schema_version"] == "1.3.0"
     assert schema["maximum_snapshot_bars"] == 200
     for kind, fields in RECORD_FIELDS.items():
         assert tuple(schema["records"][kind]) == fields
@@ -66,6 +66,9 @@ def test_log_begin_end_sequences_and_exact_bar_context(tmp_path: Path) -> None:
     parsed = parse_bounded_log(path)
     assert len(parsed["series"]) == 2
     assert parsed["series"][0]["close"] == 100.5
+    assert parsed["series"][0]["active_new_15m_publish"] == parsed["series"][0]["new_15m_publish"]
+    assert parsed["series"][0]["active_directional_state"] == parsed["series"][0]["directional_state"]
+    assert parsed["series"][0]["active_regime_epoch"] == parsed["series"][0]["regime_epoch"]
     assert parsed["begin"]["mintick"] == 0.1
     validate_frozen_params(parsed, CONFIG)
     first_open, last_open = required_ohlcv_range(parsed)
@@ -87,6 +90,14 @@ def test_log_rejects_wrong_config_and_short_loaded_history(tmp_path: Path) -> No
     content = path.read_text(encoding="utf-8")
     path.write_text(content.replace("|1000|", "|2|", 1), encoding="utf-8")
     with pytest.raises(GoldenDataError, match="750"):
+        parse_bounded_log(path)
+
+
+def test_old_five_record_log_is_rejected_as_incompatible(tmp_path: Path) -> None:
+    path = tmp_path / "pine.log"
+    _synthetic_log(path)
+    path.write_text(path.read_text(encoding="utf-8").replace("P5D_BEGIN|1.3.0", "P5D_BEGIN|1.2.0"), encoding="utf-8")
+    with pytest.raises(GoldenDataError, match="wrong Pine Log schema"):
         parse_bounded_log(path)
 
 
@@ -168,6 +179,8 @@ def test_pine_log_surface_is_read_only_and_bounded() -> None:
     assert "int P5D_LOG_MAX_BARS = 200" in source
     assert source.count("P5D_BEGIN|") == 1 and source.count("P5D_END|") == 1
     assert all(source.count(f'"{kind}|') == 1 for kind in RECORD_FIELDS)
+    assert source.count("P5D_SLOT_") == 0
+    assert source.count("P5D_ACTIVE|") == 0
     assert source.count("request.security(") == 2
     assert source.count("alertcondition(") == 11
     trading = source[source.index("// C. Pure mathematical primitives"):source.index("// Phase 5 research accounting")]

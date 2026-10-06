@@ -4,6 +4,11 @@ Bu işlem TradingView CSV dışa aktarımı veya Bar Replay istemez. Sonuçlar k
 kanıtı değildir. Pine kaynak kodunun **yeni sürümü TradingView'de yeniden
 derlenene kadar** bu yöntem kullanılmamalıdır.
 
+Phase 5D.3'te Premium CSV'ye özgü `P5D_SLOT_*` serileri kaldırıldı. LOG şeması
+`1.3.0` olarak dört bar kaydı üretir: `P5D_CORE`, birleşik `P5D_STRUCT`,
+`P5D_STATE`, `P5D_SETUPS`. Python aynı altı parite katmanını bu alanlardan
+kurar; eski `1.2.0` logları yeni karşılaştırıcı bilinçli olarak reddeder.
+
 1. TradingView'de Binance USDT perpetual sözleşmesini (ilk deneme için BTCUSDT
    perpetual) **5 dakika** grafikte açın. Depodaki tek yetkili `.pine` dosyasını
    kişisel Pine göstergesi olarak derleyip grafiğe ekleyin.
@@ -28,14 +33,14 @@ derlenene kadar** bu yöntem kullanılmamalıdır.
 
 6. Sonucu `artifacts/pine_log_golden/parity_report.json` dosyasında okuyun veya
    bana gönderin. `REAL_PINE_PARITY_PASS` ancak aynı Binance feed'i doğrulanır,
-   bütün beş snapshot serisi kesintisizdir, altı parite katmanı eşleşir ve
+   bütün dört snapshot serisi kesintisizdir, altı parite katmanı eşleşir ve
    pencere içinde en az bir planın terminal sonucu bulunursa mümkündür.
 
 ## Önemli sınırlar
 
 - TradingView [Pine Logs kılavuzuna](https://www.tradingview.com/pine-script-docs/writing/debugging/)
   göre tarihsel loglardan en çok 10.000 mesaj görüntüler. Biz en fazla 200 bar
-  × 5 snapshot = 1.000 snapshot mesajı artı seyrek plan/olay kayıtları üretiriz.
+  × 4 snapshot = 800 snapshot mesajı artı seyrek plan/olay kayıtları üretiriz.
   Yine de panodan kopyalamanın tüm satırları içerdiği garanti değildir;
   `P5D_BEGIN`, `P5D_END` ve sıra denetimi eksik kopyayı reddeder.
 - Binance public OHLCV indirmesi başarısız olursa komut gereken **tam sembol ve

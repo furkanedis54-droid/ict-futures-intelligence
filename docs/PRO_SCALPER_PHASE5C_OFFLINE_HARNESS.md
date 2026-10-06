@@ -121,7 +121,8 @@ Generated files are:
 
 **CSV dışa aktarımı olmayan hesaplar:** Phase 5D.2'nin tek `pine.log`
 iş akışını kullanın: [Premium gerektirmeyen kısa rehber](PHASE5D_NO_PREMIUM_PARITY_GUIDE.md).
-Bu bölümdeki altı CSV sayfası artık yalnızca isteğe bağlı eski iş akışıdır.
+Bu bölümdeki altı CSV sayfası yalnızca Phase 5D kaynak sürümünden alınmış eski
+verileri okumak içindir. Güncel Pine artık Premium CSV slotlarını üretmez.
 
 The schema is documented in
 `docs/schemas/pro_scalper_pine_golden_v1.json`. Do not synthesize or hand-edit
@@ -129,14 +130,14 @@ golden evidence. Export real TradingView Data Window/CSV evidence using the
 same symbol, venue, interval, timezone, loaded-bar interval, tick size, and
 frozen inputs.
 
-The authoritative indicator now has one presentation-only `Parity Export Mode`
-input. It multiplexes twelve hidden Data Window series into six pages:
+The legacy Phase 5D indicator had one presentation-only `Parity Export Mode`
+input. It multiplexed twelve hidden Data Window series into six pages:
 `CORE`, `STRUCTURE`, `ACTIVE`, `STATE`, `SETUP_A`, and `SETUP_B`. It also emits lossless
 `P5D_META`, `P5D_SETUP`, `P5D_PLAN`, `P5D_OUTCOME`, and `P5D_TERMINAL` records to Pine Logs.
 The exact mapping is frozen in the JSON schema and summarized in
 `docs/PRO_SCALPER_PHASE5D_EXPORT_COVERAGE.md`.
 
-### Normal-chart export procedure
+### Legacy Phase 5D CSV export procedure (not supported by current Pine)
 
 1. Compile the authoritative Pine file in TradingView and open the exact
    Binance perpetual 5m chart used for the canonical OHLCV file. Record the

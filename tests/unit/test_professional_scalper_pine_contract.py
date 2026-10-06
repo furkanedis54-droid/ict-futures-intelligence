@@ -734,7 +734,9 @@ def test_phase51_table_rendering_is_extracted_from_pine_main_body() -> None:
     for renderer_name in renderer_names:
         assert f"{renderer_name}(" in helper
         assert source.count(f"    {renderer_name}(") == 1
-    assert helper.count("table.cell(") >= 300
+    assert helper.count("table.cell(") == 1
+    assert helper.count("f_renderCell(") == 391
+    assert "f_renderCell(table targetTable, int columnIndex, int rowIndex, string cellValue, color cellBackground, color cellForeground)" in helper
     assert "table.cell(" not in main_without_helper
     assert "alertcondition(" not in helper
     assert re.search(r"(?m)^plot(?:shape)?\(", helper) is None
@@ -990,20 +992,21 @@ def test_phase5d_parity_export_is_observation_only_and_off_by_default() -> None:
     assert source.count("alertcondition(") == 11
 
 
-def test_phase5d_uses_twelve_multiplexed_data_window_slots_and_no_new_tables() -> None:
+def test_phase5d_log_only_export_retires_premium_slots_without_new_tables() -> None:
     source = _source()
     parity = source[source.index("// Phase 5D parity export") :]
-    for index in range(1, 13):
-        assert parity.count(f'"P5D_SLOT_{index:02d}"') == 1
-    assert parity.count("plot(") == 12
+    assert "P5D_SLOT_" not in parity
+    assert "P5D_STRUCT|" in parity
+    assert "P5D_ACTIVE|" not in parity
+    assert "P5D_STRUCTURE|" not in parity
+    assert "plot(" not in parity
     assert "table.cell(" not in parity
     assert "request.security(" not in parity
-    assert source.count("P5D_SLOT_") == 12
 
 
 def test_phase5d_lossless_plan_outcome_metadata_and_terminal_records_exist() -> None:
     source = _source()
-    assert "P5D_META|" in source
+    assert "P5D_BEGIN|" in source
     assert "P5D_PLAN|" in source
     assert "P5D_OUTCOME|" in source
     assert source.count("P5D_SETUP|") == 3

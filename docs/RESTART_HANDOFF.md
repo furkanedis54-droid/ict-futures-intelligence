@@ -1,5 +1,26 @@
 # Restart Handoff
 
+## Latest checkpoint - Professional Scalper Phase 5D.3 compiler-token refactor
+
+- User-confirmed TradingView error: CE10117, 103,661 compiled tokens / 100,256
+  maximum on Phase 5D.2 (`b18c528`). No TradingView compilation of the new
+  revision has occurred yet; do not call CE10117 resolved.
+- Current authoritative Pine keeps `OFF`/`LOG` only. Twelve obsolete Premium
+  Data Window slots and legacy Pine `P5D_META` were removed. LOG schema 1.3.0
+  combines STRUCTURE and ACTIVE into one record, four sequenced records per bar.
+  Python derives the redundant aliases and rejects old 1.2.0 logs. The user
+  still supplies one bounded `pine.log`; all six parity layers and feed gate
+  remain mandatory. Legacy CSV import code is preserved for old evidence only.
+- All 390 table-cell calls were argument-preservingly moved through one
+  presentation-only cell helper; this changes neither table values nor trading.
+  Source-level comparison confirms the authoritative core, both HTF requests,
+  all eleven alerts, and every table-cell argument unchanged. Static lexical
+  proxy fell 38,618 -> 34,638 (10.3%); 1,680 main statements, 38 plots,
+  11 alerts, two HTF requests, zero global table cells. Proxy is not Pine's
+  compiled-token count. Next action: user recompiles and returns the exact
+  result/error; only then collect Pine Logs. Full repository verification is
+  1,251 passed, zero failed. No broad backtest or optimization.
+
 ## Latest checkpoint - Professional Scalper Phase 5D.2 no-Premium parity
 
 - One-file `pine.log` workflow is implemented. Set the authoritative Pine's

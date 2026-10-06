@@ -6,6 +6,26 @@ memory may disappear; repository evidence must not.
 
 Last updated: **2026-10-06**
 
+## Standalone Professional Scalper - Phase 5D.3 CE10117 token refactor
+
+- Real TradingView compiled Phase 5D but rejected Phase 5D.2 at 103,661
+  compiled tokens versus the 100,256 limit (CE10117). The current surgical
+  revision is not yet recompiled. Trading decisions, eleven alert expressions,
+  two HTF requests, outcomes and research accounting are unchanged.
+- Retired the twelve Premium-only multiplexed Pine CSV slots and their six
+  input options; Python retains legacy CSV import. LOG remains the active
+  no-Premium path. Four records per comparison bar now replace five: STRUCTURE
+  and ACTIVE are combined, with duplicate state/publication values reconstructed
+  by Python. Exact IDs, every-bar OHLCV feed gating, plans, outcomes, 200-bar
+  cap, BEGIN/PARAMS/END and all six parity levels remain.
+- A presentation-only cell helper preserves every one of 390 table calls'
+  arguments while reducing repeated built-in call expansion. Static metrics:
+  lexical proxy 38,618 -> 34,638 (-10.3%), global executable lines ~1,680,
+  plots 50 -> 38, alerts 11, requests 2, table built-in calls 390 -> 1.
+  This is not a Pine compiled-token measurement. Real TradingView recompilation
+  remains mandatory before any parity-log collection or success claim. Focused
+  and full repository verification passes: 1,251 tests, zero failures.
+
 ## Standalone Professional Scalper - Phase 5D.2 no-Premium Pine Log bridge
 
 - Phase 5D.2 adds `Parity Export Mode = LOG` with a historical UTC window,
