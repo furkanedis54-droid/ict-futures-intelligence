@@ -33,10 +33,9 @@ def _head() -> str | None:
     return result.stdout.strip() if result.returncode == 0 else None
 
 
-def run(input_dir: Path, output_dir: Path, *, local_ohlcv: Path | None = None, offline: bool = False) -> dict:
+def run(input_dir: Path, output_dir: Path, *, local_ohlcv: Path | None = None, offline: bool = False, log_path: Path | None = None) -> dict:
     output_dir.mkdir(parents=True, exist_ok=True)
-    log_path = input_dir / "pine.log"
-    parsed = parse_bounded_log(log_path)
+    parsed = parse_bounded_log(log_path if log_path is not None else input_dir / "pine.log")
     config = load_frozen_config()
     metadata = parsed["begin"]
     if metadata["config_fingerprint"] != config.fingerprint:

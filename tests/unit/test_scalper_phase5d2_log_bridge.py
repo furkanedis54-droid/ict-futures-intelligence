@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import csv
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -13,7 +14,8 @@ from research.scalper.golden import GoldenDataError
 from research.scalper.log_bridge import (
     BAR_MS, PARAM_KEYS, RECORD_FIELDS, canonical_rows, feed_equivalence,
     fetch_binance_usdm_5m, map_binance_perpetual, parse_bounded_log,
-    required_ohlcv_range, validate_frozen_params, write_canonical_csv,
+    normalize_tradingview_log, required_ohlcv_range, validate_frozen_params,
+    write_canonical_csv,
 )
 
 
@@ -58,6 +60,26 @@ def test_machine_schema_matches_log_parser() -> None:
     for kind, fields in RECORD_FIELDS.items():
         assert tuple(schema["records"][kind]) == fields
     assert tuple(schema["records"]["P5D_PARAMS"]) == PARAM_KEYS
+
+
+def test_tradingview_csv_wrapper_and_grouped_numbers_normalize_losslessly(tmp_path: Path) -> None:
+    plain = tmp_path / "plain.log"
+    wrapped = tmp_path / "tradingview.csv"
+    normalized = tmp_path / "normalized.log"
+    _synthetic_log(plain)
+    original_lines = plain.read_text(encoding="utf-8").splitlines()
+    original_lines.append(f"P5D_SETUP|A_CREATED|A~BTC~5~1,234|{FIRST - FIRST % BAR_MS}")
+    with wrapped.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(("Tarih", "Mesaj"))
+        for line in original_lines:
+            writer.writerow(("2026-10-06T00:00:00+03:00", line.replace(str(FIRST - FIRST % BAR_MS), f"{FIRST - FIRST % BAR_MS:,}")))
+    metadata = normalize_tradingview_log(wrapped, normalized)
+    assert metadata["records"] == len(original_lines)
+    assert metadata["csv_wrapped"] is True
+    assert metadata["original_sha256"] != metadata["normalized_sha256"]
+    assert len(parse_bounded_log(normalized)["series"]) == 2
+    assert "A~BTC~5~1,234" in normalized.read_text(encoding="utf-8")
 
 
 def test_log_begin_end_sequences_and_exact_bar_context(tmp_path: Path) -> None:

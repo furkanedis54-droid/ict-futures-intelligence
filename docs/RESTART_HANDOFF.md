@@ -1,5 +1,29 @@
 # Restart Handoff
 
+## Latest checkpoint - Professional Scalper Phase 5E real golden parity
+
+- User supplied a real schema 1.3.0 TradingView Pine Log CSV. The original is
+  preserved unchanged in ignored `research_output/phase5e/`; the Turkish CSV
+  wrapper is normalized automatically. All 190 sequenced bars, BEGIN/PARAMS/END,
+  frozen config fingerprint, window count and overflow checks pass.
+- Exact public Binance USD-M BTCUSDT 5m data from 2026-09-14 00:00 UTC through
+  the comparison/outcome range was obtained. All 190 Pine OHLCV checkpoints
+  match Binance exactly. Feed equivalence passes; the Python engine was then
+  run unmodified with the Pine-loaded first-bar index as warm-up origin.
+- **REAL_PINE_PARITY_FAIL**: primitives 2,090/2,090 match, structure has 2
+  first-bar pivot-pulse mismatches, state has 380 accepted-count mismatches,
+  setups have 274 mismatches. Plan and outcome layers have zero observations
+  and are not claimed as passing. First pivot pulse contradicts the Pine
+  `new15Publication` gate and appears to be a first-call export artifact.
+  Setup B's first frozen range differs materially from the exact 12-bar OHLCV
+  window; conditional Pine `ta.highest`/`ta.lowest` calls are a candidate cause,
+  not a fix made here. See `docs/PRO_SCALPER_PHASE5E_REAL_PARITY.md`.
+- No Pine strategy or Python engine trading logic changed. Broad research and
+  performance conclusions remain blocked until a separate controlled parity
+  correction and a real plan/outcome fixture pass. Focused bridge tests 17/17,
+  full repository tests 1,253/1,253, Python/JSON static checks and diff check
+  pass.
+
 ## Latest checkpoint - Professional Scalper Phase 5D.4 Pine Log heartbeat
 
 - User confirms Phase 5D.3 compiles in real TradingView (CE10117 resolved),

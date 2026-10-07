@@ -45,6 +45,42 @@ RECORD_FIELDS = {
     "P5D_SETUPS": ("sequence", "time_close") + PAGES["SETUP_A"] + PAGES["SETUP_B"],
 }
 
+_GROUPED_NUMBER = re.compile(r"-?\d{1,3}(?:,\d{3})+(?:\.\d+)?")
+
+
+def normalize_tradingview_log(source: Path, destination: Path) -> dict[str, Any]:
+    """Unwrap TradingView's Tarih,Mesaj CSV without touching the original.
+
+    TradingView renders some integer log arguments with thousands separators.
+    Only complete numeric tokens are de-grouped; exact string identities are
+    left byte-for-byte intact after CSV unquoting.
+    """
+    with source.open("r", encoding="utf-8-sig", newline="") as handle:
+        rows = csv.reader(handle)
+        first = next(rows, None)
+        if first is None:
+            raise GoldenDataError("empty supplied Pine evidence")
+        wrapped = len(first) == 2 and first[0].strip().casefold() in {"tarih", "date", "time"} and first[1].strip().casefold() in {"mesaj", "message"}
+        messages: list[str] = []
+        if wrapped:
+            for line_number, row in enumerate(rows, start=2):
+                if len(row) != 2:
+                    raise GoldenDataError(f"malformed TradingView CSV row {line_number}")
+                offset = row[1].find("P5D_")
+                if offset >= 0:
+                    messages.append(row[1][offset:])
+        else:
+            for raw in source.read_text(encoding="utf-8-sig").splitlines():
+                offset = raw.find("P5D_")
+                if offset >= 0:
+                    messages.append(raw[offset:].strip().strip('"'))
+    if not messages:
+        raise GoldenDataError("supplied file contains no P5D records")
+    normalized = ["|".join(field.replace(",", "") if _GROUPED_NUMBER.fullmatch(field) else field for field in message.split("|")) for message in messages]
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text("\n".join(normalized) + "\n", encoding="utf-8", newline="\n")
+    return {"original_sha256": sha256(source.read_bytes()).hexdigest(), "normalized_sha256": sha256(destination.read_bytes()).hexdigest(), "records": len(normalized), "csv_wrapped": wrapped}
+
 
 def _numeric(raw: str) -> float | int | None:
     if raw in {"NaN", "nan", "na", ""}:

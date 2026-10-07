@@ -39,6 +39,7 @@ data/reliable_altcoin_soak/
 data/reliable_altcoin_execution_quality/
 data/derivative_research_observability_refresh_events.jsonl
 artifacts/
+research_output/
 *.parquet
 *.duckdb
 *.sqlite3

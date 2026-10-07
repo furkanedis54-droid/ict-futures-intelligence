@@ -2474,6 +2474,28 @@ later backtest is attractive.
   tests passing**. Static Pine v6 checks are clean; a real TradingView compile
   and normal-chart Phase 5 counter review remain required.
 
+## Latest checkpoint - Phase 5E real Pine golden evidence
+
+- The first real no-Premium Pine Log fixture is complete: schema 1.3.0,
+  BINANCE:BTCUSDT.P 5m, 190 contiguous bars, one BEGIN/PARAMS/END, 190 logged,
+  zero overflow, and frozen configuration fingerprint match. Original user
+  evidence is preserved byte-for-byte in ignored `research_output/phase5e/`.
+- Public Binance USD-M 5m data exactly matches all 190 TradingView OHLCV
+  checkpoints. The independent engine runs from the Pine-loaded first-bar
+  origin (6,299 warm-up bars), so feed mismatch and arbitrary cold start do not
+  explain the observed divergence.
+- Classification is **REAL_PINE_PARITY_FAIL**. Primitive fields match;
+  first-bar pivot acceptance export pulses, historical accepted-anchor counts,
+  and Setup B frozen range identity do not. Pine's conditional range
+  `ta.highest`/`ta.lowest` history is a candidate authoritative-contract issue,
+  not something to repair silently. No plans or outcomes occurred in this
+  bounded fixture, so those layers remain unexercised.
+- No strategy defaults, authoritative Pine behavior, or Python engine logic
+  changed in the validation run. Broad empirical strategy research remains
+  blocked. Focused bridge tests 17/17 and full tests 1,253/1,253 pass.
+  Full evidence and root-cause cautions are in
+  `docs/PRO_SCALPER_PHASE5E_REAL_PARITY.md`.
+
 ## Latest checkpoint - Phase 5.1 Pine main-body refactor
 
 - TradingView returned confirmed compiler error CE10295 after Phase 5. The
