@@ -1034,3 +1034,41 @@ def test_phase5d_compiler_budget_and_authoritative_surfaces_remain_bounded() -> 
     assert statements <= 1700
     assert len(re.findall(r"(?m)^plot(?:shape)?\(", source)) + source.count("alertcondition(") <= 64
     assert len(re.findall(r"request\.security\(", source)) == 2
+
+
+def test_phase5f_setup_b_range_uses_contiguous_completed_bars_not_sparse_call_history() -> None:
+    source = _source()
+    highs = [85000.0] * 722 + [85741.6, 85670.7, 85670.5, 85726.9, 85785.5, 85766.1, 85755.6, 85788.0, 85780.1, 85806.6, 85837.2, 85785.9]
+    lows = [84522.1] + [85000.0] * 721 + [85649.7, 85604.1, 85630.4, 85647.5, 85715.4, 85713.5, 85724.9, 85684.7, 85750.6, 85756.1, 85755.6, 85734.0]
+    assert max(highs[-12:]) == 85837.2
+    assert min(lows[-12:]) == 85604.1
+    assert lows[0] == 84522.1 and lows[0] not in lows[-12:]
+    freeze = source[source.index("if bState == SS_IDLE and normalizedDataReady and volatilityState == VS_COMPRESSED") : source.index("// N/O/P. Modifiers")]
+    assert "bRangeHigh := causalRangeHigh" in freeze
+    assert "bRangeLow := causalRangeLow" in freeze
+    assert "ta.highest(" not in freeze and "ta.lowest(" not in freeze
+    assert source.count("ta.highest(high, rangeAge)") == 1
+    assert source.count("ta.lowest(low, rangeAge)") == 1
+    assert source.index("float causalRangeHigh = ta.highest(high, rangeAge)") < source.index("if bState == SS_IDLE and normalizedDataReady and volatilityState == VS_COMPRESSED")
+
+
+def test_phase5f_pivot_export_pulses_are_latched_only_on_authoritative_acceptance() -> None:
+    source = _source()
+    structure = source[source.index("// H. 15m directional-state engine") : source.index("// I/J. 5m volatility")]
+    parity = source[source.index("f_emitParityMarket(int sequence) =>") : source.index("f_emitParityDecision(int sequence) =>")]
+    assert "bool diagnostic15HighAcceptedEvent = false" in structure
+    assert "bool diagnostic15LowAcceptedEvent = false" in structure
+    assert structure.count("diagnostic15HighAcceptedEvent := true") == 2
+    assert structure.count("diagnostic15LowAcceptedEvent := true") == 2
+    assert "diagnostic15HighAcceptedEvent ? 1 : 0" in parity
+    assert "diagnostic15LowAcceptedEvent ? 1 : 0" in parity
+    assert "last15HighId[1]" not in parity and "last15LowId[1]" not in parity
+    assert source.count("alertcondition(") == 11
+
+
+def test_phase5f_creation_target_consumed_does_not_export_prior_a_identity() -> None:
+    source = _source()
+    creation = source[source.index("if creationTargetConsumed") : source.index("aState := SS_WATCH", source.index("if creationTargetConsumed"))]
+    parity = source[source.index("f_emitParityLifecycleLogs() =>") : source.index("f_emitParityMarket(int sequence) =>")]
+    assert "diagnosticACreationTargetConsumed := true" in creation
+    assert 'diagnosticACreationTargetConsumed ? "NONE" : aSetupId' in parity

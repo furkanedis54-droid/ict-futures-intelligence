@@ -294,6 +294,8 @@ var int latest15BearBosId = na
 // transitions but are never read by structure, setup, quality or alert logic.
 bool diagnostic15BullBosEvent = false
 bool diagnostic15BearBosEvent = false
+bool diagnostic15HighAcceptedEvent = false
+bool diagnostic15LowAcceptedEvent = false
 bool diagnosticDirectionalTransitionEvent = false
 var float diagnosticLastBullBosLevel = na
 var float diagnosticLastBearBosLevel = na
@@ -365,6 +367,7 @@ if supportedTimeframe and barstate.isconfirmed and new15Publication
                     last15HighId := newHighId
                     last15HighClass := na(previous15High) ? 0 : s15PH > previous15High + TICK ? 1 : s15PH < previous15High - TICK ? -1 : 0
                     f_addLevel(active15HighIds, active15HighPrices, newHighId, s15PH)
+                    diagnostic15HighAcceptedEvent := true
             else
                 previous15High := last15High
                 last15High := s15PH
@@ -373,6 +376,7 @@ if supportedTimeframe and barstate.isconfirmed and new15Publication
                 last15SwingType := 1
                 accepted15HighCount += 1
                 f_addLevel(active15HighIds, active15HighPrices, newHighId, s15PH)
+                diagnostic15HighAcceptedEvent := true
         if not na(s15PL) and not na(s15PLEventTime)
             int newLowId = s15PLEventTime * 2
             if last15SwingType == -1
@@ -382,6 +386,7 @@ if supportedTimeframe and barstate.isconfirmed and new15Publication
                     last15LowId := newLowId
                     last15LowClass := na(previous15Low) ? 0 : s15PL > previous15Low + TICK ? 1 : s15PL < previous15Low - TICK ? -1 : 0
                     f_addLevel(active15LowIds, active15LowPrices, newLowId, s15PL)
+                    diagnostic15LowAcceptedEvent := true
             else
                 previous15Low := last15Low
                 last15Low := s15PL
@@ -390,6 +395,7 @@ if supportedTimeframe and barstate.isconfirmed and new15Publication
                 last15SwingType := -1
                 accepted15LowCount += 1
                 f_addLevel(active15LowIds, active15LowPrices, newLowId, s15PL)
+                diagnostic15LowAcceptedEvent := true
 
     bool structureReady = accepted15HighCount >= 2 and accepted15LowCount >= 2 and not na(s15DE)
     bool qualifiedBull = structureReady and bullBos and (last15LowClass == 1 or last15LowClass == 0) and s15DE >= deBoundary
@@ -512,6 +518,10 @@ bool shock = not na(previousAtr) and previousAtr > TICK and tr5 / previousAtr >=
 bool normalizedDataReady = supportedTimeframe and not na(previousAtr) and previousAtr > TICK and not na(atrSlow)
 float microUpper = ta.highest(high[1], microWindow)
 float microLower = ta.lowest(low[1], microWindow)
+// Phase 3 range includes the current confirmed decision bar and 11 predecessors.
+// History-dependent ta calls execute on every bar, even when B is not IDLE.
+float causalRangeHigh = ta.highest(high, rangeAge)
+float causalRangeLow = ta.lowest(low, rangeAge)
 bool bullMicroBreak = normalizedDataReady and not na(microUpper) and close > microUpper + TICK
 bool bearMicroBreak = normalizedDataReady and not na(microLower) and close < microLower - TICK
 float longDB = normalizedDataReady ? (close - open) / previousAtr : na
@@ -581,6 +591,7 @@ float diagnosticAGrossRisk = na
 float diagnosticANetReward = na
 float diagnosticANetRisk = na
 bool diagnosticATerminalEvent = false
+bool diagnosticACreationTargetConsumed = false
 bool diagnosticBRangeFreezeEvent = false
 bool diagnosticBBreakoutQualifiedEvent = false
 bool diagnosticBBreakoutEvent = false
@@ -749,6 +760,7 @@ if supportedTimeframe and barstate.isconfirmed
                     aTerminalSubreason := "TARGET_CONSUMED"
                     aTerminalBar := bar_index
                     diagnosticATerminalEvent := true
+                    diagnosticACreationTargetConsumed := true
                     anyMissedEvent := true
                 else
                     aState := SS_WATCH
@@ -917,15 +929,13 @@ if supportedTimeframe and barstate.isconfirmed
                     anyMissedEvent := true
 
     if bState == SS_IDLE and normalizedDataReady and volatilityState == VS_COMPRESSED and bar_index >= rangeAge
-        float candidateHigh = ta.highest(high, rangeAge)
-        float candidateLow = ta.lowest(low, rangeAge)
-        if not na(candidateHigh) and not na(candidateLow) and candidateHigh > candidateLow
+        if not na(causalRangeHigh) and not na(causalRangeLow) and causalRangeHigh > causalRangeLow
             bState := SS_WATCH
             bRangeCreationBar := bar_index
-            bRangeHigh := candidateHigh
-            bRangeLow := candidateLow
+            bRangeHigh := causalRangeHigh
+            bRangeLow := causalRangeLow
             bRangeAtr := previousAtr
-            bRangeCandidateId := "R|" + syminfo.tickerid + "|5|" + str.tostring(time_close) + "|" + str.tostring(math.round(candidateHigh / TICK)) + "|" + str.tostring(math.round(candidateLow / TICK))
+            bRangeCandidateId := "R|" + syminfo.tickerid + "|5|" + str.tostring(time_close) + "|" + str.tostring(math.round(causalRangeHigh / TICK)) + "|" + str.tostring(math.round(causalRangeLow / TICK))
             bTerminalReason := TERM_NONE
             bTerminalSubreason := "NONE"
             bLastGeometryNetRR := na
@@ -978,8 +988,8 @@ bool diagnosticATargetActive = diagnosticAHasFrozenTarget and (aDirection == DIR
 float diagnosticATargetPrice = diagnosticAHasFrozenTarget ? aTarget : diagnosticALongPermission ? diagnosticActiveHigh : diagnosticAShortPermission ? diagnosticActiveLow : na
 int diagnosticATTL = aState == SS_WATCH or aState == SS_ARMED ? setupTTL - (bar_index - aCreationBar) : na
 
-float diagnosticRangeHighNow = bar_index >= rangeAge ? ta.highest(high, rangeAge) : na
-float diagnosticRangeLowNow = bar_index >= rangeAge ? ta.lowest(low, rangeAge) : na
+float diagnosticRangeHighNow = bar_index >= rangeAge ? causalRangeHigh : na
+float diagnosticRangeLowNow = bar_index >= rangeAge ? causalRangeLow : na
 bool diagnosticCompressionGate = normalizedDataReady and volatilityState == VS_COMPRESSED
 bool diagnosticRangeCandidate = diagnosticCompressionGate and not na(diagnosticRangeHighNow) and not na(diagnosticRangeLowNow) and diagnosticRangeHighNow > diagnosticRangeLowNow
 bool diagnosticBLongPermission = directionalState == DS_UP or directionalState == DS_RANGE
@@ -2696,7 +2706,7 @@ plot(debugMode ? ambiguous1hPivotCount : na, "DEBUG Ambiguous 1H Pivots", displa
 
 f_emitParityLifecycleLogs() =>
     if paritySparseRecord and diagnosticATerminalEvent
-        log.info("P5D_TERMINAL|A|{0}|{1}|{2}|{3}", str.replace_all(aSetupId, "|", "~"), aTerminalReason, aTerminalSubreason, time_close)
+        log.info("P5D_TERMINAL|A|{0}|{1}|{2}|{3}", str.replace_all(diagnosticACreationTargetConsumed ? "NONE" : aSetupId, "|", "~"), aTerminalReason, aTerminalSubreason, time_close)
     if paritySparseRecord and diagnosticBTerminalEvent
         log.info("P5D_TERMINAL|B|{0}|{1}|{2}|{3}", str.replace_all(bSetupId == "" ? bRangeCandidateId : bSetupId, "|", "~"), bTerminalReason, bTerminalSubreason, time_close)
     if paritySparseRecord and diagnosticACreationEvent
@@ -2716,7 +2726,7 @@ var int p5dWindowConfirmedBars = 0
 
 f_emitParityMarket(int sequence) =>
     log.info("P5D_CORE|{0}|{1}|{2}|{3}|{4}|{5}|{6}|{7}|{8}|{9}|{10}|{11}|{12}|{13}|{14}|{15}|{16}|{17}|{18}", sequence, time_close, bar_index, f_p5dNumber(open), f_p5dNumber(high), f_p5dNumber(low), f_p5dNumber(close), f_p5dNumber(volume), f_p5dNumber(atrFast), f_p5dNumber(atrSlow), f_p5dNumber(previousAtr), f_p5dNumber(volatilityRatio), f_p5dNumber(s15DE), f_p5dNumber(longDB), f_p5dNumber(shortDB), f_p5dNumber(currentRvol), f_p5dNumber(microUpper), f_p5dNumber(microLower), shock ? 1 : 0)
-    log.info("P5D_STRUCT|{0}|{1}|{2}|{3}|{4}|{5}|{6}|{7}|{8}|{9}|{10}|{11}|{12}|{13}|{14}|{15}|{16}|{17}|{18}|{19}|{20}|{21}", sequence, time_close, new15Publication ? 1 : 0, s15CloseTime, not na(last15HighId) and (na(last15HighId[1]) or last15HighId != last15HighId[1]) ? 1 : 0, last15HighId, f_p5dNumber(last15High), last15HighClass, not na(last15LowId) and (na(last15LowId[1]) or last15LowId != last15LowId[1]) ? 1 : 0, last15LowId, f_p5dNumber(last15Low), last15LowClass, diagnostic15BullBosEvent ? 1 : 0, diagnostic15BearBosEvent ? 1 : 0, f_p5dNumber(s15Close), f_p5dNumber(diagnosticActiveHigh), diagnosticActiveHighId, f_p5dNumber(diagnosticActiveLow), diagnosticActiveLowId, array.size(active15HighIds), array.size(active15LowIds), diagnosticDirectionalTransitionEvent ? 1 : 0)
+    log.info("P5D_STRUCT|{0}|{1}|{2}|{3}|{4}|{5}|{6}|{7}|{8}|{9}|{10}|{11}|{12}|{13}|{14}|{15}|{16}|{17}|{18}|{19}|{20}|{21}", sequence, time_close, new15Publication ? 1 : 0, s15CloseTime, diagnostic15HighAcceptedEvent ? 1 : 0, last15HighId, f_p5dNumber(last15High), last15HighClass, diagnostic15LowAcceptedEvent ? 1 : 0, last15LowId, f_p5dNumber(last15Low), last15LowClass, diagnostic15BullBosEvent ? 1 : 0, diagnostic15BearBosEvent ? 1 : 0, f_p5dNumber(s15Close), f_p5dNumber(diagnosticActiveHigh), diagnosticActiveHighId, f_p5dNumber(diagnosticActiveLow), diagnosticActiveLowId, array.size(active15HighIds), array.size(active15LowIds), diagnosticDirectionalTransitionEvent ? 1 : 0)
 f_emitParityDecision(int sequence) =>
     log.info("P5D_STATE|{0}|{1}|{2}|{3}|{4}|{5}|{6}|{7}|{8}|{9}|{10}|{11}|{12}|{13}", sequence, time_close, latest15BullBosId, latest15BearBosId, pendingBosId, directionalState, regimeEpoch, accepted15HighCount, accepted15LowCount, rangePersistenceCount, volatilityState, new1hPublication ? 1 : 0, s1hCloseTime, latest1hBosDirection)
     log.info("P5D_SETUPS|{0}|{1}|{2}|{3}|{4}|{5}|{6}|{7}|{8}|{9}|{10}|{11}|{12}|{13}|{14}|{15}|{16}|{17}|{18}|{19}|{20}|{21}|{22}|{23}|{24}|{25}", sequence, time_close, diagnosticACreationEvent ? 1 : 0, diagnosticAPullbackEvent ? 1 : 0, diagnosticAArmedEvent ? 1 : 0, diagnosticAResumptionTriggerEvent ? 1 : 0, aPlanCandidate ? 1 : 0, aSelected ? 1 : 0, diagnosticATerminalEvent ? 1 : 0, aState, aDirection, aTargetId, aCreationBar, aArmedBar, diagnosticBRangeFreezeEvent ? 1 : 0, diagnosticBBreakoutQualifiedEvent ? 1 : 0, diagnosticBBreakoutEvent ? 1 : 0, diagnosticBRetestSeenEvent ? 1 : 0, diagnosticBRetestConfirmationEvent ? 1 : 0, bPlanCandidate ? 1 : 0, bSelected ? 1 : 0, diagnosticBTerminalEvent ? 1 : 0, bState, bDirection, bTargetId, bRangeCreationBar)

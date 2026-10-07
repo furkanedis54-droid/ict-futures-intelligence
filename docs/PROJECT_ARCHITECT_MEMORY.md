@@ -4,7 +4,28 @@ This file is the durable continuity source for a new Codex/agent session. Read
 it together with `AGENTS.md` and `RESTART_HANDOFF.md` before acting. Conversation
 memory may disappear; repository evidence must not.
 
-Last updated: **2026-10-06**
+Last updated: **2026-10-07**
+
+## Standalone Professional Scalper - Phase 5F real-parity adjudication
+
+- Immutable Phase 5E evidence shows Setup B's first frozen 12-bar window is
+  current confirmed 5m bar plus eleven predecessors: RH 85837.2 / RL 85604.1.
+  Pine emitted 85785.9 / 84522.1; the latter low is 733 bars older and cannot
+  be contractual. The source's `ta.highest/lowest` calls were conditional in
+  IDLE+COMPRESSED. They now execute globally each bar; the original freeze
+  gate and all downstream strategy rules remain. This is a contract repair,
+  not tuning. The exact old Pine sparse-call history was not exported.
+- Pivot log pulses now come from real acceptance branches; creation-bar A
+  target-consumed terminals no longer log an old A setup ID. Neither read-only
+  export change affects trading. Accepted-anchor counts' persistent +1 offset
+  and B WATCH persistent-field mismatches remain unadjudicated because the
+  first divergent pre-window Pine event is absent from the 190-bar fixture.
+- Real parity remains **FAIL pending revalidation**. The modified Pine has not
+  been recompiled in TradingView; a new golden log is required. Focused tests
+  66/66, full suite 1,256/1,256, static main-body estimate 1,694 <= 1,700.
+  No profitability or broad research inference is allowed. Full adjudication
+  is in `docs/PRO_SCALPER_PHASE5F_CONTRACT_ADJUDICATION.md` and ignored
+  `research_output/phase5f/adjudication.{md,json}`.
 
 ## Standalone Professional Scalper - Phase 5D.4 Pine Log runtime gate diagnostic
 

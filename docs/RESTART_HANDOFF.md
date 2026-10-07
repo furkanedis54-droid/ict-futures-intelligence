@@ -1,5 +1,30 @@
 # Restart Handoff
 
+## Latest checkpoint - Professional Scalper Phase 5F contract adjudication
+
+- Phase 5E evidence is immutable; original/normalized/OHLCV/parity-report
+  SHA-256 hashes rechecked 4/4. Phase 3 §10 confirms Setup B freezes the
+  current completed decision bar plus eleven predecessors. The exact 12 bars
+  at 2026-10-05 21:00 UTC yield RH 85837.2 / RL 85604.1, matching Python.
+  Pine's logged 85785.9 / 84522.1 is impossible in that window; 84522.1 is
+  the low of a bar 733 intervals earlier. Pine called history-dependent
+  `ta.highest/lowest` conditionally inside B creation. Their global per-bar
+  evaluation is a surgical **Pine contract bug fix**; no B gate/default/TTL
+  changed. Exact earlier Pine call timestamps are not in the old log.
+- First-bar pivot export pulses contradicted `new15Publication=0`; they now
+  latch the real pivot-acceptance branches. A creation-bar target-consumed
+  terminal now logs `NONE` rather than a stale prior A ID. Both are read-only
+  export fixes. Accepted high/low counts remain Python+1 over the old window;
+  the first differing pre-window pivot is not observable, so no counter/engine
+  fix was made. B WATCH inert direction/target snapshots also remain open.
+- Focused Pine contract tests 66/66 and full repository tests 1,256/1,256
+  pass. Static main-body estimate 1,694 <= 1,700, 38 plots, 11 alerts,
+  2 HTF requests, zero global table cells; actual compiled-token and
+  TradingView runtime status are **not** known for this revision. Recompile
+  real Pine, export a **new** bounded golden log, and re-run parity. The old
+  Phase 5E log cannot certify the changed Pine. Broad research remains blocked.
+  See `docs/PRO_SCALPER_PHASE5F_CONTRACT_ADJUDICATION.md`.
+
 ## Latest checkpoint - Professional Scalper Phase 5E real golden parity
 
 - User supplied a real schema 1.3.0 TradingView Pine Log CSV. The original is
